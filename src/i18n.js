@@ -29,7 +29,7 @@
     'Flat': '降号', 'Semitone lower': '降低半音', 'Natural': '还原号', 'Cancels ♯ or ♭': '取消 ♯ 或 ♭', 'Sharp': '升号', 'Semitone higher': '升高半音',
     /* symbols */
     'Rests': '休止符', 'Articulation': '演奏法', 'Left hand': '左手', 'Dynamics': '力度', 'Expression': '表情', 'Ornaments': '装饰音', 'Repeats and jumps': '反复与跳转',
-    'Clef and time': '谱号与拍号', 'Other': '其他', 'Semiquaver (16th note)': '十六分音符', '¼ beat in 4/4': '4/4 拍中占 1/4 拍', 'Dotted crotchet': '附点四分音符', 'Dotted quaver': '附点八分音符', '¾ beat in 4/4': '4/4 拍中占 3/4 拍', 'A dot adds half the note’s value: ½ + ¼ = ¾ beat. Usually followed by a semiquaver to fill the beat.': '附点使音符增加一半时值：½ + ¼ = ¾ 拍。后面通常跟一个十六分音符，凑满一拍。', 'Shorter than a semiquaver': '比十六分音符还短',
+    'Clef and time': '谱号与拍号', 'Other': '其他', 'Semiquaver (16th note)': '十六分音符', '¼ beat in 4/4': '4/4 拍中占 1/4 拍', 'Dotted crotchet': '附点四分音符', 'Dotted quaver': '附点八分音符', '¾ beat in 4/4': '4/4 拍中占 3/4 拍', 'A dot adds half the note’s value: ½ + ¼ = ¾ beat. Usually followed by a semiquaver to fill the beat.': '附点使音符增加一半时值：½ + ¼ = ¾ 拍。后面通常跟一个十六分音符，凑满一拍。', 'Shorter than a semiquaver': '比十六分音符还短', 'Dotted semiquaver': '附点十六分音符', '⅜ beat in 4/4': '4/4 拍中占 3/8 拍', 'A dot adds half the note’s value: ¼ + ⅛ = ⅜ beat.': '附点使音符增加一半时值：¼ + ⅛ = ⅜ 拍。',
     '1½ beats in 4/4': '4/4 拍中占 1 拍半', 'Dotted minim': '附点二分音符', '3 beats in 4/4': '4/4 拍中占 3 拍', 'Two quavers': '二八节奏', 'Slur': '连弓',
     'Several notes in one bow': '一弓拉几个音', 'Tie': '连音线', 'Hold as one longer note': '两个音连成一个', 'Slurred staccato': '连弓断奏',
     'Stop between notes, one bow': '同一弓中音音分开', 'Portato (louré)': '连弓保持音', 'Gently pulse each note, one bow': '同一弓中每音轻轻分开', 'Tremolo': '震音',

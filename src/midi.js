@@ -3859,14 +3859,14 @@
     'inverted-mordent': 'Mordent', 'inverted-mordent-long': 'Mordent', mordent: 'Lower mordent', 'mordent-long': 'Lower mordent' };
   var SYM_DYN = { ppp: 'Softest', pp: 'Very soft', p: 'Soft', mp: 'Fairly soft', mf: 'Fairly loud', f: 'Loud', ff: 'Very loud', fff: 'Loudest',
     sf: 'Sudden accent', sfz: 'Sudden accent', fz: 'Sudden accent', fp: 'Loud, then soft', sfp: 'Accent, then soft' };
-  var FG_LEN = { 0.25: 'Semiquaver (16th note)', 0.5: 'Quaver (eighth note)', 0.75: 'Dotted quaver', 1: 'Crotchet (quarter note)', 1.5: 'Dotted crotchet', 2: 'Minim (half note)', 3: 'Dotted minim', 4: 'Semibreve (whole note)' };
-  function fgOwn(n) { return Math.round((n.tup ? n.wl || 0 : n.wl || n.own || 0) * 4) / 4; }   /* the written value, in crotchets, to a ¼ */
+  var FG_LEN = { 0.25: 'Semiquaver (16th note)', 0.375: 'Dotted semiquaver', 0.5: 'Quaver (eighth note)', 0.75: 'Dotted quaver', 1: 'Crotchet (quarter note)', 1.5: 'Dotted crotchet', 2: 'Minim (half note)', 3: 'Dotted minim', 4: 'Semibreve (whole note)' };
+  function fgOwn(n) { return Math.round((n.tup ? n.wl || 0 : n.wl || n.own || 0) * 8) / 8; }   /* the written value, in crotchets, to an ⅛ (a dotted semiquaver is ⅜: Hermes F141) */
   function fgLenUnnamed(n) {   /* the value when no Symbols card names it (Hermes F138), else null */
     if (n.grace) return null;
     var own = fgOwn(n); if (FG_LEN[own]) return null;
     return own > 0 ? own : Math.round((n.tup ? n.wl || 0 : n.wl || n.own || 0) * 8) / 8;
   }
-  function fgBeats(v) { var w = Math.floor(v), f = { 0: '', 0.25: '¼', 0.5: '½', 0.75: '¾' }[v - w]; return f === undefined ? String(v) : (w ? w : '') + f || '0'; }
+  function fgBeats(v) { var w = Math.floor(v), f = { 0: '', 0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞' }[v - w]; return f === undefined ? String(v) : (w ? w : '') + f || '0'; }
   function fgSymbols(n, k) {
     var want = [];
     if (!n.grace) {   /* the written value (a triplet quaver is a quaver; Trix: its card was missing) */
