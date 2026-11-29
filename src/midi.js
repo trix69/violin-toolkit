@@ -3807,7 +3807,7 @@
       var tn = n0.tn || (n0.tup === 5 || n0.tup === 6 || n0.tup === 7 ? 4 : 2);
       line(n0.tup === 3 && tn === 2 ? 'Triplet: three in the time of two' : n0.tup + ' notes in the time of ' + tn);
     }
-    var lenV = fgLenUnnamed(n0); if (lenV !== null) line(lenV < 0.25 ? 'Shorter than a semiquaver' : 'Lasts ' + fgBeats(lenV) + ' beats (crotchets)');   /* a value with no Symbols card (Hermes F138) */
+    var lenV = fgLenUnnamed(n0); if (lenV !== null) line(lenV < 0.125 ? 'Shorter than a demisemiquaver' : 'Lasts ' + fgBeats(lenV) + ' beats (crotchets)');   /* a value with no Symbols card (Hermes F138) */
     var oth = song.notes.filter(function (q, i) { return i !== k && !q.grace && Math.abs(q.t - n0.t) < 1e-4; });
     if (oth.length) line('Double stop with ' + oth.map(function (q) { return APP.board.name(q.m); }).join(', '));
     var syms = fgSymbols(n0, k), symBox = null;
@@ -3859,14 +3859,19 @@
     'inverted-mordent': 'Mordent', 'inverted-mordent-long': 'Mordent', mordent: 'Lower mordent', 'mordent-long': 'Lower mordent' };
   var SYM_DYN = { ppp: 'Softest', pp: 'Very soft', p: 'Soft', mp: 'Fairly soft', mf: 'Fairly loud', f: 'Loud', ff: 'Very loud', fff: 'Loudest',
     sf: 'Sudden accent', sfz: 'Sudden accent', fz: 'Sudden accent', fp: 'Loud, then soft', sfp: 'Accent, then soft' };
-  var FG_LEN = { 0.25: 'Semiquaver (16th note)', 0.375: 'Dotted semiquaver', 0.5: 'Quaver (eighth note)', 0.75: 'Dotted quaver', 1: 'Crotchet (quarter note)', 1.5: 'Dotted crotchet', 2: 'Minim (half note)', 3: 'Dotted minim', 4: 'Semibreve (whole note)' };
-  function fgOwn(n) { return Math.round((n.tup ? n.wl || 0 : n.wl || n.own || 0) * 8) / 8; }   /* the written value, in crotchets, to an ⅛ (a dotted semiquaver is ⅜: Hermes F141) */
+  var FG_LEN = { 0.125: 'Demisemiquaver (32nd note)', 0.25: 'Semiquaver (16th note)', 0.375: 'Dotted semiquaver', 0.5: 'Quaver (eighth note)', 0.75: 'Dotted quaver', 1: 'Crotchet (quarter note)', 1.5: 'Dotted crotchet', 2: 'Minim (half note)', 3: 'Dotted minim', 4: 'Semibreve (whole note)' };
+  function fgLenRaw(n) { return n.tup ? n.wl || 0 : n.wl || n.own || 0; }
+  function fgOwn(n) {   /* the written value, in crotchets: on the ⅛ grid when it is within 0.03 of it (a dotted semiquaver is ⅜: Hermes F141),
+       else to 0.01, so a MIDI length such as 0.3229 is not named a dotted note (Hermes F142) */
+    var x = fgLenRaw(n), r = Math.round(x * 8) / 8;
+    return Math.abs(r - x) <= 0.03 ? r : Math.round(x * 100) / 100;
+  }
   function fgLenUnnamed(n) {   /* the value when no Symbols card names it (Hermes F138), else null */
     if (n.grace) return null;
     var own = fgOwn(n); if (FG_LEN[own]) return null;
-    return own > 0 ? own : Math.round((n.tup ? n.wl || 0 : n.wl || n.own || 0) * 8) / 8;
+    return own > 0 ? own : Math.round(fgLenRaw(n) * 1000) / 1000;
   }
-  function fgBeats(v) { var w = Math.floor(v), f = { 0: '', 0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞' }[v - w]; return f === undefined ? String(v) : (w ? w : '') + f || '0'; }
+  function fgBeats(v) { var w = Math.floor(v), f = { 0: '', 0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞' }[v - w]; return f === undefined ? String(Math.round(v * 100) / 100) : (w ? w : '') + f || '0'; }
   function fgSymbols(n, k) {
     var want = [];
     if (!n.grace) {   /* the written value (a triplet quaver is a quaver; Trix: its card was missing) */
