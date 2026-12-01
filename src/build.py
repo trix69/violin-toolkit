@@ -1280,7 +1280,9 @@ nav_js = """(function () {
     document.getElementById('stepsDesktop').hidden = d !== 'desktop';
     document.getElementById('howtoDesk').hidden = d !== 'desktop';
     document.getElementById('howtoApk').hidden = d !== 'android';
-    document.getElementById('howtoAlt').hidden = d !== 'android';   /* the offline Android app, from the latest GitHub release (Trix) */
+    document.getElementById('howtoAlt').hidden = d !== 'android';
+    document.getElementById('howtoIos').hidden = d !== 'ios';
+    document.getElementById('howtoAltIos').hidden = d !== 'ios';   /* the offline Android app, from the latest GitHub release (Trix) */
   }
   function closeHowto() {
     howto.hidden = true;
@@ -1986,6 +1988,12 @@ markup = f"""
       <a class="howto-btn apk-btn" id="apkLink" href="https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Download the Android app (APK)</a>
       <p class="howto-sub">Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.</p>
     </div>
+    <div id="howtoIos" hidden>   <!-- iPhone: the App Store app first (live 2026-12-02, Trix), Safari Add to Home Screen as the fallback below -->
+      <p class="howto-note">Install the iPhone app from the App Store: it carries the whole toolkit and works offline from the start.</p>
+      <a class="howto-btn apk-btn" id="iosLink" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Get it on the App Store</a>
+      <p class="howto-sub">Free, for iPhone with iOS 16 or later. On iPad it opens at iPhone size; for the full-size page, add the website below.</p>
+    </div>
+    <p class="howto-alt" id="howtoAltIos" hidden>Or add the website to your Home Screen from Safari:</p>
     <p class="howto-alt" id="howtoAlt" hidden>If the app won’t install, add the website from Chrome instead:</p>
     <ol class="howto-steps" id="stepsIos" hidden>
       <li><span>Open this page in Safari.</span></li>
