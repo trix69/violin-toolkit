@@ -1365,7 +1365,7 @@ nav_js = """(function () {
     /* the store apps (Trix): they ask the website whether a newer version exists and send the user to the store
        page; they never update themselves. APP_STORE_ID stays empty until the App Store listing exists; until then
        the iPhone app's button opens an App Store search for the app (Trix: check on launch like the others) */
-    var APP_STORE_ID = '';
+    var APP_STORE_ID = '6840964711';   /* App Store listing live 2026-12-02: apps.apple.com/au/app/violin-toolkit/id6840964711 */
     var STORE = PLAY || IOSAPP;   /* the iPhone app checks on launch too (Trix); until the listing exists its button opens an App Store search */
     function openStore() {
       if (PLAY) {   /* the Play app; if nothing opens it (no Play on the phone) the web listing after 1.5 s */
@@ -1421,6 +1421,8 @@ nav_js = """(function () {
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);   /* the policy's date on the site (no extra request) */
         /* the Play app: what Google Play offers, not the website's release, which Play may not have yet (Trix); no Play number: nothing (Hermes) */
         if (PLAY) { if (!j || !j.play) return null; j = { version: j.play, build: 'play-' + j.play, pp: j.pp }; }
+        /* the iPhone app: what the App Store offers (src/APPSTORE_VERSION), not the website's release, which Apple may not have approved yet; no number: nothing */
+        if (IOSAPP) { if (!j || !j.appstore) return null; j = { version: j.appstore, build: 'appstore-' + j.appstore, pp: j.pp }; }
         if (APK || IOSAPP) return num(j.version) > num(btn.dataset.version) ? j : null;   /* the app: only a higher version number */
         /* a different build stamp means a new release (test builds keep the same version number) */
         return (j.build && btn.dataset.build ? j.build !== btn.dataset.build : num(j.version) > num(btn.dataset.version)) ? j : null;
