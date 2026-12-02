@@ -19,6 +19,10 @@ head_add = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="%(name)s">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-itunes-app" content="app-id=6840964711, app-argument=https://trix69.github.io/violin-toolkit/">
+<script>/* Safari's Smart App Banner (Trix): "Open" takes the iPhone app to the same tool or piece (#tuner, #t=cs) */
+(function () { function arg() { var m = document.querySelector('meta[name=apple-itunes-app]'); if (m) m.content = 'app-id=6840964711, app-argument=https://trix69.github.io/violin-toolkit/' + location.hash; }
+  arg(); window.addEventListener('hashchange', arg); })();</script>
 <meta name="description" content="Free violin tuner, fingerboard, metronome and music symbols, plus a MIDI player, fingered sheet music as PDF and play-along with pitch and timing feedback. Works offline, in English and 中文.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Violin Toolkit">
