@@ -1418,14 +1418,31 @@ nav_js = """(function () {
       var id = installId(), q = '?c=' + clientTag() + '&v=' + encodeURIComponent(btn.dataset.version || '') + (id ? '&id=' + id : '');
       return getJson(SERVICE + q).catch(function () { return getJson(SITE); });
     }
+    /* the iPhone app asks the App Store itself (Trix): the wrapper looks the app up (itunes.apple.com/lookup, which a
+       page cannot read: no CORS) and answers VTStoreVersion('1.56'), or '' when it could not; then version.json's
+       appstore number (src/APPSTORE_VERSION) is the fallback */
+    function storeVersion() {
+      return new Promise(function (ok) {
+        var done = function (v) { window.VTStoreVersion = null; ok(/^[0-9]+(\.[0-9]+)*$/.test(v || '') ? v : null); };
+        try {
+          if (!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.vt)) return done('');
+          window.VTStoreVersion = done; setTimeout(function () { if (window.VTStoreVersion === done) done(''); }, 12000);
+          webkit.messageHandlers.vt.postMessage({ storeVersion: APP_STORE_ID });
+        } catch (e) { done(''); }
+      });
+    }
     function newer() {
+      if (IOSAPP) return Promise.all([versionJson().catch(function () { return null; }), storeVersion()]).then(function (r) {
+        var j = r[0], v = r[1] || (j && j.appstore);
+        if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);
+        if (!v) { if (!j) throw new Error('offline'); return null; }
+        return num(v) > num(btn.dataset.version) ? { version: v, build: 'appstore-' + v, pp: j && j.pp } : null;
+      });
       return versionJson().then(function (j) {
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);   /* the policy's date on the site (no extra request) */
         /* the Play app: what Google Play offers, not the website's release, which Play may not have yet (Trix); no Play number: nothing (Hermes) */
         if (PLAY) { if (!j || !j.play) return null; j = { version: j.play, build: 'play-' + j.play, pp: j.pp }; }
-        /* the iPhone app: what the App Store offers (src/APPSTORE_VERSION), not the website's release, which Apple may not have approved yet; no number: nothing */
-        if (IOSAPP) { if (!j || !j.appstore) return null; j = { version: j.appstore, build: 'appstore-' + j.appstore, pp: j.pp }; }
-        if (APK || IOSAPP) return num(j.version) > num(btn.dataset.version) ? j : null;   /* the app: only a higher version number */
+        if (APK) return num(j.version) > num(btn.dataset.version) ? j : null;   /* the app: only a higher version number */
         /* a different build stamp means a new release (test builds keep the same version number) */
         return (j.build && btn.dataset.build ? j.build !== btn.dataset.build : num(j.version) > num(btn.dataset.version)) ? j : null;
       });
