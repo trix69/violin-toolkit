@@ -1964,8 +1964,9 @@
   function say(text, err) {   /* text: a string, or a list shown as separate sentences (each translated on its own) */
     var list = Array.isArray(text) ? text : text ? [text] : [];
     msg.textContent = '';
-    list.forEach(function (t, i) { if (i) msg.appendChild(document.createTextNode(' ')); var sp = document.createElement('span'); sp.textContent = t; msg.appendChild(sp); });
+    list.forEach(function (t, i) { if (i) msg.appendChild(document.createTextNode(' ')); var sp = document.createElement('span'); sp.textContent = t; if (t === SAVED) sp.className = 'mp-saved'; msg.appendChild(sp); });
     msg.hidden = !list.length;
+    msg.classList.toggle('only-saved', list.length > 0 && list.every(function (t) { return t === SAVED; }));   /* a phone on its side: not shown, it took the board's room (Trix) */
     msg.classList.toggle('err', !!err);
     msg.setAttribute('role', err ? 'alert' : 'status');
   }
