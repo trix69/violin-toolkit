@@ -150,28 +150,40 @@
   $('mDen').addEventListener('click', function () { state.den = { 2: 4, 4: 8, 8: 2 }[state.den] || 4; drawTempo(); drawSig(); drawNotes(); persist(); });
 
 
-  /* drag on the dial */
-  var dragging = false;
-  function fromPointer(e) {
+  /* drag on the dial: a jog wheel (Trix, like Pro Metronome's) - touching never jumps the tempo; turning changes it by
+     how far the finger goes round the centre (STEP degrees per BPM, clockwise faster), as many turns as wanted, the
+     knob showing where the tempo is. Each BPM ticks: a light haptic in the iPhone app, a short vibration where the
+     browser has one (not iPhone Safari). */
+  var STEP = 3, dragging = false, lastDeg = 0, acc = 0;
+  function angleAt(e) {
     var r = dial.getBoundingClientRect(), k = 300 / r.width;
-    var dx = (e.clientX - r.left) * k - CX, dy = (e.clientY - r.top) * k - CY;
-    var deg = Math.atan2(dx, -dy) * 180 / Math.PI;
-    var cur = angOf(state.bpm);
-    if (Math.abs(deg) > SWEEP) deg = cur < 0 ? -SWEEP : SWEEP;   /* in the gap at the bottom: stay at the end we were nearer to */
-    setBpm(MIN + (deg + SWEEP) / (SWEEP * 2) * (MAX - MIN));
+    return Math.atan2((e.clientX - r.left) * k - CX, -((e.clientY - r.top) * k - CY)) * 180 / Math.PI;
+  }
+  function detent() {
+    try { if (window.VTiOSApp && window.webkit && webkit.messageHandlers.vt) { webkit.messageHandlers.vt.postMessage({ tick: true }); return; } } catch (x) {}
+    try { if (navigator.vibrate && location.hostname !== 'appassets.androidplatform.net') navigator.vibrate(4); } catch (x) {}
   }
   dial.addEventListener('pointerdown', function (e) {
     if (e.target === playEl) return;
     var r = dial.getBoundingClientRect(), k = 300 / r.width;
     var dx = (e.clientX - r.left) * k - CX, dy = (e.clientY - r.top) * k - CY;
-    var d = Math.sqrt(dx * dx + dy * dy);
-    if (d < 70) return;               /* inside the play button area */
-    dragging = true;
+    if (Math.sqrt(dx * dx + dy * dy) < 70) return;   /* inside the play button area */
+    dragging = true; lastDeg = angleAt(e); acc = 0;
+    dial.classList.add('turning');
     try { dial.setPointerCapture(e.pointerId); } catch (x) {}
-    fromPointer(e);
   });
-  dial.addEventListener('pointermove', function (e) { if (dragging) fromPointer(e); });
-  ['pointerup', 'pointercancel'].forEach(function (ev) { dial.addEventListener(ev, function () { dragging = false; }); });
+  dial.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var a = angleAt(e), d = a - lastDeg;
+    if (d > 180) d -= 360; else if (d < -180) d += 360;   /* across the bottom: the short way round */
+    lastDeg = a; acc += d;
+    var n = acc > 0 ? Math.floor(acc / STEP) : Math.ceil(acc / STEP);
+    if (!n) return;
+    acc -= n * STEP;
+    var was = state.bpm; setBpm(state.bpm + n);
+    if (state.bpm !== was) detent(); else acc = 0;   /* at 40 or 250: no build-up to turn back through */
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { dial.addEventListener(ev, function () { dragging = false; dial.classList.remove('turning'); }); });
   dial.addEventListener('keydown', function (e) {
     if (e.target !== dial) return;
     var d = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];   /* ← → are page-wide, below */

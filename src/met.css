@@ -66,6 +66,9 @@
 #view-metronome .dial .track { fill: none; stroke: var(--line); stroke-width: 12; stroke-linecap: round; }
 #view-metronome .dial .prog { fill: none; stroke: var(--accent); stroke-width: 12; stroke-linecap: round; }
 #view-metronome .dial .knob { fill: var(--accent); stroke: var(--bg); stroke-width: 4; }
+#view-metronome .dial .knob { transition: r .12s; }
+#view-metronome .dial.turning { cursor: grabbing; }
+#view-metronome .dial.turning .knob { r: 18; }   /* the knob swells while the wheel is held */
 #view-metronome .dial .play { fill: var(--accent); cursor: pointer; }
 #view-metronome .dial .glyph { fill: var(--on-accent); pointer-events: none; }
 #view-metronome .dial .play:focus { outline: none; }
