@@ -239,7 +239,7 @@
     'Offline': '离线使用', 'Use offline on your phone': '在手机上离线使用', 'Use offline': '离线使用',
     'iPhone / iPad': 'iPhone / iPad', 'Android': 'Android',
     'Open this page in Safari.': '用 Safari 打开此页面。',
-    'Install the iPhone app from the App Store: it carries the whole toolkit and works offline from the start.': '从 App Store 安装 iPhone 应用：整个工具箱都在应用里，从一开始就能离线使用。', 'Get it on the App Store': '在 App Store 下载', 'Free, for iPhone with iOS 16 or later. On iPad it opens at iPhone size; for the full-size page, add the website below.': '免费，适用于 iOS 16 或更高版本的 iPhone。在 iPad 上以 iPhone 尺寸显示；想要全尺寸页面，请按下面的方法添加网站。', 'Or add the website to your Home Screen from Safari:': '也可以用 Safari 把网站添加到主屏幕：',
+    'Install the app from the App Store: it carries the whole toolkit and works offline from the start.': '从 App Store 安装应用：整个工具箱都在应用里，从一开始就能离线使用。', 'Get it on the App Store': '在 App Store 下载', 'Free, for iPhone and iPad with iOS 16 or later.': '免费，适用于 iOS 16 或更高版本的 iPhone 和 iPad。', 'Or add the website to your Home Screen from Safari:': '也可以用 Safari 把网站添加到主屏幕：',
     'Tap the Share button.': '点按“分享”按钮。',
     'Scroll down and tap Add to Home Screen.': '向下滑动，点按“添加到主屏幕”。',
     'Keep Open as Web App switched on, then tap Add.': '保持“作为网页 App 打开”开启，然后点按“添加”。',

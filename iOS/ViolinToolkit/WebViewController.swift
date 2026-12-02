@@ -10,8 +10,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private var web: WKWebView!
     /* upright everywhere except the MIDI player (Trix); full screen there turns the screen sideways */
     private var mayTurn = false, sideways = false
+    /* iPad: any way round, never forced (the page lays itself out for the window, like the website on an iPad) */
+    private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        sideways ? .landscape : mayTurn ? .allButUpsideDown : .portrait
+        pad ? .all : sideways ? .landscape : mayTurn ? .allButUpsideDown : .portrait
     }
     override var shouldAutorotate: Bool { true }
 
@@ -24,6 +26,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if let title = m["print"] as? String { sharePDF((m["name"] as? String) ?? title, m["pages"] as? Int ?? 1); return }   /* name: the piece and its part, the saved file's name */
         if let r = m["rotate"] as? Bool { mayTurn = r }
         if let l = m["landscape"] as? Bool { sideways = l }
+        if pad { return }
         if #available(iOS 16.0, *) {
             setNeedsUpdateOfSupportedInterfaceOrientations()
             if let scene = view.window?.windowScene {

@@ -2006,9 +2006,9 @@ markup = f"""
       <p class="howto-sub">Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.</p>
     </div>
     <div id="howtoIos" hidden>   <!-- iPhone: the App Store app first (live 2026-12-02, Trix), Safari Add to Home Screen as the fallback below -->
-      <p class="howto-note">Install the iPhone app from the App Store: it carries the whole toolkit and works offline from the start.</p>
+      <p class="howto-note">Install the app from the App Store: it carries the whole toolkit and works offline from the start.</p>
       <a class="howto-btn apk-btn" id="iosLink" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Get it on the App Store</a>
-      <p class="howto-sub">Free, for iPhone with iOS 16 or later. On iPad it opens at iPhone size; for the full-size page, add the website below.</p>
+      <p class="howto-sub">Free, for iPhone and iPad with iOS 16 or later.</p>
     </div>
     <p class="howto-alt" id="howtoAltIos" hidden>Or add the website to your Home Screen from Safari:</p>
     <p class="howto-alt" id="howtoAlt" hidden>If the app won’t install, add the website from Chrome instead:</p>

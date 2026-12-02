@@ -180,7 +180,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.trix69.violintoolkit;
 				PRODUCT_NAME = ViolinToolkit;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -201,7 +201,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.trix69.violintoolkit;
 				PRODUCT_NAME = ViolinToolkit;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
