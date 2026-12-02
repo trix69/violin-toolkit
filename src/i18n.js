@@ -236,7 +236,7 @@
     'Click Install to confirm.': '点击“安装”确认。',
     'Open it from its new icon once while you have internet.': '在有网络时，从新图标打开一次。',
     'No install icon? Open the browser menu and choose Install Violin Toolkit. In Safari on a Mac, use File, then Add to Dock. Firefox cannot install apps, but the page still opens offline in a browser tab after one visit.': '没有安装图标？打开浏览器菜单，选择“安装小提琴工具箱”。在 Mac 的 Safari 中，请使用“文件”→“添加到 Dock”。Firefox 无法安装应用，但访问一次后，页面仍可在浏览器标签页中离线打开。',
-    'Offline': '离线使用', 'Use offline on your phone': '在手机上离线使用', 'Use offline': '离线使用',
+    'Offline': '离线使用', 'Use offline on your phone or tablet': '在手机或平板上离线使用', 'Use offline': '离线使用',
     'iPhone / iPad': 'iPhone / iPad', 'Android': 'Android',
     'Open this page in Safari.': '用 Safari 打开此页面。',
     'Install the app from the App Store: it carries the whole toolkit and works offline from the start.': '从 App Store 安装应用：整个工具箱都在应用里，从一开始就能离线使用。', 'Get it on the App Store': '在 App Store 下载', 'Free, for iPhone and iPad with iOS 16 or later.': '免费，适用于 iOS 16 或更高版本的 iPhone 和 iPad。', 'Or add the website to your Home Screen from Safari:': '也可以用 Safari 把网站添加到主屏幕：',

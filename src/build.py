@@ -385,6 +385,7 @@ html[lang="zh-CN"] {
 /* keep the page in the same place on every tool, whether or not it needs a scrollbar */
 html { scrollbar-gutter: stable; }
 a.howto-btn { text-decoration: none; box-sizing: border-box; }
+#openHowto { height: auto; min-height: 44px; padding: 6px 14px; box-sizing: border-box; text-align: center; text-wrap: balance; line-height: 1.25; }   /* 'phone or tablet' (Trix): two balanced lines on narrow phones */
 .apk-btn { margin-top: 10px; }
 .howto-sub { margin: 6px 2px 0; font: 400 12.5px/1.45 var(--font-note); color: var(--muted); }
 .howto-alt { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font: 600 14px/1.4 var(--font-note); }
@@ -1921,7 +1922,7 @@ markup = f"""
       <button type="button" role="radio" aria-checked="false" data-lang="zh">中文</button>
     </div>
     <h3 id="lblOff">Offline</h3>
-    <button type="button" class="howto-btn" id="openHowto" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/><path d="M11 18.5h2"/></svg><span>Use offline on your phone</span></button>
+    <button type="button" class="howto-btn" id="openHowto" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/><path d="M11 18.5h2"/></svg><span>Use offline on your phone or tablet</span></button>
     <h3 id="lblNames">Note names</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblNames" id="segNames">
       <button type="button" role="radio" aria-checked="false" data-names="letter">Pitch names</button>
