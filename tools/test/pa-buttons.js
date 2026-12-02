@@ -10,6 +10,11 @@ const pw = require('playwright'), path = require('path'); const sleep = ms => ne
     return { pdfIn: f.parentNode.className || f.parentNode.id, pdf: r(f), imp: r(i), pdfName: f.textContent.trim(), disabled: f.disabled }; });
   console.log('playalong', JSON.stringify(await info()));
   await p.screenshot({ path: require('os').tmpdir() + '/pa-top.png', clip: { x: 0, y: 0, width: 402, height: 330 } });
+  await p.click('#paSeg [data-v="live"]'); await sleep(1500);
+  console.log('live', JSON.stringify(await p.evaluate(() => { const f = document.getElementById('fgPdf'), i = document.getElementById('fgImport'); return { pdfShown: !!f.getClientRects().length, imp: Math.round(i.getBoundingClientRect().width) + 'px', impFont: getComputedStyle(i).fontSize }; })));
+  await p.screenshot({ path: require('os').tmpdir() + '/pa-live.png', clip: { x: 0, y: 0, width: 402, height: 200 } });
+  await p.click('#paSeg [data-v="pages"]'); await sleep(1500);
+  console.log('pages again', JSON.stringify(await info()));
   await p.click('#fgPdf'); await sleep(800); console.log('export clicked, print called:', await p.evaluate(() => window.__printed || 0));
   await p.evaluate(() => APP.fgPrinted && APP.fgPrinted());
   await p.evaluate(() => document.getElementById('switchTool').click()); await sleep(500); await p.click('.launch-btn[data-view="fingering"]'); await sleep(1500);
