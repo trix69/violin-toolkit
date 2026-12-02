@@ -3224,6 +3224,7 @@
     function fgButton(ready) {
       var zh = window.I18N && I18N.lang === 'zh', t = fgPdf.lastChild;
       if (t && t.nodeType === 3) t.textContent = ready ? (zh ? '分享 PDF' : 'Share PDF') : (zh ? '导出' : 'Export');
+      fgPdf.classList.toggle('ready', !!ready);   /* Play-along shows the icon only: the ready step is marked by colour */
     }
     var STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'letter-spacing'];
     function pageSvgText(svgEl, fontCss) {
@@ -4124,6 +4125,8 @@
   /* the tune row (picker + Import) sits at the top of Play-along, above Pages | Live (Trix); back in Fingerings when it is left */
   var fgRowEl = document.querySelector('#view-fingering .fg-row'), fgRowHome = document.createComment('fg-row');
   if (fgRowEl) fgRowEl.parentNode.insertBefore(fgRowHome, fgRowEl);
+  var fgPdfHome = document.createComment('fg-pdf');
+  if ($('fgPdf')) $('fgPdf').parentNode.insertBefore(fgPdfHome, $('fgPdf'));
   /* the floating controls (Trix): slower / faster, the Mixer (no vibrato switch), A–B, fingerings shown, full screen (Live), lent by
      the player while Play-along shows and given back when it is left; each keeps a placeholder where it lives */
   paLent = ['mpSlower', '.mp-speed', 'mpFaster', 'mpMix', 'mpMixPop', 'mpAB', 'mpABPop', '.mp-lvwrap', 'mpFull'].map(function (q) {
@@ -4152,6 +4155,9 @@
     paLend(on);
     if (!fgRowEl) return;
     if (on) $('view-playalong').insertBefore(fgRowEl, $('pa')); else fgRowHome.parentNode.insertBefore(fgRowEl, fgRowHome.nextSibling);
+    /* Export (the Fingerings PDF) sits next to Import in the tune row here, both as icons only (Trix); back in its bar after */
+    var pdf = $('fgPdf');
+    if (pdf && on) fgRowEl.appendChild(pdf); else if (pdf && fgPdfHome.parentNode) fgPdfHome.parentNode.insertBefore(pdf, fgPdfHome.nextSibling);
   }
   APP.views.playalong = {
     show: function () { paRowUp(true); if (APP.fgZoomStep) paZoomUi(APP.fgZoomStep()); paOn = true; bg = false; appCall('rotate', false); paLayout(); paTickMarks(); if (paRes) paShowResult(); },

@@ -89,6 +89,12 @@
 
 /* Pages: a gap between the tune picker and the page (the Fingerings bar between them is hidden here; Trix) */
 #view-playalong > .fg-row { margin-bottom: 12px; }
+/* Import and Export side by side in the tune row, icons only (Trix); the words stay for screen readers (font-size 0) */
+#view-playalong > .fg-row .mp-import, #view-playalong > .fg-row .fg-pdf { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; gap: 0; font-size: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--fg); cursor: pointer; }
+#view-playalong > .fg-row .mp-import svg, #view-playalong > .fg-row .fg-pdf svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#view-playalong > .fg-row .fg-pdf.ready { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#view-playalong > .fg-row .fg-pdf:disabled { opacity: .4; cursor: default; }
+#view-playalong > .fg-row .fg-pdf:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* per-note marks (Trix): a disc behind each notehead; the legend's swatches are discs too */
 .pa-nm { cursor: pointer; }
