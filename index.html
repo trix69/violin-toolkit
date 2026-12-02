@@ -775,6 +775,9 @@ h1 {
 #view-metronome .dial .track { fill: none; stroke: var(--line); stroke-width: 12; stroke-linecap: round; }
 #view-metronome .dial .prog { fill: none; stroke: var(--accent); stroke-width: 12; stroke-linecap: round; }
 #view-metronome .dial .knob { fill: var(--accent); stroke: var(--bg); stroke-width: 4; }
+#view-metronome .dial .knob { transition: r .12s; }
+#view-metronome .dial.turning { cursor: grabbing; }
+#view-metronome .dial.turning .knob { r: 18; }   /* the knob swells while the wheel is held */
 #view-metronome .dial .play { fill: var(--accent); cursor: pointer; }
 #view-metronome .dial .glyph { fill: var(--on-accent); pointer-events: none; }
 #view-metronome .dial .play:focus { outline: none; }
@@ -1422,6 +1425,14 @@ html.fg-shot .fg-page { width: 595.28px !important; height: 841.89px !important;
 
 /* Pages: a gap between the tune picker and the page (the Fingerings bar between them is hidden here; Trix) */
 #view-playalong > .fg-row { margin-bottom: 12px; }
+/* Pages: Import and Export side by side in the tune row, icons only (Trix); the words stay for screen readers (font-size 0).
+   Live: no Export (the PDF is the pages), and Import with its word as in the MIDI player */
+#view-playalong:not(.pa-live) > .fg-row .mp-import, #view-playalong > .fg-row .fg-pdf { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; gap: 0; font-size: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--fg); cursor: pointer; }
+#view-playalong:not(.pa-live) > .fg-row .mp-import svg, #view-playalong > .fg-row .fg-pdf svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#view-playalong.pa-live > .fg-row .fg-pdf { display: none; }
+#view-playalong > .fg-row .fg-pdf.ready { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#view-playalong > .fg-row .fg-pdf:disabled { opacity: .4; cursor: default; }
+#view-playalong > .fg-row .fg-pdf:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* per-note marks (Trix): a disc behind each notehead; the legend's swatches are discs too */
 .pa-nm { cursor: pointer; }
@@ -1447,10 +1458,12 @@ html.fg-shot .fg-page { width: 595.28px !important; height: 841.89px !important;
 .sw-tok { background: rgba(46, 160, 67, .28); } .sw-tamber { background: rgba(232, 164, 32, .45); }
 .sw-tred { background: repeating-linear-gradient(135deg, rgba(214, 48, 39, .55) 0 3px, rgba(214, 48, 39, .18) 3px 6px); }
 
-/* never on paper (Hermes F84): the marks are cleared when Play-along closes; this is the backstop */
-html.fg-printing .pa-tr, html.fg-printing .pa-nm, html.fg-printing .pa-tint { display: none !important; }
-html.fg-printing .mp-n.pa-p .head:not(.hollow) { fill: currentColor !important; } html.fg-printing .mp-n.pa-p .head.hollow { stroke: currentColor !important; }
-@media print { .pa-tr, .pa-nm, .pa-tint { display: none !important; } .mp-n.pa-p .head:not(.hollow) { fill: currentColor !important; } .mp-n.pa-p .head.hollow { stroke: currentColor !important; } }
+/* on paper: Export from Play-along keeps a take's marks, as on screen (Trix, 2026-12-02; was never, Hermes F84).
+   Anywhere else (Fingerings) they never print: they are cleared when Play-along closes; this is the backstop */
+html.fg-printing .shell:not([data-view="playalong"]) .pa-tr, html.fg-printing .shell:not([data-view="playalong"]) .pa-nm, html.fg-printing .shell:not([data-view="playalong"]) .pa-tint { display: none !important; }
+html.fg-printing .shell:not([data-view="playalong"]) .mp-n.pa-p .head:not(.hollow) { fill: currentColor !important; } html.fg-printing .shell:not([data-view="playalong"]) .mp-n.pa-p .head.hollow { stroke: currentColor !important; }
+@media print { .shell:not([data-view="playalong"]) .pa-tr, .shell:not([data-view="playalong"]) .pa-nm, .shell:not([data-view="playalong"]) .pa-tint { display: none !important; } .shell:not([data-view="playalong"]) .mp-n.pa-p .head:not(.hollow) { fill: currentColor !important; } .shell:not([data-view="playalong"]) .mp-n.pa-p .head.hollow { stroke: currentColor !important; } }
+@media print { .pa-sh, .pa-bt, .pa-wrong { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 
 /* a result on screen (Trix): no fingerings or position marks, so the coloured notes read easily */
 .shell.pa-result[data-view="playalong"] .fing, .shell.pa-result[data-view="playalong"] .mp-pos, .shell.pa-result[data-view="playalong"] .mp-posd { display: none; }
@@ -1477,7 +1490,7 @@ html.fg-printing .mp-n.pa-p .head:not(.hollow) { fill: currentColor !important; 
 .pa-wrong .ledger { stroke: #d23b2f; }
 .pa-wrong .pa-wacc, .pa-wrong .pa-wacc * { fill: #d23b2f; stroke: #d23b2f; }
 :is(.pa-legend, .pa-bars) .sw-wrong { background: #d23b2f; box-shadow: -7px 4px 0 -2px #9a9a9a; }
-html.fg-printing .pa-wrong { display: none !important; } @media print { .pa-wrong { display: none !important; } }
+html.fg-printing .shell:not([data-view="playalong"]) .pa-wrong { display: none !important; } @media print { .shell:not([data-view="playalong"]) .pa-wrong { display: none !important; } }
 
 /* Pitch | Timing | Both (Trix): which marks the result shows */
 .pa-show { justify-self: start; }
@@ -1553,7 +1566,7 @@ html.fg-printing .pa-wrong { display: none !important; } @media print { .pa-wron
 .pa-sk { stroke-width: 1.3; stroke-linecap: butt; }   /* as thin as the written stem (Trix) */
 .pa-sk.ok { stroke: #23963a; } .pa-sk.amber { stroke: #e0a020; } .pa-sk.red { stroke: #d23b2f; }
 .shell.pa-result:not(.pa-st) .pa-sk, .shell.pa-result:not(.pa-sp) .pa-sd, .shell.pa-result:not(.pa-sp) .pa-sdt { display: none; }   /* the dot goes with its head (Hermes F97) */
-html.fg-printing .pa-sh { display: none !important; } @media print { .pa-sh { display: none !important; } }
+html.fg-printing .shell:not([data-view="playalong"]) .pa-sh { display: none !important; } @media print { .shell:not([data-view="playalong"]) .pa-sh { display: none !important; } }
 :is(.pa-legend, .pa-bars) .sw-tok, :is(.pa-legend, .pa-bars) .sw-tamber, :is(.pa-legend, .pa-bars) .sw-tred { width: 22px; height: 5px; border-radius: 3px; }
 :is(.pa-legend, .pa-bars) .sw-tok { background: #23963a; } :is(.pa-legend, .pa-bars) .sw-tamber { background: #e0a020; } :is(.pa-legend, .pa-bars) .sw-tred { background: #d23b2f; }
 @media (max-width: 380px), (max-height: 620px) {   /* the card is capped by the note's position (Hermes F91) */
@@ -1569,7 +1582,7 @@ html.fg-printing .pa-sh { display: none !important; } @media print { .pa-sh { di
 .pa-bt { pointer-events: none; }
 :is(.pa-legend, .pa-bars) .sw.sw-heat { width: 44px; height: 14px; border-radius: 3px; background: linear-gradient(90deg, rgba(46,160,67,.55), rgba(232,164,32,.6), rgba(214,48,39,.55)); }   /* the bar heat map (Trix) */
 .pa-bt.ok { fill: rgba(46, 160, 67, .10); } .pa-bt.amber { fill: rgba(232, 164, 32, .14); } .pa-bt.red { fill: rgba(214, 48, 39, .11); }
-html.fg-printing .pa-bt { display: none !important; } @media print { .pa-bt { display: none !important; } }
+html.fg-printing .shell:not([data-view="playalong"]) .pa-bt { display: none !important; } @media print { .shell:not([data-view="playalong"]) .pa-bt { display: none !important; } }
 /* the floating controls (Trix): a pill at the bottom, the player's own buttons lent while Play-along shows */
 .pa-float { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); transform: translateX(-50%); z-index: 30;
   display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
@@ -1982,6 +1995,10 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
 <meta name="apple-mobile-web-app-title" content="Violin Toolkit">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-itunes-app" content="app-id=6840964711, app-argument=https://trix69.github.io/violin-toolkit/">
+<script>/* Safari's Smart App Banner (Trix): "Open" takes the iPhone app to the same tool or piece (#tuner, #t=cs) */
+(function () { function arg() { var m = document.querySelector('meta[name=apple-itunes-app]'); if (m) m.content = 'app-id=6840964711, app-argument=https://trix69.github.io/violin-toolkit/' + location.hash; }
+  arg(); window.addEventListener('hashchange', arg); })();</script>
 <meta name="description" content="Free violin tuner, fingerboard, metronome and music symbols, plus a MIDI player, fingered sheet music as PDF and play-along with pitch and timing feedback. Works offline, in English and 中文.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Violin Toolkit">
@@ -2163,7 +2180,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
   <div class="mp-row fg-row">
     <label class="mp-song"><span class="mp-vh">Tune</span><select id="fgSong"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></label>
     <button type="button" class="mp-del" id="fgDel" aria-label="Delete this file" title="Delete this file" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9l1-12.5"/><path d="M10 11v5M14 11v5"/></svg></button>
-    <button type="button" class="mp-import" id="fgImport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Import</button>
+    <button type="button" class="mp-import" id="fgImport" title="Import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Import</button>
   </div>
   <div class="fg-bar">
     <p class="fg-note">Violin Toolkit has marked the fingerings, strings and positions automatically and can make mistakes.</p>
@@ -2627,7 +2644,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       </div>
       </div>
     </div>
-    <button type="button" class="ver" id="verBtn" data-version="1.55" data-build="20261129-112524" data-cache="violin-toolkit-"><span>Version 1.55</span> · <span id="verMsg">Check for updates</span></button>
+    <button type="button" class="ver" id="verBtn" data-version="1.56" data-build="20261202-210552" data-cache="violin-toolkit-"><span>Version 1.56</span> · <span id="verMsg">Check for updates</span></button>
     <button type="button" class="sheet-done" id="sheetDone">Done</button>
   </div>
 </div>
@@ -2645,6 +2662,12 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       <a class="howto-btn apk-btn" id="apkLink" href="https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Download the Android app (APK)</a>
       <p class="howto-sub">Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.</p>
     </div>
+    <div id="howtoIos" hidden>   <!-- iPhone: the App Store app first (live 2026-12-02, Trix), Safari Add to Home Screen as the fallback below -->
+      <p class="howto-note">Install the app from the App Store: it carries the whole toolkit and works offline from the start.</p>
+      <a class="howto-btn apk-btn" id="iosLink" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Get it on the App Store</a>
+      <p class="howto-sub">Free, for iPhone and iPad with iOS 16 or later.</p>
+    </div>
+    <p class="howto-alt" id="howtoAltIos" hidden>Or add the website to your Home Screen from Safari:</p>
     <p class="howto-alt" id="howtoAlt" hidden>If the app won’t install, add the website from Chrome instead:</p>
     <ol class="howto-steps" id="stepsIos" hidden>
       <li><span>Open this page in Safari.</span></li>
@@ -3025,8 +3048,7 @@ function noteGate() {
   var A4S = [440, 442];
   var a4 = APP.a4, mode = 'violin';
   try {
-    var sm = localStorage.getItem('vt-mode');
-    if (sm === 'violin' || sm === 'chromatic') mode = sm;
+    localStorage.removeItem('vt-mode');   /* Violin / Chromatic is not kept (Trix): every load starts in Violin */
   } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -3426,7 +3448,6 @@ function noteGate() {
     mode = m;
     mv.setAttribute('aria-pressed', m === 'violin' ? 'true' : 'false');
     mc.setAttribute('aria-pressed', m === 'chromatic' ? 'true' : 'false');
-    try { localStorage.setItem('vt-mode', m); } catch (e) {}
     if (last) setFreq(last); else mark(-1, false);
   }
   mv.addEventListener('click', function () { setMode('violin'); });
@@ -3452,7 +3473,7 @@ function noteGate() {
   }
   APP.views.tuner = {
     show: function () { appTurn(true); fit(); startMic(true); },
-    hide: function () { appTurn(false); stopTone(); if (running) stopMic(); setStatus(''); setIdle(); }
+    hide: function () { appTurn(false); stopTone(); if (running) stopMic(); setStatus(''); setIdle(); setMode('violin'); }   /* Chromatic lasts only while the tuner is open (Trix) */
   };
 })();
 </script>
@@ -4787,28 +4808,40 @@ function noteGate() {
   $('mDen').addEventListener('click', function () { state.den = { 2: 4, 4: 8, 8: 2 }[state.den] || 4; drawTempo(); drawSig(); drawNotes(); persist(); });
 
 
-  /* drag on the dial */
-  var dragging = false;
-  function fromPointer(e) {
+  /* drag on the dial: a jog wheel (Trix, like Pro Metronome's) - touching never jumps the tempo; turning changes it by
+     how far the finger goes round the centre (STEP degrees per BPM, clockwise faster), as many turns as wanted, the
+     knob showing where the tempo is. Each BPM ticks: a light haptic in the iPhone app, a short vibration where the
+     browser has one (not iPhone Safari). */
+  var STEP = 3, dragging = false, lastDeg = 0, acc = 0;
+  function angleAt(e) {
     var r = dial.getBoundingClientRect(), k = 300 / r.width;
-    var dx = (e.clientX - r.left) * k - CX, dy = (e.clientY - r.top) * k - CY;
-    var deg = Math.atan2(dx, -dy) * 180 / Math.PI;
-    var cur = angOf(state.bpm);
-    if (Math.abs(deg) > SWEEP) deg = cur < 0 ? -SWEEP : SWEEP;   /* in the gap at the bottom: stay at the end we were nearer to */
-    setBpm(MIN + (deg + SWEEP) / (SWEEP * 2) * (MAX - MIN));
+    return Math.atan2((e.clientX - r.left) * k - CX, -((e.clientY - r.top) * k - CY)) * 180 / Math.PI;
+  }
+  function detent() {
+    try { if (window.VTiOSApp && window.webkit && webkit.messageHandlers.vt) { webkit.messageHandlers.vt.postMessage({ tick: true }); return; } } catch (x) {}
+    try { if (navigator.vibrate && location.hostname !== 'appassets.androidplatform.net') navigator.vibrate(4); } catch (x) {}
   }
   dial.addEventListener('pointerdown', function (e) {
     if (e.target === playEl) return;
     var r = dial.getBoundingClientRect(), k = 300 / r.width;
     var dx = (e.clientX - r.left) * k - CX, dy = (e.clientY - r.top) * k - CY;
-    var d = Math.sqrt(dx * dx + dy * dy);
-    if (d < 70) return;               /* inside the play button area */
-    dragging = true;
+    if (Math.sqrt(dx * dx + dy * dy) < 70) return;   /* inside the play button area */
+    dragging = true; lastDeg = angleAt(e); acc = 0;
+    dial.classList.add('turning');
     try { dial.setPointerCapture(e.pointerId); } catch (x) {}
-    fromPointer(e);
   });
-  dial.addEventListener('pointermove', function (e) { if (dragging) fromPointer(e); });
-  ['pointerup', 'pointercancel'].forEach(function (ev) { dial.addEventListener(ev, function () { dragging = false; }); });
+  dial.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var a = angleAt(e), d = a - lastDeg;
+    if (d > 180) d -= 360; else if (d < -180) d += 360;   /* across the bottom: the short way round */
+    lastDeg = a; acc += d;
+    var n = acc > 0 ? Math.floor(acc / STEP) : Math.ceil(acc / STEP);
+    if (!n) return;
+    acc -= n * STEP;
+    var was = state.bpm; setBpm(state.bpm + n);
+    if (state.bpm !== was) detent(); else acc = 0;   /* at 40 or 250: no build-up to turn back through */
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { dial.addEventListener(ev, function () { dragging = false; dial.classList.remove('turning'); }); });
   dial.addEventListener('keydown', function (e) {
     if (e.target !== dial) return;
     var d = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];   /* ← → are page-wide, below */
@@ -8739,6 +8772,7 @@ function noteGate() {
     function fgButton(ready) {
       var zh = window.I18N && I18N.lang === 'zh', t = fgPdf.lastChild;
       if (t && t.nodeType === 3) t.textContent = ready ? (zh ? '分享 PDF' : 'Share PDF') : (zh ? '导出' : 'Export');
+      fgPdf.classList.toggle('ready', !!ready);   /* Play-along shows the icon only: the ready step is marked by colour */
     }
     var STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'letter-spacing'];
     function pageSvgText(svgEl, fontCss) {
@@ -8749,6 +8783,7 @@ function noteGate() {
         if (src[i].classList.contains('mp-pos')) st.push('transform:skewX(-14deg)', 'transform-box:fill-box', 'transform-origin:50% 100%');
         dst[i].setAttribute('style', st.join(';'));
         if (src[i].classList.contains('fg-head')) dst[i].setAttribute('data-drop', '1');   /* the play line: not in the PDF (Hermes F46) */
+        else if (cs.display === 'none') dst[i].setAttribute('data-drop', '1');   /* hidden on screen, not in the PDF either (a take's result hides the fingerings; Trix: its marks are kept) */
         dst[i].removeAttribute('class');
       }
       Array.prototype.forEach.call(clone.querySelectorAll('[data-drop]'), function (el) { el.remove(); });
@@ -8928,7 +8963,7 @@ function noteGate() {
     var hpTxt = $('paHpTxt'); if (hpTxt && paTake) hpTxt.textContent = paTake.sound ? 'Headphones only: the microphone is on.' : 'No sound: the microphone is on.';
     paNeedle.hidden = !(rec && !busy);   /* the pitch needle during a take, in both views (Trix); Live has no page / bar line */
     var live = paView === 'live', mic = document.querySelector('#pa .pa-mic');
-    $('pa').classList.toggle('live', live); paFloatEl.classList.toggle('live', live); paFloatEl.hidden = !!(rec || busy) || full;   /* not during a take: the speed must stay put */
+    $('pa').classList.toggle('live', live); $('view-playalong').classList.toggle('pa-live', live); paFloatEl.classList.toggle('live', live); paFloatEl.hidden = !!(rec || busy) || full;   /* not during a take: the speed must stay put */
     /* Pages: the controls sit at the top of the pages and stay there while they scroll (Trix); Live keeps the pill at the bottom */
     if (!live) { if (paFloatEl.nextSibling !== fgPages) fgPages.parentNode.insertBefore(paFloatEl, fgPages); }
     else if (paFloatEl.parentNode !== paFloatHome) paFloatHome.insertBefore(paFloatEl, paFloatNext);
@@ -9639,6 +9674,8 @@ function noteGate() {
   /* the tune row (picker + Import) sits at the top of Play-along, above Pages | Live (Trix); back in Fingerings when it is left */
   var fgRowEl = document.querySelector('#view-fingering .fg-row'), fgRowHome = document.createComment('fg-row');
   if (fgRowEl) fgRowEl.parentNode.insertBefore(fgRowHome, fgRowEl);
+  var fgPdfHome = document.createComment('fg-pdf');
+  if ($('fgPdf')) $('fgPdf').parentNode.insertBefore(fgPdfHome, $('fgPdf'));
   /* the floating controls (Trix): slower / faster, the Mixer (no vibrato switch), A–B, fingerings shown, full screen (Live), lent by
      the player while Play-along shows and given back when it is left; each keeps a placeholder where it lives */
   paLent = ['mpSlower', '.mp-speed', 'mpFaster', 'mpMix', 'mpMixPop', 'mpAB', 'mpABPop', '.mp-lvwrap', 'mpFull'].map(function (q) {
@@ -9667,6 +9704,9 @@ function noteGate() {
     paLend(on);
     if (!fgRowEl) return;
     if (on) $('view-playalong').insertBefore(fgRowEl, $('pa')); else fgRowHome.parentNode.insertBefore(fgRowEl, fgRowHome.nextSibling);
+    /* Export (the Fingerings PDF) sits next to Import in the tune row here, both as icons only (Trix); back in its bar after */
+    var pdf = $('fgPdf');
+    if (pdf && on) fgRowEl.appendChild(pdf); else if (pdf && fgPdfHome.parentNode) fgPdfHome.parentNode.insertBefore(pdf, fgPdfHome.nextSibling);
   }
   APP.views.playalong = {
     show: function () { paRowUp(true); if (APP.fgZoomStep) paZoomUi(APP.fgZoomStep()); paOn = true; bg = false; appCall('rotate', false); paLayout(); paTickMarks(); if (paRes) paShowResult(); },
@@ -10037,7 +10077,9 @@ function noteGate() {
     document.getElementById('stepsDesktop').hidden = d !== 'desktop';
     document.getElementById('howtoDesk').hidden = d !== 'desktop';
     document.getElementById('howtoApk').hidden = d !== 'android';
-    document.getElementById('howtoAlt').hidden = d !== 'android';   /* the offline Android app, from the latest GitHub release (Trix) */
+    document.getElementById('howtoAlt').hidden = d !== 'android';
+    document.getElementById('howtoIos').hidden = d !== 'ios';
+    document.getElementById('howtoAltIos').hidden = d !== 'ios';   /* the offline Android app, from the latest GitHub release (Trix) */
   }
   function closeHowto() {
     howto.hidden = true;
@@ -10122,7 +10164,7 @@ function noteGate() {
     /* the store apps (Trix): they ask the website whether a newer version exists and send the user to the store
        page; they never update themselves. APP_STORE_ID stays empty until the App Store listing exists; until then
        the iPhone app's button opens an App Store search for the app (Trix: check on launch like the others) */
-    var APP_STORE_ID = '';
+    var APP_STORE_ID = '6840964711';   /* App Store listing live 2026-12-02: apps.apple.com/au/app/violin-toolkit/id6840964711 */
     var STORE = PLAY || IOSAPP;   /* the iPhone app checks on launch too (Trix); until the listing exists its button opens an App Store search */
     function openStore() {
       if (PLAY) {   /* the Play app; if nothing opens it (no Play on the phone) the web listing after 1.5 s */
@@ -10173,12 +10215,31 @@ function noteGate() {
       var id = installId(), q = '?c=' + clientTag() + '&v=' + encodeURIComponent(btn.dataset.version || '') + (id ? '&id=' + id : '');
       return getJson(SERVICE + q).catch(function () { return getJson(SITE); });
     }
+    /* the iPhone app asks the App Store itself (Trix): the wrapper looks the app up (itunes.apple.com/lookup, which a
+       page cannot read: no CORS) and answers VTStoreVersion('1.56'), or '' when it could not; then version.json's
+       appstore number (src/APPSTORE_VERSION) is the fallback */
+    function storeVersion() {
+      return new Promise(function (ok) {
+        var done = function (v) { window.VTStoreVersion = null; ok(/^[0-9]+(\.[0-9]+)*$/.test(v || '') ? v : null); };
+        try {
+          if (!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.vt)) return done('');
+          window.VTStoreVersion = done; setTimeout(function () { if (window.VTStoreVersion === done) done(''); }, 12000);
+          webkit.messageHandlers.vt.postMessage({ storeVersion: APP_STORE_ID });
+        } catch (e) { done(''); }
+      });
+    }
     function newer() {
+      if (IOSAPP) return Promise.all([versionJson().catch(function () { return null; }), storeVersion()]).then(function (r) {
+        var j = r[0], v = r[1] || (j && j.appstore);
+        if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);
+        if (!v) { if (!j) throw new Error('offline'); return null; }
+        return num(v) > num(btn.dataset.version) ? { version: v, build: 'appstore-' + v, pp: j && j.pp } : null;
+      });
       return versionJson().then(function (j) {
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);   /* the policy's date on the site (no extra request) */
         /* the Play app: what Google Play offers, not the website's release, which Play may not have yet (Trix); no Play number: nothing (Hermes) */
         if (PLAY) { if (!j || !j.play) return null; j = { version: j.play, build: 'play-' + j.play, pp: j.pp }; }
-        if (APK || IOSAPP) return num(j.version) > num(btn.dataset.version) ? j : null;   /* the app: only a higher version number */
+        if (APK) return num(j.version) > num(btn.dataset.version) ? j : null;   /* the app: only a higher version number */
         /* a different build stamp means a new release (test builds keep the same version number) */
         return (j.build && btn.dataset.build ? j.build !== btn.dataset.build : num(j.version) > num(btn.dataset.version)) ? j : null;
       });
@@ -11011,6 +11072,7 @@ function noteGate() {
     'Offline': '离线使用', 'Use offline on your phone': '在手机上离线使用', 'Use offline': '离线使用',
     'iPhone / iPad': 'iPhone / iPad', 'Android': 'Android',
     'Open this page in Safari.': '用 Safari 打开此页面。',
+    'Install the app from the App Store: it carries the whole toolkit and works offline from the start.': '从 App Store 安装应用：整个工具箱都在应用里，从一开始就能离线使用。', 'Get it on the App Store': '在 App Store 下载', 'Free, for iPhone and iPad with iOS 16 or later.': '免费，适用于 iOS 16 或更高版本的 iPhone 和 iPad。', 'Or add the website to your Home Screen from Safari:': '也可以用 Safari 把网站添加到主屏幕：',
     'Tap the Share button.': '点按“分享”按钮。',
     'Scroll down and tap Add to Home Screen.': '向下滑动，点按“添加到主屏幕”。',
     'Keep Open as Web App switched on, then tap Add.': '保持“作为网页 App 打开”开启，然后点按“添加”。',
