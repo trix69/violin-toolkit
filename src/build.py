@@ -898,7 +898,8 @@ APP.digitRatio = function (font) {
   return (APP.digitRatio.c[font] = r);
 };
 APP.TS_FONT = "'Times New Roman', 'Noto Serif', 'DejaVu Serif', Georgia, serif";
-try { APP.flash = localStorage.getItem('violin-flash') !== 'off'; } catch (e) { APP.flash = true; }   /* beat flash is on unless turned off */
+try { APP.flash = localStorage.getItem('violin-flash') !== 'off'; } catch (e) { APP.flash = true; }
+try { APP.dialClick = localStorage.getItem('violin-dialclick') !== 'off'; } catch (e) { APP.dialClick = true; }   /* iPad: a faint click per BPM step on the metronome dial (no haptics), on unless turned off */   /* beat flash is on unless turned off */
 APP.keysAll = false;   /* the key list is always folded: one button opens the 24 keys (Trix: no longer a setting) */
 try { APP.autoUpd = localStorage.getItem('violin-autoupdate') !== 'off'; } catch (e) { APP.autoUpd = true; }   /* look for a new version on opening unless turned off */   /* fingerboard keys folded into one button unless set to All */
 /* iPhones and iPads on silent (the ring/silent switch) mute a page's sound. iOS 16.4+ lets it play like a
@@ -1027,6 +1028,8 @@ nav_js = """(function () {
   var segA4 = document.getElementById('segA4'), segTemper = document.getElementById('segTemper');
   var segApp = document.getElementById('segApp'), swatches = document.getElementById('swatches');
   var segFlash = document.getElementById('segFlash');
+  var segDial = document.getElementById('segDial');
+  if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { segDial.hidden = false; document.getElementById('lblDial').hidden = false; }   /* iPad only: iPhones and Android phones feel the dial */
   var segUpd = document.getElementById('segUpd');
   var openBtn = document.getElementById('openSettings');
   function syncSheet() {
@@ -1039,6 +1042,7 @@ nav_js = """(function () {
     Array.prototype.forEach.call(segApp.children, function (b) { b.setAttribute('aria-checked', b.dataset.mode === THEME.mode ? 'true' : 'false'); });
     Array.prototype.forEach.call(swatches.children, function (b) { b.setAttribute('aria-checked', b.dataset.accent === THEME.accent ? 'true' : 'false'); });
     Array.prototype.forEach.call(segFlash.children, function (b) { b.setAttribute('aria-checked', (b.dataset.flash === 'on') === APP.flash ? 'true' : 'false'); });
+    Array.prototype.forEach.call(segDial.children, function (b) { b.setAttribute('aria-checked', (b.dataset.dial === 'on') === APP.dialClick ? 'true' : 'false'); });
     Array.prototype.forEach.call(segUpd.children, function (b) { b.setAttribute('aria-checked', (b.dataset.upd === 'on') === APP.autoUpd ? 'true' : 'false'); });
   }
   var opener = openBtn;   /* the gear in the app bar, or the one on the start overlay */
@@ -1333,6 +1337,12 @@ nav_js = """(function () {
     var b = e.target.closest('button'); if (!b) return;
     APP.flash = b.dataset.flash === 'on';
     try { localStorage.setItem('violin-flash', APP.flash ? 'on' : 'off'); } catch (err) {}
+    syncSheet();
+  });
+  segDial.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    APP.dialClick = b.dataset.dial === 'on';
+    try { localStorage.setItem('violin-dialclick', APP.dialClick ? 'on' : 'off'); } catch (err) {}
     syncSheet();
   });
   segUpd.addEventListener('click', function (e) {
@@ -1954,6 +1964,11 @@ markup = f"""
     <div class="segc two" role="radiogroup" aria-labelledby="lblFlash" id="segFlash">
       <button type="button" role="radio" aria-checked="false" data-flash="on">On</button>
       <button type="button" role="radio" aria-checked="false" data-flash="off">Off</button>
+    </div>
+    <h3 id="lblDial" hidden>Dial click</h3>
+    <div class="segc two" role="radiogroup" aria-labelledby="lblDial" id="segDial" hidden>
+      <button type="button" role="radio" aria-checked="false" data-dial="on">On</button>
+      <button type="button" role="radio" aria-checked="false" data-dial="off">Off</button>
     </div>
     <h3 id="lblUse">Practice time</h3>
     <button type="button" class="howto-btn" id="openUsage" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>

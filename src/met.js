@@ -159,7 +159,20 @@
     var r = dial.getBoundingClientRect(), k = 300 / r.width;
     return Math.atan2((e.clientX - r.left) * k - CX, -((e.clientY - r.top) * k - CY)) * 180 / Math.PI;
   }
+  /* iPad (Trix, 1.57): no vibration motor, so each BPM step is a faint click instead; Settings > Dial click turns it off */
+  var PAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function dialClick() {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (ctx && window.APP && APP.renew(ctx)) { if (playing) return; ctx = null; }
+    if (!ctx) { if (window.APP) APP.playThroughSilent(); ctx = new AC(); if (window.APP) APP.made(ctx); }
+    if (ctx.state !== 'running') { try { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+    var t = ctx.currentTime + 0.005, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 2400;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.001); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.03);
+  }
   function detent() {
+    if (PAD) { if (!window.APP || APP.dialClick !== false) try { dialClick(); } catch (x) {} return; }
     try { if (window.VTiOSApp && window.webkit && webkit.messageHandlers.vt) { webkit.messageHandlers.vt.postMessage({ tick: true }); return; } } catch (x) {}
     try { if (navigator.vibrate && location.hostname !== 'appassets.androidplatform.net') navigator.vibrate(4); } catch (x) {}
   }
