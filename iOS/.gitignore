@@ -1,0 +1,6 @@
+build/
+build-ipad/
+store/
+xcuserdata/
+.DS_Store
+ViolinToolkit/web/index.html
