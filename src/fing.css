@@ -59,6 +59,8 @@ html.fg-printing .fg-head, html.fg-shot .fg-head { display: none !important; }  
   html.fg-printing .fg-pages { overflow: visible !important; }
   html.fg-printing .fg-page { width: 210mm !important; height: 297mm !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; break-after: page; page-break-after: always; }
   html.fg-printing .fg-page:last-child { break-after: auto; page-break-after: auto; }
+  /* Safari on iPhone / iPad: its own header and footer margins stay, so 88 % of A4, centred (the page keeps its shape) */
+  html.fg-printing.fg-print-fit .fg-page { width: 185mm !important; height: 261.6mm !important; margin: 0 auto !important; display: block !important; }
 }
 /* the iPhone app's PDF: only the pages, each exactly A4 in points, stacked from the top (the app captures each) */
 html.fg-shot, html.fg-shot body { margin: 0 !important; padding: 0 !important; background: #fff !important; width: 595.28px !important; min-width: 0 !important; overflow: visible !important; }

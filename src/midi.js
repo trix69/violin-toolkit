@@ -3332,6 +3332,10 @@
         return;
       }
       document.documentElement.classList.add('fg-printing');
+      /* Safari on iPhone / iPad keeps its own margins (address, date, page numbers) whatever @page says, so an exact
+         A4 page spilled its last lines onto a second sheet (Trix): there each page is drawn a little smaller to fit */
+      var iosSafari = !window.VTiOSApp && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+      document.documentElement.classList.toggle('fg-print-fit', !!iosSafari);
       if (window.VTApp && VTApp.print) { VTApp.print(fgFileName()); return; }   /* the Android app: the system print screen (Save as PDF) */
       /* Save as PDF names the file after the page's title: the piece's name while the print screen is up, the
          app's own again afterwards (afterprint fires on save and on cancel; a timer in case a browser skips it) */
@@ -3342,8 +3346,8 @@
       timer = setTimeout(restore, 60000);
       setTimeout(function () { window.print(); }, 50);   /* the next tick, so the print preview reads the new title */
     }
-    window.addEventListener('afterprint', function () { document.documentElement.classList.remove('fg-printing'); });
-    APP.fgPrinted = function () { document.documentElement.classList.remove('fg-printing'); document.documentElement.classList.remove('fg-shot'); };   /* the apps call this when their print screen closes */
+    window.addEventListener('afterprint', function () { document.documentElement.classList.remove('fg-printing'); document.documentElement.classList.remove('fg-print-fit'); });
+    APP.fgPrinted = function () { document.documentElement.classList.remove('fg-printing'); document.documentElement.classList.remove('fg-print-fit'); document.documentElement.classList.remove('fg-shot'); };   /* the apps call this when their print screen closes */
     APP.views.fingering = {
       show: function () { fgShown = true; fgOptions(); if (fgDirty) fgRender(); fgSys = -1; fgHead(true); if (APP.fgZoomUi) APP.fgZoomUi(); },
       hide: function () {
