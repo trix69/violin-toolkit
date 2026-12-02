@@ -369,6 +369,10 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
 .stage.rot { grid-template-columns: 1fr 28px; border-radius: 12px; z-index: 1; }   /* MIDI full screen: turned a quarter turn (Trix); no labels, the column is a strip above the E string for the position tab */
 .stage.rot .labels { display: none; }
 .stage.rot .note::after { transform: rotate(90deg); }   /* the letters stay upright */
+.stage.rot .note { will-change: transform; }   /* iOS 1.56 (Trix): while a string sounded, the letters on the E string wobbled. The animated
+   string glow and rings are composited layers; notes over them moved in and out of layers of their own as the glow
+   moved, and in the quarter-turned board each move snapped them by half a pixel. Every note on its own layer, always:
+   nothing changes layer, nothing snaps */
 /* full screen: the position as a tab on the box's E-string edge, in the strip above the E string (Trix chose it from a mock-up) */
 .handbox .hb-n { display: none; }
 .stage.rot .handbox .hb-n {
@@ -770,8 +774,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
     stage.classList.toggle('rot', !!box);
     if (box) {   /* laid out upright box.H wide and box.W tall, then turned anticlockwise: the nut on the left, the E string on top */
       room = 0;
-      st0.position = 'fixed'; st0.left = box.L + 'px'; st0.top = (box.T + box.H) + 'px';
-      st0.width = box.H + 'px'; st0.height = box.W + 'px'; st0.boxSizing = 'border-box';
+      st0.position = 'fixed'; st0.left = Math.round(box.L) + 'px'; st0.top = Math.round(box.T + box.H) + 'px';   /* whole pixels: turned, a half pixel blurs and shakes the letters */
+      st0.width = Math.round(box.H) + 'px'; st0.height = Math.round(box.W) + 'px'; st0.boxSizing = 'border-box';
       st0.transformOrigin = '0 0'; st0.transform = 'rotate(-90deg)';
     } else { st0.position = st0.left = st0.top = st0.width = st0.height = st0.boxSizing = st0.transformOrigin = st0.transform = ''; }
     stage.style.maxHeight = room ? room + 'px' : '';
