@@ -7,6 +7,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$HERE")
 PAGE=${1:-$ROOT/dist/standalone.html}; OUT=$HERE/ViolinToolkit/web/index.html
+mkdir -p "$(dirname "$OUT")"   # a fresh clone (Xcode Cloud) has no web/: the page is not in git
 cp "$PAGE" "$OUT"
 python3 -I - "$OUT" "$HERE/ViolinToolkit/Info.plist" <<'PY'
 import re, sys, plistlib
