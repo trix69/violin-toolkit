@@ -26,6 +26,18 @@ async function upstream() {
 }
 
 const VER_OK = /^[1-9][0-9]?\.[0-9]{1,2}$/;
+/* the iPhone app (Trix): its "version" is what the App Store offers (version.json "appstore", src/APPSTORE_VERSION),
+   not the website's release, which Apple may not have approved yet. iPhone 1.55 compares "version" itself; 1.56 and
+   later ask the App Store and use "appstore" only as a fallback, so for them this changes nothing. */
+function forIos(body) {
+  try {
+    const j = JSON.parse(body);
+    if (!j || typeof j.appstore !== 'string' || !VER_OK.test(j.appstore)) return body;
+    if (j.version !== j.appstore) { j.web = j.version; j.version = j.appstore; j.build = 'appstore-' + j.appstore; }
+    return JSON.stringify(j);
+  } catch (e) { return body; }
+}
+
 function param(q, name, ok, max) {
   const v = (q.get(name) || '').slice(0, max);
   return ok(v) ? v : '';
@@ -47,7 +59,7 @@ export default {
       env.CHECKS && env.CHECKS.writeDataPoint({ indexes: [day + ':' + (client || 'unknown')], blobs: [version, id, got.via, client || 'unknown'], doubles: [1] });
     } catch (e) { /* the count is optional; the answer is not */ }
     if (!got.body) return new Response('{"error":"upstream"}', { status: 502, headers });
-    return new Response(got.body, { status: 200, headers });
+    return new Response(client === 'ios' ? forIos(got.body) : got.body, { status: 200, headers });
   },
 };
 
