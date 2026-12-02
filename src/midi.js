@@ -3235,6 +3235,7 @@
         if (src[i].classList.contains('mp-pos')) st.push('transform:skewX(-14deg)', 'transform-box:fill-box', 'transform-origin:50% 100%');
         dst[i].setAttribute('style', st.join(';'));
         if (src[i].classList.contains('fg-head')) dst[i].setAttribute('data-drop', '1');   /* the play line: not in the PDF (Hermes F46) */
+        else if (cs.display === 'none') dst[i].setAttribute('data-drop', '1');   /* hidden on screen, not in the PDF either (a take's result hides the fingerings; Trix: its marks are kept) */
         dst[i].removeAttribute('class');
       }
       Array.prototype.forEach.call(clone.querySelectorAll('[data-drop]'), function (el) { el.remove(); });
