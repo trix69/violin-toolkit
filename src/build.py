@@ -854,7 +854,7 @@ t_js = must(t_js, "  fit();\n  startMic(true);\n})();", """  fit();
   }
   APP.views.tuner = {
     show: function () { appTurn(true); fit(); startMic(true); },
-    hide: function () { appTurn(false); stopTone(); if (running) stopMic(); setStatus(''); setIdle(); }
+    hide: function () { appTurn(false); stopTone(); if (running) stopMic(); setStatus(''); setIdle(); setMode('violin'); }   /* Chromatic lasts only while the tuner is open (Trix) */
   };
 })();""")
 

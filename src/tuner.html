@@ -397,8 +397,7 @@ function noteGate() {
   try {
     var sa = +localStorage.getItem('vt-a4-v2');
     if (A4S.indexOf(sa) >= 0) a4 = sa;
-    var sm = localStorage.getItem('vt-mode');
-    if (sm === 'violin' || sm === 'chromatic') mode = sm;
+    localStorage.removeItem('vt-mode');   /* Violin / Chromatic is not kept (Trix): every load starts in Violin */
   } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -797,7 +796,6 @@ function noteGate() {
     mode = m;
     mv.setAttribute('aria-pressed', m === 'violin' ? 'true' : 'false');
     mc.setAttribute('aria-pressed', m === 'chromatic' ? 'true' : 'false');
-    try { localStorage.setItem('vt-mode', m); } catch (e) {}
     if (last) setFreq(last); else mark(-1, false);
   }
   mv.addEventListener('click', function () { setMode('violin'); });
