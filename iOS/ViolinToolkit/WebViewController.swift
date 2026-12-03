@@ -3,6 +3,7 @@ import WebKit
 import PDFKit
 import AVFoundation
 import UniformTypeIdentifiers
+import StoreKit
 
 /// Violin Toolkit, offline: the whole app is the bundled web/index.html (the standalone build),
 /// opened from the app bundle, so it needs no network and no website.
@@ -22,6 +23,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         guard let m = message.body as? [String: Any] else { return }
         if m["pick"] as? Bool == true { pickScore(); return }
         if let id = m["storeVersion"] as? String { storeVersion(id); return }
+        if m["review"] as? Bool == true {   /* Apple's rating prompt (the page asks after 10, 20, 40, 80, 160 days of use); iOS decides whether it shows */
+            if let scene = view.window?.windowScene { AppStore.requestReview(in: scene) }
+            return
+        }
         if m["tick"] as? Bool == true { tickFeedback.selectionChanged(); tickFeedback.prepare(); return }   /* the metronome dial: one tick per BPM */
         if let title = m["print"] as? String { sharePDF((m["name"] as? String) ?? title, m["pages"] as? Int ?? 1); return }   /* name: the piece and its part, the saved file's name */
         if let r = m["rotate"] as? Bool { mayTurn = r }

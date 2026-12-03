@@ -1123,6 +1123,35 @@ nav_js = """(function () {
     return { series: series, fmt: fmt, days: days, total: total, clear: clear };
   })();
   APP.usage = USAGE;
+  /* App Store rating (Trix 1.57), iPhone/iPad app only: after 10 days of use, then 20, 40, 80 and 160 more, the app asks
+     iOS for Apple's own rating prompt (App Review 5.6.1 allows no home-made one). iOS decides whether it shows: it never
+     shows to someone who has rated, and at most three times a year; Not Now is iOS's. Days of use = days the app was
+     opened, not calendar days. Asked at a quiet moment: nothing playing or listening, a few seconds after opening. */
+  (function () {
+    if (!window.VTiOSApp) return;
+    var KEY = 'violin-rate', GAPS = [10, 20, 40, 80, 160], st;
+    try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!st || typeof st.d !== 'number') { var d0 = 0; try { d0 = APP.usage.days(); } catch (e) {} st = { d: d0, last: '', i: 0, from: 0 }; }   /* first run of 1.57: the days already practised count */   /* d: days used; i: which ask is next; from: d at the last ask */
+    function today() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
+    function put() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+    function count() { var t = today(); if (st.last !== t) { st.last = t; st.d++; put(); } }
+    var timer = 0;
+    function due() { return st.i < GAPS.length && st.d - st.from >= GAPS[st.i]; }
+    function quiet() { return !document.hidden && !APP.busy.some(function (f) { try { return f(); } catch (e) { return false; } }) && !Array.prototype.some.call(document.querySelectorAll('.sheet:not([hidden]), [role="dialog"]:not([hidden]):not(#launch), [role="alertdialog"]:not([hidden])'), function (e) { return e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0; }); }   /* no window open on screen (the start screen is not one) */
+    function tryAsk() {
+      clearTimeout(timer);
+      if (!due()) return;
+      timer = setTimeout(function () {
+        if (!due()) return;
+        if (!quiet()) { timer = setTimeout(tryAsk, 60000); return; }   /* busy: look again in a minute */
+        st.i++; st.from = st.d; put();
+        try { window.webkit.messageHandlers.vt.postMessage({ review: true }); } catch (e) {}
+      }, 5000);
+    }
+    count(); tryAsk();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { count(); tryAsk(); } else clearTimeout(timer); });
+    APP.rateState = function () { return JSON.parse(JSON.stringify(st)); };   /* tests */
+  })();
   function syncDays(textOnly) {
     var n = USAGE.days();
     Array.prototype.forEach.call(document.querySelectorAll('.use-days'), function (e) { e.textContent = 'Practised on ' + n + (n === 1 ? ' day' : ' days'); });

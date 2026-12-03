@@ -1,32 +1,39 @@
-// pages' note size (Trix 1.57): Small (the old 0.62) / Medium / Large in the fingerings menu; re-lays the pages, kept, Play-along's Pages too
-const pw = require('playwright'), path = require('path'); const sleep = ms => new Promise(r => setTimeout(r, ms));
+// pages' note size (Trix 1.57): Small (the old 0.62) / Medium / Large in the fingerings menu; re-lays the pages, kept, Play-along's Pages too;
+// a piece shorter than a page is drawn at the largest size that keeps it on one page (never smaller than the chosen one)
+const { open, tune, sleep } = require('./common');
 (async () => {
   const shots = process.argv[3];
-  const b = await pw.chromium.launch(); const ctx = await b.newContext({ viewport: { width: 402, height: 874 } }); const p = await ctx.newPage();
-  const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { localStorage.setItem('violin-tips-seen', '["*"]'); localStorage.setItem('violin-pp', '9999-12-31'); localStorage.setItem('violin-pa-view', 'pages'); });
-  await p.goto('file://' + path.resolve(process.argv[2])); await sleep(1500);
-  const go = async v => { if (!(await p.evaluate(() => document.getElementById('launch').hidden === false))) await p.evaluate(() => document.getElementById('switchTool').click()); await sleep(400); await p.click('.launch-btn[data-view="' + v + '"]'); await sleep(2000); };
-  const info = () => p.evaluate(() => { const g = document.querySelector('#fgPages svg.fg-page > g[transform*="scale"]'); return { pages: document.querySelectorAll('#fgPages svg.fg-page').length, k: g && +g.getAttribute('transform').match(/scale\(([\d.]+)\)/)[1], sz: APP.fgSize() }; });
+  const { b, p, errs } = await open(process.argv[2], 'fingering'); await sleep(800);
+  const info = () => p.evaluate(() => { const g = document.querySelector('#fgPages svg.fg-page > g[transform*="scale"]'); return { pages: document.querySelectorAll('#fgPages svg.fg-page').length, k: g && +g.getAttribute('transform').match(/scale\(([\d.]+)\)/)[1], sz: APP.fgSize(), drawn: APP.fgSize('drawn') }; });
+  const ticked = m => p.evaluate(m => document.querySelector('#' + m + ' [data-sz][aria-checked="true"]').dataset.sz, m);
+  const go = async v => { if (!(await p.evaluate(() => document.getElementById('launch').hidden === false))) await p.evaluate(() => document.getElementById('switchTool').click()); await sleep(400); await p.click('.launch-btn[data-view="' + v + '"]'); await sleep(1500); };
   const out = []; let fail = 0; const ok = (c, m) => { out.push((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
-  await go('fingering');
-  let s0 = await info(); ok(s0.sz === 'small' && s0.k === 0.62, 'default small 0.62: ' + JSON.stringify(s0));
-  const pick = async (btn, sz) => { await p.click('#' + btn); await sleep(200); await p.click('#' + btn.replace('Btn', 'Menu') + ' [data-sz="' + sz + '"]'); await sleep(800); };
-  await pick('fgLvBtn', 'medium'); let s1 = await info(); ok(s1.k === 0.78 && s1.pages >= s0.pages, 'fingerings medium: ' + JSON.stringify(s1));
-  await pick('fgLvBtn', 'large'); let s2 = await info(); ok(s2.k === 0.95 && s2.pages >= s1.pages, 'fingerings large: ' + JSON.stringify(s2));
-  ok(await p.evaluate(() => document.querySelector('#fgLvMenu [data-sz="large"]').getAttribute('aria-checked') === 'true'), 'menu ticks Large');
+  const pick = async (btn, sz) => { await p.click('#' + btn); await sleep(200); await p.click('#' + btn.replace('Btn', 'Menu') + ' [data-sz="' + sz + '"]'); await sleep(900); };
+  await tune(p, 'Twinkle, Twinkle, Little Star');
+  let s = await info(); ok(s.sz === 'small' && s.drawn === 'large' && s.k === 0.95 && s.pages === 1, 'Twinkle, Small chosen: drawn Large on one page ' + JSON.stringify(s));
+  ok(await ticked('fgLvMenu') === 'large', 'menu ticks the size drawn');
+  await tune(p, await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent).find(t => /Canon/.test(t))));
+  s = await info(); ok(s.drawn === 'small' && s.k === 0.62, 'Canon (3 pages) Small: 0.62 ' + JSON.stringify(s));
+  await pick('fgLvBtn', 'medium'); let s1 = await info(); ok(s1.k === 0.78 && s1.pages > s.pages, 'Canon Medium: ' + JSON.stringify(s1));
+  await pick('fgLvBtn', 'large'); let s2 = await info(); ok(s2.k === 0.95 && s2.pages > s1.pages, 'Canon Large: ' + JSON.stringify(s2));
   if (shots) await p.screenshot({ path: shots + '/fing-large.png' });
+  await pick('fgLvBtn', 'small');
   await go('playalong');
-  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#mpLvMenu [data-sz="small"]')).display !== 'none' || document.getElementById('mpLvMenu').hidden), 'size items in Play-along Pages menu (css)');
   await p.click('#mpLvBtn'); await sleep(200);
   ok(await p.evaluate(() => document.querySelector('#mpLvMenu [data-sz="small"]').offsetParent !== null), 'size items visible in Play-along Pages');
   if (shots) await p.screenshot({ path: shots + '/pa-menu.png' });
-  await p.click('#mpLvMenu [data-sz="medium"]'); await sleep(800);
-  let s3 = await info(); ok(s3.k === 0.78, 'play-along medium: ' + JSON.stringify(s3));
-  if (shots) await p.screenshot({ path: shots + '/pa-medium.png' });
+  await p.click('#mpLvMenu [data-sz="medium"]'); await sleep(900);
+  s = await info(); ok(s.k === 0.78 && s.sz === 'medium', 'Play-along Medium: ' + JSON.stringify(s));
   ok(await p.evaluate(() => localStorage.getItem('violin-fg-size')) === 'medium', 'stored');
-  await p.reload(); await sleep(1500); await go('fingering'); let s4 = await info(); ok(s4.k === 0.78, 'kept after reload: ' + JSON.stringify(s4));
+  await p.reload(); await sleep(1500); await go('fingering'); await tune(p, await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent).find(t => /Canon/.test(t))));
+  s = await info(); ok(s.k === 0.78, 'kept after reload: ' + JSON.stringify(s));
   await go('midi'); await p.click('#mpLvBtn'); await sleep(200);
   ok(await p.evaluate(() => document.querySelector('#mpLvMenu [data-sz="small"]').offsetParent === null), 'no size items in the MIDI player bar');
+  await p.keyboard.press('Escape');
+  // every built-in tune at Small: which are drawn bigger
+  await p.evaluate(() => APP.fgSize('small')); await go('fingering');
+  const names = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent)), big = {};
+  for (const n of names) { await tune(p, n); const t = await info(); if (t.drawn !== 'small') (big[t.drawn] = big[t.drawn] || []).push(n); if (t.drawn !== 'small' && t.pages !== 1) ok(false, n + ' enlarged past one page'); }
+  out.push('enlarged: ' + Object.entries(big).map(([k, v]) => k + ' ' + v.length + ' (' + v.join(', ') + ')').join('; '));
   console.log(out.join('\n') + '\nerrors ' + (errs.join('; ') || 'none')); await b.close(); process.exit(fail || errs.length ? 1 : 0);
 })();
