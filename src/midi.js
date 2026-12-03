@@ -2696,7 +2696,23 @@
      into systems, each system justified by widening its note spacing (a second drawing pass, so nothing is
      stretched), systems stacked on pages. The preview is the PDF: printing shows these same pages. */
   var fgSel = $('fgSong'), fgPages = $('fgPages'), fgMsg = $('fgMsg'), fgPdf = $('fgPdf'), fgShown = false, fgDirty = true, fgHtml = '', fgNote = '';
-  var PG_W = 794, PG_H = 1123, PG_M = 57, PG_K = 0.62, SYS_H = BOT + 46, FG_IND = 60;   /* FG_IND: the first system's indent, in score units (~10 mm) */   /* A4 at 96 px per inch, 15 mm margins; score at 64 % (a 5.8 mm staff) */
+  /* the pages' note size (Trix 1.57, a reader's request for weaker eyes): Small is the size the pages always had; Medium and
+     Large draw the score bigger on the same A4 page, so fewer bars fit a line and there are more pages (the PDF too) */
+  var PG_SIZES = { small: 0.62, medium: 0.78, large: 0.95 }, PG_SIZE = 'small';
+  try { var sz0 = localStorage.getItem('violin-fg-size'); if (PG_SIZES[sz0]) PG_SIZE = sz0; } catch (e) {}
+  var PG_W = 794, PG_H = 1123, PG_M = 57, PG_K = PG_SIZES[PG_SIZE], SYS_H = BOT + 46, FG_IND = 60;   /* FG_IND: the first system's indent, in score units (~10 mm) */   /* A4 at 96 px per inch, 15 mm margins; score at 64 % (a 5.8 mm staff) */
+  APP.fgSize = function (sz) {   /* Small / Medium / Large: re-lays the pages, keeps the place */
+    if (sz === undefined || !PG_SIZES[sz] || sz === PG_SIZE) return PG_SIZE;
+    PG_SIZE = sz; PG_K = PG_SIZES[sz]; try { localStorage.setItem('violin-fg-size', sz); } catch (e) {}
+    if (APP.fgLvUi) APP.fgLvUi();
+    fgDirty = true;
+    if (song && fgShown) {
+      var h0 = fgPages.scrollHeight, f = h0 ? -fgPages.getBoundingClientRect().top / h0 : 0;   /* how far down the pages the window is, kept as a share */
+      fgRender(); if (APP.paRedraw) APP.paRedraw();
+      if (h0 && f > 0) window.scrollTo(0, fgPages.getBoundingClientRect().top + window.scrollY + f * fgPages.scrollHeight);
+    }
+    return PG_SIZE;
+  };
   function fgOptions() { if (!fgSel) return; fgSel.innerHTML = songSel.innerHTML; fgSel.value = songSel.value; }
   /* the fingerings-shown drop-downs (Trix): in the Fingerings page's floating controls and in the MIDI player's bar
      next to A–B; Settings has the same choice. All of them set APP.fgLevel and follow it */
@@ -2704,24 +2720,26 @@
     var GLYPH = { full: '123', medium: '1·3', minimum: '1' }, uis = [];
     function setup(btnId, menuId, glyphId) {
       var btn = $(btnId), menu = $(menuId); if (!btn || !menu) return;
-      var items = Array.prototype.slice.call(menu.querySelectorAll('button'));
+      var all = Array.prototype.slice.call(menu.querySelectorAll('button'));
+      function shown() { return all.filter(function (b) { return b.offsetParent !== null; }); }   /* the size items show only over pages */
+      var items = all;
       function ui() {
-        var lv = APP.fgLevel(), zh = window.I18N && I18N.lang === 'zh';
-        items.forEach(function (b) { b.setAttribute('aria-checked', b.dataset.lv === lv ? 'true' : 'false'); });
+        var lv = APP.fgLevel(), sz = APP.fgSize(), zh = window.I18N && I18N.lang === 'zh';
+        all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         $(glyphId).textContent = GLYPH[lv];
         var lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
         btn.setAttribute('aria-label', lab); btn.title = lab;
       }
       function open(on, focusIt) {
         menu.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-        if (on && focusIt) (items.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0] || items[0]).focus();
+        if (on && focusIt) { var v = shown(); (v.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0] || v[0]).focus(); }
       }
       btn.addEventListener('click', function (e) { e.stopPropagation(); open(menu.hidden, true); });
       items.forEach(function (b, i) {
-        b.addEventListener('click', function (e) { e.stopPropagation(); APP.fgLevel(b.dataset.lv); open(false); btn.focus(); });
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (b.dataset.sz) APP.fgSize(b.dataset.sz); else APP.fgLevel(b.dataset.lv); open(false); btn.focus(); });
         b.addEventListener('keydown', function (e) {
           var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-          if (d) { e.preventDefault(); e.stopPropagation(); items[(i + d + items.length) % items.length].focus(); }
+          if (d) { e.preventDefault(); e.stopPropagation(); var v = shown(), k = v.indexOf(b); v[(k + d + v.length) % v.length].focus(); }
           else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); open(false); btn.focus(); }
           else if (e.key === ' ' || e.key === 'Enter') e.stopPropagation();   /* not the player's Space = play */
         });
@@ -3592,6 +3610,7 @@
     sum.bars.forEach(function (b, i) { b.idx = i; b.notes.forEach(paTLim); });
     return sum;
   }
+  APP.paRedraw = function () { if (paRes) paShowResult(); };   /* the pages were drawn again (note size): the result's marks too */
   function paShowResult() {
     var R = paRes;
     if (full) setFull(false);   /* the result shows above the score: out of full screen first */

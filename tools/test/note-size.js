@@ -1,0 +1,32 @@
+// pages' note size (Trix 1.57): Small (the old 0.62) / Medium / Large in the fingerings menu; re-lays the pages, kept, Play-along's Pages too
+const pw = require('playwright'), path = require('path'); const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const shots = process.argv[3];
+  const b = await pw.chromium.launch(); const ctx = await b.newContext({ viewport: { width: 402, height: 874 } }); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { localStorage.setItem('violin-tips-seen', '["*"]'); localStorage.setItem('violin-pp', '9999-12-31'); localStorage.setItem('violin-pa-view', 'pages'); });
+  await p.goto('file://' + path.resolve(process.argv[2])); await sleep(1500);
+  const go = async v => { if (!(await p.evaluate(() => document.getElementById('launch').hidden === false))) await p.evaluate(() => document.getElementById('switchTool').click()); await sleep(400); await p.click('.launch-btn[data-view="' + v + '"]'); await sleep(2000); };
+  const info = () => p.evaluate(() => { const g = document.querySelector('#fgPages svg.fg-page > g[transform*="scale"]'); return { pages: document.querySelectorAll('#fgPages svg.fg-page').length, k: g && +g.getAttribute('transform').match(/scale\(([\d.]+)\)/)[1], sz: APP.fgSize() }; });
+  const out = []; let fail = 0; const ok = (c, m) => { out.push((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
+  await go('fingering');
+  let s0 = await info(); ok(s0.sz === 'small' && s0.k === 0.62, 'default small 0.62: ' + JSON.stringify(s0));
+  const pick = async (btn, sz) => { await p.click('#' + btn); await sleep(200); await p.click('#' + btn.replace('Btn', 'Menu') + ' [data-sz="' + sz + '"]'); await sleep(800); };
+  await pick('fgLvBtn', 'medium'); let s1 = await info(); ok(s1.k === 0.78 && s1.pages >= s0.pages, 'fingerings medium: ' + JSON.stringify(s1));
+  await pick('fgLvBtn', 'large'); let s2 = await info(); ok(s2.k === 0.95 && s2.pages >= s1.pages, 'fingerings large: ' + JSON.stringify(s2));
+  ok(await p.evaluate(() => document.querySelector('#fgLvMenu [data-sz="large"]').getAttribute('aria-checked') === 'true'), 'menu ticks Large');
+  if (shots) await p.screenshot({ path: shots + '/fing-large.png' });
+  await go('playalong');
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#mpLvMenu [data-sz="small"]')).display !== 'none' || document.getElementById('mpLvMenu').hidden), 'size items in Play-along Pages menu (css)');
+  await p.click('#mpLvBtn'); await sleep(200);
+  ok(await p.evaluate(() => document.querySelector('#mpLvMenu [data-sz="small"]').offsetParent !== null), 'size items visible in Play-along Pages');
+  if (shots) await p.screenshot({ path: shots + '/pa-menu.png' });
+  await p.click('#mpLvMenu [data-sz="medium"]'); await sleep(800);
+  let s3 = await info(); ok(s3.k === 0.78, 'play-along medium: ' + JSON.stringify(s3));
+  if (shots) await p.screenshot({ path: shots + '/pa-medium.png' });
+  ok(await p.evaluate(() => localStorage.getItem('violin-fg-size')) === 'medium', 'stored');
+  await p.reload(); await sleep(1500); await go('fingering'); let s4 = await info(); ok(s4.k === 0.78, 'kept after reload: ' + JSON.stringify(s4));
+  await go('midi'); await p.click('#mpLvBtn'); await sleep(200);
+  ok(await p.evaluate(() => document.querySelector('#mpLvMenu [data-sz="small"]').offsetParent === null), 'no size items in the MIDI player bar');
+  console.log(out.join('\n') + '\nerrors ' + (errs.join('; ') || 'none')); await b.close(); process.exit(fail || errs.length ? 1 : 0);
+})();
