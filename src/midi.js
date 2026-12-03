@@ -2081,6 +2081,8 @@
     if (!s.have) {
       try {
         var c = JSON.parse(localStorage.getItem(DEMO_KEY + d.f) || 'null');
+        var was = { 'ode.mid': 'ode.mxl', 'mountain_king.mid': 'mountain_king.mxl' }[d.f];   /* saved under its old name (up to 1.56, Hermes F143): moved, not downloaded again */
+        if (!c && was) { var c0 = JSON.parse(localStorage.getItem(DEMO_KEY + was) || 'null'); localStorage.removeItem(DEMO_KEY + was); if (c0 && c0.h === d.h) { c = c0; localStorage.setItem(DEMO_KEY + d.f, JSON.stringify(c0)); } }
         if (c && c.h === d.h) { s.have = c.b64; s.saved = true; }   /* kept, and this build's version: it opens with no network */
         else if (c) localStorage.removeItem(DEMO_KEY + d.f);   /* kept from an older build: dropped, downloaded again when chosen */
       } catch (e) {}

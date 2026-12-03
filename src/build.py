@@ -526,7 +526,7 @@ midi_html = open(SP + 'midi.html').read()
 # the built-in tunes (eleven, growing to twenty), easy to hard (Trix, 2026-11-10; Ave Maria added the same day): every one from an edition we may redistribute, recorded
 # row for row in docs/score-credits.md (Mutopia Project editions; Twinkle written by us). Existing file names stay
 # (phones on 1.38+ fetch src/midi/<f> by name); Minuet, Gavotte, Air, Canon, Spring, Autumn, Winter, Serenade are MusicXML converted
-# from the Mutopia LilyPond sources (python-ly + fixes, 2026-11-10); ode/mountain_king .mxl names hold MIDI;
+# from the Mutopia LilyPond sources (python-ly + fixes, 2026-11-10); ode/mountain_king are MIDI (.mid since 1.57, Hermes F143);
 # the .mid files of the same names (and night_music.mid) hold the same new content for 1.37 apps.
 # the Score credits window (Trix, 2026-11-10; required by the CC BY / CC BY-SA editions): title, composer,
 # edition (source, typesetter), licence verbatim. Plain text: the store apps have no outside links.
@@ -609,7 +609,7 @@ SCORE_SOURCE = {
     'twinkle.mxl': 'Engraved by Violin Toolkit, 2026 · CC0 1.0',
     'minuets.mxl': 'Mutopia Project #75 and #76 (typeset by Allen Garvin), MusicXML by Violin Toolkit · Public Domain',
     'minuet116.mxl': 'Mutopia Project #77 (typeset by Allen Garvin), MusicXML by Violin Toolkit · Public Domain',
-    'ode.mxl': 'Mutopia Project #528 (typeset by Peter Chubb), violin line arr. Violin Toolkit · Public Domain',
+    'ode.mid': 'Mutopia Project #528 (typeset by Peter Chubb), violin line arr. Violin Toolkit · Public Domain',
     'gavotte.mxl': 'Mutopia Project #1785 (typeset by Fabien Mirloup), MusicXML by Violin Toolkit · CC BY-SA 3.0',
     'air.mxl': 'Mutopia Project #242 (typeset by Jeff Covey), MusicXML by Violin Toolkit · CC BY-SA 3.0',
     'ave_maria.mxl': 'OpenScore Lieder (transcribed by Mark Gotham), voice part as violin · CC0 1.0',
@@ -622,7 +622,7 @@ SCORE_SOURCE = {
     'humoresque.mxl': 'Soustružník\'s string arrangement (2025, CC0), in G major · CC0 1.0',
     'porunacabeza.mxl': 'Adam Cuerden\'s edition (2008, corr. C. Stephan 2017, IMSLP #494334), engraved by Violin Toolkit · CC BY 3.0',
     'valse.mxl': 'Seitz violin + piano arrangement (Benjamin, public domain), engraved by Violin Toolkit · CC0 1.0',
-    'mountain_king.mxl': 'Mutopia Project #1888 (typeset by Coyau), violin line arr. Violin Toolkit · Public Domain',
+    'mountain_king.mid': 'Mutopia Project #1888 (typeset by Coyau), violin line arr. Violin Toolkit · Public Domain',
     'canon.mxl': 'Mutopia Project #2047 (typeset by Michael Fischer v. Mollard), MusicXML and tempo by Violin Toolkit · CC BY 4.0',
     'rv356.mxl': 'Mutopia Project #2048 (typeset by Felix Janda), MusicXML by Violin Toolkit · Public Domain',
     'bach1043.mxl': 'Mutopia Project #3 (Bach-Gesellschaft 1874), MusicXML by Violin Toolkit · Public Domain',
@@ -678,7 +678,7 @@ SCORE_SOURCE = {
     'schubert_lindenbaum.mxl': 'OpenScore Lieder (Winterreise, D. 911 No. 5), the voice part played by the violin · CC0 1.0'
 }
 MIDI_DEMOS = [('twinkle.mxl', 'Twinkle, Twinkle, Little Star', 'Traditional'),
-              ('ode.mxl', 'Ode to Joy', 'Ludwig van Beethoven'),
+              ('ode.mid', 'Ode to Joy', 'Ludwig van Beethoven'),
               ('greensleeves.mxl', 'Greensleeves', 'Traditional'),
               ('soldiers_joy.mxl', "Soldier's Joy", 'Traditional'),
               ('holly_ivy.mxl', 'The Holly and the Ivy', 'Traditional'),
@@ -703,7 +703,7 @@ MIDI_DEMOS = [('twinkle.mxl', 'Twinkle, Twinkle, Little Star', 'Traditional'),
               ('habanera.mxl', 'Habanera (Carmen)', 'Georges Bizet'),
               ('porunacabeza.mxl', 'Por una Cabeza', 'Carlos Gardel'),
               ('valse.mxl', 'Grande Valse brillante (opening)', 'Frédéric Chopin'),
-              ('mountain_king.mxl', 'In the Hall of the Mountain King', 'Edvard Grieg'),
+              ('mountain_king.mid', 'In the Hall of the Mountain King', 'Edvard Grieg'),
               ('little_swans.mxl', 'Swan Lake: Dance of the Little Swans', 'Pyotr Ilyich Tchaikovsky'),
               ('haydn_emperor.mxl', "String Quartet 'Emperor', 2nd movement (theme)", 'Joseph Haydn'),
               ('tchaikovsky_cantabile.mxl', 'String Quartet No. 1, 2nd movement (Andante cantabile)', 'Pyotr Ilyich Tchaikovsky'),
@@ -754,7 +754,7 @@ assert midi_js.count('/*DEMOS*/[]') == 1
 # Only these two tunes are inside every build (web page, standalone, artifact, phone apps): the first tune works offline
 # and in store review (Trix). Every other built-in is downloaded from the website the first time it is chosen
 # (src/midi.js fetchDemo, DEMO_URL) and kept on the device. Android/wrapper/build.sh and iOS/prepare_web.sh assert this.
-BUNDLED = {'twinkle.mxl', 'ode.mxl'}
+BUNDLED = {'twinkle.mxl', 'ode.mid'}
 def _demo(f, t, c):
     raw = open(SP + 'midi/' + f, 'rb').read()
     d = {'title': t, 'c': c, 's': SCORE_SOURCE[f], 'f': f, 'h': hashlib.sha1(raw).hexdigest()[:10]}   # c before f: the phone builds' check expects f, h, b64 in a row
@@ -768,7 +768,12 @@ _DEMOS_FULL = json.dumps([dict(d, b64=d.get('b64') or base64.b64encode(open(SP +
 midi_js = midi_js.replace('/*DEMOS*/[]', _DEMOS_LEAN)
 # the website's fingerprints of the built-in tunes (Trix): phone apps check a saved tune against this before playing it,
 # and ask for the app update when the website's piece has changed. Committed with the tunes; live once shipped.
-_fp = json.dumps({d['f']: d['h'] for d in _demos}, indent=0, sort_keys=True) + '\n'
+# F143 (Hermes): ode and mountain_king are MIDI, named .mid from 1.57; apps up to 1.56 still ask for the old .mxl names
+# (the same bytes, kept in src/midi/), so the fingerprints list those names too
+LEGACY_NAMES = {'ode.mxl': 'ode.mid', 'mountain_king.mxl': 'mountain_king.mid'}
+for _o, _n in LEGACY_NAMES.items():
+    assert open(SP + 'midi/' + _o, 'rb').read() == open(SP + 'midi/' + _n, 'rb').read(), _o + ' must stay a copy of ' + _n
+_fp = json.dumps(dict({d['f']: d['h'] for d in _demos}, **{o: next(d['h'] for d in _demos if d['f'] == n) for o, n in LEGACY_NAMES.items()}), indent=0, sort_keys=True) + '\n'
 if not os.path.exists(SP + 'midi/hashes.json') or open(SP + 'midi/hashes.json').read() != _fp:
     open(SP + 'midi/hashes.json', 'w').write(_fp)
 # the Fingerings page's QR (Trix): the app's address, encoded here by src/qr.py (no library), drawn as vector squares
@@ -778,9 +783,9 @@ _qn, _qd = _qr.qr_svg_path('https://trix69.github.io/violin-toolkit/', 'Q')   # 
 # each built-in piece's own QR (Trix): its Fingerings page, the piece chosen. The codes are printed on paper, so they never
 # change and are never reused for another piece; a new built-in gets a new code. #t=xx keeps the address at 43 + 2
 # characters, so the QR stays version 4 (33 modules, as the default one) at level Q
-TUNE_CODES = {'twinkle.mxl': 'tw', 'ode.mxl': 'od', 'minuets.mxl': 'mn', 'minuet116.mxl': 'm6', 'gavotte.mxl': 'gv', 'air.mxl': 'ai',
+TUNE_CODES = {'twinkle.mxl': 'tw', 'ode.mid': 'od', 'minuets.mxl': 'mn', 'minuet116.mxl': 'm6', 'gavotte.mxl': 'gv', 'air.mxl': 'ai',
               'ave_maria.mxl': 'am', 'gounod_ave_maria.mxl': 'gm', 'standchen.mxl': 'st', 'cygne.mxl': 'sw', 'meditation.mxl': 'me', 'massenet_elegie.mxl': 'el', 'humoresque.mxl': 'hu',
-              'habanera.mxl': 'hb', 'porunacabeza.mxl': 'pc', 'valse.mxl': 'va', 'mountain_king.mxl': 'mk', 'little_swans.mxl': 'ls', 'brahms_wiegenlied.mxl': 'wg', 'faure_reve.mxl': 'ar', 'haydn_emperor.mxl': 'he', 'tchaikovsky_cantabile.mxl': 'tq', 'dvorak_american.mxl': 'da', 'borodin_nocturne.mxl': 'bn', 'canon.mxl': 'cn',
+              'habanera.mxl': 'hb', 'porunacabeza.mxl': 'pc', 'valse.mxl': 'va', 'mountain_king.mid': 'mk', 'little_swans.mxl': 'ls', 'brahms_wiegenlied.mxl': 'wg', 'faure_reve.mxl': 'ar', 'haydn_emperor.mxl': 'he', 'tchaikovsky_cantabile.mxl': 'tq', 'dvorak_american.mxl': 'da', 'borodin_nocturne.mxl': 'bn', 'canon.mxl': 'cn',
               'rv356.mxl': 'rv', 'bach1043.mxl': 'b4', 'bach1041.mxl': 'b1', 'bach1042.mxl': 'b2', 'romance.mxl': 'ro', 'romance40.mxl': 'r4', 'rieding35.mxl': 'ri', 'mendelssohn.mxl': 'mc', 'tchaikovsky35.mxl': 'tc', 'beethoven61.mxl': 'bc',
               'hungarian5.mxl': 'hd', 'campanella.mxl': 'lc', 'paganini24.mxl': 'p4', 'handel361_1.mxl': 'h1', 'handel361_2.mxl': 'h2', 'handel361_3.mxl': 'h3', 'handel361_4.mxl': 'h4', 'handel370_1.mxl': 'f1', 'handel370_2.mxl': 'f2', 'handel370_3.mxl': 'f3', 'handel370_4.mxl': 'f4', 'eccles_1.mxl': 'e1', 'eccles_2.mxl': 'e2', 'eccles_3.mxl': 'e3', 'eccles_4.mxl': 'e4', 'greensleeves.mxl': 'gs', 'soldiers_joy.mxl': 'sj', 'holly_ivy.mxl': 'hi', 'home_sweet_home.mxl': 'hs', 'schubert_heidenroeslein.mxl': 'hr', 'schubert_an_die_musik.mxl': 'dm', 'schubert_forelle.mxl': 'fo', 'schubert_lindenbaum.mxl': 'lb', 'csardas.mxl': 'cs', 'bach1006_gavotte.mxl': 'bg', 'bach1003_andante.mxl': 'ba', 'bach1001_adagio.mxl': 'bd', 'bach1006_preludio.mxl': 'bp', 'cancan.mxl': 'cc', 'spring.mxl': 'sp', 'autumn.mxl': 'au', 'winter.mxl': 'wi',
               'winter_largo.mxl': 'wl', 'summer.mxl': 'su', 'serenade.mxl': 'se'}

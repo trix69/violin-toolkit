@@ -18,7 +18,7 @@ if n != 1: raise SystemExit('the version button should appear once, found %d' % 
 # Twinkle (小星星) and Ode to Joy (欢乐颂) are the only tunes inside the app (src/build.py BUNDLED, the same in every
 # build): the first tune works offline (store review; Trix). The others download on first choice. Checked, not stripped.
 b64 = re.findall(r'"f": "([^"]*)", "h": "[^"]*", "b64": "[A-Za-z0-9+/=]*"', s)
-if sorted(b64) != ['ode.mxl', 'twinkle.mxl'] or not re.search(r'"f": "twinkle\.mxl", "h": "[^"]*", "b64": "[A-Za-z0-9+/=]{100,}"', s) or not re.search(r'"f": "ode\.mxl", "h": "[^"]*", "b64": "[A-Za-z0-9+/=]{100,}"', s):
+if sorted(b64) != ['ode.mid', 'twinkle.mxl'] or not re.search(r'"f": "twinkle\.mxl", "h": "[^"]*", "b64": "[A-Za-z0-9+/=]{100,}"', s) or not re.search(r'"f": "ode\.mid", "h": "[^"]*", "b64": "[A-Za-z0-9+/=]{100,}"', s):
     raise SystemExit('built-in tunes inside the page should be exactly Twinkle and Ode, found: %s' % b64)
 n = len(re.findall(r'"f": "[^"]*\.(?:mxl|mid)", "h": "[0-9a-f]{10}"', s)) - 2
 open(p, 'w', encoding='utf-8').write(s); print('version %s; built-in tunes: Twinkle and Ode inside, %d downloaded on first choice; page %d KB' % (v, n, len(s.encode()) // 1024))

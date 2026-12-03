@@ -1,7 +1,7 @@
 """In the Hall of the Mountain King: the violin line from Mutopia #1888 (piano, Public Domain): the right hand's top
 *sounding* line (an inner note starting under a held melody note stays in the piano: bars 29, 33, 37, 41, 45 ended
 their phrase with the inner voice's note before), each bar raised by octaves into the violin's range; the rest of
-both hands = Piano. Writes MIDI (kept under the name mountain_king.mxl for the phone apps).
+both hands = Piano. Writes MIDI: mountain_king.mid (copy it to mountain_king.mxl too, for apps up to 1.56; build.py checks they match).
 Usage: mk_arr.py Dans_l_antre_du_roi_de_la_montagne.mid out.mid  (midi_tools.py on sys.path)"""
 import sys
 import midi_tools as m

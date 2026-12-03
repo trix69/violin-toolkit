@@ -2,7 +2,7 @@
 The soprano is the top *sounding* line: a note that starts while a higher soprano note is still held is the alto's
 (the first version took the highest note at each onset, so the alto's passing notes under a held soprano note -
 bar 2's A at beat 1.5, bar 8's F# - leaked into the violin part). Everything else is the accompaniment.
-Writes MIDI (the built-in keeps the name ode.mxl for the phone apps; see docs/score-credits.md).
+Writes MIDI: ode.mid (copy it to ode.mxl too, for apps up to 1.56; build.py checks they match).
 Usage: ode_arr.py mutopia-ode.mid out.mid  (needs midi_tools.py from the conversion workspace on sys.path)"""
 import sys
 import midi_tools as m
