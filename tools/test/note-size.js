@@ -33,6 +33,16 @@ const { open, tune, sleep } = require('./common');
   await go('midi'); await p.click('#mpLvBtn'); await sleep(200);
   ok(await p.evaluate(() => document.querySelector('#mpLvMenu [data-sz="small"]').offsetParent === null), 'no size items in the MIDI player bar');
   await p.keyboard.press('Escape');
+  // Settings > Note size on pages: the same setting, both ways
+  await go('fingering'); await tune(p, await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent).find(t => /Canon/.test(t))));
+  await p.evaluate(() => document.getElementById('openSettings').click()); await sleep(500);
+  ok(await p.evaluate(() => document.querySelector('#segFgSz [aria-checked="true"]').dataset.sz) === 'medium', 'Settings shows the menu choice (Medium)');
+  if (shots) await p.screenshot({ path: shots + '/settings.png' });
+  await p.click('#segFgSz [data-sz="large"]'); await sleep(900);
+  ok(await p.evaluate(() => document.querySelector('#segFgSz [data-sz="large"]').getAttribute('aria-checked')) === 'true', 'Settings ticks Large');
+  await p.keyboard.press('Escape'); await sleep(400);
+  s = await info(); ok(s.k === 0.95 && s.sz === 'large', 'Settings Large draws Large: ' + JSON.stringify(s));
+  ok(await ticked('fgLvMenu') === 'large', 'menu follows Settings');
   // every built-in tune at Small: which are drawn bigger
   await p.evaluate(() => APP.fgSize('auto')); await go('fingering');
   const names = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent)), big = {};

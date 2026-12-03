@@ -239,6 +239,7 @@ swatch_html = ''.join('<button type="button" class="swatch" role="radio" aria-ch
 
 settings_css = """
 .segc.two { grid-template-columns: repeat(2, 1fr); }
+.segc.four { grid-template-columns: repeat(4, 1fr); }
 html[lang="zh-CN"] {
   --font-display: 'Outfit', 'VT Ord', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-note: 'Outfit', 'VT Ord', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
@@ -1037,6 +1038,7 @@ nav_js = """(function () {
     Array.prototype.forEach.call(segLang.children, function (b) { b.setAttribute('aria-checked', b.dataset.lang === I18N.lang ? 'true' : 'false'); });
     Array.prototype.forEach.call(segA4.children, function (b) { if (b.dataset.a4) b.setAttribute('aria-checked', +b.dataset.a4 === APP.a4 ? 'true' : 'false'); });
     APP.a4Ui();
+    Array.prototype.forEach.call(document.getElementById('segFgSz').children, function (b) { b.setAttribute('aria-checked', b.dataset.sz === (APP.fgSize ? APP.fgSize() : 'auto') ? 'true' : 'false'); });
     Array.prototype.forEach.call(document.getElementById('segFgLv').children, function (b) { b.setAttribute('aria-checked', b.dataset.lv === (APP.fgLevel ? APP.fgLevel() : 'full') ? 'true' : 'false'); });
     Array.prototype.forEach.call(segTemper.children, function (b) { b.setAttribute('aria-checked', b.dataset.temper === (APP.temper ? APP.temper.id : 'equal') ? 'true' : 'false'); });
     Array.prototype.forEach.call(segApp.children, function (b) { b.setAttribute('aria-checked', b.dataset.mode === THEME.mode ? 'true' : 'false'); });
@@ -1383,6 +1385,10 @@ nav_js = """(function () {
   segA4.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !b.dataset.a4) return;
     APP.setA4(+b.dataset.a4); syncSheet();
+  });
+  document.getElementById('segFgSz').addEventListener('click', function (e) {   /* the pages' note size (Trix 1.57): the same as the 123 menu's */
+    var b = e.target.closest('button'); if (!b || !APP.fgSize) return;
+    APP.fgSize(b.dataset.sz); syncSheet();
   });
   document.getElementById('segFgLv').addEventListener('click', function (e) {   /* fingerings shown: MIDI player and Fingerings (Trix) */
     var b = e.target.closest('button'); if (!b || !APP.fgLevel) return;
@@ -1988,6 +1994,13 @@ markup = f"""
       <button type="button" role="radio" aria-checked="true" data-lv="full">Full</button>
       <button type="button" role="radio" aria-checked="false" data-lv="medium">Medium</button>
       <button type="button" role="radio" aria-checked="false" data-lv="minimum">Minimum</button>
+    </div>
+    <h3 id="lblFgSz">Note size on pages</h3>
+    <div class="segc four" role="radiogroup" aria-labelledby="lblFgSz" id="segFgSz">
+      <button type="button" role="radio" aria-checked="true" data-sz="auto">Auto</button>
+      <button type="button" role="radio" aria-checked="false" data-sz="small">Small</button>
+      <button type="button" role="radio" aria-checked="false" data-sz="medium">Medium</button>
+      <button type="button" role="radio" aria-checked="false" data-sz="large">Large</button>
     </div>
     <h3 id="lblFlash">Beat flash</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblFlash" id="segFlash">
