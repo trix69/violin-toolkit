@@ -26,14 +26,38 @@ async function upstream() {
 }
 
 const VER_OK = /^[1-9][0-9]?\.[0-9]{1,2}$/;
-/* the iPhone app (Trix): its "version" is what the App Store offers (version.json "appstore", src/APPSTORE_VERSION),
-   not the website's release, which Apple may not have approved yet. iPhone 1.55 compares "version" itself; 1.56 and
-   later ask the App Store and use "appstore" only as a fallback, so for them this changes nothing. */
-function forIos(body) {
+/* the iPhone app (Trix): its "version" is what the App Store offers, not the website's release, which Apple may not
+   have approved yet. The Worker asks the App Store itself (the same lookup the 1.56+ app makes), cached for an hour, so
+   nobody has to set a number after Apple approves a release. version.json "appstore" (src/APPSTORE_VERSION) is only a
+   floor and the fallback when the lookup fails; the higher of the two wins (storefronts can lag a few hours).
+   iPhone 1.55 compares "version" itself; 1.56 and later use "appstore" as their own fallback. */
+const STORE_LOOKUP = 'https://itunes.apple.com/lookup?id=6840964711';
+const STORE_TTL = 3600e3;
+let storeMemo = null;   // { v, at }: the App Store's version ('' when the lookup failed), in this isolate
+
+async function storeVersion() {
+  if (storeMemo && Date.now() - storeMemo.at < (storeMemo.v ? STORE_TTL : 300e3)) return storeMemo.v;
+  let v = '';
+  try {
+    const r = await fetch(STORE_LOOKUP, { cf: { cacheTtl: 3600, cacheEverything: true } });
+    if (r.ok) { const j = await r.json(); const x = j && j.results && j.results[0] && j.results[0].version; if (typeof x === 'string' && VER_OK.test(x)) v = x; }
+  } catch (e) { /* fall back to version.json */ }
+  storeMemo = { v, at: Date.now() };
+  return v;
+}
+
+const newer = (a, b) => { const [a1, a2] = a.split('.').map(Number), [b1, b2] = b.split('.').map(Number); return a1 !== b1 ? a1 > b1 : a2 > b2; };
+
+async function forIos(body) {
   try {
     const j = JSON.parse(body);
-    if (!j || typeof j.appstore !== 'string' || !VER_OK.test(j.appstore)) return body;
-    if (j.version !== j.appstore) { j.web = j.version; j.version = j.appstore; j.build = 'appstore-' + j.appstore; }
+    if (!j) return body;
+    const hand = typeof j.appstore === 'string' && VER_OK.test(j.appstore) ? j.appstore : '';
+    const store = await storeVersion();
+    const v = store && (!hand || newer(store, hand)) ? store : hand;
+    if (!v) return body;
+    j.appstore = v;
+    if (j.version !== v) { j.web = j.version; j.version = v; j.build = 'appstore-' + v; }
     return JSON.stringify(j);
   } catch (e) { return body; }
 }
@@ -59,7 +83,7 @@ export default {
       env.CHECKS && env.CHECKS.writeDataPoint({ indexes: [day + ':' + (client || 'unknown')], blobs: [version, id, got.via, client || 'unknown'], doubles: [1] });
     } catch (e) { /* the count is optional; the answer is not */ }
     if (!got.body) return new Response('{"error":"upstream"}', { status: 502, headers });
-    return new Response(client === 'ios' ? forIos(got.body) : got.body, { status: 200, headers });
+    return new Response(client === 'ios' ? await forIos(got.body) : got.body, { status: 200, headers });
   },
 };
 
