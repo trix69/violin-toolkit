@@ -4,7 +4,7 @@
     /* chrome */
     'Skip to content': '跳到内容',
     'Tools': '工具', 'Switch tool': '切换工具', 'Settings': '设置', 'Done': '完成', 'Check for updates': '检查更新', 'Checking…': '正在检查…', 'Up to date': '已是最新版本', 'Can’t check while offline': '离线时无法检查',
-    'Automatic update check': '自动检查更新', 'New version': '新版本', 'Later': '以后再说', 'Update': '更新', 'Download': '下载', 'Install it over this app: your settings and practice time are kept.': '直接覆盖安装即可：设置和练习时间都会保留。', 'Your settings and practice time are kept.': '设置和练习时间都会保留。',
+    'Automatic update check': '自动检查更新', 'New version': '新版本', 'Later': '以后再说', 'Update': '更新', 'Download': '下载', 'Install it over this app: your settings, practice time and imported pieces are kept.': '直接覆盖安装即可：设置、练习时间和导入的曲谱都会保留。', 'Your settings, practice time and imported pieces are kept.': '设置、练习时间和导入的曲谱都会保留。',
     'Fingerboard': '指板', 'Tuner': '调音器', 'Metronome': '节拍器',
     'Violin Toolkit': '小提琴工具箱',
     'What would you like to start with?': '想从哪个工具开始？',
