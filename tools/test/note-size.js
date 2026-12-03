@@ -10,13 +10,13 @@ const { open, tune, sleep } = require('./common');
   const out = []; let fail = 0; const ok = (c, m) => { out.push((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
   const pick = async (btn, sz) => { await p.click('#' + btn); await sleep(200); await p.click('#' + btn.replace('Btn', 'Menu') + ' [data-sz="' + sz + '"]'); await sleep(900); };
   await tune(p, 'Twinkle, Twinkle, Little Star');
-  let s = await info(); ok(s.sz === 'auto' && s.drawn === 'large' && s.k === 0.95 && s.pages === 1, 'Twinkle, Auto (default): drawn Large on one page ' + JSON.stringify(s));
+  let s = await info(); ok(s.sz === 'auto' && s.k > 0.95 && s.k <= 1.24 && s.pages === 1, 'Twinkle, Auto (default): bigger than Large, one page ' + JSON.stringify(s));
   ok(await ticked('fgLvMenu') === 'auto', 'menu ticks Auto');
   await pick('fgLvBtn', 'small'); s = await info(); ok(s.k === 0.62 && s.drawn === 'small', 'Twinkle, Small chosen: Small ' + JSON.stringify(s));
   await pick('fgLvBtn', 'medium'); s = await info(); ok(s.k === 0.78, 'Twinkle, Medium chosen: Medium ' + JSON.stringify(s));
-  await pick('fgLvBtn', 'auto'); s = await info(); ok(s.k === 0.95 && s.sz === 'auto', 'Twinkle, Auto again: Large ' + JSON.stringify(s));
+  await pick('fgLvBtn', 'auto'); s = await info(); ok(s.k > 0.95 && s.sz === 'auto', 'Twinkle, Auto again: big ' + JSON.stringify(s));
   await tune(p, await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent).find(t => /Canon/.test(t))));
-  s = await info(); ok(s.drawn === 'small' && s.k === 0.62, 'Canon (3 pages) Auto: Small 0.62 ' + JSON.stringify(s));
+  s = await info(); ok(s.pages === 3 && s.k >= 0.62, 'Canon Auto: still 3 pages, scale ' + JSON.stringify(s));
   await pick('fgLvBtn', 'medium'); let s1 = await info(); ok(s1.k === 0.78 && s1.pages > s.pages, 'Canon Medium: ' + JSON.stringify(s1));
   await pick('fgLvBtn', 'large'); let s2 = await info(); ok(s2.k === 0.95 && s2.pages > s1.pages, 'Canon Large: ' + JSON.stringify(s2));
   if (shots) await p.screenshot({ path: shots + '/fing-large.png' });
@@ -45,8 +45,16 @@ const { open, tune, sleep } = require('./common');
   ok(await ticked('fgLvMenu') === 'large', 'menu follows Settings');
   // every built-in tune at Small: which are drawn bigger
   await p.evaluate(() => APP.fgSize('auto')); await go('fingering');
-  const names = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent)), big = {};
-  for (const n of names) { await tune(p, n); const t = await info(); if (t.drawn !== 'small') (big[t.drawn] = big[t.drawn] || []).push(n); if (t.drawn !== 'small' && t.pages !== 1) ok(false, n + ' enlarged past one page'); }
-  out.push('enlarged: ' + Object.entries(big).map(([k, v]) => k + ' ' + v.length + ' (' + v.join(', ') + ')').join('; '));
+  const names = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent)), rows = [];
+  for (const n of names) {
+    await tune(p, n);
+    const a = await info(); await p.evaluate(() => APP.fgSize('small')); await sleep(300); const sm = await info();
+    const ms = await p.evaluate(() => { const t = performance.now(); APP.fgSize('auto'); return Math.round(performance.now() - t); }); await sleep(300);
+    const fill = await p.evaluate(() => { const pg = [...document.querySelectorAll('#fgPages svg.fg-page')].pop(), gs = [...pg.querySelectorAll(':scope > g[transform*="scale"]')]; if (!gs.length) return 0; const r = gs.pop().getBBox(), m = gs.length + 1; const y = gs.concat([]).length; const last = pg.querySelectorAll(':scope > g[transform*="scale"]'); const L = last[last.length - 1], ty = +L.getAttribute('transform').match(/translate\([\d.]+ ([\d.]+)\)/)[1]; return Math.round(ty / 1123 * 100); });
+    if (a.pages !== sm.pages) ok(false, n + ': Auto ' + a.pages + ' pages, Small ' + sm.pages);
+    if (a.k < 0.62) ok(false, n + ': Auto smaller than Small');
+    rows.push(n.slice(0, 28) + ' | ' + sm.pages + 'p | x' + (a.k / 0.62).toFixed(2) + ' | last system at ' + fill + '% | ' + ms + ' ms');
+  }
+  out.push(rows.join('\n'));
   console.log(out.join('\n') + '\nerrors ' + (errs.join('; ') || 'none')); await b.close(); process.exit(fail || errs.length ? 1 : 0);
 })();

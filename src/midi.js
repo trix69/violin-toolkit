@@ -2957,12 +2957,30 @@
        it on one page. Small / Medium / Large chosen: exactly that. PG_K stays at the size drawn (the play line and taps use it) */
     PG_K = PG_SIZES[PG_SIZE] || PG_SIZES.small; PG_DRAWN = PG_SIZES[PG_SIZE] ? PG_SIZE : 'small';
     var sg = song, r = fgLayout(sg), zh = window.I18N && I18N.lang === 'zh';
-    function onePage(rr) { return TOP1 + rr.sys.length * (SYS_H * PG_K + 9) <= PG_H - PG_M; }
-    if (PG_SIZE === 'auto' && onePage(r)) ['large', 'medium'].some(function (z) {
-      var k0 = PG_K; PG_K = PG_SIZES[z]; var r2 = fgLayout(sg);
-      if (onePage(r2)) { r = r2; PG_DRAWN = z; return true; }
-      PG_K = k0; return false;
-    });
+    function nPages(rr) {   /* the pages the systems take at PG_K, as laid out below */
+      var n = 1, yy = TOP1, h = SYS_H * PG_K + 9;
+      rr.sys.forEach(function (q, i) { if (i && yy + h > PG_H - PG_M) { n++; yy = TOPN; } yy += h; });
+      return n;
+    }
+    /* Auto (Trix): the score is drawn as big as it can be (up to Large) (any scale, not only the three sizes) without taking another page, so a short piece
+       fills its page and a longer one fills its last page as far as it can (Trix: half a page left blank). The
+       biggest scale that keeps the page count, found by halving (line breaks move with the scale, so each try is laid out) */
+    var akey = 'k' + FG_LEVEL;   /* the scale found is kept on the piece: worked out once (a long piece takes tenths of a second) */
+    if (PG_SIZE === 'auto' && sg._autoK && sg._autoK[akey]) { PG_K = sg._autoK[akey]; r = fgLayout(sg); }
+    else if (PG_SIZE === 'auto') {
+      var n0 = nPages(r), lo = PG_SIZES.small, hi = PG_SIZES.small * 2, best = null;   /* any scale, at most twice Small (a few bars stay readable, not huge) */
+      PG_K = hi; var rh = fgLayout(sg);
+      if (nPages(rh) <= n0) { r = rh; lo = hi; }
+      else for (var it = 0; it < 7; it++) {
+        PG_K = (lo + hi) / 2; var rm = fgLayout(sg);
+        if (nPages(rm) <= n0) { lo = PG_K; best = rm; } else hi = PG_K;
+      }
+      PG_K = lo; if (best) r = best;
+      (sg._autoK = sg._autoK || {})[akey] = PG_K;
+    }
+    if (PG_SIZE === 'auto') {
+      PG_DRAWN = PG_K >= PG_SIZES.large ? 'large' : PG_K >= PG_SIZES.medium ? 'medium' : 'small';
+    }
     if (APP.fgLvUi) APP.fgLvUi();
     var pages = [], cur = null, y = 0, sysH = SYS_H * PG_K + 9, bottom = PG_H - PG_M;   /* room between systems for a raised position numeral and its line */
     r.sys.forEach(function (q, si) {
