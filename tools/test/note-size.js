@@ -17,8 +17,8 @@ const { open, tune, sleep } = require('./common');
   await pick('fgLvBtn', 'auto'); s = await info(); ok(s.k > 0.95 && s.sz === 'auto', 'Twinkle, Auto again: big ' + JSON.stringify(s));
   await tune(p, await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent).find(t => /Canon/.test(t))));
   s = await info(); ok(s.pages === 3 && s.k >= 0.62, 'Canon Auto: still 3 pages, scale ' + JSON.stringify(s));
-  await pick('fgLvBtn', 'medium'); let s1 = await info(); ok(s1.k === 0.78 && s1.pages > s.pages, 'Canon Medium: ' + JSON.stringify(s1));
-  await pick('fgLvBtn', 'large'); let s2 = await info(); ok(s2.k === 0.95 && s2.pages > s1.pages, 'Canon Large: ' + JSON.stringify(s2));
+  await pick('fgLvBtn', 'medium'); let s1 = await info(); ok(s1.k >= 0.78 && s1.pages > s.pages, 'Canon Medium (filled): ' + JSON.stringify(s1));
+  await pick('fgLvBtn', 'large'); let s2 = await info(); ok(s2.k >= 0.95 && s2.pages > s1.pages, 'Canon Large (filled): ' + JSON.stringify(s2));
   if (shots) await p.screenshot({ path: shots + '/fing-large.png' });
   await pick('fgLvBtn', 'auto');
   await go('playalong');
@@ -26,10 +26,10 @@ const { open, tune, sleep } = require('./common');
   ok(await p.evaluate(() => document.querySelector('#mpLvMenu [data-sz="small"]').offsetParent !== null), 'size items visible in Play-along Pages');
   if (shots) await p.screenshot({ path: shots + '/pa-menu.png' });
   await p.click('#mpLvMenu [data-sz="medium"]'); await sleep(900);
-  s = await info(); ok(s.k === 0.78 && s.sz === 'medium', 'Play-along Medium: ' + JSON.stringify(s));
+  s = await info(); ok(s.k >= 0.78 && s.sz === 'medium', 'Play-along Medium: ' + JSON.stringify(s));
   ok(await p.evaluate(() => localStorage.getItem('violin-fg-size')) === 'medium', 'stored');
   await p.reload(); await sleep(1500); await go('fingering'); await tune(p, await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent).find(t => /Canon/.test(t))));
-  s = await info(); ok(s.k === 0.78, 'kept after reload: ' + JSON.stringify(s));
+  s = await info(); ok(s.k >= 0.78 && s.sz === 'medium', 'kept after reload: ' + JSON.stringify(s));
   await go('midi'); await p.click('#mpLvBtn'); await sleep(200);
   ok(await p.evaluate(() => document.querySelector('#mpLvMenu [data-sz="small"]').offsetParent === null), 'no size items in the MIDI player bar');
   await p.keyboard.press('Escape');
@@ -41,7 +41,7 @@ const { open, tune, sleep } = require('./common');
   await p.click('#segFgSz [data-sz="large"]'); await sleep(900);
   ok(await p.evaluate(() => document.querySelector('#segFgSz [data-sz="large"]').getAttribute('aria-checked')) === 'true', 'Settings ticks Large');
   await p.keyboard.press('Escape'); await sleep(400);
-  s = await info(); ok(s.k === 0.95 && s.sz === 'large', 'Settings Large draws Large: ' + JSON.stringify(s));
+  s = await info(); ok(s.k >= 0.95 && s.sz === 'large', 'Settings Large draws Large: ' + JSON.stringify(s));
   ok(await ticked('fgLvMenu') === 'large', 'menu follows Settings');
   // every built-in tune at Small: which are drawn bigger
   await p.evaluate(() => APP.fgSize('auto')); await go('fingering');
@@ -52,6 +52,13 @@ const { open, tune, sleep } = require('./common');
     const ms = await p.evaluate(() => { const t = performance.now(); APP.fgSize('auto'); return Math.round(performance.now() - t); }); await sleep(300);
     const fill = await p.evaluate(() => { const pg = [...document.querySelectorAll('#fgPages svg.fg-page')].pop(), gs = [...pg.querySelectorAll(':scope > g[transform*="scale"]')]; if (!gs.length) return 0; const r = gs.pop().getBBox(), m = gs.length + 1; const y = gs.concat([]).length; const last = pg.querySelectorAll(':scope > g[transform*="scale"]'); const L = last[last.length - 1], ty = +L.getAttribute('transform').match(/translate\([\d.]+ ([\d.]+)\)/)[1]; return Math.round(ty / 1123 * 100); });
     if (a.pages !== sm.pages) ok(false, n + ': Auto ' + a.pages + ' pages, Small ' + sm.pages);
+    for (const z of ['medium', 'large']) {
+      const plain = await p.evaluate(z => { const S = { medium: 0.78, large: 0.95 }; return S[z]; }, z);
+      await p.evaluate(z => APP.fgSize(z), z); await sleep(200); const t = await info();
+      if (t.pages === 1 && t.k !== plain) ok(false, n + ' ' + z + ': one page but not exactly ' + z + ' (' + t.k + ')');
+      if (t.k < plain) ok(false, n + ' ' + z + ': smaller than ' + z);
+    }
+    await p.evaluate(() => APP.fgSize('auto')); await sleep(200);
     if (a.k < 0.62) ok(false, n + ': Auto smaller than Small');
     rows.push(n.slice(0, 28) + ' | ' + sm.pages + 'p | x' + (a.k / 0.62).toFixed(2) + ' | last system at ' + fill + '% | ' + ms + ' ms');
   }

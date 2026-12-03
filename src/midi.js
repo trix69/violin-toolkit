@@ -2964,25 +2964,28 @@
       rr.sys.forEach(function (q, i) { if (i && yy + h > PG_H - PG_M) { n++; yy = TOPN; } yy += h; });
       return n;
     }
-    /* Auto (Trix): the score is drawn as big as it can be (up to Large) (any scale, not only the three sizes) without taking another page, so a short piece
-       fills its page and a longer one fills its last page as far as it can (Trix: half a page left blank). The
-       biggest scale that keeps the page count, found by halving (line breaks move with the scale, so each try is laid out) */
-    var akey = 'k' + FG_LEVEL;   /* the scale found is kept on the piece: worked out once (a long piece takes tenths of a second) */
-    if (PG_SIZE === 'auto' && sg._autoK && sg._autoK[akey]) { PG_K = sg._autoK[akey]; r = fgLayout(sg); }
-    else if (PG_SIZE === 'auto') {
-      var n0 = nPages(r), lo = PG_SIZES.small, hi = PG_SIZES.small * 2, best = null;   /* any scale, at most twice Small (a few bars stay readable, not huge) */
-      PG_K = hi; var rh = fgLayout(sg);
-      if (nPages(rh) <= n0) { r = rh; lo = hi; }
-      else for (var it = 0; it < 7; it++) {
-        PG_K = (lo + hi) / 2; var rm = fgLayout(sg);
-        if (nPages(rm) <= n0) { lo = PG_K; best = rm; } else hi = PG_K;
+    /* Auto, and Small / Medium / Large as a starting size (Trix): the score is drawn as big as it can be (up to twice
+       Small) without taking another page, so the last page is filled as far as it can be, never left half blank by the
+       size alone. A piece shorter than one page keeps the size chosen (Trix: only there may a page stay half blank);
+       Auto enlarges that one too. The biggest scale that keeps the page count, found by halving (line breaks move with
+       the scale, so each try is laid out), kept on the piece for the size and fingering level (worked out once). */
+    var akey = PG_SIZE + '|' + FG_LEVEL, base = PG_K;
+    if (sg._autoK && sg._autoK[akey]) { if (sg._autoK[akey] !== base) { PG_K = sg._autoK[akey]; r = fgLayout(sg); } }
+    else {
+      var n0 = nPages(r);
+      if (PG_SIZE === 'auto' || n0 > 1) {
+        var lo = base, hi = Math.max(base, PG_SIZES.small * 2), best = null;
+        PG_K = hi; var rh = fgLayout(sg);
+        if (nPages(rh) <= n0) { best = rh; lo = hi; }
+        else for (var it = 0; it < 7; it++) {
+          PG_K = (lo + hi) / 2; var rm = fgLayout(sg);
+          if (nPages(rm) <= n0) { lo = PG_K; best = rm; } else hi = PG_K;
+        }
+        PG_K = lo; if (best) r = best;
       }
-      PG_K = lo; if (best) r = best;
       (sg._autoK = sg._autoK || {})[akey] = PG_K;
     }
-    if (PG_SIZE === 'auto') {
-      PG_DRAWN = PG_K >= PG_SIZES.large ? 'large' : PG_K >= PG_SIZES.medium ? 'medium' : 'small';
-    }
+    PG_DRAWN = PG_K >= PG_SIZES.large ? 'large' : PG_K >= PG_SIZES.medium ? 'medium' : 'small';
     if (APP.fgLvUi) APP.fgLvUi();
     var pages = [], cur = null, y = 0, sysH = SYS_H * PG_K + 9, bottom = PG_H - PG_M;   /* room between systems for a raised position numeral and its line */
     r.sys.forEach(function (q, si) {
