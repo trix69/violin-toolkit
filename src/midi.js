@@ -2699,13 +2699,13 @@
   var fgSel = $('fgSong'), fgPages = $('fgPages'), fgMsg = $('fgMsg'), fgPdf = $('fgPdf'), fgShown = false, fgDirty = true, fgHtml = '', fgNote = '';
   /* the pages' note size (Trix 1.57, a reader's request for weaker eyes): Small is the size the pages always had; Medium and
      Large draw the score bigger on the same A4 page, so fewer bars fit a line and there are more pages (the PDF too) */
-  var PG_SIZES = { small: 0.62, medium: 0.78, large: 0.95 }, PG_SIZE = 'small', PG_DRAWN = 'small';   /* PG_DRAWN: a short piece is drawn bigger */
-  try { var sz0 = localStorage.getItem('violin-fg-size'); if (PG_SIZES[sz0]) PG_SIZE = sz0; } catch (e) {}
+  var PG_SIZES = { small: 0.62, medium: 0.78, large: 0.95 }, PG_SIZE = 'auto', PG_DRAWN = 'small';   /* auto (the default, Trix): Small, or bigger for a piece shorter than a page; PG_DRAWN: the size drawn */
+  try { var sz0 = localStorage.getItem('violin-fg-size'); if (PG_SIZES[sz0] || sz0 === 'auto') PG_SIZE = sz0; } catch (e) {}
   var PG_W = 794, PG_H = 1123, PG_M = 57, PG_K = PG_SIZES[PG_SIZE], SYS_H = BOT + 46, FG_IND = 60;   /* FG_IND: the first system's indent, in score units (~10 mm) */   /* A4 at 96 px per inch, 15 mm margins; score at 64 % (a 5.8 mm staff) */
   APP.fgSize = function (sz) {   /* Small / Medium / Large: re-lays the pages, keeps the place */
     if (sz === 'drawn') return song && fgShown ? PG_DRAWN : PG_SIZE;
-    if (sz === undefined || !PG_SIZES[sz] || sz === PG_SIZE) return PG_SIZE;
-    PG_SIZE = sz; PG_K = PG_SIZES[sz]; try { localStorage.setItem('violin-fg-size', sz); } catch (e) {}
+    if (sz === undefined || !(PG_SIZES[sz] || sz === 'auto') || sz === PG_SIZE) return PG_SIZE;
+    PG_SIZE = sz; PG_K = PG_SIZES[sz] || PG_SIZES.small; try { localStorage.setItem('violin-fg-size', sz); } catch (e) {}
     if (APP.fgLvUi) APP.fgLvUi();
     fgDirty = true;
     if (song && fgShown) {
@@ -2726,7 +2726,7 @@
       function shown() { return all.filter(function (b) { return b.offsetParent !== null; }); }   /* the size items show only over pages */
       var items = all;
       function ui() {
-        var lv = APP.fgLevel(), sz = APP.fgSize('drawn'), zh = window.I18N && I18N.lang === 'zh';
+        var lv = APP.fgLevel(), sz = APP.fgSize(), zh = window.I18N && I18N.lang === 'zh';
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         $(glyphId).textContent = GLYPH[lv];
         var lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
@@ -2953,13 +2953,12 @@
     /* page 1 opens with the title block (title, part, key and tempo; the QR on the right); later pages with a
        running header; no footer on any page, no watermark (Trix) */
     var MM = PG_W / 210, QS = 12 * MM, QZ = 2 * MM, QT = 14, TOP1 = PG_M + QT + QZ + QS + QZ + 14, TOPN = PG_M + 22;   /* QR 12 mm, 'Violin Toolkit' above it (Trix) */
-    /* a piece shorter than a page is drawn bigger (Trix 1.57): the largest size that still keeps it on one page, never
-       smaller than the size chosen. PG_K stays at the size drawn (the play line and taps use it) until the next render */
-    PG_K = PG_SIZES[PG_SIZE]; PG_DRAWN = PG_SIZE;
+    /* Auto (Trix 1.57, the default): Small, but a piece shorter than a page is drawn at the largest size that still keeps
+       it on one page. Small / Medium / Large chosen: exactly that. PG_K stays at the size drawn (the play line and taps use it) */
+    PG_K = PG_SIZES[PG_SIZE] || PG_SIZES.small; PG_DRAWN = PG_SIZES[PG_SIZE] ? PG_SIZE : 'small';
     var sg = song, r = fgLayout(sg), zh = window.I18N && I18N.lang === 'zh';
     function onePage(rr) { return TOP1 + rr.sys.length * (SYS_H * PG_K + 9) <= PG_H - PG_M; }
-    if (onePage(r)) ['large', 'medium'].some(function (z) {
-      if (PG_SIZES[z] <= PG_SIZES[PG_SIZE]) return false;
+    if (PG_SIZE === 'auto' && onePage(r)) ['large', 'medium'].some(function (z) {
       var k0 = PG_K; PG_K = PG_SIZES[z]; var r2 = fgLayout(sg);
       if (onePage(r2)) { r = r2; PG_DRAWN = z; return true; }
       PG_K = k0; return false;
