@@ -121,3 +121,9 @@ html.fg-shot .fg-page { width: 595.28px !important; height: 841.89px !important;
 #view-fingering .fg-szbtn[data-sz="small"] svg { width: 11px; height: 11px; margin: 0; }
 #view-fingering .fg-szbtn[data-sz="medium"] svg { width: 15px; height: 15px; margin: 0; }
 #view-fingering .fg-szbtn[data-sz="large"] svg { width: 20px; height: 20px; margin: 0; }
+/* 'Updating the note size…' while the pages are laid out again (Trix 1.57) */
+.fg-busy { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 150; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.25); font: 500 15px var(--font-body); white-space: nowrap; }
+.fg-busy[hidden] { display: none; }
+.fg-busy i { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: fgspin .8s linear infinite; }
+@keyframes fgspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .fg-busy i { animation: none; } }

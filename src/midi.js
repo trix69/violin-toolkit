@@ -2701,19 +2701,29 @@
   var fgSel = $('fgSong'), fgPages = $('fgPages'), fgMsg = $('fgMsg'), fgPdf = $('fgPdf'), fgShown = false, fgDirty = true, fgHtml = '', fgNote = '';
   /* the pages' note size (Trix 1.57, a reader's request for weaker eyes): Small is the size the pages always had; Medium and
      Large draw the score bigger on the same A4 page, so fewer bars fit a line and there are more pages (the PDF too) */
-  var PG_SIZES = { small: 0.62, medium: 0.78, large: 0.95 }, PG_SIZE = 'auto', PG_DRAWN = 'small';   /* auto (the default, Trix): Small, or bigger for a piece shorter than a page; PG_DRAWN: the size drawn */
-  try { var sz0 = localStorage.getItem('violin-fg-size'); if (PG_SIZES[sz0] || sz0 === 'auto') PG_SIZE = sz0; } catch (e) {}
+  var PG_SIZES = { small: 0.62, medium: 0.78, large: 0.95 }, PG_SIZE = 'medium', PG_DRAWN = 'medium';   /* auto (the default, Trix): Small, or bigger for a piece shorter than a page; PG_DRAWN: the size drawn */
+  try { var sz0 = localStorage.getItem('violin-fg-size'); if (PG_SIZES[sz0]) PG_SIZE = sz0;   /* 'auto' (a test build before 1.57, removed by Trix): Medium */ } catch (e) {}
   var PG_W = 794, PG_H = 1123, PG_M = 57, PG_K = PG_SIZES[PG_SIZE], SYS_H = BOT + 46, FG_IND = 60;   /* FG_IND: the first system's indent, in score units (~10 mm) */   /* A4 at 96 px per inch, 15 mm margins; score at 64 % (a 5.8 mm staff) */
+  var fgBusyEl = null;
+  function fgBusy(on) {   /* 'Updating the note size…' over the pages while they are laid out again */
+    if (!fgBusyEl) { fgBusyEl = document.createElement('div'); fgBusyEl.className = 'fg-busy'; fgBusyEl.setAttribute('role', 'status'); fgBusyEl.hidden = true; document.body.appendChild(fgBusyEl); }
+    if (on) fgBusyEl.innerHTML = '<i aria-hidden="true"></i>' + (window.I18N && I18N.lang === 'zh' ? '正在调整音符大小…' : 'Updating the note size…');
+    fgBusyEl.hidden = !on;
+  }
   APP.fgSize = function (sz) {   /* Small / Medium / Large: re-lays the pages, keeps the place */
     if (sz === 'drawn') return song && fgShown ? PG_DRAWN : PG_SIZE;
-    if (sz === undefined || !(PG_SIZES[sz] || sz === 'auto') || sz === PG_SIZE) return PG_SIZE;
-    PG_SIZE = sz; PG_K = PG_SIZES[sz] || PG_SIZES.small; try { localStorage.setItem('violin-fg-size', sz); } catch (e) {}
+    if (sz === undefined || !PG_SIZES[sz] || sz === PG_SIZE) return PG_SIZE;
+    PG_SIZE = sz; PG_K = PG_SIZES[sz]; try { localStorage.setItem('violin-fg-size', sz); } catch (e) {}
     if (APP.fgLvUi) APP.fgLvUi();
     fgDirty = true;
     if (song && fgShown) {
-      var h0 = fgPages.scrollHeight, f = h0 ? -fgPages.getBoundingClientRect().top / h0 : 0;   /* how far down the pages the window is, kept as a share */
-      fgRender(); if (APP.paRedraw) APP.paRedraw();
-      if (h0 && f > 0) window.scrollTo(0, fgPages.getBoundingClientRect().top + window.scrollY + f * fgPages.scrollHeight);
+      /* laying the pages out again takes a moment on a phone (Trix): a notice shows first, the work starts once it is drawn */
+      fgBusy(true);
+      requestAnimationFrame(function () { setTimeout(function () {
+        var h0 = fgPages.scrollHeight, f = h0 ? -fgPages.getBoundingClientRect().top / h0 : 0;   /* how far down the pages the window is, kept as a share */
+        try { fgRender(); if (APP.paRedraw) APP.paRedraw(); } finally { fgBusy(false); }
+        if (h0 && f > 0) window.scrollTo(0, fgPages.getBoundingClientRect().top + window.scrollY + f * fgPages.scrollHeight);
+      }, 30); });
     }
     return PG_SIZE;
   };
@@ -2732,9 +2742,9 @@
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         var lab;
         if (all[0] && all[0].dataset.sz) {   /* the note-size button (Trix 1.57: in the zoom buttons' place): A S M L / 自 小 中 大 */
-          $(glyphId).textContent = sz === 'auto' ? 'A' : '';   /* Trix: a note with A for Auto; otherwise the note itself is small, medium or large (both languages) */
+          $(glyphId).textContent = '';   /* Trix: the note itself is small, medium or large (both languages) */
           btn.dataset.sz = sz;
-          lab = (zh ? '音符大小：' : 'Note size: ') + (zh ? { auto: '自动', small: '小', medium: '中', large: '大' } : { auto: 'Auto', small: 'Small', medium: 'Medium', large: 'Large' })[sz];
+          lab = (zh ? '音符大小：' : 'Note size: ') + (zh ? { small: '小', medium: '中', large: '大' } : { small: 'Small', medium: 'Medium', large: 'Large' })[sz];
         } else {
           $(glyphId).textContent = GLYPH[lv];
           lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
@@ -2973,17 +2983,15 @@
       rr.sys.forEach(function (q, i) { if (i && yy + h > PG_H - PG_M) { n++; yy = TOPN; } yy += h; });
       return n;
     }
-    /* Auto, and Small / Medium / Large as a starting size (Trix): the score is drawn as big as it can be (up to twice
-       Small) without taking another page, so the last page is filled as far as it can be, never left half blank by the
-       size alone. A piece shorter than one page keeps the size chosen (Trix: only there may a page stay half blank);
-       Auto enlarges that one too. The biggest scale that keeps the page count, found by halving (line breaks move with
+    /* Small / Medium / Large are starting sizes (Trix): the score is drawn as big as it can be, up to 20 % above the
+       size chosen, without taking another page, so a page is filled as far as it can be (one-page pieces too). The biggest scale that keeps the page count, found by halving (line breaks move with
        the scale, so each try is laid out), kept on the piece for the size and fingering level (worked out once). */
     var akey = PG_SIZE + '|' + FG_LEVEL, base = PG_K;
     if (sg._autoK && sg._autoK[akey]) { if (sg._autoK[akey] !== base) { PG_K = sg._autoK[akey]; r = fgLayout(sg); } }
     else {
       var n0 = nPages(r);
-      if (PG_SIZE === 'auto' || n0 > 1) {
-        var lo = base, hi = Math.max(base, PG_SIZES.small * 2), best = null;
+      {
+        var lo = base, hi = base * 1.2, best = null;   /* at most 20 % above the size chosen (Trix) */
         PG_K = hi; var rh = fgLayout(sg);
         if (nPages(rh) <= n0) { best = rh; lo = hi; }
         else for (var it = 0; it < 7; it++) {
