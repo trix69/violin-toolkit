@@ -9,12 +9,18 @@ const { open, tune, sleep } = require('./common');
   const ticked = m => p.evaluate(m => document.querySelector('#' + m + ' [data-sz][aria-checked="true"]').dataset.sz, m);
   const out = []; let fail = 0; const ok = (c, m) => { out.push((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
   const S = { small: 0.62, medium: 0.78, large: 0.95 }, inRange = (s, z) => s.k >= S[z] - 1e-3 && s.k <= S[z] * 1.2 + 1e-3;
-  const pick = async (btn, sz) => { await p.click('#' + btn); await sleep(200); await p.click('#' + btn.replace('Btn', 'Menu') + ' [data-sz="' + sz + '"]'); await sleep(1200); };
+  const pick = async (btn, sz) => { for (let i = 0; i < 3 && (await p.evaluate(() => APP.fgSize())) !== sz; i++) { await p.click('#' + btn); await sleep(1200); } };
   const canon = async () => tune(p, await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent).find(t => /Canon/.test(t))));
   await go('fingering'); await tune(p, 'Twinkle, Twinkle, Little Star');
   let s = await info(); ok(s.sz === 'medium' && inRange(s, 'medium') && s.k > 0.78 && s.pages === 1, 'default Medium, Twinkle enlarged within 20 %: ' + JSON.stringify(s));
-  ok(await ticked('fgSzMenu') === 'medium' && await p.evaluate(() => document.getElementById('fgSzBtn').dataset.sz) === 'medium', 'button and menu: Medium');
-  ok(await p.evaluate(() => !document.querySelector('[data-sz="auto"]') && document.querySelectorAll('#fgSzMenu [data-sz]').length === 3 && document.querySelectorAll('#segFgSz [data-sz]').length === 3), 'no Auto anywhere; three sizes');
+  ok(await p.evaluate(() => document.getElementById('fgSzBtn').dataset.sz) === 'medium', 'button: Medium note');
+  ok(await p.evaluate(() => !document.querySelector('[data-sz="auto"]') && !document.getElementById('fgSzMenu') && !document.getElementById('paSzMenu') && document.querySelectorAll('#segFgSz [data-sz]').length === 3), 'no Auto, no drop-down; Settings has three sizes');
+  // each press: Small -> Medium -> Large -> Small
+  const seq = []; for (let i = 0; i < 4; i++) { await p.click('#fgSzBtn'); await sleep(1200); seq.push(await p.evaluate(() => APP.fgSize() + '/' + document.getElementById('fgSzBtn').dataset.sz + '/' + document.getElementById('fgSzBtn').getAttribute('aria-label'))); }
+  ok(seq.map(x => x.split('/')[0]).join(' ') === 'large small medium large', 'presses loop: ' + seq.join(', '));
+  await p.click('#fgSzBtn'); await p.click('#fgSzBtn'); await p.click('#fgSzBtn'); await sleep(1500);
+  s = await info(); ok(s.sz === 'large' && inRange(s, 'large'), 'three quick presses: back to Large, drawn once at the end ' + JSON.stringify(s));
+  await pick('fgSzBtn', 'medium');
   // the notice while the pages re-draw
   const seen = await p.evaluate(() => { APP.fgSize('small'); const e = document.querySelector('.fg-busy'); return !!e && !e.hidden && e.textContent; }); await sleep(1200);
   ok(!!seen && /note size/.test(seen), 'notice shows at once: ' + seen);
@@ -24,9 +30,7 @@ const { open, tune, sleep } = require('./common');
   await canon();
   for (const [z, n] of [['small', 3], ['medium', 4], ['large', 6]]) { await pick('fgSzBtn', z); s = await info(); ok(inRange(s, z) && s.pages === n, 'Canon ' + z + ': ' + n + ' pages ' + JSON.stringify(s)); }
   if (shots) await p.screenshot({ path: shots + '/fing-large.png' });
-  await go('playalong'); await p.click('#paSzBtn'); await sleep(200);
-  ok(await p.evaluate(() => document.querySelector('#paSzMenu [data-sz="small"]').offsetParent !== null), 'size menu opens in Play-along Pages');
-  await p.click('#paSzMenu [data-sz="medium"]'); await sleep(1200);
+  await go('playalong'); await pick('paSzBtn', 'medium');
   s = await info(); ok(inRange(s, 'medium') && s.sz === 'medium', 'Play-along Medium: ' + JSON.stringify(s));
   ok(await p.evaluate(() => localStorage.getItem('violin-fg-size')) === 'medium', 'stored');
   await p.evaluate(() => localStorage.setItem('violin-fg-size', 'auto')); await p.reload(); await sleep(1500);
@@ -38,7 +42,7 @@ const { open, tune, sleep } = require('./common');
   if (shots) await p.screenshot({ path: shots + '/settings.png' });
   await p.click('#segFgSz [data-sz="large"]'); await sleep(1300); await p.keyboard.press('Escape'); await sleep(400);
   s = await info(); ok(inRange(s, 'large') && s.sz === 'large', 'Settings Large: ' + JSON.stringify(s));
-  ok(await ticked('fgSzMenu') === 'large' && await p.evaluate(() => document.getElementById('fgSzBtn').dataset.sz) === 'large', 'button follows Settings');
+  ok(await p.evaluate(() => document.getElementById('fgSzBtn').dataset.sz) === 'large', 'button follows Settings');
   // every built-in tune at each size: within 20 %, never more pages than the plain size
   const names = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent)); let grown = 0, n = 0;
   for (const nm of names) { await tune(p, nm);

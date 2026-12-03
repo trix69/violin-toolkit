@@ -95,9 +95,6 @@ html.fg-shot .fg-page { width: 595.28px !important; height: 841.89px !important;
 #view-fingering .fg-fitbar .fg-play svg { width: 18px; height: 18px; }
 #view-fingering .fg-szbtn { display: inline-flex; align-items: center; justify-content: center; }
 #view-fingering .fg-szbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; margin-right: -2px; }
-#view-fingering .fg-szbtn .szg { font: 700 10px/1 'DM Mono', ui-monospace, monospace; align-self: flex-end; margin-bottom: 8px; }
-#view-fingering .fg-szbtn[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-#view-fingering .fg-szwrap .fg-lvmenu { left: 0; right: auto; }   /* at the bar's left: opens rightwards */
 #view-fingering .fg-fitbar .mp-mixpop, #view-fingering .fg-fitbar .mp-abpop { pointer-events: auto; top: calc(100% + 10px); bottom: auto; left: auto; right: 0; transform: none; }
 #view-fingering .fg-fitbar .fg-lvmenu { bottom: auto; top: calc(100% + 10px); }
 @media (max-width: 420px) {   /* a phone: ten buttons in one row */

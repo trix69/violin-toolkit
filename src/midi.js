@@ -2704,7 +2704,7 @@
   var PG_SIZES = { small: 0.62, medium: 0.78, large: 0.95 }, PG_SIZE = 'medium', PG_DRAWN = 'medium';   /* auto (the default, Trix): Small, or bigger for a piece shorter than a page; PG_DRAWN: the size drawn */
   try { var sz0 = localStorage.getItem('violin-fg-size'); if (PG_SIZES[sz0]) PG_SIZE = sz0;   /* 'auto' (a test build before 1.57, removed by Trix): Medium */ } catch (e) {}
   var PG_W = 794, PG_H = 1123, PG_M = 57, PG_K = PG_SIZES[PG_SIZE], SYS_H = BOT + 46, FG_IND = 60;   /* FG_IND: the first system's indent, in score units (~10 mm) */   /* A4 at 96 px per inch, 15 mm margins; score at 64 % (a 5.8 mm staff) */
-  var fgBusyEl = null;
+  var fgBusyEl = null, fgSzPend = false;
   function fgBusy(on) {   /* 'Updating the note size…' over the pages while they are laid out again */
     if (!fgBusyEl) { fgBusyEl = document.createElement('div'); fgBusyEl.className = 'fg-busy'; fgBusyEl.setAttribute('role', 'status'); fgBusyEl.hidden = true; document.body.appendChild(fgBusyEl); }
     if (on) fgBusyEl.innerHTML = '<i aria-hidden="true"></i>' + (window.I18N && I18N.lang === 'zh' ? '正在调整音符大小…' : 'Updating the note size…');
@@ -2719,7 +2719,10 @@
     if (song && fgShown) {
       /* laying the pages out again takes a moment on a phone (Trix): a notice shows first, the work starts once it is drawn */
       fgBusy(true);
+      if (fgSzPend) return PG_SIZE;   /* taps in quick succession: one re-draw, at the size reached */
+      fgSzPend = true;
       requestAnimationFrame(function () { setTimeout(function () {
+        fgSzPend = false;
         var h0 = fgPages.scrollHeight, f = h0 ? -fgPages.getBoundingClientRect().top / h0 : 0;   /* how far down the pages the window is, kept as a share */
         try { fgRender(); if (APP.paRedraw) APP.paRedraw(); } finally { fgBusy(false); }
         if (h0 && f > 0) window.scrollTo(0, fgPages.getBoundingClientRect().top + window.scrollY + f * fgPages.scrollHeight);
@@ -2741,14 +2744,8 @@
         var lv = APP.fgLevel(), sz = APP.fgSize(), zh = window.I18N && I18N.lang === 'zh';
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         var lab;
-        if (all[0] && all[0].dataset.sz) {   /* the note-size button (Trix 1.57: in the zoom buttons' place): A S M L / 自 小 中 大 */
-          $(glyphId).textContent = '';   /* Trix: the note itself is small, medium or large (both languages) */
-          btn.dataset.sz = sz;
-          lab = (zh ? '音符大小：' : 'Note size: ') + (zh ? { small: '小', medium: '中', large: '大' } : { small: 'Small', medium: 'Medium', large: 'Large' })[sz];
-        } else {
-          $(glyphId).textContent = GLYPH[lv];
-          lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
-        }
+        $(glyphId).textContent = GLYPH[lv];
+        lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
         btn.setAttribute('aria-label', lab); btn.title = lab;
       }
       function open(on, focusIt) {
@@ -2771,8 +2768,19 @@
     APP.fgLvUi = function () { uis.forEach(function (f) { f(); }); };
     setup('fgLvBtn', 'fgLvMenu', 'fgLvGlyph');
     setup('mpLvBtn', 'mpLvMenu', 'mpLvGlyph');
-    setup('fgSzBtn', 'fgSzMenu', 'fgSzGlyph');   /* note size: Fingerings' pill and Play-along's Pages bar */
-    setup('paSzBtn', 'paSzMenu', 'paSzGlyph');
+    /* the note-size button (Trix 1.57): no menu; each press goes Small -> Medium -> Large -> Small. The note drawn on it
+       is small, medium or large; its label names the size */
+    ['fgSzBtn', 'paSzBtn'].forEach(function (id) {
+      var btn = $(id); if (!btn) return;
+      function ui() {
+        var sz = APP.fgSize(), zh = window.I18N && I18N.lang === 'zh';
+        btn.dataset.sz = sz;
+        var lab = (zh ? '音符大小：' : 'Note size: ') + (zh ? { small: '小', medium: '中', large: '大' } : { small: 'Small', medium: 'Medium', large: 'Large' })[sz];
+        btn.setAttribute('aria-label', lab); btn.title = lab;
+      }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); APP.fgSize({ small: 'medium', medium: 'large', large: 'small' }[APP.fgSize()]); });
+      uis.push(ui); ui();
+    });
     document.addEventListener('i18n', function () { APP.fgLvUi(); });
   })();
   function fgSync() { fgOptions(); var cur = songs[+songSel.value]; $('fgDel').hidden = !(cur && cur.kept); fgDirty = true; if (APP.fgReset) APP.fgReset(); if (fgShown) fgRender(); }
