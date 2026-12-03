@@ -41,7 +41,7 @@ const { open, tune, sleep } = require('./common');
   ok(await p.evaluate(() => document.querySelector('#segFgSz [data-sz="large"]').getAttribute('aria-checked')) === 'true', 'Settings ticks Large');
   await p.keyboard.press('Escape'); await sleep(400);
   s = await info(); ok(s.k >= 0.95 && s.sz === 'large', 'Settings Large draws Large: ' + JSON.stringify(s));
-  ok(await ticked('fgSzMenu') === 'large' && await p.evaluate(() => document.getElementById('fgSzGlyph').textContent) === 'L', 'size button follows Settings (L)');
+  ok(await ticked('fgSzMenu') === 'large' && await p.evaluate(() => document.getElementById('fgSzBtn').dataset.sz) === 'large' && await p.evaluate(() => document.getElementById('fgSzGlyph').textContent) === '', 'size button follows Settings (large note, no letter)');
   // every built-in tune at Small: which are drawn bigger
   await p.evaluate(() => APP.fgSize('auto')); await go('fingering');
   const names = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent)), rows = [];

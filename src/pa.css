@@ -270,7 +270,10 @@ html.fg-printing .shell:not([data-view="playalong"]) .pa-bt { display: none !imp
 .pa-float .szg { font: 700 11px/1 'DM Mono', ui-monospace, monospace; align-self: flex-end; margin-bottom: 9px; }
 .pa-float .pa-szbtn[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .pa-float.live .pa-szwrap { display: none; }   /* the note size is the pages' (Trix 1.57): not in Live */
-#paFloat .pa-szmenu { left: 0; right: auto; }   /* the button is at the bar's left: the menu opens rightwards */
+#paFloat .pa-szmenu { left: 0; right: auto; }
+.pa-float .pa-szbtn[data-sz="small"] svg { width: 12px; height: 12px; margin: 0; }
+.pa-float .pa-szbtn[data-sz="medium"] svg { width: 16px; height: 16px; margin: 0; }
+.pa-float .pa-szbtn[data-sz="large"] svg { width: 22px; height: 22px; margin: 0; }   /* the button is at the bar's left: the menu opens rightwards */
 /* the shadow drawn as the written note's value (Trix): hollow heads, flags in the timing colour */
 .pa-sd.hollow { fill: none !important; stroke-width: 2.4; opacity: .85; }
 .pa-sd.hollow.ok { stroke: #23963a; } .pa-sd.hollow.amber { stroke: #d68a00; } .pa-sd.hollow.red { stroke: #d23b2f; }

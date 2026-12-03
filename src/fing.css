@@ -118,3 +118,6 @@ html.fg-shot .fg-page { width: 595.28px !important; height: 841.89px !important;
 }
 #view-fingering .fg-fitbar .fg-mini, #view-fingering .fg-fitbar .fg-play { flex: 0 0 auto; }   /* no squeezing below the set size */
 #fgPages { touch-action: pan-x pan-y; }   /* two-finger zoom is the pages' own (midi.js), not the browser's */
+#view-fingering .fg-szbtn[data-sz="small"] svg { width: 11px; height: 11px; margin: 0; }
+#view-fingering .fg-szbtn[data-sz="medium"] svg { width: 15px; height: 15px; margin: 0; }
+#view-fingering .fg-szbtn[data-sz="large"] svg { width: 20px; height: 20px; margin: 0; }

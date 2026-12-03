@@ -2732,7 +2732,8 @@
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         var lab;
         if (all[0] && all[0].dataset.sz) {   /* the note-size button (Trix 1.57: in the zoom buttons' place): A S M L / 自 小 中 大 */
-          $(glyphId).textContent = (zh ? { auto: '自', small: '小', medium: '中', large: '大' } : { auto: 'A', small: 'S', medium: 'M', large: 'L' })[sz];
+          $(glyphId).textContent = sz === 'auto' ? 'A' : '';   /* Trix: a note with A for Auto; otherwise the note itself is small, medium or large (both languages) */
+          btn.dataset.sz = sz;
           lab = (zh ? '音符大小：' : 'Note size: ') + (zh ? { auto: '自动', small: '小', medium: '中', large: '大' } : { auto: 'Auto', small: 'Small', medium: 'Medium', large: 'Large' })[sz];
         } else {
           $(glyphId).textContent = GLYPH[lv];
