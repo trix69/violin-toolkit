@@ -233,9 +233,6 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-lvbtn[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .mp-lvmenu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; display: grid; min-width: 150px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
 .mp-lvmenu[hidden] { display: none; }
-.lv-sep { display: block; height: 1px; margin: 4px 8px; background: var(--line); }
-.mp-lvmenu .lv-size { display: none; }   /* the note size is the pages' (Trix 1.57): shown over Play-along's Pages, not in the player's bar */
-#paFloat.top:not(.live) .mp-lvmenu .lv-size { display: block; }
 #paFloat.top:not(.live) .mp-lvmenu { bottom: auto; top: calc(100% + 8px); }   /* the bar sits above the pages: open downwards, all of it on screen */
 .mp-lvmenu button { text-align: left; min-height: 44px; padding: 0 12px 0 32px; border: 0; border-radius: 8px; background: none; color: var(--fg); font: 500 15px var(--font-body); cursor: pointer; position: relative; }
 .mp-lvmenu button[aria-checked="true"]::before { content: '✓'; position: absolute; left: 11px; color: var(--accent); font-weight: 700; }

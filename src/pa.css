@@ -264,9 +264,13 @@ html.fg-printing .shell:not([data-view="playalong"]) .pa-bt { display: none !imp
 .pa-float.top .mp-mixpop, .pa-float.top .mp-abpop { bottom: auto; top: calc(100% + 10px); }
 .shell:not([data-view="playalong"]) #paFloat { display: none !important; }   /* it waits among the Fingerings pages when Play-along is left */
 .shell[data-view="playalong"] #mpTop > .mp-row { display: none; }   /* one tune row: the one at the top (Trix) */
-.pa-float .pa-zoom svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.pa-float.live .pa-zoom { display: none; }   /* the pages only */
-.pa-float .pa-zoom:disabled { opacity: .35; }
+.pa-szwrap { position: relative; display: inline-flex; }
+.pa-float .pa-szbtn { display: inline-flex; align-items: center; justify-content: center; gap: 0; }
+.pa-float .pa-szbtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; margin-right: -2px; }
+.pa-float .szg { font: 700 11px/1 'DM Mono', ui-monospace, monospace; align-self: flex-end; margin-bottom: 9px; }
+.pa-float .pa-szbtn[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pa-float.live .pa-szwrap { display: none; }   /* the note size is the pages' (Trix 1.57): not in Live */
+#paFloat .pa-szmenu { left: 0; right: auto; }   /* the button is at the bar's left: the menu opens rightwards */
 /* the shadow drawn as the written note's value (Trix): hollow heads, flags in the timing colour */
 .pa-sd.hollow { fill: none !important; stroke-width: 2.4; opacity: .85; }
 .pa-sd.hollow.ok { stroke: #23963a; } .pa-sd.hollow.amber { stroke: #d68a00; } .pa-sd.hollow.red { stroke: #d23b2f; }

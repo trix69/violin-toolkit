@@ -2730,8 +2730,14 @@
       function ui() {
         var lv = APP.fgLevel(), sz = APP.fgSize(), zh = window.I18N && I18N.lang === 'zh';
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
-        $(glyphId).textContent = GLYPH[lv];
-        var lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
+        var lab;
+        if (all[0] && all[0].dataset.sz) {   /* the note-size button (Trix 1.57: in the zoom buttons' place): A S M L / 自 小 中 大 */
+          $(glyphId).textContent = (zh ? { auto: '自', small: '小', medium: '中', large: '大' } : { auto: 'A', small: 'S', medium: 'M', large: 'L' })[sz];
+          lab = (zh ? '音符大小：' : 'Note size: ') + (zh ? { auto: '自动', small: '小', medium: '中', large: '大' } : { auto: 'Auto', small: 'Small', medium: 'Medium', large: 'Large' })[sz];
+        } else {
+          $(glyphId).textContent = GLYPH[lv];
+          lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
+        }
         btn.setAttribute('aria-label', lab); btn.title = lab;
       }
       function open(on, focusIt) {
@@ -2754,6 +2760,8 @@
     APP.fgLvUi = function () { uis.forEach(function (f) { f(); }); };
     setup('fgLvBtn', 'fgLvMenu', 'fgLvGlyph');
     setup('mpLvBtn', 'mpLvMenu', 'mpLvGlyph');
+    setup('fgSzBtn', 'fgSzMenu', 'fgSzGlyph');   /* note size: Fingerings' pill and Play-along's Pages bar */
+    setup('paSzBtn', 'paSzMenu', 'paSzGlyph');
     document.addEventListener('i18n', function () { APP.fgLvUi(); });
   })();
   function fgSync() { fgOptions(); var cur = songs[+songSel.value]; $('fgDel').hidden = !(cur && cur.kept); fgDirty = true; if (APP.fgReset) APP.fgReset(); if (fgShown) fgRender(); }
@@ -3206,16 +3214,25 @@
       window.scrollBy(0, b.top + dy * k - cy);
       zoomUi();
     }
+    /* two fingers zoom the pages (Trix 1.57: the buttons now set the note size), on every phone: the Android app's
+       WebView has no pinch of its own. The browser's own pinch is kept off the pages (touch-action in fing.css) */
+    var pz = null;
+    function tdist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1; }
+    fgPages.addEventListener('touchstart', function (e) { if (e.touches.length === 2) pz = { d: tdist(e.touches), z: fgZoom }; }, { passive: true });
+    fgPages.addEventListener('touchmove', function (e) {
+      if (!pz || e.touches.length !== 2) return;
+      e.preventDefault();
+      setZoom(pz.z * tdist(e.touches) / pz.d, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+    }, { passive: false });
+    fgPages.addEventListener('touchend', function (e) { if (pz && e.touches.length < 2) { pz = null; fgFlash('zoom', Math.round(fgZoom * 100) + '%'); } });
+    fgPages.addEventListener('gesturestart', function (e) { e.preventDefault(); });   /* iOS: not the page's own zoom on top */
     fgPages.addEventListener('wheel', function (e) {
       if (!e.ctrlKey) return;
       e.preventDefault();
       setZoom(fgZoom * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.002)), e.clientX, e.clientY);
     }, { passive: false });
     /* zoom out / in on the floating pill (Trix), as in Play-along; each step shows the new size for a moment */
-    var fgZOut = $('fgZoomOut'), fgZIn = $('fgZoomIn');
-    function zoomUi() { var r = APP.fgZoomStep && APP.fgZoomStep(); if (!r) return; fgZIn.disabled = r.z >= r.top - 0.01; fgZOut.disabled = r.z <= 0.51; }
-    fgZIn.addEventListener('click', function (e) { e.stopPropagation(); APP.fgZoomStep(true); zoomUi(); });
-    fgZOut.addEventListener('click', function (e) { e.stopPropagation(); APP.fgZoomStep(false); zoomUi(); });
+    function zoomUi() {}   /* the zoom buttons became the note-size button (Trix 1.57); pinch / Ctrl + wheel still zoom */
     zoomUi(); APP.fgZoomUi = zoomUi;
     /* Play-along's floating zoom (Trix): steps of 25 %, from 50 % up to the window's width (a phone, where that gains nothing: 300 %) */
     APP.fgZoomStep = function (up) {
@@ -4194,9 +4211,6 @@
     if (el) el.parentNode.insertBefore(home, el);
     return { el: el, home: home };
   });
-  function paZoomUi(r) { if (!r) return; $('paZoomIn').disabled = r.z >= r.top - 0.01; $('paZoomOut').disabled = r.z <= 0.51; }
-  $('paZoomIn').addEventListener('click', function () { paZoomUi(APP.fgZoomStep(true)); });
-  $('paZoomOut').addEventListener('click', function () { paZoomUi(APP.fgZoomStep(false)); });
   function paFullSwap() {   /* in full screen the full-screen button lives at the board's corner as in the player; the pill hides */
     var f = $('mpFull'), x = paLent[paLent.length - 1];
     if (full) { if (f.parentNode === paFloatEl) x.home.parentNode.insertBefore(f, x.home.nextSibling); placeFull(); }
@@ -4220,7 +4234,7 @@
     if (pdf && on) fgRowEl.appendChild(pdf); else if (pdf && fgPdfHome.parentNode) fgPdfHome.parentNode.insertBefore(pdf, fgPdfHome.nextSibling);
   }
   APP.views.playalong = {
-    show: function () { paRowUp(true); if (APP.fgZoomStep) paZoomUi(APP.fgZoomStep()); paOn = true; bg = false; appCall('rotate', false); paLayout(); paTickMarks(); if (paRes) paShowResult(); },
+    show: function () { paRowUp(true); paOn = true; bg = false; appCall('rotate', false); paLayout(); paTickMarks(); if (paRes) paShowResult(); },
     hide: function () {
       partsOff();   /* the Violin/Accompaniment note leaves with its tool (Hermes F122: it lay over the Tuner) */
       if (paTake) paStop();   /* leaving the tool ends the take (the analysis still runs) */
