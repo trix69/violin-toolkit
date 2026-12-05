@@ -349,6 +349,6 @@
   });
 
   fixLevels(); drawBeats(); drawTempo(); drawPlay();
-  /* keeps playing when you switch to another tool; the tab shows a dot while it runs */
+  /* keeps playing into the fingerboard only (build.py show()); the tab shows a dot while it runs */
   APP.views.metronome = { show: function () { drawTempo(); }, hide: function () {}, stop: stop };
 })();

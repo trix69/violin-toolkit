@@ -1000,9 +1000,8 @@ nav_js = """(function () {
     APP.nextView = name;   /* the MIDI player keeps playing into Fingerings (Trix) */
     if (cur && APP.views[cur]) APP.views[cur].hide();
     cur = name;
-    /* the tuner listens through the microphone and the MIDI player plays its own time (Trix), so the metronome
-       stops when either opens; the fingerboard and Symbols leave it running */
-    if ((name === 'tuner' || name === 'midi' || name === 'playalong') && APP.views.metronome && APP.views.metronome.stop) APP.views.metronome.stop();
+    /* the metronome keeps going only into the fingerboard (Trix, 2026-12-05); any other tool stops it */
+    if (name !== 'board' && name !== 'metronome' && APP.views.metronome && APP.views.metronome.stop) APP.views.metronome.stop();
     names.forEach(function (n) {
       var v = document.getElementById('view-' + n), t = document.getElementById('ttl-' + n);
       if (v) v.hidden = n !== name && !(name === 'midi' && n === 'board') && !(name === 'playalong' && APP.paShows && APP.paShows(n));   /* the MIDI player shows the fingerboard below its own part; Play-along the pages, or the player and the board */
