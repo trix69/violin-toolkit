@@ -21,7 +21,8 @@
     'Pick at least one string.': '请至少选一根弦。', 'Enter minutes from 1 to 600.': '请输入 1 到 600 分钟。',
     'Pick a date that isn’t in the future.': '日期不能晚于今天。',
     'Today': '今天', 'Missing': '未记录', 'change date not known': '换弦日期不详',
-    'Other': '其他', 'Brand': '品牌', 'Changed': '换弦日期', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
+    'Other': '其他', 'Brand': '品牌', 'synthetic': '合成芯', 'steel': '钢芯', 'gut': '羊肠芯', 'synthetic (assumed)': '按合成芯计',
+    'String type (optional)': '琴弦类型（可不填）', 'Not sure': '不确定', 'Changed': '换弦日期', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
   };
   function T(s) { return zh() && Z[s] ? Z[s] : s; }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -63,6 +64,9 @@
   function data() { return D || load(); }
   function inst(id) { return data().instruments.filter(function (i) { return i.id === id; })[0]; }
   function instName(i) { return i && i.name ? i.name : T('My violin'); }
+  /* a string's type (1.59): the catalogue set's core, else the type chosen for an Other set, else not known (counts as synthetic) */
+  function coreOf(x) { var p = x.productId && prod(x.productId); return p ? p.coreType : x.core || null; }
+  function coreLabel(x) { var c = coreOf(x); return c ? T(c) : T('synthetic (assumed)'); }
   function setName(x) { return [x.brand || (x.other ? T('Other') : ''), x.name || (x.setOther ? T('Other') : '')].filter(Boolean).join(' '); }   /* Other with no name typed shows "Other" (Trix) */
   /* the catalogue (src/strings-catalogue.json, built in as STRCAT) and its pictures: drawn here, an envelope with a coiled
      string and the set's short name, in a colour we chose per brand (no makers' photos or artwork) */
@@ -109,7 +113,7 @@
     var d = data(), t = today(), html = '';
     [violin()].forEach(function (i) {
       var sess = practice(i.id), mine = d.installs.filter(function (x) { return x.instrumentId === i.id; });
-      var f = F.forecast({ instrumentId: i.id, installs: mine.length ? d.installs : [assumed(i.id)], sessions: sess, settings: d.settings, today: t });
+      var f = F.forecast({ instrumentId: i.id, installs: mine.length ? d.installs : [assumed(i.id)], sessions: sess, settings: d.settings, today: t, coreOf: coreOf });
       html += '<article class="st-card" data-id="' + i.id + '"><div class="st-head"><h4 translate="no">' + esc(instName(i)) + '</h4><span class="st-size" translate="no">' + esc(i.size) + '</span>';
       html += '</div>';
       if (f) {
@@ -122,7 +126,7 @@
           var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
           var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
           html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
-            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + '</span>'
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + ' · ' + coreLabel(x) + '</span>'
             + '<span class="st-each-when">' + (zh() ? '约 ' + due(p.dueDate) + ' 该换' : 'Due around ' + due(p.dueDate)) + '</span></span>'
             + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span></span>'
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
@@ -208,7 +212,9 @@
       + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short, b.word), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
       + '<input id="stfBrand" maxlength="40" autocomplete="off" placeholder="' + esc(T('Brand')) + '" aria-label="' + esc(T('Brand')) + '" hidden></div>'
       + '<div class="st-f" id="stfSetF" hidden><span id="stfSetL">' + T('Set (optional)') + '</span><div class="st-tiles" id="stfSets" role="radiogroup" aria-labelledby="stfSetL"></div>'
-      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>';
+      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>'
+      + '<div class="st-f" id="stfCoreF"><label for="stfCore">' + T('String type (optional)') + '</label><select id="stfCore"><option value="">' + T('Not sure') + '</option>'
+      + ['synthetic', 'steel', 'gut'].map(function (c) { return '<option value="' + c + '">' + T(c) + '</option>'; }).join('') + '</select></div>';   /* for a set the app doesn't know; a known set has its own */
   }
   function pickerFrom(x) {
     var p0 = x && x.productId && prod(x.productId);
@@ -216,12 +222,13 @@
     selSet = p0 ? p0.id : x && selBrand && selBrand !== 'other' && (x.setOther || x.name) ? 'other' : '';
     $('stfBrand').value = x && selBrand === 'other' ? x.brand || '' : '';
     $('stfSet').value = x && (selSet === 'other' || selBrand === 'other') ? x.name || '' : '';
+    $('stfCore').value = x && !p0 && x.core ? x.core : '';
     sync();
   }
   function pickerTo(y) {
     var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
-    if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
-    else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
+    if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; y.core = null; }
+    else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; y.core = $('stfCore').value || null; }
     y.other = selBrand === 'other'; y.setOther = !pp && !!selBrand && selBrand !== 'other' && selSet === 'other';   /* kept even with no name typed */
   }
   /* one string (Trix): tap its row to set its brand / set and its last change. A set shared with other strings is split,
@@ -231,7 +238,7 @@
     var shown = x || (logged ? null : assumed(vid));
     open(zh() ? st + ' 弦' : st + ' string', field('Last string change', whenSelect(shown)) + picker(), function () {
       var w0 = $('stfWhen').value, tmp = {}, base = shown || {}; pickerTo(tmp);
-      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null) && tmp.other === !!base.other && tmp.setOther === !!base.setOther) return;   /* nothing changed: nothing written */
+      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null) && tmp.other === !!base.other && tmp.setOther === !!base.setOther && tmp.core === (base.core || null)) return;   /* nothing changed: nothing written */
       if (!logged) { x = assumed(vid); delete x.assumed; x.id = uid(); x.productId = null; x.note = ''; x.retiredAt = null; x.createdAt = Date.now(); d.installs.push(x); }
       var y = x;
       if (x && x.strings.length > 1) {   /* split: this string gets its own record, the rest keep theirs */
@@ -282,6 +289,7 @@
     $('stfSets').innerHTML = list.map(function (p) { return tile('set', p.id, pic(p.colour, p.short, b.word), p.line); }).join('') + (list.length ? tile('set', 'other', pic('#6b7470', '?'), T('Other')) : '');
     Array.prototype.forEach.call($('stfSets').children, function (t) { t.setAttribute('aria-checked', t.dataset.set === selSet ? 'true' : 'false'); });
     $('stfSet').hidden = !(selBrand === 'other' || selSet === 'other');
+    $('stfCoreF').hidden = !!(selSet && selSet !== 'other');   /* a catalogue set: its type is known */
   }
   form.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.st-tile'); if (!t) return;

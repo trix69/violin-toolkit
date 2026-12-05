@@ -103,3 +103,7 @@
 #stPage .st-each li > b.st-one, #stPage .st-each li > .st-pic { margin-top: 2px; }
 .st-form .st-ro { margin: 0 0 12px; }
 .st-form .st-ro output { display: block; font: 600 16px/1.4 var(--font-note); color: var(--fg); }
+.st-table { width: 100%; margin: 10px 0 0; border-collapse: collapse; font: 400 13.5px/1.35 var(--font-note); }
+.st-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); }
+.st-table td { padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.st-table td:last-child, .st-table th:last-child { white-space: nowrap; font-weight: 600; }

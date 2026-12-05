@@ -130,6 +130,24 @@
       "reviewed": false
     },
     {
+      "id": "pi-eudoxa",
+      "brand": "Pirastro",
+      "line": "Eudoxa",
+      "short": "Eu",
+      "colour": "#4a3b78",
+      "coreType": "gut",
+      "reviewed": false
+    },
+    {
+      "id": "pi-oliv",
+      "brand": "Pirastro",
+      "line": "Oliv",
+      "short": "Ol",
+      "colour": "#6b7a2e",
+      "coreType": "gut",
+      "reviewed": false
+    },
+    {
       "id": "pi-chromcor",
       "brand": "Pirastro",
       "line": "Chromcor",

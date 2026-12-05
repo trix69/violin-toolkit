@@ -18,18 +18,19 @@
     var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
     return y + '-' + pad(m + 1) + '-' + pad(Math.min(p[2], last));
   }
-  /* Trix (2026-12-05): due 6 months after the change by default; more practice brings it forward, but never under 3
-     months. 150 hours of playing: shops and luthiers quote 120-300 h (300 h on a string-maker-sponsored page), and
-     "3-6 months at an hour or more a day". At 150 h: 50 min a day = 6 months, 1 h = 5 months, 1 h 40 min or more = 3. */
-  var DEF = { stringLifeHours: 150, maxAgeMonths: 6, minAgeMonths: 3, typicalMinutesPerDay: 20 };
-  function clamp(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
-  function settings(s) {
-    s = s || {};
-    var mx = Math.round(clamp(s.maxAgeMonths, 1, 12, DEF.maxAgeMonths));
-    return { stringLifeHours: clamp(s.stringLifeHours, 50, 600, DEF.stringLifeHours), maxAgeMonths: mx,
-      minAgeMonths: Math.min(mx, Math.round(clamp(s.minAgeMonths, 1, 12, DEF.minAgeMonths))),   /* never longer than the longest */
-      typicalMinutesPerDay: clamp(s.typicalMinutesPerDay, 1, 600, DEF.typicalMinutesPerDay) };
+  /* Lifespan by string type (Trix, 1.59): the type sets the shortest and longest life, practice picks where in it:
+     synthetic 3-6 months, steel 6-12, gut 1-3; a type not known counts as synthetic. Practice uses the 120-300 hour
+     rule (hours of playing a set lasts: synthetic 150, steel 250, gut 60), so little practice reaches the longest
+     time, a lot the shortest. The E string, thin steel in any set, wears about twice as fast: half of everything. */
+  var CORE = { synthetic: { min: 3, max: 6, hours: 150 }, steel: { min: 6, max: 12, hours: 250 }, gut: { min: 1, max: 3, hours: 60 } };
+  var MONTH = 365.25 / 12;
+  function profile(core, st) {
+    var c = CORE[core] || CORE.synthetic, k = st === 'E' ? 0.5 : 1;
+    return { core: CORE[core] ? core : 'synthetic', minDays: Math.round(c.min * k * MONTH), maxDays: Math.round(c.max * k * MONTH), hours: c.hours * k };
   }
+  var DEF = { typicalMinutesPerDay: 20 };
+  function clamp(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
+  function settings(s) { s = s || {}; return { typicalMinutesPerDay: clamp(s.typicalMinutesPerDay, 1, 600, DEF.typicalMinutesPerDay) }; }
   /* average practice minutes a day over the 28 days up to today; under 7 days of history (counted from the
      first session ever logged) the typical figure from Settings stands in */
   function avgPerDay(sessions, today, typical) {
@@ -57,30 +58,32 @@
     });
     return byString;
   }
-  /* one install: hours since its day (all of that day's practice counts for the new strings, Trix 2026-12-05), wear, due dates */
-  function one(inst, sessions, avg, S, today) {
+  /* one string: hours since its day (all of that day's practice counts for the new strings, Trix 2026-12-05), wear, due */
+  function one(inst, sessions, avg, P, today) {
     var mins = 0;
     (sessions || []).forEach(function (s) { var d = dayOf(s.startedAt); if (d >= inst.installedAt && d <= today) mins += +s.durationMinutes || 0; });
     var hoursUsed = mins / 60, age = Math.max(0, diffDays(inst.installedAt, today));
-    var dueByAge = addMonths(inst.installedAt, S.maxAgeMonths), earliest = addMonths(inst.installedAt, S.minAgeMonths);
-    var left = S.stringLifeHours - hoursUsed, dueByHours = null;
+    var dueByAge = addDays(inst.installedAt, P.maxDays), earliest = addDays(inst.installedAt, P.minDays);
+    var left = P.hours - hoursUsed, dueByHours = null;
     if (left <= 0) dueByHours = today;
     else if (avg > 0) dueByHours = addDays(today, Math.ceil(left / (avg / 60)));
     /* the hours forecast, held between the shortest and the longest time (no practice: the longest) */
     var dueDate = dueByHours === null || dueByHours > dueByAge ? dueByAge : dueByHours < earliest ? earliest : dueByHours;
     var span = diffDays(inst.installedAt, dueDate), wear = span > 0 ? age / span : 1;   /* how far along the way to the due date */
-    return { install: inst, hoursUsed: hoursUsed, daysOn: age, dueByHours: dueByHours, dueByAge: dueByAge, earliest: earliest, dueDate: dueDate, wear: wear, status: status(wear) };
+    return { install: inst, core: P.core, hoursUsed: hoursUsed, daysOn: age, dueByHours: dueByHours, dueByAge: dueByAge, earliest: earliest, dueDate: dueDate, wear: wear, status: status(wear) };
   }
   function status(w) { return w >= 0.9 ? 'due' : w >= 0.5 ? 'wearing' : 'fresh'; }
   /* the instrument: each install still on it, and the one that is most worn decides the status;
      the earliest due date of any of them is the due date. null when no strings are logged. */
+  /* the instrument, string by string (each has its own type and the E its own life); the most worn decides the
+     status, the earliest due date is the due date. o.coreOf(install) -> 'synthetic' | 'steel' | 'gut' (else synthetic).
+     null when no strings are logged. */
   function forecast(o) {
     var S = settings(o.settings), today = o.today || key(new Date(o.now == null ? Date.now() : o.now));
     var sess = (o.sessions || []).filter(function (s) { return s.instrumentId === o.instrumentId; });
     var a = avgPerDay(sess, today, S.typicalMinutesPerDay);
-    var cur = current(o.installs, o.instrumentId), seen = [], parts = [];
-    STRINGS.forEach(function (st) { var i = cur[st]; if (i && seen.indexOf(i) < 0) { seen.push(i); parts.push(one(i, sess, a.minutes, S, today)); } });
-    parts.forEach(function (p) { p.strings = STRINGS.filter(function (st) { return cur[st] === p.install; }); });
+    var cur = current(o.installs, o.instrumentId), parts = [];
+    STRINGS.forEach(function (st) { var i = cur[st]; if (!i) return; var p = one(i, sess, a.minutes, profile(o.coreOf ? o.coreOf(i) : null, st), today); p.strings = [st]; parts.push(p); });
     if (!parts.length) return null;
     var worst = parts.reduce(function (x, y) { return y.wear > x.wear ? y : x; });
     var due = parts.reduce(function (x, y) { return y.dueDate < x.dueDate ? y : x; });
@@ -126,7 +129,7 @@
     });
     return last;
   }
-  var F = { STRINGS: STRINGS, DEFAULTS: DEF, settings: settings, dayKey: key, dayOf: dayOf, addDays: addDays, addMonths: addMonths, diffDays: diffDays,
+  var F = { STRINGS: STRINGS, DEFAULTS: DEF, CORE: CORE, profile: profile, settings: settings, dayKey: key, dayOf: dayOf, addDays: addDays, addMonths: addMonths, diffDays: diffDays,
     avgPerDay: avgPerDay, current: current, forecast: forecast, status: status, totals: totals, merge: merge, retiredAt: retiredAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else root.STRF = F;
 })(this);

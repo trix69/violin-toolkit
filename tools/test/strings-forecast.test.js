@@ -2,7 +2,8 @@
    Run also under another time zone, e.g. TZ=Australia/Sydney or TZ=America/New_York (daylight-saving edges). */
 const test = require('node:test'), assert = require('node:assert/strict');
 const F = require('../../src/strings-forecast.js');
-const S = { stringLifeHours: 150, maxAgeMonths: 6, minAgeMonths: 3, typicalMinutesPerDay: 20 };   // the defaults
+const S = { typicalMinutesPerDay: 20 };   // the default; lifespans come from the string type (1.59)
+const steel = i => 'steel', gut = i => 'gut';
 const at = (day, hh = 18) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, hh).getTime(); };
 const sess = (day, min, inst = 'v') => ({ id: day + min, instrumentId: inst, startedAt: at(day), durationMinutes: min, source: 'manual' });
 const full = (day, extra) => Object.assign({ id: 'i' + day, instrumentId: 'v', strings: ['G', 'D', 'A', 'E'], installedAt: day, brand: 'X', name: 'Y' }, extra);
@@ -27,45 +28,59 @@ test('daylight-saving edges count whole days (any TZ)', () => {
   assert.equal(f.hoursUsed, 1);
 });
 
-test('acceptance: installed 30 days ago, 10 h logged (20 min a day: the full 6 months)', () => {
-  const today = '2026-12-05', inst = F.addDays(today, -30), sessions = [];
-  for (let i = 0; i < 30; i++) sessions.push(sess(F.addDays(today, -i), 20));   // 30 x 20 min = 10 h
-  const f = F.forecast({ instrumentId: 'v', installs: [full(inst)], sessions, settings: S, today });
+const daily = (today, n, min) => Array.from({ length: n }, (_, i) => sess(F.addDays(today, -i), min));
+const G = f => f.parts.find(p => p.strings[0] === 'G'), Es = f => f.parts.find(p => p.strings[0] === 'E');
+const M = n => Math.round(n * 365.25 / 12);   // months in days
+
+test('profiles: synthetic 3-6 months, steel 6-12, gut 1-3; unknown = synthetic; the E string half (Trix, 1.59)', () => {
+  assert.deepEqual(F.profile('synthetic', 'G'), { core: 'synthetic', minDays: M(3), maxDays: M(6), hours: 150 });
+  assert.deepEqual(F.profile('steel', 'A'), { core: 'steel', minDays: M(6), maxDays: M(12), hours: 250 });
+  assert.deepEqual(F.profile('gut', 'D'), { core: 'gut', minDays: M(1), maxDays: M(3), hours: 60 });
+  assert.deepEqual(F.profile(null, 'G'), F.profile('synthetic', 'G'));
+  assert.deepEqual(F.profile('synthetic', 'E'), { core: 'synthetic', minDays: M(1.5), maxDays: M(3), hours: 75 });
+});
+
+test('acceptance: installed 30 days ago, 10 h logged (20 min a day): synthetic G D A at 6 months, E at 3', () => {
+  const today = '2026-12-05', inst = F.addDays(today, -30);
+  const f = F.forecast({ instrumentId: 'v', installs: [full(inst)], sessions: daily(today, 30, 20), settings: S, today });
   assert.equal(f.hoursUsed, 10);
   assert.equal(f.avgPerDay, 20);
-  assert.equal(f.parts[0].dueByHours, F.addDays(today, Math.ceil(140 / (20 / 60))));   // 420 days on: later than 6 months
-  assert.equal(f.dueDate, F.addMonths(inst, 6));
-  assert.equal(f.wear, 30 / F.diffDays(inst, F.addMonths(inst, 6)));
+  assert.equal(G(f).dueByHours, F.addDays(today, Math.ceil(140 / (20 / 60))));   // 420 days: past the longest
+  assert.equal(G(f).dueDate, F.addDays(inst, M(6)));
+  assert.equal(Es(f).dueDate, F.addDays(inst, M(3)));                            // 65 h left at 20 min = 195 days: past 3 months
+  assert.equal(f.dueDate, Es(f).dueDate);                                       // the E comes first
+  assert.equal(G(f).wear, 30 / M(6));
+  assert.equal(Es(f).wear, 30 / M(3));
   assert.equal(f.status, 'fresh');
 });
 
-const daily = (today, n, min) => Array.from({ length: n }, (_, i) => sess(F.addDays(today, -i), min));
-test('more practice brings the date forward: 1 h a day = about 5 months', () => {
-  const today = '2026-12-05', inst = F.addDays(today, -30);
-  const f = F.forecast({ instrumentId: 'v', installs: [full(inst)], sessions: daily(today, 30, 60), settings: S, today });
-  assert.equal(f.hoursUsed, 30);
-  assert.equal(f.dueDate, F.addDays(today, 120));   // 120 h left at 1 h a day; 150 days after the change
-  assert.ok(f.dueDate > F.addMonths(inst, 3) && f.dueDate < F.addMonths(inst, 6));
-  assert.equal(f.wear, 30 / 150);
+test('weekly practice picks the point in the range (synthetic G)', () => {
+  const today = '2026-12-05', inst = F.addDays(today, -20), at = mpd => G(F.forecast({ instrumentId: 'v', installs: [full(inst)], sessions: daily(today, 28, mpd), settings: S, today })).dueDate;
+  assert.equal(at(15), F.addDays(inst, M(6)));                        // 1-2 h a week: the longest, 6 months
+  const d = F.diffDays(inst, at(Math.round(8.5 * 60 / 7)));           // 7-10 h a week: about 4 months
+  assert.ok(d > M(3.5) && d < M(4.6), 'about 4 months, was ' + d + ' days');
+  assert.equal(at(Math.round(16 * 60 / 7)), F.addDays(inst, M(3)));   // 15+ h a week: the shortest, 3 months
 });
 
-test('never under 3 months, however much practice', () => {
+test('steel lasts 6-12 months, gut 1-3', () => {
   const today = '2026-12-05', inst = F.addDays(today, -20);
-  const f = F.forecast({ instrumentId: 'v', installs: [full(inst)], sessions: daily(today, 20, 240), settings: S, today });   // 4 h a day
-  assert.ok(f.parts[0].dueByHours < F.addMonths(inst, 3));
-  assert.equal(f.dueDate, F.addMonths(inst, 3));
-  const g = F.forecast({ instrumentId: 'v', installs: [full('2026-11-01')], sessions: daily(today, 28, 660), settings: S, today });   // hours used up
-  assert.equal(g.parts[0].dueByHours, today);
-  assert.equal(g.dueDate, '2027-02-01');
+  const st = mpd => G(F.forecast({ instrumentId: 'v', installs: [full(inst)], sessions: daily(today, 28, mpd), settings: S, today, coreOf: steel })).dueDate;
+  assert.equal(st(20), F.addDays(inst, M(12)));
+  assert.equal(st(180), F.addDays(inst, M(6)));
+  const gu = mpd => F.forecast({ instrumentId: 'v', installs: [full(inst)], sessions: daily(today, 28, mpd), settings: S, today, coreOf: gut });
+  assert.equal(G(gu(10)).dueDate, F.addDays(inst, M(3)));
+  assert.equal(G(gu(240)).dueDate, F.addDays(inst, M(1)));
+  assert.equal(Es(gu(10)).dueDate, F.addDays(inst, M(1.5)));
+  assert.equal(G(gu(10)).core, 'gut');
 });
 
-test('no history: the typical minutes stand in (20 min a day: 6 months)', () => {
+test('no history: the typical minutes stand in', () => {
   const f = F.forecast({ instrumentId: 'v', installs: [full('2026-12-01')], sessions: [], settings: S, today: '2026-12-05' });
   assert.equal(f.avgFromHistory, false);
   assert.equal(f.avgPerDay, 20);
   assert.equal(f.hoursUsed, 0);
-  assert.equal(f.parts[0].dueByHours, F.addDays('2026-12-05', 450));
-  assert.equal(f.dueDate, '2027-06-01');
+  assert.equal(G(f).dueByHours, F.addDays('2026-12-05', 450));
+  assert.equal(G(f).dueDate, F.addDays('2026-12-01', M(6)));
 });
 
 test('little history (under 7 days) still uses the typical figure', () => {
@@ -78,11 +93,11 @@ test('little history (under 7 days) still uses the typical figure', () => {
   assert.equal(g.avgPerDay, 360 / 28);
 });
 
-test('no practice in 28 days: due at 6 months; past it: due', () => {
+test('no practice in 28 days: due at the longest; past it: due', () => {
   const f = F.forecast({ instrumentId: 'v', installs: [full('2026-06-01')], sessions: [sess('2026-07-01', 30)], settings: S, today: '2026-12-05' });
   assert.equal(f.avgPerDay, 0);
-  assert.equal(f.parts[0].dueByHours, null);
-  assert.equal(f.dueDate, '2026-12-01');
+  assert.equal(G(f).dueByHours, null);
+  assert.equal(G(f).dueDate, F.addDays('2026-06-01', M(6)));
   assert.equal(f.status, 'due');
   assert.ok(f.wear > 1);
 });
@@ -105,16 +120,16 @@ test('status thresholds', () => {
   assert.equal(F.status(0.9), 'due'); assert.equal(F.status(1.4), 'due');
 });
 
-test('single-string change: the oldest string on decides, the new E is its own part', () => {
+test('single-string change: each string its own part; the new E is younger', () => {
   const installs = [full('2026-07-01'), { id: 'e', instrumentId: 'v', strings: ['E'], installedAt: '2026-11-20' }];
   const f = F.forecast({ instrumentId: 'v', installs, sessions: [], settings: S, today: '2026-12-05' });
-  assert.equal(f.parts.length, 2);
-  const old = f.parts.find(p => p.install.id === 'i2026-07-01'), e = f.parts.find(p => p.install.id === 'e');
-  assert.deepEqual(old.strings, ['G', 'D', 'A']);   // left to right, as on the violin
-  assert.deepEqual(e.strings, ['E']);
-  assert.equal(f.worst, old);
-  assert.equal(f.dueDate, '2027-01-01');   // the G D A set: 6 months, no practice
-  assert.equal(F.retiredAt(installs[0], installs), null);   // A D G still on
+  assert.equal(f.parts.length, 4);
+  assert.deepEqual(f.parts.map(p => p.strings[0]), ['G', 'D', 'A', 'E']);
+  assert.equal(G(f).install.id, 'i2026-07-01');
+  assert.equal(Es(f).install.id, 'e');
+  assert.equal(G(f).dueDate, F.addDays('2026-07-01', M(6)));
+  assert.equal(Es(f).dueDate, F.addDays('2026-11-20', M(3)));
+  assert.equal(F.retiredAt(installs[0], installs), null);   // G D A still on
 });
 
 test('changing the whole set retires the old one and keeps it', () => {
@@ -123,8 +138,8 @@ test('changing the whole set retires the old one and keeps it', () => {
   assert.equal(F.retiredAt(installs[1], installs), '2026-11-01');
   assert.equal(F.retiredAt(installs[2], installs), null);
   const f = F.forecast({ instrumentId: 'v', installs, sessions: [], settings: S, today: '2026-12-05' });
-  assert.equal(f.parts.length, 1);
-  assert.equal(f.parts[0].install.installedAt, '2026-11-01');
+  assert.equal(f.parts.length, 4);
+  assert.ok(f.parts.every(p => p.install.installedAt === '2026-11-01'));
 });
 
 test('same-day change: the one logged later wins', () => {
@@ -146,10 +161,10 @@ test('other instruments are separate', () => {
   assert.equal(F.forecast({ instrumentId: 'z', installs: [], sessions: [], settings: S, today: '2026-12-05' }), null);
 });
 
-test('settings are clamped to their ranges', () => {
-  assert.deepEqual(F.settings({ stringLifeHours: 10, maxAgeMonths: 20, minAgeMonths: 0, typicalMinutesPerDay: 'x' }), { stringLifeHours: 50, maxAgeMonths: 12, minAgeMonths: 1, typicalMinutesPerDay: 20 });
-  assert.deepEqual(F.settings({ maxAgeMonths: 2, minAgeMonths: 5 }), { stringLifeHours: 150, maxAgeMonths: 2, minAgeMonths: 2, typicalMinutesPerDay: 20 });
-  assert.deepEqual(F.settings(null), { stringLifeHours: 150, maxAgeMonths: 6, minAgeMonths: 3, typicalMinutesPerDay: 20 });
+test('settings: only the typical minutes, clamped', () => {
+  assert.deepEqual(F.settings({ typicalMinutesPerDay: 'x' }), { typicalMinutesPerDay: 20 });
+  assert.deepEqual(F.settings({ typicalMinutesPerDay: 5000 }), { typicalMinutesPerDay: 600 });
+  assert.deepEqual(F.settings(null), { typicalMinutesPerDay: 20 });
 });
 
 test('totals: today, 7 days, 28-day average', () => {

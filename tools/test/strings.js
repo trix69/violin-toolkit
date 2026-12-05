@@ -4,6 +4,8 @@
 // reload; no network requests; every text in Chinese too.
 const { open, sleep } = require('./common.js'), F = require('../../src/strings-forecast.js');
 const shots = process.argv[3];
+const CATN = (() => { const c = require('../../src/strings-catalogue.json'); return [...c.brands.map(b => b.brand), ...c.sets.map(x => x.line), 'Thomastik', 'Pirastro', 'Prelude', 'Chromcor', 'Eudoxa', 'Oliv', 'Dominant', 'Evah Pirazzi'].sort((a, b) => b.length - a.length); })();
+const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[’']Addario/g, '');
 (async () => {
   const { b, p, errs } = await open(process.argv[2], 'strings', { init: true }); let bad = 0; const out = [];
   const ok = (c, msg) => { if (!c) bad++; out.push((c ? 'ok   ' : 'FAIL ') + msg); };
@@ -13,9 +15,11 @@ const shots = process.argv[3];
   ok(await p.evaluate(() => !document.getElementById('view-strings').hidden), 'opens from #strings');
   const first = await txt('.st-card'), fo0 = await p.evaluate(() => APP.strings.data().firstOpened);
   ok(/Not logged yet/.test(first) && /counted as a full set put on when you first used the app \(\d+ \w+ \d{4}\)/.test(first) && !(await p.$('.st-card .st-head .st-badge')) && !(await p.$('.st-card > .st-bar')) && !(await p.$('.st-line')) && (await p.evaluate(() => document.querySelectorAll('.st-card').length)) === 1 && !(await p.$('#stAddInst')) && !(await p.evaluate(() => APP.strings.data().installs.length)), 'nothing logged: a set assumed from first use (' + fo0 + '), not stored: ' + first.slice(0, 160));
-  { const MO = ['January','February','March','April','May','June','July','August','September','October','November','December'], dd = F.addMonths(fo0, 6);
+  { const MO = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const rows = await p.evaluate(() => [...document.querySelectorAll('.st-each-due')].map(e => e.innerText.replace(/\s+/g, ' ')));
-    ok(!(await p.$('p.st-due')) && rows.length === 4 && rows.every(r => r === 'Fresh') && (await p.evaluate(() => [...document.querySelectorAll('.st-each-when')].map(e => e.textContent))).every(r => r === 'Due around ' + MO[+dd.slice(5, 7) - 1] + ' ' + dd.slice(0, 4)), 'due around on each string, none on the card: ' + rows[0] + ' (6 months after first use ' + dd + ')'); }
+    const de = F.addDays(fo0, Math.round(3 * 365.25 / 12)), dg = F.addDays(fo0, Math.round(6 * 365.25 / 12)), lab = k => 'Due around ' + MO[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+    const whens = await p.evaluate(() => [...document.querySelectorAll('.st-each-when')].map(e => e.textContent));
+    ok(!(await p.$('p.st-due')) && rows.length === 4 && rows.every(r => r === 'Fresh') && whens.slice(0, 3).every(r => r === lab(dg)) && whens[3] === lab(de), 'type rule (1.59), nothing logged = synthetic: G D A ' + whens[0] + ', E ' + whens[3] + ' (6 and 3 months after first use)'); }
 
   // Change strings: G D A E, no date (a change logged today)
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
@@ -69,7 +73,7 @@ const shots = process.argv[3];
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
   await p.click('#stDlgSave'); await sleep(200);
   const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
-  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm)) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
+  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' · 10 h · synthetic')) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h · synthetic \(assumed\) Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs.filter(x => x.productId === 'ti-dominant').length)) === 3, 'catalogue set saved by id');
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   await p.click('#stfBrands [data-brand="other"]'); await sleep(80);
@@ -94,6 +98,15 @@ const shots = process.argv[3];
   await p.click('.st-each li[data-st="A"]'); await sleep(200); await p.click('#stfBrands [data-brand="Pirastro"]'); await p.click('#stfSets [data-set="other"]'); await p.click('#stDlgSave'); await sleep(200);
   const aRow = await p.evaluate(() => document.querySelector('.st-each li[data-st="A"] .st-each-name').textContent);
   ok(aRow === 'Pirastro Other', 'brand with Other set and no name: "' + aRow + '"');
+  // String type (1.59): asked only when the set isn't in the catalogue; a steel string gets steel's 6-12 months
+  await p.click('.st-each li[data-st="D"]'); await sleep(200); await p.click('#stfBrands [data-brand="Pirastro"]'); await p.click('#stfSets [data-set="pi-chromcor"]'); await sleep(80);
+  const hidK = await p.evaluate(() => document.getElementById('stfCoreF').hidden);
+  await p.click('#stfSets [data-set="other"]'); await sleep(80);
+  const showO = await p.evaluate(() => !document.getElementById('stfCoreF').hidden);
+  await p.selectOption('#stfCore', 'steel'); await p.click('#stDlgSave'); await sleep(200);
+  const dRow = await p.evaluate(() => document.querySelector('.st-each li[data-st="D"]').innerText.replace(/\s+/g, ' '));
+  const dCore = await p.evaluate(() => { const d = APP.strings.data(); return STRF.current(d.installs, d.instruments[0].id).D.core; });
+  ok(hidK && showO && dCore === 'steel' && / · steel /.test(dRow + ' '), 'String type: hidden for Chromcor ' + hidK + ', shown for Other ' + showO + ', saved ' + dCore + ': ' + dRow.slice(0, 80));
   if (shots) { await p.evaluate(() => { document.querySelector('.st-hist').open = true; window.scrollTo(0, 0); }); await p.screenshot({ path: shots + '/strings-en.png', fullPage: true }); }
 
   ok(!(await p.$('#stAddSess')) && !(await p.$('#stSess')) && !(await p.$('#stLife')) && !(await p.evaluate(() => /Forecast/.test(document.getElementById('view-strings').innerText))), 'no Add practice, no list, no Forecast section');
@@ -111,7 +124,7 @@ const shots = process.argv[3];
   await p.evaluate(() => I18N.set('zh')); await sleep(300);
   await p.evaluate(() => document.querySelectorAll('.st-hist').forEach(d => d.open = true));
   const zhText = await p.evaluate(() => { const c = document.getElementById('view-strings').cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); c.hidden = false; const t = c.innerText; c.remove(); return t + ' ' + document.getElementById('ttl-strings').innerText; });   // the drawn packs (VIOLIN, brand) are pictures
-  const left = (zhText.replace(/Thomastik-Infeld|Dominant|Fiddlewire|Student|Pirastro/g, '').match(/[A-Za-z]{2,}/g) || []);
+  const left = (noNames(zhText).replace(/Fiddlewire|Student/g, '').match(/[A-Za-z]{2,}/g) || []);
   ok(!left.length, 'Chinese page: English words left: ' + (left.join(' ') || 'none'));
   ok(/\d{4}年\d{1,2}月换/.test(zhText) && !/\d{2}\/\d{4}/.test(zhText), 'Chinese dates as yyyy年m月: ' + (zhText.match(/\d{4}年\d{1,2}月换/) || ['none'])[0]);
   await p.click('.st-each li[data-st="E"]'); await sleep(200);
@@ -121,7 +134,7 @@ const shots = process.argv[3];
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   await p.click('#stfBrands [data-brand="Pirastro"]'); await sleep(80);
   const dz = await p.evaluate(() => { const c = document.getElementById('stDlgCard').cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText; c.remove(); return t; });
-  ok(!(dz.replace(/Thomastik-Infeld|Pirastro|D'Addario|Larsen|Warchal|Corelli|Evah Pirazzi Gold|Evah Pirazzi|Obligato|Tonica|Passione|Chromcor/g, '').match(/[A-Za-z]{2,}/g) || []).length, 'Chinese window: ' + dz.replace(/\s+/g, ' ').slice(0, 60));
+  ok(!(noNames(dz).match(/[A-Za-z]{2,}/g) || []).length, 'Chinese window: ' + (noNames(dz).match(/[A-Za-z]{2,}/g) || []).join(' ') + ' | ' + dz.replace(/\s+/g, ' ').slice(0, 60));
   if (shots) await p.screenshot({ path: shots + '/strings-zh-dlg.png' });
   await p.keyboard.press('Escape'); await sleep(150);
   ok(!reqs.length, 'network requests: ' + (reqs.join(' ') || 'none'));
