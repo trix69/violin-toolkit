@@ -56,7 +56,12 @@ const MD = path.join(__dirname, '../../src/midi/'), view = process.env.VIEW || '
   const off = fr.filter((x, i) => i > 0 && !inside(x) && !grace.some(g => x.t >= g[0] && x.t <= g[1]));
   const whole = ch.filter(c => inside(fr[c.i])).length;
   const earlyOk = early.filter(e => { const s = e.s, after = fr.find(x => x.t >= s.t + 700); return after && inside(after); }).length;
-  const bad = multi + off.length + (errs.length ? 1 : 0) + (early.length - earlyOk);
+  // Trix (later the same day): scrolling only when a new line starts; an early one fails. A scroll belongs to its line
+  // change when it comes within 300 ms after the change.
+  const before = lg.filter(g => { const c = ch.find(c => c.si === g.si && c.t >= g.t - 300); return c && c.t - g.t > 50; }).length;
+  const bad = multi + off.length + (errs.length ? 1 : 0) + (early.length - earlyOk) + before;
+  console.log('scrolls made before their line started: ' + before);
+  if (process.env.VERBOSE) lg.forEach(g => { const c = ch.find(c => c.si === g.si && c.t >= g.t - 300); if (c && c.t - g.t > 50) console.log('  before its line: ' + g.kind + ' for line ' + g.si + ' at ' + (g.t / 1000).toFixed(2) + 's, that line started at ' + (c.t / 1000).toFixed(2) + 's; playhead line then ' + (fr.filter(x => x.t <= g.t).slice(-1)[0] || {}).si); });
   const smooth = sc.filter(s => s.beh === 'smooth').length; if (process.env.REDUCE && smooth) console.log('FAIL reduced motion: ' + smooth + ' smooth scrolls');
   console.log((bad ? 'FAIL ' : 'ok   ') + name + ' | ' + view + ' ' + (process.env.SIZE || 'medium') + ' ' + (process.env.VW || 402) + 'x' + (process.env.VH || 874) + ' | ' + pages + ' pages | '
     + ch.length + ' line changes, ' + sc.length + ' scrolls (' + early.length + ' early, ' + atCh.length + ' at a change), more than one per change: ' + multi

@@ -3111,7 +3111,7 @@
     for (var i = 0; i < song.bars.length; i++) if (song.bars[i].mi === bo.mi) return song.bars[i].beat + (beat - bo.beat);
     return beat;
   }
-  var fgR = null, fgMap = [], fgSys = -1, fgEarly = -1, fgPart = -1, fgCropped = false, bg = false;   /* bg: the player plays on while Fingerings shows */
+  var fgR = null, fgMap = [], fgSys = -1, fgCropped = false, bg = false;   /* bg: the player plays on while Fingerings shows */
   /* while the music plays (Trix): each page is cut to its music, no title, page number or margins, and the pages meet,
      so the score reads as one long page with no big gaps; paused, the whole pages come back. The line being played
      keeps its place on screen across the switch. */
@@ -3139,7 +3139,7 @@
     var on = playing || counting || pos > 0.01;
     fgCrop(playing || counting);
     fgMap.forEach(function (m) { m.line.style.display = 'none'; });
-    if (!on) { fgSys = -1; fgEarly = -1; fgPart = -1; return; }
+    if (!on) { fgSys = -1; return; }
     var beat = writtenBeat(counting ? Math.max(countBeat, 0) : song.toBeat(pos)), m = fgMap[0];
     for (var i = 0; i < fgMap.length; i++) { if (fgMap[i].b0 <= beat + 1e-6) m = fgMap[i]; else break; }
     var x = m.ox + (fgR.xAt(Math.min(beat, m.b1)) + m.tx) * PG_K, y0 = m.oy + (Y0 - 22) * PG_K, y1 = m.oy + (Y0 + 4 * S + 22) * PG_K;
@@ -3148,40 +3148,30 @@
       var lr = L.getBoundingClientRect(), pr = fgPages.getBoundingClientRect();
       if (lr.left < pr.left + 20 || lr.right > pr.right - 20) fgPages.scrollLeft += lr.left - pr.left - pr.width * 0.25;
     }
-    /* Scrolling (Trix, 2026-12-05, replacing R215's turn a bar early): the bar being played never leaves the screen.
-       At a line change the page moves the least that brings the new line fully into view. In the last bar of a line the
-       next one may come up early, by the same least amount, only if the bar being played stays fully on screen; if
-       not, nothing moves until the line changes. So at most one scroll per line change. A tap or opening the page
-       places the line a quarter of the way down, at once. F144: no animation under reduced motion. */
+    /* Scrolling (Trix, 2026-12-05): only when a new line starts, never while a bar is being played (no turn a bar
+       early). The least scroll that shows the new line whole and, if it fits, the line after it too (to read ahead),
+       without pushing the line just played off unless the new line needs it. A jump back (a repeat, Loop) shows the
+       new line whole. A tap or opening the page places the line a quarter of the way down, at once. F144: no
+       animation under reduced motion. At most one scroll per line change. */
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var E = fgEdges();
     if (window.__fgLog) window.__fgSi = m.si;   /* tests only */
     if (m.si !== fgSys) {
+      var was = fgMap.filter(function (e) { return e.si === fgSys; })[0];
       fgSys = m.si;
-      fgPart = -1;
       if (jump || !(playing || counting)) {
-        fgEarly = -1;
         var rc = L.getBoundingClientRect(), vh = window.innerHeight, top = rc.top - 30;
         if (top < E[0] || rc.bottom > vh - 20) fgGo(top - vh * 0.25, jump || rm, m.si, 'place');
-      } else if (fgEarly !== m.si) {   /* not brought up early: now, the least that shows it whole */
-        var need = fgNeed(fgBand(m), E);
-        if (Math.abs(need) > 1) fgGo(need, rm, m.si, 'change');
-      }
-      fgEarly = m.si;   /* this line is placed; the early check below looks after the next one, once */
-    }
-    if (!jump && playing && !counting && fgEarly === m.si) {
-      var pb = song.toBeat(pos), wEnd = Infinity;
-      fgR.bars.forEach(function (b) { if (b.beat > beat + 1e-6 && b.beat < wEnd) wEnd = b.beat; });
-      var eb = isFinite(wEnd) ? pb + (wEnd - beat) : Infinity, rr = abRange(), nxt = null, n = null;   /* where the music goes on after this bar */
-      if (rr && eb >= rr.eB - 1e-3) nxt = writtenBeat(rr.aB + 1e-3);   /* A–B: round again from A */
-      else if (eb >= song.toBeat(song.end) - 1e-3) nxt = loop ? writtenBeat(1e-3) : null;   /* the end: Loop starts again at the top; otherwise no line follows */
-      else nxt = writtenBeat(eb + 1e-3);
-      if (nxt !== null) for (var j = 0; j < fgMap.length; j++) { if (fgMap[j].b0 <= nxt + 1e-6) n = fgMap[j]; else break; }
-      if (n && n.si !== m.si && fgPart !== n.si) {   /* in the last bar before another line (play order: repeats, A–B, Loop) */
-        var nbd = fgBand(n), cbd = fgBand(m), dy = nbd && cbd ? fgNeed(nbd, E) : 0;
-        if (!nbd || !cbd || dy === 0) fgEarly = n.si;   /* already in view: nothing to do */
-        else if (cbd.t - dy >= E[0] && cbd.b - dy <= E[1]) { fgEarly = n.si; fgGo(dy, rm, n.si, 'early'); }   /* the bar being played stays whole */
-        else fgPart = n.si;   /* it would not: wait for the line change (once per line) */
+      } else {
+        var cur = fgBand(m), dy = cur ? fgNeed(cur, E) : 0;
+        if (cur && dy >= 0) {   /* going on down the music */
+          var after = fgMap.filter(function (e) { return e.si === m.si + 1; })[0], ab = after && fgBand(after), pv = was && was.si < m.si ? fgBand(was) : null;
+          var both = ab ? fgNeed({ t: cur.t, b: ab.b }, E) : dy;   /* the new line and the next, if they fit together */
+          if (ab && ab.b - cur.t > E[1] - E[0]) both = dy;
+          if (pv && both > pv.t - E[0]) both = Math.max(dy, pv.t - E[0]);   /* keep the line just played whole when the new one allows */
+          dy = Math.max(dy, both);
+        }
+        if (Math.abs(dy) > 4) fgGo(dy, rm, m.si, 'change');   /* not for a few pixels */
       }
     }
   }
