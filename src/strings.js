@@ -113,7 +113,9 @@
     var d = data(), t = today(), html = '';
     [violin()].forEach(function (i) {
       var sess = practice(i.id), mine = d.installs.filter(function (x) { return x.instrumentId === i.id; });
-      var f = F.forecast({ instrumentId: i.id, installs: mine.length ? d.installs : [assumed(i.id)], sessions: sess, settings: d.settings, today: t, coreOf: coreOf });
+      var cur = F.current(d.installs, i.id), gap = ALL.filter(function (st) { return !cur[st]; }), as = assumed(i.id);
+      as.strings = gap;   /* a string with nothing logged (none yet, or its entry deleted from history): assumed from first use, never "Missing" (Trix) */
+      var f = F.forecast({ instrumentId: i.id, installs: gap.length ? [as].concat(d.installs) : d.installs, sessions: sess, settings: d.settings, today: t, coreOf: coreOf });
       html += '<article class="st-card" data-id="' + i.id + '"><div class="st-head"><h4 translate="no">' + esc(instName(i)) + '</h4><span class="st-size" translate="no">' + esc(i.size) + '</span>';
       html += '</div>';
       if (f) {
@@ -132,7 +134,8 @@
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
         });
         html += '</ul>';
-        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + (zh() ? '尚未记录：按首次使用本应用（' + date(d.firstOpened) + '）时装上的一整套琴弦计算。' : 'Not logged yet: counted as a full set put on when you first used the app (' + date(d.firstOpened) + ').') + '</p>';
+        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + (gap.length === 4 ? (zh() ? '尚未记录：按首次使用本应用（' + date(d.firstOpened) + '）时装上的一整套琴弦计算。' : 'Not logged yet: counted as a full set put on when you first used the app (' + date(d.firstOpened) + ').')
+          : (zh() ? '尚未记录的琴弦：按首次使用本应用（' + date(d.firstOpened) + '）时装上计算。' : 'Strings not logged yet: counted as put on when you first used the app (' + date(d.firstOpened) + ').')) + '</p>';
       } else html += '<p class="st-line" translate="no">' + T('No strings logged yet.') + '</p>';
       html += '<div class="st-actions" translate="no"><button type="button" class="st-btn" data-act="strings">' + T('Change strings') + '</button><button type="button" class="st-btn" data-act="inst">' + T('Edit') + '</button></div>';
       var hist = d.installs.filter(function (x) { return x.instrumentId === i.id; }).sort(function (a, b) { return a.installedAt < b.installedAt ? 1 : a.installedAt > b.installedAt ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
@@ -235,7 +238,7 @@
      so only this string changes; with nothing logged yet the assumed full set is saved first. */
   function editOne(vid, st) {
     var d = data(), x = F.current(d.installs, vid)[st] || null, logged = d.installs.some(function (o) { return o.instrumentId === vid; });
-    var shown = x || (logged ? null : assumed(vid));
+    var shown = x || assumed(vid);   /* nothing logged for this string: show what its row shows */
     open(zh() ? st + ' 弦' : st + ' string', field('Last string change', whenSelect(shown)) + picker(), function () {
       var w0 = $('stfWhen').value, tmp = {}, base = shown || {}; pickerTo(tmp);
       if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null) && tmp.other === !!base.other && tmp.setOther === !!base.setOther && tmp.core === (base.core || null)) return;   /* nothing changed: nothing written */
