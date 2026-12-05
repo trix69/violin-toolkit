@@ -513,7 +513,9 @@ sym_js = open(SP + 'sym.js').read()
 # String Tracker (Trix, 2026-12-05): the forecast (pure, unit-tested in tools/test/strings-forecast.test.js) and the page
 str_css = open(SP + 'strings.css').read()
 str_html = open(SP + 'strings.html').read()
-str_js = open(SP + 'strings-forecast.js').read() + '\n' + open(SP + 'strings.js').read()
+import json as _json
+_strcat = _json.load(open(SP + 'strings-catalogue.json', encoding='utf-8')); _strcat.pop('note', None)
+str_js = 'window.STRCAT = ' + _json.dumps(_strcat, ensure_ascii=False, separators=(',', ':')) + ';\n' + open(SP + 'strings-forecast.js').read() + '\n' + open(SP + 'strings.js').read()
 # MIDI player (2026-11-06): demo tunes from src/midi/ (made by src/midi/make_demos.py) embedded as base64
 import base64, json
 midi_css = open(SP + 'midi.css').read()
@@ -1917,8 +1919,8 @@ markup = f"""
       <button type="button" class="tab" data-view="metronome" aria-label="Metronome" title="Metronome">{ICON_MET}</button>
       <button type="button" class="tab" data-view="midi" aria-label="MIDI Player" title="MIDI Player">{ICON_MIDI}</button>
       <button type="button" class="tab" data-view="fingering" aria-label="Fingerings" title="Fingerings">{ICON_FING}</button>
-      <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols">{ICON_SYM}</button>
       <button type="button" class="tab" data-view="strings" aria-label="Strings" title="Strings">{ICON_STR}</button>
+      <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols">{ICON_SYM}</button>
 {PA_TAB}
       <button type="button" class="tab" id="switchTool" aria-label="Switch tool" title="Switch tool" aria-haspopup="dialog">{ICON_SWITCH}</button>
       <button type="button" class="tab tab-set" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">{ICON_SET}</button>
@@ -2235,8 +2237,8 @@ markup = f"""
       <button type="button" class="launch-btn" data-view="midi">{ICON_MIDI}<b>MIDI Player</b><span>Play a tune and watch it on the fingerboard</span></button>
       <button type="button" class="launch-btn" data-view="fingering">{ICON_FING}<b>Fingerings</b><span>Marks the violin part with fingerings, exports a PDF</span></button>
 {PA_TILE}
-      <button type="button" class="launch-btn" data-view="symbols">{ICON_SYM}<b>Symbols</b><span>Look up music signs and what they mean</span></button>
       <button type="button" class="launch-btn" data-view="strings">{ICON_STR}<b>Strings</b><span>Log practice and see when strings are due</span></button>
+      <button type="button" class="launch-btn" data-view="symbols">{ICON_SYM}<b>Symbols</b><span>Look up music signs and what they mean</span></button>
     </div>
     <button type="button" class="launch-days" id="launchDays" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
   </div>

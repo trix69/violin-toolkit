@@ -20,7 +20,8 @@
     'Tuner': '调音器', 'Metronome': '节拍器', 'Added by hand': '手动添加', 'No practice logged yet.': '还没有练习记录。',
     'Pick at least one string.': '请至少选一根弦。', 'Enter minutes from 1 to 600.': '请输入 1 到 600 分钟。',
     'Pick a date that isn’t in the future.': '日期不能晚于今天。',
-    'Today': '今天', 'Missing': '未记录', 'change date not known': '换弦日期不详'
+    'Today': '今天', 'Missing': '未记录', 'change date not known': '换弦日期不详',
+    'Other': '其他', 'Brand': '品牌', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
   };
   function T(s) { return zh() && Z[s] ? Z[s] : s; }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -45,7 +46,7 @@
     try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!o || typeof o !== 'object') o = {};
     D = { v: 1, instruments: Array.isArray(o.instruments) ? o.instruments : [], installs: Array.isArray(o.installs) ? o.installs : [],
-      sessions: Array.isArray(o.sessions) ? o.sessions : [], settings: F.settings(o.settings), firstOpened: /^\d{4}-\d{2}-\d{2}$/.test(o.firstOpened) ? o.firstOpened : '' };
+      sessions: Array.isArray(o.sessions) ? o.sessions : [], settings: F.settings(null), firstOpened: /^\d{4}-\d{2}-\d{2}$/.test(o.firstOpened) ? o.firstOpened : '' };
     if (!D.firstOpened) {   /* the first time the app was opened (Trix): today, or the first day of practice time already counted */
       var u = null, first = today();
       try { u = JSON.parse(localStorage.getItem('violin-usage')); } catch (e) {}
@@ -63,6 +64,21 @@
   function inst(id) { return data().instruments.filter(function (i) { return i.id === id; })[0]; }
   function instName(i) { return i && i.name ? i.name : T('My violin'); }
   function setName(x) { return [x.brand, x.name].filter(Boolean).join(' '); }
+  /* the catalogue (src/strings-catalogue.json, built in as STRCAT) and its pictures: drawn here, an envelope with a coiled
+     string and the set's short name, in a colour we chose per brand (no makers' photos or artwork) */
+  var CAT = window.STRCAT || { brands: [], sets: [] };
+  function prod(id) { return CAT.sets.filter(function (p) { return p.id === id; })[0]; }
+  function brandOf(name) { return CAT.brands.filter(function (b) { return b.brand === name; })[0]; }
+  function pic(colour, label) {
+    return '<svg class="st-pic" viewBox="0 0 40 48" aria-hidden="true"><rect x="1" y="1" width="38" height="46" rx="5" fill="' + colour + '"/>'
+      + '<path d="M1 14 20 24 39 14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>'
+      + '<circle cx="20" cy="22" r="8.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="22" r="5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>'
+      + '<text x="20" y="42.5" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="system-ui, sans-serif">' + esc(label) + '</text></svg>';
+  }
+  function picFor(x) {   /* a logged set: its catalogue picture, its brand's colour, or grey */
+    var p = x.productId && prod(x.productId), b = p ? brandOf(p.brand) : brandOf(x.brand);
+    return pic(b ? b.colour : '#6b7470', p ? p.short : b ? b.short : '?');
+  }
   function violin() { var d = data(); return d.instruments.filter(function (i) { return i.isDefault; })[0]; }   /* one violin is tracked (Trix) */
   function retire() {   /* retiredAt follows the installs (kept in the record as the spec's model has it) */
     D.installs.forEach(function (x) { x.retiredAt = F.retiredAt(x, D.installs); });
@@ -85,7 +101,7 @@
             : (zh() ? '已装 ' + f.worst.daysOn + ' 天' : 'on for ' + f.worst.daysOn + (f.worst.daysOn === 1 ? ' day' : ' days'))) + '</p>'
           + '<p class="st-due" translate="no">' + (zh() ? '预计 ' + due(f.dueDate) + ' 左右该换' : 'Due around ' + due(f.dueDate)) + '</p><ul class="st-on" translate="no">';
         f.parts.forEach(function (p) {
-          html += '<li><span class="st-chips">' + p.strings.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + [esc(setName(p.install)), p.install.when === 'unknown' ? T('change date not known') : (zh() ? month(p.install.installedAt) + ' 装上' : 'since ' + month(p.install.installedAt))].filter(Boolean).join(' · ') + '</span></li>';
+          html += '<li>' + picFor(p.install) + '<span class="st-chips">' + p.strings.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + [esc(setName(p.install)), p.install.when === 'unknown' ? T('change date not known') : (zh() ? month(p.install.installedAt) + ' 装上' : 'since ' + month(p.install.installedAt))].filter(Boolean).join(' · ') + '</span></li>';
         });
         if (f.missing.length) html += '<li><span class="st-chips">' + f.missing.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + T('Missing') + '</span></li>';
         html += '</ul>';
@@ -113,7 +129,6 @@
     });
     $('stSess').innerHTML = sh || '<li class="st-none">' + T('No practice logged yet.') + '</li>';
     $('stMore').hidden = list.length <= shown;
-    ['stAge', 'stMin', 'stLife', 'stTyp'].forEach(function (id, n) { var el = $(id); if (document.activeElement !== el) el.value = [d.settings.maxAgeMonths, d.settings.minAgeMonths, d.settings.stringLifeHours, d.settings.typicalMinutesPerDay][n]; });
   }
 
   /* ---- the window for adding and editing ---- */
@@ -171,8 +186,11 @@
     open(x ? 'Edit strings' : 'Change strings',
       '<fieldset class="st-pick"><legend>' + T('Which strings') + '</legend>' + ALL.map(function (s) { return '<label class="st-s' + s + '"><input type="checkbox" value="' + s + '"' + (on.indexOf(s) >= 0 ? ' checked' : '') + '><b>' + s + '</b></label>'; }).join('') + '</fieldset>'
       + field('Last string change', '<select id="stfWhen"><option value="unknown">' + T('Don’t remember') + '</option>' + opts.map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + month(k + '-01') + '</option>'; }).join('') + '</select>')
-      + field('Brand (optional)', '<input id="stfBrand" maxlength="40" autocomplete="off" value="' + esc(x ? x.brand : '') + '">')
-      + field('Set name (optional)', '<input id="stfSet" maxlength="60" autocomplete="off" value="' + esc(x ? x.name : '') + '">')
+      + '<div class="st-f"><span id="stfBrandL">' + T('Brand (optional)') + '</span><div class="st-tiles" id="stfBrands" role="radiogroup" aria-labelledby="stfBrandL">'
+      + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
+      + '<input id="stfBrand" maxlength="40" autocomplete="off" placeholder="' + esc(T('Brand')) + '" aria-label="' + esc(T('Brand')) + '" hidden></div>'
+      + '<div class="st-f" id="stfSetF" hidden><span id="stfSetL">' + T('Set (optional)') + '</span><div class="st-tiles" id="stfSets" role="radiogroup" aria-labelledby="stfSetL"></div>'
+      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>'
       + field('Note (optional)', '<input id="stfNote" maxlength="200" autocomplete="off" value="' + esc(x ? x.note : '') + '">'),
       function () {
         var strs = ALL.filter(function (s) { var c = form.querySelector('.st-pick input[value="' + s + '"]'); return c && c.checked; }), w = $('stfWhen').value;
@@ -181,12 +199,41 @@
         /* a month counts from its 1st; "Don't remember" from the first time the app was opened (Trix) */
         if (w === 'unknown') { y.installedAt = d.firstOpened; y.when = 'unknown'; }
         else { y.installedAt = w + '-01'; y.when = 'month'; }
-        y.strings = strs; y.brand = val('stfBrand'); y.name = val('stfSet'); y.note = val('stfNote');
+        var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
+        if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
+        else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
+        y.strings = strs; y.note = val('stfNote');
         if (!x) d.installs.push(y);
         retire();
       },
       x ? function () { d.installs = d.installs.filter(function (o) { return o !== x; }); retire(); } : null);
+    /* brand, then set, each a row of pictures; Other asks for the name */
+    var p0 = x && x.productId && prod(x.productId);
+    selBrand = p0 ? p0.brand : x && x.brand ? (brandOf(x.brand) ? x.brand : 'other') : '';
+    selSet = p0 ? p0.id : x && x.brand && x.name ? 'other' : '';
+    $('stfBrand').value = x && selBrand === 'other' ? x.brand : '';
+    $('stfSet').value = x && selSet === 'other' ? x.name : '';
+    sync();
   }
+  var selBrand = '', selSet = '';
+  function tile(kind, v, art, label) { return '<button type="button" class="st-tile" role="radio" aria-checked="false" data-' + kind + '="' + esc(v) + '">' + art + '<span>' + esc(label) + '</span></button>'; }
+  function sync() {
+    Array.prototype.forEach.call($('stfBrands').children, function (b) { b.setAttribute('aria-checked', b.dataset.brand === selBrand ? 'true' : 'false'); });
+    $('stfBrand').hidden = selBrand !== 'other';
+    $('stfSetF').hidden = !selBrand;
+    var list = selBrand && selBrand !== 'other' ? CAT.sets.filter(function (p) { return p.brand === selBrand; }) : [], b = brandOf(selBrand);
+    $('stfSets').hidden = !list.length;
+    $('stfSets').innerHTML = list.map(function (p) { return tile('set', p.id, pic(b.colour, p.short), p.line); }).join('') + (list.length ? tile('set', 'other', pic('#6b7470', '?'), T('Other')) : '');
+    Array.prototype.forEach.call($('stfSets').children, function (t) { t.setAttribute('aria-checked', t.dataset.set === selSet ? 'true' : 'false'); });
+    $('stfSet').hidden = !(selBrand === 'other' || selSet === 'other');
+  }
+  form.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.st-tile'); if (!t) return;
+    if (t.dataset.brand !== undefined) { var nb = t.dataset.brand === selBrand ? '' : t.dataset.brand; if (nb !== selBrand) selSet = ''; selBrand = nb; }   /* a second tap clears it */
+    else selSet = t.dataset.set === selSet ? '' : t.dataset.set;
+    sync();
+    if (!$('stfBrand').hidden && t.dataset.brand === 'other') $('stfBrand').focus(); else if (!$('stfSet').hidden && t.dataset.set === 'other') $('stfSet').focus();
+  });
   function editSession(s) {
     var d = data(), t = today(), def = violin();
     var k = s ? F.dayOf(s.startedAt) : t;
@@ -215,14 +262,8 @@
     else if (b.dataset.act === 'install') editStrings(id, d.installs.filter(function (o) { return o.id === x; })[0]);
     else if (b.dataset.act === 'session') editSession(d.sessions.filter(function (o) { return o.id === x; })[0]);
   });
-  $('stAddSess').addEventListener('click', function () { editSession(null); });
   $('stMore').addEventListener('click', function () { shown += 20; render(); });
-  [['stLife', 'stringLifeHours'], ['stAge', 'maxAgeMonths'], ['stMin', 'minAgeMonths'], ['stTyp', 'typicalMinutesPerDay']].forEach(function (p) {
-    $(p[0]).addEventListener('change', function () {
-      var d = data(), s = {}; s[p[1]] = $(p[0]).value;
-      d.settings = F.settings(Object.assign({}, d.settings, s)); save(); render();   /* out of range: back to the nearest allowed value */
-    });
-  });
+
   document.addEventListener('i18n', function () { if (D) render(); });
   load();   /* at start-up, whatever tool opens: records the first time the app was opened (Trix) */
 

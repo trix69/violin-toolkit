@@ -1,0 +1,33 @@
+{
+  "note": "String Tracker catalogue (2026-12-05). Brand and line names only, written by us; no makers' text, charts or images. Pictures are drawn by the app (src/strings.js pic()). reviewed=false until Trix checks each entry; milestone 3 adds the tone-guide fields.",
+  "brands": [
+    { "brand": "Thomastik-Infeld", "short": "TI", "colour": "#34588f" },
+    { "brand": "Pirastro", "short": "Pi", "colour": "#8b3a5a" },
+    { "brand": "D'Addario", "short": "DA", "colour": "#a8581b" },
+    { "brand": "Larsen", "short": "La", "colour": "#3f7a4c" },
+    { "brand": "Warchal", "short": "Wa", "colour": "#5f55a0" },
+    { "brand": "Corelli", "short": "Co", "colour": "#8c6d1f" }
+  ],
+  "sets": [
+    { "id": "ti-dominant", "brand": "Thomastik-Infeld", "line": "Dominant", "short": "Do", "coreType": "synthetic", "reviewed": false },
+    { "id": "ti-dominant-pro", "brand": "Thomastik-Infeld", "line": "Dominant Pro", "short": "DP", "coreType": "synthetic", "reviewed": false },
+    { "id": "ti-vision", "brand": "Thomastik-Infeld", "line": "Vision", "short": "Vi", "coreType": "synthetic", "reviewed": false },
+    { "id": "ti-peter-infeld", "brand": "Thomastik-Infeld", "line": "Peter Infeld", "short": "PI", "coreType": "synthetic", "reviewed": false },
+    { "id": "ti-spirocore", "brand": "Thomastik-Infeld", "line": "Spirocore", "short": "Sp", "coreType": "steel", "reviewed": false },
+    { "id": "pi-evah-pirazzi", "brand": "Pirastro", "line": "Evah Pirazzi", "short": "EP", "coreType": "synthetic", "reviewed": false },
+    { "id": "pi-evah-pirazzi-gold", "brand": "Pirastro", "line": "Evah Pirazzi Gold", "short": "EG", "coreType": "synthetic", "reviewed": false },
+    { "id": "pi-obligato", "brand": "Pirastro", "line": "Obligato", "short": "Ob", "coreType": "synthetic", "reviewed": false },
+    { "id": "pi-tonica", "brand": "Pirastro", "line": "Tonica", "short": "To", "coreType": "synthetic", "reviewed": false },
+    { "id": "pi-passione", "brand": "Pirastro", "line": "Passione", "short": "Pa", "coreType": "gut", "reviewed": false },
+    { "id": "pi-chromcor", "brand": "Pirastro", "line": "Chromcor", "short": "Ch", "coreType": "steel", "reviewed": false },
+    { "id": "da-prelude", "brand": "D'Addario", "line": "Prelude", "short": "Pr", "coreType": "steel", "reviewed": false },
+    { "id": "da-helicore", "brand": "D'Addario", "line": "Helicore", "short": "He", "coreType": "steel", "reviewed": false },
+    { "id": "da-zyex", "brand": "D'Addario", "line": "Zyex", "short": "Zy", "coreType": "synthetic", "reviewed": false },
+    { "id": "da-kaplan-vivo", "brand": "D'Addario", "line": "Kaplan Vivo", "short": "KV", "coreType": "synthetic", "reviewed": false },
+    { "id": "la-original", "brand": "Larsen", "line": "Larsen Original", "short": "Or", "coreType": "synthetic", "reviewed": false },
+    { "id": "la-il-cannone", "brand": "Larsen", "line": "Il Cannone", "short": "IC", "coreType": "synthetic", "reviewed": false },
+    { "id": "wa-brilliant", "brand": "Warchal", "line": "Brilliant", "short": "Br", "coreType": "synthetic", "reviewed": false },
+    { "id": "wa-karneol", "brand": "Warchal", "line": "Karneol", "short": "Ka", "coreType": "synthetic", "reviewed": false },
+    { "id": "co-alliance", "brand": "Corelli", "line": "Alliance Vivace", "short": "AV", "coreType": "synthetic", "reviewed": false }
+  ]
+}
