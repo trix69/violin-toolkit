@@ -469,6 +469,8 @@ launch_css = '''
 .launch-btn[aria-current="page"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }   /* the tool in use, when reopened with Switch tool */
 .launch-days { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: 500 15px var(--font-note); cursor: pointer; }
 .launch-days[hidden] { display: none; }
+.launch-app { margin-left: 8px; text-decoration: none; font: inherit; }   /* Get the iPhone app (Trix): iPhones and iPads not in Safari */
+@media (max-width: 480px) { .launch-app { margin-left: 0; } .launch-days + .launch-app, .launch-days[hidden] + .launch-app { margin-left: 4px; } }
 .launch-days:hover { border-color: var(--accent); }
 .launch-days:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .launch-days svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
@@ -1671,6 +1673,17 @@ nav_js = """(function () {
       if (t.indexOf('solfege') >= 0 || t.indexOf('sol') >= 0) I18N.setNames('solfege'); else if (t.indexOf('letter') >= 0) I18N.setNames('letter');
     }
   });
+  /* Get the iPhone app (Trix, 1.59): Safari shows Apple's Smart App Banner (the apple-itunes-app meta, make_pwa.py); other
+     browsers on an iPhone or iPad (Chrome, Firefox, Edge, in-app browsers such as WeChat) get this pill on the start screen */
+  (function () {
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var other = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram|Line\/|MicroMessenger|QQ\/|Weibo|Twitter|Snapchat/i.test(ua) || !/Safari\//.test(ua);
+    var home = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var a = document.getElementById('launchApp');
+    if (!a || !ios || !other || home || window.VTiOSApp) return;
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) document.getElementById('launchAppTxt').textContent = 'Get the iPad app';   /* an iPad asks for desktop sites (Macintosh) */
+    a.hidden = false;
+  })();
   function openLaunch(mark, from) {
     if (APP.syncDays) APP.syncDays();   /* up to date when the start screen comes back */
     lastFocus = from || document.activeElement;   /* Safari doesn't focus a clicked button */
@@ -2241,6 +2254,7 @@ markup = f"""
       <button type="button" class="launch-btn" data-view="symbols">{ICON_SYM}<b>Symbols</b><span>Look up music signs and what they mean</span></button>
     </div>
     <button type="button" class="launch-days" id="launchDays" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
+    <a class="launch-days launch-app" id="launchApp" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M12 7v6.5"/><path d="M9.2 10.8 12 13.6l2.8-2.8"/></svg><span id="launchAppTxt">Get the iPhone app</span></a>
   </div>
   <button type="button" class="tab launch-set" id="launchSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">{ICON_SET}</button>
 </div>
