@@ -19,14 +19,15 @@
     return y + '-' + pad(m + 1) + '-' + pad(Math.min(p[2], last));
   }
   /* Lifespan by string type (Trix, 1.59): the type sets the shortest and longest life, practice picks where in it:
-     synthetic 3-6 months, steel 6-12, gut 1-3; a type not known counts as synthetic. Practice uses the 120-300 hour
+     synthetic 3-6 months, steel 6-12, gut 1-3. Practice uses the 120-300 hour
      rule (hours of playing a set lasts: synthetic 150, steel 250, gut 60), so little practice reaches the longest
-     time, a lot the shortest. The E string, thin steel in any set, wears about twice as fast: half of everything. */
+     time, a lot the shortest. The E string, thin steel in any set, wears about twice as fast: half of everything.
+     A type not known counts as steel (Trix: the usual beginner / school strings). */
   var CORE = { synthetic: { min: 3, max: 6, hours: 150 }, steel: { min: 6, max: 12, hours: 250 }, gut: { min: 1, max: 3, hours: 60 } };
   var MONTH = 365.25 / 12;
   function profile(core, st) {
-    var c = CORE[core] || CORE.synthetic, k = st === 'E' ? 0.5 : 1;
-    return { core: CORE[core] ? core : 'synthetic', minDays: Math.round(c.min * k * MONTH), maxDays: Math.round(c.max * k * MONTH), hours: c.hours * k };
+    var c = CORE[core] || CORE.steel, k = st === 'E' ? 0.5 : 1;
+    return { core: CORE[core] ? core : 'steel', minDays: Math.round(c.min * k * MONTH), maxDays: Math.round(c.max * k * MONTH), hours: c.hours * k };
   }
   var DEF = { typicalMinutesPerDay: 20 };
   function clamp(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
@@ -76,7 +77,7 @@
   /* the instrument: each install still on it, and the one that is most worn decides the status;
      the earliest due date of any of them is the due date. null when no strings are logged. */
   /* the instrument, string by string (each has its own type and the E its own life); the most worn decides the
-     status, the earliest due date is the due date. o.coreOf(install) -> 'synthetic' | 'steel' | 'gut' (else synthetic).
+     status, the earliest due date is the due date. o.coreOf(install) -> 'synthetic' | 'steel' | 'gut' (else steel).
      null when no strings are logged. */
   function forecast(o) {
     var S = settings(o.settings), today = o.today || key(new Date(o.now == null ? Date.now() : o.now));

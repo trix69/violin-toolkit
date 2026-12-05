@@ -17,9 +17,9 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[鈥
   ok(/Not logged yet/.test(first) && /counted as a full set put on when you first used the app \(\d+ \w+ \d{4}\)/.test(first) && !(await p.$('.st-card .st-head .st-badge')) && !(await p.$('.st-card > .st-bar')) && !(await p.$('.st-line')) && (await p.evaluate(() => document.querySelectorAll('.st-card').length)) === 1 && !(await p.$('#stAddInst')) && !(await p.evaluate(() => APP.strings.data().installs.length)), 'nothing logged: a set assumed from first use (' + fo0 + '), not stored: ' + first.slice(0, 160));
   { const MO = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const rows = await p.evaluate(() => [...document.querySelectorAll('.st-each-due')].map(e => e.innerText.replace(/\s+/g, ' ')));
-    const de = F.addDays(fo0, Math.round(3 * 365.25 / 12)), dg = F.addDays(fo0, Math.round(6 * 365.25 / 12)), lab = k => 'Due around ' + MO[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+    const de = F.addDays(fo0, Math.round(6 * 365.25 / 12)), dg = F.addDays(fo0, Math.round(12 * 365.25 / 12)), lab = k => 'Due around ' + MO[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
     const whens = await p.evaluate(() => [...document.querySelectorAll('.st-each-when')].map(e => e.textContent));
-    ok(!(await p.$('p.st-due')) && rows.length === 4 && rows.every(r => r === 'Fresh') && whens.slice(0, 3).every(r => r === lab(dg)) && whens[3] === lab(de), 'type rule (1.59), nothing logged = synthetic: G D A ' + whens[0] + ', E ' + whens[3] + ' (6 and 3 months after first use)'); }
+    ok(!(await p.$('p.st-due')) && rows.length === 4 && rows.every(r => r === 'Fresh') && whens.slice(0, 3).every(r => r === lab(dg)) && whens[3] === lab(de), 'type rule (1.59), nothing logged = steel: G D A ' + whens[0] + ', E ' + whens[3] + ' (12 and 6 months after first use)'); }
 
   // Change strings: G D A E, no date (a change logged today)
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
@@ -58,7 +58,7 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[鈥
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   ok(!(await p.$('#stfDate')), 'Change strings (a new change): no date shown');
   await p.keyboard.press('Escape'); await sleep(150);
-  const d0 = await p.evaluate(() => APP.strings.data()), us = await p.evaluate(() => JSON.parse(localStorage.getItem('violin-usage'))), f = F.forecast({ instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: Object.keys(us).map(k => { const q = k.split('-'); return { instrumentId: d0.instruments[0].id, startedAt: new Date(+q[0], q[1] - 1, +q[2], 12).getTime(), durationMinutes: us[k] / 60 }; }), settings: d0.settings, today });
+  const d0 = await p.evaluate(() => APP.strings.data()), us = await p.evaluate(() => JSON.parse(localStorage.getItem('violin-usage'))), f = F.forecast({ coreOf: x => { const c = require('../../src/strings-catalogue.json').sets.find(q => q.id === x.productId); return c ? c.coreType : x.core || null; }, instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: Object.keys(us).map(k => { const q = k.split('-'); return { instrumentId: d0.instruments[0].id, startedAt: new Date(+q[0], q[1] - 1, +q[2], 12).getTime(), durationMinutes: us[k] / 60 }; }), settings: d0.settings, today });
   const card = await txt('.st-card'), due = MON[+f.dueDate.slice(5, 7) - 1] + ' ' + f.dueDate.slice(0, 4), mm = m30.slice(5) + '/' + m30.slice(0, 4);
   ok(card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h') && card.includes('Due around ' + due) && card.includes('changed ' + mm),
     'month chosen: ' + card.slice(0, 140));
@@ -73,7 +73,7 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[鈥
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
   await p.click('#stDlgSave'); await sleep(200);
   const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
-  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' 路 10 h 路 synthetic')) && /^E Strings changed \d{2}\/\d{4} 路 [\d.]+ h 路 synthetic \(assumed\) Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
+  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' 路 10 h 路 synthetic')) && /^E Strings changed \d{2}\/\d{4} 路 [\d.]+ h 路 steel \(assumed\) Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs.filter(x => x.productId === 'ti-dominant').length)) === 3, 'catalogue set saved by id');
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   await p.click('#stfBrands [data-brand="other"]'); await sleep(80);

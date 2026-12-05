@@ -21,7 +21,7 @@
     'Pick at least one string.': '请至少选一根弦。', 'Enter minutes from 1 to 600.': '请输入 1 到 600 分钟。',
     'Pick a date that isn’t in the future.': '日期不能晚于今天。',
     'Today': '今天', 'Missing': '未记录', 'change date not known': '换弦日期不详',
-    'Other': '其他', 'Brand': '品牌', 'synthetic': '合成芯', 'steel': '钢芯', 'gut': '羊肠芯', 'synthetic (assumed)': '按合成芯计',
+    'Other': '其他', 'Brand': '品牌', 'synthetic': '合成芯', 'steel': '钢芯', 'gut': '羊肠芯', 'steel (assumed)': '按钢芯计',
     'String type (optional)': '琴弦类型（可不填）', 'Not sure': '不确定', 'Changed': '换弦日期', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
   };
   function T(s) { return zh() && Z[s] ? Z[s] : s; }
@@ -64,9 +64,9 @@
   function data() { return D || load(); }
   function inst(id) { return data().instruments.filter(function (i) { return i.id === id; })[0]; }
   function instName(i) { return i && i.name ? i.name : T('My violin'); }
-  /* a string's type (1.59): the catalogue set's core, else the type chosen for an Other set, else not known (counts as synthetic) */
+  /* a string's type (1.59): the catalogue set's core, else the type chosen for an Other set, else not known (counts as steel, Trix) */
   function coreOf(x) { var p = x.productId && prod(x.productId); return p ? p.coreType : x.core || null; }
-  function coreLabel(x) { var c = coreOf(x); return c ? T(c) : T('synthetic (assumed)'); }
+  function coreLabel(x) { var c = coreOf(x); return c ? T(c) : T('steel (assumed)'); }
   function setName(x) { return [x.brand || (x.other ? T('Other') : ''), x.name || (x.setOther ? T('Other') : '')].filter(Boolean).join(' '); }   /* Other with no name typed shows "Other" (Trix) */
   /* the catalogue (src/strings-catalogue.json, built in as STRCAT) and its pictures: drawn here, an envelope with a coiled
      string and the set's short name, in a colour we chose per brand (no makers' photos or artwork) */
