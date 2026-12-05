@@ -21,7 +21,7 @@
 #stPage .st-on li { display: flex; gap: 8px; align-items: baseline; }
 .st-chips { display: inline-flex; gap: 3px; flex: none; }
 .st-chips b, .st-pick b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 2px; border-radius: 6px; font: 700 12px var(--font-mono); color: #fff; }
-.st-sE b, b.st-sE { background: #c2412f; } .st-sA b, b.st-sA { background: #a35a00; }
+.st-sE b, b.st-sE { background: #c2275f; } .st-sA b, b.st-sA { background: #a35a00; }
 .st-sD b, b.st-sD { background: #23794a; } .st-sG b, b.st-sG { background: #2f6fb0; }
 #stPage .st-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .st-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); font: 600 15px var(--font-note); cursor: pointer; }
