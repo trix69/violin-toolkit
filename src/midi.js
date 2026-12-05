@@ -3109,12 +3109,12 @@
     for (var i = 0; i < song.bars.length; i++) if (song.bars[i].mi === bo.mi) return song.bars[i].beat + (beat - bo.beat);
     return beat;
   }
-  var fgR = null, fgMap = [], fgSys = -1, bg = false;   /* bg: the player plays on while Fingerings shows */
+  var fgR = null, fgMap = [], fgSys = -1, fgEarly = -1, bg = false;   /* bg: the player plays on while Fingerings shows */
   function fgHead(jump) {
     if (!fgMap.length || !song || !fgR) return;
     var on = playing || counting || pos > 0.01;
     fgMap.forEach(function (m) { m.line.style.display = 'none'; });
-    if (!on) { fgSys = -1; return; }
+    if (!on) { fgSys = -1; fgEarly = -1; return; }
     var beat = writtenBeat(counting ? Math.max(countBeat, 0) : song.toBeat(pos)), m = fgMap[0];
     for (var i = 0; i < fgMap.length; i++) { if (fgMap[i].b0 <= beat + 1e-6) m = fgMap[i]; else break; }
     var x = m.ox + (fgR.xAt(Math.min(beat, m.b1)) + m.tx) * PG_K, y0 = m.oy + (Y0 - 22) * PG_K, y1 = m.oy + (Y0 + 4 * S + 22) * PG_K;
@@ -3124,11 +3124,39 @@
       if (lr.left < pr.left + 20 || lr.right > pr.right - 20) fgPages.scrollLeft += lr.left - pr.left - pr.width * 0.25;
     }
     /* a new line of music: keep it on screen (Trix), about a quarter of the way down; only while the music moves, or on opening */
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;   /* F144: no animation under reduced motion */
     if (m.si !== fgSys) {
       fgSys = m.si;
-      if (playing || counting || jump) {
+      if (jump || fgEarly !== m.si) fgEarly = -1;   /* a jump, or a line reached without its early turn: placed now */
+      if ((playing || counting || jump) && fgEarly !== m.si) {
         var rc = L.getBoundingClientRect(), vh = window.innerHeight, top = rc.top - 30;
-        if (top < 70 || rc.bottom > vh - 20) window.scrollTo({ top: Math.max(0, window.scrollY + top - vh * 0.25), behavior: jump ? 'auto' : 'smooth' });
+        if (top < 70 || rc.bottom > vh - 20) window.scrollTo({ top: Math.max(0, window.scrollY + top - vh * 0.25), behavior: jump || rm ? 'auto' : 'smooth' });
+      }
+      fgEarly = m.si;
+    }
+    /* the line turns one bar early (Trix): once the playhead is in the last bar before the music moves to another line
+       (in play order, so a repeat's way back, A–B and Loop count), that line comes up a quarter of the way down the screen, so it is
+       in view before its first note; once per line, and none after the last line */
+    if (!jump && playing && fgEarly === m.si) {
+      var pb = song.toBeat(pos), wEnd = Infinity;
+      fgR.bars.forEach(function (b) { if (b.beat > beat + 1e-6 && b.beat < wEnd) wEnd = b.beat; });
+      var eb = isFinite(wEnd) ? pb + (wEnd - beat) : Infinity, rr = abRange(), nxt = null, n = null;   /* where the music goes on after this bar */
+      if (rr && eb >= rr.eB - 1e-3) nxt = writtenBeat(rr.aB + 1e-3);   /* A–B: round again from A */
+      else if (eb >= song.toBeat(song.end) - 1e-3) nxt = loop ? writtenBeat(1e-3) : null;   /* the end: Loop starts again at the top; otherwise no line follows */
+      else nxt = writtenBeat(eb + 1e-3);
+      if (nxt !== null) for (var j = 0; j < fgMap.length; j++) { if (fgMap[j].b0 <= nxt + 1e-6) n = fgMap[j]; else break; }
+      if (n && n.si !== m.si) {
+        fgEarly = n.si;
+        var ctm = n.svg.getScreenCTM(), vh2 = window.innerHeight;
+        if (ctm) {
+          var nt = ctm.f + ctm.d * (n.oy + (Y0 - 22) * PG_K) - 30, nb = ctm.f + ctm.d * (n.oy + (Y0 + 4 * S + 22) * PG_K);
+          var mt = L.getBoundingClientRect().top - 30;
+          if (nt < 70 || nb > vh2 - 20) {
+            var dy = nt - vh2 * 0.25;
+            if (dy > mt - 40 && nb - (mt - 40) <= vh2 - 20) dy = mt - 40;   /* the line being played stays on screen when both fit */
+            window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: rm ? 'auto' : 'smooth' });
+          }
+        }
       }
     }
   }
