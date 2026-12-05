@@ -8,6 +8,7 @@ async function open(file, hash, opt = {}) {
   await c.route(/https:\/\/trix69\.github\.io\/violin-toolkit(-test)?\/src\/midi\/[^?]+/, rt => { const f = decodeURIComponent(rt.request().url().split('/').pop().split('?')[0]); rt.fulfill({ status: 200, body: fs.readFileSync(MD + f) }); });
   await c.route(/version|workers\.dev/, rt => rt.abort());
   await p.addInitScript(l => { localStorage.setItem('violin-tips-seen', '["*"]'); localStorage.setItem('violin-pp', '9999-12-31'); if (l) localStorage.setItem('violin-lang', l); }, opt.lang || '');
+  if (opt.init) await p.addInitScript(() => { if (sessionStorage.getItem('vt-init')) return; sessionStorage.setItem('vt-init', '1'); const d = new Date(); d.setDate(d.getDate() - 40); const k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); localStorage.setItem('violin-usage', JSON.stringify({ [k]: 300 })); });   // an earlier practice day (String Tracker first use)
   await p.goto('file://' + path.resolve(file) + '#' + (hash || 'tuner')); await sleep(1500);
   return { b, p, errs };
 }

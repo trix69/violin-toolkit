@@ -18,11 +18,16 @@
     var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
     return y + '-' + pad(m + 1) + '-' + pad(Math.min(p[2], last));
   }
-  var DEF = { stringLifeHours: 300, maxAgeMonths: 6, typicalMinutesPerDay: 20 };
+  /* Trix (2026-12-05): due 6 months after the change by default; more practice brings it forward, but never under 3
+     months. 150 hours of playing: shops and luthiers quote 120-300 h (300 h on a string-maker-sponsored page), and
+     "3-6 months at an hour or more a day". At 150 h: 50 min a day = 6 months, 1 h = 5 months, 1 h 40 min or more = 3. */
+  var DEF = { stringLifeHours: 150, maxAgeMonths: 6, minAgeMonths: 3, typicalMinutesPerDay: 20 };
   function clamp(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
   function settings(s) {
     s = s || {};
-    return { stringLifeHours: clamp(s.stringLifeHours, 100, 600, DEF.stringLifeHours), maxAgeMonths: Math.round(clamp(s.maxAgeMonths, 1, 12, DEF.maxAgeMonths)),
+    var mx = Math.round(clamp(s.maxAgeMonths, 1, 12, DEF.maxAgeMonths));
+    return { stringLifeHours: clamp(s.stringLifeHours, 50, 600, DEF.stringLifeHours), maxAgeMonths: mx,
+      minAgeMonths: Math.min(mx, Math.round(clamp(s.minAgeMonths, 1, 12, DEF.minAgeMonths))),   /* never longer than the longest */
       typicalMinutesPerDay: clamp(s.typicalMinutesPerDay, 1, 600, DEF.typicalMinutesPerDay) };
   }
   /* average practice minutes a day over the 28 days up to today; under 7 days of history (counted from the
@@ -57,13 +62,14 @@
     var mins = 0;
     (sessions || []).forEach(function (s) { var d = dayOf(s.startedAt); if (d >= inst.installedAt && d <= today) mins += +s.durationMinutes || 0; });
     var hoursUsed = mins / 60, age = Math.max(0, diffDays(inst.installedAt, today));
-    var dueByAge = addMonths(inst.installedAt, S.maxAgeMonths), ageSpan = diffDays(inst.installedAt, dueByAge);
+    var dueByAge = addMonths(inst.installedAt, S.maxAgeMonths), earliest = addMonths(inst.installedAt, S.minAgeMonths);
     var left = S.stringLifeHours - hoursUsed, dueByHours = null;
     if (left <= 0) dueByHours = today;
     else if (avg > 0) dueByHours = addDays(today, Math.ceil(left / (avg / 60)));
-    var dueDate = dueByHours && dueByHours < dueByAge ? dueByHours : dueByAge;
-    var wear = Math.max(hoursUsed / S.stringLifeHours, age / ageSpan);
-    return { install: inst, hoursUsed: hoursUsed, daysOn: age, dueByHours: dueByHours, dueByAge: dueByAge, dueDate: dueDate, wear: wear, status: status(wear) };
+    /* the hours forecast, held between the shortest and the longest time (no practice: the longest) */
+    var dueDate = dueByHours === null || dueByHours > dueByAge ? dueByAge : dueByHours < earliest ? earliest : dueByHours;
+    var span = diffDays(inst.installedAt, dueDate), wear = span > 0 ? age / span : 1;   /* how far along the way to the due date */
+    return { install: inst, hoursUsed: hoursUsed, daysOn: age, dueByHours: dueByHours, dueByAge: dueByAge, earliest: earliest, dueDate: dueDate, wear: wear, status: status(wear) };
   }
   function status(w) { return w >= 0.9 ? 'due' : w >= 0.5 ? 'wearing' : 'fresh'; }
   /* the instrument: each install still on it, and the one that is most worn decides the status;

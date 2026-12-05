@@ -45,9 +45,17 @@
     try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!o || typeof o !== 'object') o = {};
     D = { v: 1, instruments: Array.isArray(o.instruments) ? o.instruments : [], installs: Array.isArray(o.installs) ? o.installs : [],
-      sessions: Array.isArray(o.sessions) ? o.sessions : [], settings: F.settings(o.settings) };
+      sessions: Array.isArray(o.sessions) ? o.sessions : [], settings: F.settings(o.settings), firstOpened: /^\d{4}-\d{2}-\d{2}$/.test(o.firstOpened) ? o.firstOpened : '' };
+    if (!D.firstOpened) {   /* the first time the app was opened (Trix): today, or the first day of practice time already counted */
+      var u = null, first = today();
+      try { u = JSON.parse(localStorage.getItem('violin-usage')); } catch (e) {}
+      if (u && typeof u === 'object') Object.keys(u).forEach(function (k) { if (+u[k] > 0 && /^\d{4}-\d{2}-\d{2}$/.test(k) && k < first) first = k; });
+      D.firstOpened = first; D.fresh = true;
+    }
+    D.installs.forEach(function (x) { if (x.when === 'unknown') x.installedAt = D.firstOpened; });   /* "Don't remember" counts from then */
     if (!D.instruments.length) D.instruments.push({ id: uid(), name: '', size: '4/4', notes: '', isDefault: true, createdAt: Date.now() });   /* one default on first use */
     if (!D.instruments.some(function (i) { return i.isDefault; })) D.instruments[0].isDefault = true;
+    if (D.fresh) { delete D.fresh; save(); }
     return D;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
@@ -72,7 +80,9 @@
       if (f) {
         var pct = Math.round(f.wear * 100);
         html += '<div class="st-bar st-' + f.status + '" role="img" aria-label="' + esc(zh() ? '磨损 ' + Math.min(pct, 999) + '%' : Math.min(pct, 999) + '% worn') + '" translate="no"><i style="width:' + Math.min(100, pct) + '%"></i></div>'
-          + '<p class="st-line" translate="no">' + (zh() ? '已用 ' + hrs(f.hoursUsed) + '，共 ' + hrs(d.settings.stringLifeHours) + (f.worst.install.when === 'unknown' ? ' · ' + T('change date not known') : ' · 已装 ' + f.worst.daysOn + ' 天') : hrs(f.hoursUsed) + ' of ' + hrs(d.settings.stringLifeHours) + (f.worst.install.when === 'unknown' ? ' · ' + T('change date not known') : ' · on for ' + f.worst.daysOn + (f.worst.daysOn === 1 ? ' day' : ' days'))) + '</p>'
+          + '<p class="st-line" translate="no">' + (zh() ? '已练 ' + hrs(f.hoursUsed) : hrs(f.hoursUsed) + ' practised') + ' · ' + (f.worst.install.when === 'unknown'
+            ? (zh() ? '换弦日期不详，从首次使用（' + date(d.firstOpened) + '）算起' : 'change date not known, counted from first use (' + date(d.firstOpened) + ')')
+            : (zh() ? '已装 ' + f.worst.daysOn + ' 天' : 'on for ' + f.worst.daysOn + (f.worst.daysOn === 1 ? ' day' : ' days'))) + '</p>'
           + '<p class="st-due" translate="no">' + (zh() ? '预计 ' + due(f.dueDate) + ' 左右该换' : 'Due around ' + due(f.dueDate)) + '</p><ul class="st-on" translate="no">';
         f.parts.forEach(function (p) {
           html += '<li><span class="st-chips">' + p.strings.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + [esc(setName(p.install)), p.install.when === 'unknown' ? T('change date not known') : (zh() ? month(p.install.installedAt) + ' 装上' : 'since ' + month(p.install.installedAt))].filter(Boolean).join(' · ') + '</span></li>';
@@ -103,7 +113,7 @@
     });
     $('stSess').innerHTML = sh || '<li class="st-none">' + T('No practice logged yet.') + '</li>';
     $('stMore').hidden = list.length <= shown;
-    ['stLife', 'stAge', 'stTyp'].forEach(function (id, n) { var el = $(id); if (document.activeElement !== el) el.value = [d.settings.stringLifeHours, d.settings.maxAgeMonths, d.settings.typicalMinutesPerDay][n]; });
+    ['stAge', 'stMin', 'stLife', 'stTyp'].forEach(function (id, n) { var el = $(id); if (document.activeElement !== el) el.value = [d.settings.maxAgeMonths, d.settings.minAgeMonths, d.settings.stringLifeHours, d.settings.typicalMinutesPerDay][n]; });
   }
 
   /* ---- the window for adding and editing ---- */
@@ -168,8 +178,8 @@
         var strs = ALL.filter(function (s) { var c = form.querySelector('.st-pick input[value="' + s + '"]'); return c && c.checked; }), w = $('stfWhen').value;
         if (!strs.length) { err('Pick at least one string.'); return false; }
         var y = x || { id: uid(), instrumentId: instrumentId, productId: null, retiredAt: null, createdAt: Date.now() };
-        /* a month counts from its 1st; "Don't remember" counts from the day it was logged (kept if it was already so) */
-        if (w === 'unknown') { y.installedAt = x && x.when === 'unknown' ? x.installedAt : t; y.when = 'unknown'; }
+        /* a month counts from its 1st; "Don't remember" from the first time the app was opened (Trix) */
+        if (w === 'unknown') { y.installedAt = d.firstOpened; y.when = 'unknown'; }
         else { y.installedAt = w + '-01'; y.when = 'month'; }
         y.strings = strs; y.brand = val('stfBrand'); y.name = val('stfSet'); y.note = val('stfNote');
         if (!x) d.installs.push(y);
@@ -207,13 +217,14 @@
   });
   $('stAddSess').addEventListener('click', function () { editSession(null); });
   $('stMore').addEventListener('click', function () { shown += 20; render(); });
-  [['stLife', 'stringLifeHours'], ['stAge', 'maxAgeMonths'], ['stTyp', 'typicalMinutesPerDay']].forEach(function (p) {
+  [['stLife', 'stringLifeHours'], ['stAge', 'maxAgeMonths'], ['stMin', 'minAgeMonths'], ['stTyp', 'typicalMinutesPerDay']].forEach(function (p) {
     $(p[0]).addEventListener('change', function () {
       var d = data(), s = {}; s[p[1]] = $(p[0]).value;
       d.settings = F.settings(Object.assign({}, d.settings, s)); save(); render();   /* out of range: back to the nearest allowed value */
     });
   });
   document.addEventListener('i18n', function () { if (D) render(); });
+  load();   /* at start-up, whatever tool opens: records the first time the app was opened (Trix) */
 
   var visible = false;
   APP.views.strings = {

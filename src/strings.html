@@ -12,10 +12,12 @@
         <button type="button" class="st-btn st-more" id="stMore" hidden>Show more</button>
         <h3>Forecast</h3>
         <div class="st-set">
-          <label for="stLife">String life (hours of practice)</label><input type="number" id="stLife" inputmode="numeric" min="100" max="600" step="10">
-          <label for="stAge">Change at least every (months)</label><input type="number" id="stAge" inputmode="numeric" min="1" max="12" step="1">
+          <label for="stAge">Longest between changes (months)</label><input type="number" id="stAge" inputmode="numeric" min="1" max="12" step="1">
+          <label for="stMin">Shortest between changes (months)</label><input type="number" id="stMin" inputmode="numeric" min="1" max="12" step="1">
+          <label for="stLife">Strings last about (hours of practice)</label><input type="number" id="stLife" inputmode="numeric" min="50" max="600" step="10">
           <label for="stTyp">Typical practice a day (minutes)</label><input type="number" id="stTyp" inputmode="numeric" min="1" max="600" step="5">
         </div>
+        <p class="st-note">Strings are due after the longest time, or sooner if you practise a lot, but not before the shortest time.</p>
         <p class="st-note">Until there’s a week of practice logged, the forecast uses your typical practice a day.</p>
         <p class="st-note">Everything here stays on this device.</p>
       </div>

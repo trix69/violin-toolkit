@@ -5,7 +5,7 @@
 const { open, sleep } = require('./common.js'), F = require('../../src/strings-forecast.js');
 const shots = process.argv[3];
 (async () => {
-  const { b, p, errs } = await open(process.argv[2], 'strings'); let bad = 0; const out = [];
+  const { b, p, errs } = await open(process.argv[2], 'strings', { init: true }); let bad = 0; const out = [];
   const ok = (c, msg) => { if (!c) bad++; out.push((c ? 'ok   ' : 'FAIL ') + msg); };
   const reqs = []; p.on('request', r => { if (!r.url().startsWith('file:') && !r.url().startsWith('data:')) reqs.push(r.url()); });
   const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; }, sel);
@@ -21,7 +21,8 @@ const shots = process.argv[3];
   ok(opts[0] === 'Don’t remember' && (await p.inputValue('#stfWhen')) === 'unknown' && /^\d{2}\/\d{4}$/.test(opts[1]) && opts.length === 26, 'last change: ' + opts.slice(0, 3).join(' | ') + ' … ' + opts.length);
   await p.click('#stDlgSave'); await sleep(200);
   ok(await p.evaluate(() => document.getElementById('stDlg').hidden), 'saved with no brand, set name or date');
-  ok(/change date not known/.test(await txt('.st-card')), 'unknown date: ' + await txt('.st-line'));
+  const fo = await p.evaluate(() => APP.strings.data().firstOpened), want = await p.evaluate(() => STRF.addDays(STRF.dayKey(new Date()), -40));
+  ok(fo === want && /counted from first use/.test(await txt('.st-line')) && (await p.evaluate(() => APP.strings.data().installs[0].installedAt)) === fo, 'Don’t remember = first use (earliest practice day ' + want + '): ' + await txt('.st-line'));
 
   // 10 h logged, then edit the entry to the month of 30 days ago
   const today = await p.evaluate(() => STRF.dayKey(new Date())), m30 = F.addDays(today, -30).slice(0, 7);
@@ -31,7 +32,7 @@ const shots = process.argv[3];
   await p.selectOption('#stfWhen', m30); await p.fill('#stfBrand', 'Thomastik'); await p.fill('#stfSet', 'Dominant'); await p.click('#stDlgSave'); await sleep(200);
   const d0 = await p.evaluate(() => APP.strings.data()), f = F.forecast({ instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: d0.sessions, settings: d0.settings, today });
   const card = await txt('.st-card'), due = MON[+f.dueDate.slice(5, 7) - 1] + ' ' + f.dueDate.slice(0, 4), mm = m30.slice(5) + '/' + m30.slice(0, 4);
-  ok(d0.installs[0].installedAt === m30 + '-01' && card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h of 300 h') && card.includes('on for ' + f.worst.daysOn + ' days') && card.includes('Due around ' + due) && card.includes('since ' + mm),
+  ok(d0.installs[0].installedAt === m30 + '-01' && card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h practised') && card.includes('on for ' + f.worst.daysOn + ' days') && card.includes('Due around ' + due) && card.includes('since ' + mm),
     'month chosen: ' + card.slice(0, 140));
   const bar = await p.evaluate(() => document.querySelector('.st-bar').getAttribute('aria-label'));
   ok(bar === Math.round(f.wear * 100) + '% worn', 'wear bar ' + bar + ' (formula ' + (f.wear * 100).toFixed(1) + '%)');
@@ -64,9 +65,12 @@ const shots = process.argv[3];
   await p.click('.st-card [data-act="inst"]'); await sleep(200);
   ok(!(await p.$('#stfDef')) && (await p.evaluate(() => document.getElementById('stDlgDel').hidden)), 'Edit violin: name, size, notes only');
   await p.keyboard.press('Escape'); await sleep(150);
-  await p.fill('#stLife', '50'); await p.press('#stLife', 'Tab'); await sleep(150);
-  ok((await p.inputValue('#stLife')) === '100', 'string life clamps to 100');
-  await p.fill('#stLife', '300'); await p.press('#stLife', 'Tab'); await sleep(150);
+  await p.fill('#stLife', '20'); await p.press('#stLife', 'Tab'); await sleep(150);
+  ok((await p.inputValue('#stLife')) === '50', 'string life clamps to 50');
+  await p.fill('#stMin', '9'); await p.press('#stMin', 'Tab'); await sleep(150);
+  ok((await p.inputValue('#stMin')) === '6', 'shortest never longer than longest (6)');
+  await p.fill('#stLife', '150'); await p.press('#stLife', 'Tab'); await p.fill('#stMin', '3'); await p.press('#stMin', 'Tab'); await sleep(150);
+  ok(JSON.stringify(await p.evaluate(() => APP.strings.data().settings)) === '{"stringLifeHours":150,"maxAgeMonths":6,"minAgeMonths":3,"typicalMinutesPerDay":20}', 'defaults back: ' + JSON.stringify(await p.evaluate(() => APP.strings.data().settings)));
 
   // reload: everything still there
   const before = JSON.stringify(await p.evaluate(() => APP.strings.data()));
