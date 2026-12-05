@@ -1,6 +1,6 @@
 (function (root) {
   /* String Tracker forecast (Trix, 2026-12-05): pure functions, no DOM and no storage, so node:test can run
-     them (tools/test/strings-forecast.test.js). Dates are local calendar days written 'YYYY-MM-DD'; day
+     them (tools/unit/strings-forecast.test.js). Dates are local calendar days written 'YYYY-MM-DD'; day
      counts come from the calendar date, never from hours elapsed, so a daylight-saving change can't make a
      day 23 or 25 hours long here. Sessions carry startedAt (ms) and durationMinutes. */
   var STRINGS = ['G', 'D', 'A', 'E'];   /* left to right as on the violin (Trix) */

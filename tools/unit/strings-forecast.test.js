@@ -1,4 +1,4 @@
-/* String Tracker forecast unit tests: node --test tools/test/strings-forecast.test.js
+/* String Tracker forecast unit tests: node --test 'tools/unit/*.test.js'  (unit tests only here; tools/test/ holds Playwright scripts that take a page path, Hermes 2026-12-06)
    Run also under another time zone, e.g. TZ=Australia/Sydney or TZ=America/New_York (daylight-saving edges). */
 const test = require('node:test'), assert = require('node:assert/strict');
 const F = require('../../src/strings-forecast.js');

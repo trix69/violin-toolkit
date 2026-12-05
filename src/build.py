@@ -510,7 +510,7 @@ sym_html = open(SP + 'sym.html').read()
 # each card carries its English name (data-sym), so other pages can find it whatever the language (Trix: Fingerings' note card)
 sym_html = re.sub(r'<li ([^>]*data-tip="[^"]*"[^>]*)>(.*?<b>([^<]*)</b>)', lambda m: '<li %s data-sym="%s">%s' % (m.group(1), m.group(3), m.group(2)), sym_html, flags=re.S)
 sym_js = open(SP + 'sym.js').read()
-# String Tracker (Trix, 2026-12-05): the forecast (pure, unit-tested in tools/test/strings-forecast.test.js) and the page
+# String Tracker (Trix, 2026-12-05): the forecast (pure, unit-tested in tools/unit/strings-forecast.test.js) and the page
 str_css = open(SP + 'strings.css').read()
 str_html = open(SP + 'strings.html').read()
 import json as _json
