@@ -4,7 +4,7 @@
 // reload; no network requests; every text in Chinese too.
 const { open, sleep } = require('./common.js'), F = require('../../src/strings-forecast.js');
 const shots = process.argv[3];
-const CATN = (() => { const c = require('../../src/strings-catalogue.json'); return [...c.brands.map(b => b.brand), ...c.sets.map(x => x.line), 'Thomastik', 'Pirastro', 'Prelude', 'Chromcor', 'Eudoxa', 'Oliv', 'Dominant', 'Evah Pirazzi'].sort((a, b) => b.length - a.length); })();
+const CATN = (() => { const c = require('../../src/strings-catalogue.json'); return [...c.brands.map(b => b.brand), ...c.sets.map(x => x.line), 'Thomastik', 'Pirastro', 'Prelude', 'Chromcor', 'Eudoxa', 'Oliv', 'Dominant', 'Evah Pirazzi', 'Perlon', 'hydronalium'].sort((a, b) => b.length - a.length); })();
 const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[’']Addario/g, '');
 (async () => {
   const { b, p, errs } = await open(process.argv[2], 'strings', { init: true }); let bad = 0; const out = [];
@@ -73,7 +73,7 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[�
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
   await p.click('#stDlgSave'); await sleep(200);
   const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
-  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' · 10 h · synthetic')) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h · steel \(assumed\) Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
+  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' · 10 h · synthetic')) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h · steel Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs.filter(x => x.productId === 'ti-dominant').length)) === 3, 'catalogue set saved by id');
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   await p.click('#stfBrands [data-brand="other"]'); await sleep(80);

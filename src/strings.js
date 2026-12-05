@@ -66,7 +66,7 @@
   function instName(i) { return i && i.name ? i.name : T('My violin'); }
   /* a string's type (1.59): the catalogue set's core, else the type chosen for an Other set, else not known (counts as steel, Trix) */
   function coreOf(x) { var p = x.productId && prod(x.productId); return p ? p.coreType : x.core || null; }
-  function coreLabel(x) { var c = coreOf(x); return c ? T(c) : T('steel (assumed)'); }
+  function coreLabel(x, st) { if (st === 'E') return T('steel'); var c = coreOf(x); return c ? T(c) : T('steel (assumed)'); }   /* the E is solid steel in every set (Trix); synthetic or gut means G D A */
   function setName(x) { return [x.brand || (x.other ? T('Other') : ''), x.name || (x.setOther ? T('Other') : '')].filter(Boolean).join(' '); }   /* Other with no name typed shows "Other" (Trix) */
   /* the catalogue (src/strings-catalogue.json, built in as STRCAT) and its pictures: drawn here, an envelope with a coiled
      string and the set's short name, in a colour we chose per brand (no makers' photos or artwork) */
@@ -126,7 +126,7 @@
           var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
           var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
           html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
-            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + ' · ' + coreLabel(x) + '</span>'
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + ' · ' + coreLabel(x, st) + '</span>'
             + '<span class="st-each-when">' + (zh() ? '约 ' + due(p.dueDate) + ' 该换' : 'Due around ' + due(p.dueDate)) + '</span></span>'
             + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span></span>'
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
