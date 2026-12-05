@@ -31,7 +31,7 @@
     if (h < 1) return m + (z ? ' 分钟' : ' min');
     return h + (z ? ' 小时' : ' h') + (r ? ' ' + r + (z ? ' 分钟' : ' min') : '');
   }
-  function month(k) { var p = k.split('-'); return p[1] + '/' + p[0]; }   /* MM/YYYY in both languages (Trix) */
+  function month(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : p[1] + '/' + p[0]; }   /* MM/YYYY; Chinese yyyy年m月 (Trix) */
   function due(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][p[1] - 1] + ' ' + p[0]; }
   function when(x) { return x.when === 'unknown' ? T('Don’t remember') : month(x.installedAt); }
   function hrs(x) { var v = Math.round(x * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + (zh() ? '\u00a0小时' : '\u00a0h'); }
@@ -113,10 +113,10 @@
         html += '<ul class="st-each" translate="no">';
         ALL.forEach(function (st) {
           var p = f.parts.filter(function (q) { return q.strings.indexOf(st) >= 0; })[0];
-          if (!p) { html += '<li><b class="st-one st-s' + st + '">' + st + '</b><span class="st-each-main"><span class="st-each-name">' + T('Missing') + '</span></span></li>'; return; }
+          if (!p) { html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0"><b class="st-one st-s' + st + '">' + st + '</b><span class="st-each-main"><span class="st-each-name">' + T('Missing') + '</span></span></li>'; return; }
           var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
-          var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + ' 换' : 'changed ' + month(x.installedAt));
-          html += '<li><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
+          var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
+          html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
             + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + '</span></span>'
             + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span><span>' + due(p.dueDate) + '</span></span>'
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
@@ -184,11 +184,6 @@
 
   /* "Last string change" lives on the violin (Trix): it dates the newest change still on the violin, or, with nothing
      logged, records a full set from that month. Change strings itself logs a change made today. */
-  function latest(vid) {
-    var d = data(), cur = F.current(d.installs, vid), best = null;
-    ALL.forEach(function (st) { var x = cur[st]; if (x && (!best || x.installedAt > best.installedAt || (x.installedAt === best.installedAt && (x.createdAt || 0) > (best.createdAt || 0)))) best = x; });
-    return best;
-  }
   function whenSelect(x) {
     var cur = x && x.when !== 'unknown' ? x.installedAt.slice(0, 7) : '', opts = [], now = new Date();
     for (var m = 0; m < 25; m++) opts.push(F.dayKey(new Date(now.getFullYear(), now.getMonth() - m, 1)).slice(0, 7));
@@ -196,57 +191,78 @@
     return '<select id="stfWhen"><option value="unknown">' + T('Don’t remember') + '</option>' + opts.map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + month(k + '-01') + '</option>'; }).join('') + '</select>';
   }
   function editInstrument(i) {
-    var d = data(), x = latest(i.id);
     open('Edit violin',
       field('Name', '<input id="stfName" maxlength="40" autocomplete="off" value="' + esc(i.name) + '" placeholder="' + esc(T('My violin')) + '">')
       + field('Size', '<select id="stfSize">' + SIZES.map(function (s) { return '<option' + (i.size === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>')
-      + field('Last string change', whenSelect(x))
       + field('Notes', '<textarea id="stfNotes" maxlength="300" rows="2">' + esc(i.notes) + '</textarea>'),
-      function () {
-        i.name = val('stfName'); i.size = $('stfSize').value; i.notes = val('stfNotes');
-        var w = $('stfWhen').value, was = x ? (x.when === 'unknown' ? 'unknown' : x.installedAt.slice(0, 7)) : 'unknown';
-        if (w === was) return;   /* unchanged: a change logged on its day keeps that day */
-        if (!x) {
-          if (w === 'unknown') return;   /* nothing logged and still not known: the assumed set stays */
-          x = { id: uid(), instrumentId: i.id, productId: null, brand: '', name: '', note: '', strings: ALL.slice(), retiredAt: null, createdAt: Date.now() };
-          d.installs.push(x);
-        }
-        if (w === 'unknown') { x.installedAt = d.firstOpened; x.when = 'unknown'; }
-        else { x.installedAt = w + '-01'; x.when = 'month'; }
-        retire();
-      }, null);
+      function () { i.name = val('stfName'); i.size = $('stfSize').value; i.notes = val('stfNotes'); }, null);
   }
-  function editStrings(instrumentId, x) {
-    var d = data(), on = x ? x.strings : ALL, t = today();
-    open(x ? 'Edit strings' : 'Change strings',
-      '<fieldset class="st-pick"><legend>' + T('Which strings') + '</legend>' + ALL.map(function (s) { return '<label class="st-s' + s + '"><input type="checkbox" value="' + s + '"' + (on.indexOf(s) >= 0 ? ' checked' : '') + '><b>' + s + '</b></label>'; }).join('') + '</fieldset>'
-      + '<div class="st-f"><span id="stfBrandL">' + T('Brand (optional)') + '</span><div class="st-tiles" id="stfBrands" role="radiogroup" aria-labelledby="stfBrandL">'
+  /* the brand and set picker, shared by Change strings, a history entry and one string */
+  function picker() {
+    return '<div class="st-f"><span id="stfBrandL">' + T('Brand (optional)') + '</span><div class="st-tiles" id="stfBrands" role="radiogroup" aria-labelledby="stfBrandL">'
       + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
       + '<input id="stfBrand" maxlength="40" autocomplete="off" placeholder="' + esc(T('Brand')) + '" aria-label="' + esc(T('Brand')) + '" hidden></div>'
       + '<div class="st-f" id="stfSetF" hidden><span id="stfSetL">' + T('Set (optional)') + '</span><div class="st-tiles" id="stfSets" role="radiogroup" aria-labelledby="stfSetL"></div>'
-      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>'
-      + field('Note (optional)', '<input id="stfNote" maxlength="200" autocomplete="off" value="' + esc(x ? x.note : '') + '">'),
-      function () {
-        var strs = ALL.filter(function (s) { var c = form.querySelector('.st-pick input[value="' + s + '"]'); return c && c.checked; });
-        if (!strs.length) { err('Pick at least one string.'); return false; }
-        var y = x || { id: uid(), instrumentId: instrumentId, productId: null, retiredAt: null, createdAt: Date.now() };
-        /* a month counts from its 1st; "Don't remember" from the first time the app was opened (Trix); both set in Edit */
-        if (!x) { y.installedAt = t; y.when = 'day'; }   /* changed today; an older date is set in Edit (Trix) */
-        var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
-        if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
-        else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
-        y.strings = strs; y.note = val('stfNote');
-        if (!x) d.installs.push(y);
-        retire();
-      },
-      x ? function () { d.installs = d.installs.filter(function (o) { return o !== x; }); retire(); } : null);
-    /* brand, then set, each a row of pictures; Other asks for the name */
+      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>';
+  }
+  function pickerFrom(x) {
     var p0 = x && x.productId && prod(x.productId);
     selBrand = p0 ? p0.brand : x && x.brand ? (brandOf(x.brand) ? x.brand : 'other') : '';
     selSet = p0 ? p0.id : x && x.brand && x.name ? 'other' : '';
     $('stfBrand').value = x && selBrand === 'other' ? x.brand : '';
     $('stfSet').value = x && selSet === 'other' ? x.name : '';
     sync();
+  }
+  function pickerTo(y) {
+    var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
+    if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
+    else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
+  }
+  /* one string (Trix): tap its row to set its brand / set and its last change. A set shared with other strings is split,
+     so only this string changes; with nothing logged yet the assumed full set is saved first. */
+  function editOne(vid, st) {
+    var d = data(), x = F.current(d.installs, vid)[st] || null, logged = d.installs.some(function (o) { return o.instrumentId === vid; });
+    var shown = x || (logged ? null : assumed(vid));
+    open(zh() ? st + ' 弦' : st + ' string', field('Last string change', whenSelect(shown)) + picker(), function () {
+      var w0 = $('stfWhen').value, tmp = {}, base = shown || {}; pickerTo(tmp);
+      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null)) return;   /* nothing changed: nothing written */
+      if (!logged) { x = assumed(vid); delete x.assumed; x.id = uid(); x.productId = null; x.note = ''; x.retiredAt = null; x.createdAt = Date.now(); d.installs.push(x); }
+      var y = x;
+      if (x && x.strings.length > 1) {   /* split: this string gets its own record, the rest keep theirs */
+        x.strings = x.strings.filter(function (s) { return s !== st; });
+        y = JSON.parse(JSON.stringify(x)); y.id = uid(); d.installs.push(y);
+      }
+      if (!y) { y = { id: uid(), instrumentId: vid, productId: null, brand: '', name: '', note: '', retiredAt: null, createdAt: Date.now(), installedAt: d.firstOpened, when: 'unknown' }; d.installs.push(y); }
+      y.strings = [st];
+      var w = $('stfWhen').value, was = x ? (x.when === 'unknown' ? 'unknown' : x.installedAt.slice(0, 7)) : '';
+      if (w !== was) {   /* unchanged: a change logged on its day keeps that day */
+        if (w === 'unknown') { y.installedAt = d.firstOpened; y.when = 'unknown'; }
+        else { y.installedAt = w + '-01'; y.when = 'month'; }
+      }
+      pickerTo(y);
+      retire();
+    }, null);
+    pickerFrom(shown && !shown.assumed ? shown : null);
+  }
+  function editStrings(instrumentId, x) {
+    var d = data(), on = x ? x.strings : ALL, t = today();
+    open(x ? 'Edit strings' : 'Change strings',
+      '<fieldset class="st-pick"><legend>' + T('Which strings') + '</legend>' + ALL.map(function (s) { return '<label class="st-s' + s + '"><input type="checkbox" value="' + s + '"' + (on.indexOf(s) >= 0 ? ' checked' : '') + '><b>' + s + '</b></label>'; }).join('') + '</fieldset>'
+      + picker()
+      + field('Note (optional)', '<input id="stfNote" maxlength="200" autocomplete="off" value="' + esc(x ? x.note : '') + '">'),
+      function () {
+        var strs = ALL.filter(function (s) { var c = form.querySelector('.st-pick input[value="' + s + '"]'); return c && c.checked; });
+        if (!strs.length) { err('Pick at least one string.'); return false; }
+        var y = x || { id: uid(), instrumentId: instrumentId, productId: null, retiredAt: null, createdAt: Date.now() };
+        /* a month counts from its 1st; "Don't remember" from the first time the app was opened (Trix); both set on a string's row */
+        if (!x) { y.installedAt = t; y.when = 'day'; }   /* changed today; an older date is set on the string's row (Trix) */
+        pickerTo(y);
+        y.strings = strs; y.note = val('stfNote');
+        if (!x) d.installs.push(y);
+        retire();
+      },
+      x ? function () { d.installs = d.installs.filter(function (o) { return o !== x; }); retire(); } : null);
+    pickerFrom(x);   /* brand, then set, each a row of pictures; Other asks for the name */
   }
   var selBrand = '', selSet = '';
   function tile(kind, v, art, label) { return '<button type="button" class="st-tile" role="radio" aria-checked="false" data-' + kind + '="' + esc(v) + '">' + art + '<span>' + esc(label) + '</span></button>'; }
@@ -267,11 +283,15 @@
     sync();
     if (!$('stfBrand').hidden && t.dataset.brand === 'other') $('stfBrand').focus(); else if (!$('stfSet').hidden && t.dataset.set === 'other') $('stfSet').focus();
   });
+  $('stPage').addEventListener('keydown', function (e) {   /* a string row is a button: Enter or Space opens it */
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('st-tap')) { e.preventDefault(); e.target.click(); }
+  });
   $('stPage').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
     var card = b.closest('.st-card'), id = card && card.dataset.id, d = data(), x = b.dataset.x;
     if (b.dataset.act === 'strings') editStrings(id, null);
     else if (b.dataset.act === 'inst') editInstrument(inst(id));
+    else if (b.dataset.act === 'one') editOne(id, b.dataset.st);
     else if (b.dataset.act === 'install') editStrings(id, d.installs.filter(function (o) { return o.id === x; })[0]);
   });
 
