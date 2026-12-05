@@ -16,23 +16,27 @@ const shots = process.argv[3];
   { const MO = ['January','February','March','April','May','June','July','August','September','October','November','December'], dd = F.addMonths(fo0, 6);
     ok(first.includes('Due around ' + MO[+dd.slice(5, 7) - 1] + ' ' + dd.slice(0, 4)), 'default: 6 months after first use (' + dd + ')'); }
 
-  // the window: G D A E, "Don't remember" first and chosen, MM/YYYY months, nothing required but a string
+  // Change strings: G D A E, no date (a change logged today); the date lives in Edit (Trix)
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   const pick = await p.evaluate(() => [...document.querySelectorAll('.st-pick b')].map(x => x.textContent).join(''));
+  ok(pick === 'GDAE' && !(await p.$('#stfWhen')), 'Change strings: ' + pick + ', no date field');
+  await p.keyboard.press('Escape'); await sleep(150);
+  await p.click('.st-card [data-act="inst"]'); await sleep(200);
   const opts = await p.evaluate(() => [...document.querySelectorAll('#stfWhen option')].map(o => o.textContent));
-  ok(pick === 'GDAE', 'string order ' + pick);
-  ok(opts[0] === 'Don’t remember' && (await p.inputValue('#stfWhen')) === 'unknown' && /^\d{2}\/\d{4}$/.test(opts[1]) && opts.length === 26, 'last change: ' + opts.slice(0, 3).join(' | ') + ' … ' + opts.length);
+  ok(opts[0] === 'Don’t remember' && (await p.inputValue('#stfWhen')) === 'unknown' && /^\d{2}\/\d{4}$/.test(opts[1]) && opts.length === 26, 'Edit: Last string change ' + opts.slice(0, 3).join(' | ') + ' … ' + opts.length);
   await p.click('#stDlgSave'); await sleep(200);
-  ok(await p.evaluate(() => document.getElementById('stDlg').hidden), 'saved with no brand, set name or date');
   const fo = await p.evaluate(() => APP.strings.data().firstOpened), want = await p.evaluate(() => STRF.addDays(STRF.dayKey(new Date()), -40));
-  ok(fo === want && /counted from first use/.test(await txt('.st-line')) && (await p.evaluate(() => APP.strings.data().installs[0].installedAt)) === fo, 'Don’t remember = first use (earliest practice day ' + want + '): ' + await txt('.st-line'));
+  ok(fo === want && /counted from first use/.test(await txt('.st-line')) && (await p.evaluate(() => APP.strings.data().installs.length)) === 0, 'Don’t remember kept the assumed set from first use (' + want + ')');
 
-  // 10 h logged, then edit the entry to the month of 30 days ago
+  // 10 h logged, then Edit: the month of 30 days ago; then name the set from its history entry
   const today = await p.evaluate(() => STRF.dayKey(new Date())), m30 = F.addDays(today, -30).slice(0, 7);
-  await p.evaluate(t => { const u = JSON.parse(localStorage.getItem('violin-usage') || '{}'); for (let i = 0; i < 30; i++) u[STRF.addDays(t, -i)] = 1200; localStorage.setItem('violin-usage', JSON.stringify(u)); APP.strings.reload(); }, today);   // the app's own daily practice record
+  await p.evaluate(t => { const u = JSON.parse(localStorage.getItem('violin-usage') || '{}'); for (let i = 0; i < 30; i++) u[STRF.addDays(t, -i)] = 1200; localStorage.setItem('violin-usage', JSON.stringify(u)); APP.strings.reload(); }, today);
+  await p.click('.st-card [data-act="inst"]'); await sleep(200); await p.selectOption('#stfWhen', m30); await p.click('#stDlgSave'); await sleep(200);
+  const i0 = await p.evaluate(() => APP.strings.data().installs);
+  ok(i0.length === 1 && i0[0].installedAt === m30 + '-01' && i0[0].when === 'month' && i0[0].strings.join('') === 'GDAE', 'Edit month made a full set from ' + m30);
   await p.evaluate(() => document.querySelector('.st-hist').open = true);
   await p.click('.st-hist .st-item'); await sleep(200);
-  await p.selectOption('#stfWhen', m30);
+  ok(!(await p.$('#stfWhen')), 'history entry: no date field');
   const brands = await p.evaluate(() => [...document.querySelectorAll('#stfBrands .st-tile')].map(t => t.querySelector('span').textContent + (t.querySelector('svg') ? '' : ' (no picture)')));
   ok(brands.length === 7 && brands[6] === 'Other' && !brands.some(x => /no picture/.test(x)) && (await p.evaluate(() => document.getElementById('stfSetF').hidden)), 'brand pictures: ' + brands.join(', '));
   await p.click('#stfBrands [data-brand="Thomastik-Infeld"]'); await sleep(80);
@@ -51,12 +55,12 @@ const shots = process.argv[3];
   const thisM = today.slice(0, 7);
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
-  await p.selectOption('#stfWhen', thisM); await p.click('#stDlgSave'); await sleep(200);
+  await p.click('#stDlgSave'); await sleep(200);
   const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
   ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm)) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs[0].productId)) === 'ti-dominant', 'catalogue set saved by id');
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
-  await p.selectOption('#stfWhen', thisM); await p.click('#stfBrands [data-brand="other"]'); await sleep(80);
+  await p.click('#stfBrands [data-brand="other"]'); await sleep(80);
   ok(await p.evaluate(() => !document.getElementById('stfBrand').hidden && !document.getElementById('stfSet').hidden && document.getElementById('stfSets').hidden && document.activeElement.id === 'stfBrand'), 'Other brand: two text fields, focus in Brand');
   await p.fill('#stfBrand', 'Fiddlewire'); await p.fill('#stfSet', 'Student'); await p.click('#stDlgSave'); await sleep(200);
   const last = await p.evaluate(() => { const d = APP.strings.data(); return d.installs[d.installs.length - 1]; });
@@ -65,12 +69,12 @@ const shots = process.argv[3];
   ok(await p.evaluate(() => document.getElementById('stfBrand').hidden && !document.getElementById('stfSet').hidden), 'Other set under a brand: set name field only');
   await p.keyboard.press('Escape'); await sleep(150);
   const d1 = await p.evaluate(() => APP.strings.data());
-  ok(d1.installs.length === 3 && d1.installs.filter(x => x.retiredAt === thisM + '-01').length === 2 && d1.installs.filter(x => !x.retiredAt).length === 1, 'full change: old two retired, history kept (' + d1.installs.length + ')');
+  ok(d1.installs.length === 3 && d1.installs.filter(x => x.retiredAt === today).length === 2 && d1.installs.filter(x => !x.retiredAt).length === 1, 'full change: old two retired, history kept (' + d1.installs.length + ')');
   if (shots) { await p.evaluate(() => { document.querySelector('.st-hist').open = true; window.scrollTo(0, 0); }); await p.screenshot({ path: shots + '/strings-en.png', fullPage: true }); }
 
   ok(!(await p.$('#stAddSess')) && !(await p.$('#stSess')) && !(await p.$('#stLife')) && !(await p.evaluate(() => /Forecast/.test(document.getElementById('view-strings').innerText))), 'no Add practice, no list, no Forecast section');
   await p.click('.st-card [data-act="inst"]'); await sleep(200);
-  ok(!(await p.$('#stfDef')) && (await p.evaluate(() => document.getElementById('stDlgDel').hidden)), 'Edit violin: name, size, notes only');
+  ok(!(await p.$('#stfDef')) && (await p.evaluate(() => document.getElementById('stDlgDel').hidden)), 'Edit violin: no delete, no default switch');
   await p.keyboard.press('Escape'); await sleep(150);
 
   // reload: everything still there

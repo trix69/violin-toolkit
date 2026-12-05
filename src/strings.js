@@ -187,20 +187,44 @@
   });
   function val(id) { var el = $(id); return el ? el.value.trim() : ''; }
 
+  /* "Last string change" lives on the violin (Trix): it dates the newest change still on the violin, or, with nothing
+     logged, records a full set from that month. Change strings itself logs a change made today. */
+  function latest(vid) {
+    var d = data(), cur = F.current(d.installs, vid), best = null;
+    ALL.forEach(function (st) { var x = cur[st]; if (x && (!best || x.installedAt > best.installedAt || (x.installedAt === best.installedAt && (x.createdAt || 0) > (best.createdAt || 0)))) best = x; });
+    return best;
+  }
+  function whenSelect(x) {
+    var cur = x && x.when !== 'unknown' ? x.installedAt.slice(0, 7) : '', opts = [], now = new Date();
+    for (var m = 0; m < 25; m++) opts.push(F.dayKey(new Date(now.getFullYear(), now.getMonth() - m, 1)).slice(0, 7));
+    if (cur && opts.indexOf(cur) < 0) opts.push(cur);   /* an older month already saved stays choosable */
+    return '<select id="stfWhen"><option value="unknown">' + T('Don’t remember') + '</option>' + opts.map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + month(k + '-01') + '</option>'; }).join('') + '</select>';
+  }
   function editInstrument(i) {
+    var d = data(), x = latest(i.id);
     open('Edit violin',
       field('Name', '<input id="stfName" maxlength="40" autocomplete="off" value="' + esc(i.name) + '" placeholder="' + esc(T('My violin')) + '">')
       + field('Size', '<select id="stfSize">' + SIZES.map(function (s) { return '<option' + (i.size === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>')
+      + field('Last string change', whenSelect(x))
       + field('Notes', '<textarea id="stfNotes" maxlength="300" rows="2">' + esc(i.notes) + '</textarea>'),
-      function () { i.name = val('stfName'); i.size = $('stfSize').value; i.notes = val('stfNotes'); }, null);
+      function () {
+        i.name = val('stfName'); i.size = $('stfSize').value; i.notes = val('stfNotes');
+        var w = $('stfWhen').value, was = x ? (x.when === 'unknown' ? 'unknown' : x.installedAt.slice(0, 7)) : 'unknown';
+        if (w === was) return;   /* unchanged: a change logged on its day keeps that day */
+        if (!x) {
+          if (w === 'unknown') return;   /* nothing logged and still not known: the assumed set stays */
+          x = { id: uid(), instrumentId: i.id, productId: null, brand: '', name: '', note: '', strings: ALL.slice(), retiredAt: null, createdAt: Date.now() };
+          d.installs.push(x);
+        }
+        if (w === 'unknown') { x.installedAt = d.firstOpened; x.when = 'unknown'; }
+        else { x.installedAt = w + '-01'; x.when = 'month'; }
+        retire();
+      }, null);
   }
   function editStrings(instrumentId, x) {
-    var d = data(), on = x ? x.strings : ALL, t = today(), opts = [], now = new Date(), cur = x && x.when !== 'unknown' ? x.installedAt.slice(0, 7) : '';
-    for (var m = 0; m < 25; m++) { var dd = new Date(now.getFullYear(), now.getMonth() - m, 1); opts.push(F.dayKey(dd).slice(0, 7)); }
-    if (cur && opts.indexOf(cur) < 0) opts.push(cur);   /* an older month already saved stays choosable */
+    var d = data(), on = x ? x.strings : ALL, t = today();
     open(x ? 'Edit strings' : 'Change strings',
       '<fieldset class="st-pick"><legend>' + T('Which strings') + '</legend>' + ALL.map(function (s) { return '<label class="st-s' + s + '"><input type="checkbox" value="' + s + '"' + (on.indexOf(s) >= 0 ? ' checked' : '') + '><b>' + s + '</b></label>'; }).join('') + '</fieldset>'
-      + field('Last string change', '<select id="stfWhen"><option value="unknown">' + T('Don’t remember') + '</option>' + opts.map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + month(k + '-01') + '</option>'; }).join('') + '</select>')
       + '<div class="st-f"><span id="stfBrandL">' + T('Brand (optional)') + '</span><div class="st-tiles" id="stfBrands" role="radiogroup" aria-labelledby="stfBrandL">'
       + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
       + '<input id="stfBrand" maxlength="40" autocomplete="off" placeholder="' + esc(T('Brand')) + '" aria-label="' + esc(T('Brand')) + '" hidden></div>'
@@ -208,12 +232,11 @@
       + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>'
       + field('Note (optional)', '<input id="stfNote" maxlength="200" autocomplete="off" value="' + esc(x ? x.note : '') + '">'),
       function () {
-        var strs = ALL.filter(function (s) { var c = form.querySelector('.st-pick input[value="' + s + '"]'); return c && c.checked; }), w = $('stfWhen').value;
+        var strs = ALL.filter(function (s) { var c = form.querySelector('.st-pick input[value="' + s + '"]'); return c && c.checked; });
         if (!strs.length) { err('Pick at least one string.'); return false; }
         var y = x || { id: uid(), instrumentId: instrumentId, productId: null, retiredAt: null, createdAt: Date.now() };
-        /* a month counts from its 1st; "Don't remember" from the first time the app was opened (Trix) */
-        if (w === 'unknown') { y.installedAt = d.firstOpened; y.when = 'unknown'; }
-        else { y.installedAt = w + '-01'; y.when = 'month'; }
+        /* a month counts from its 1st; "Don't remember" from the first time the app was opened (Trix); both set in Edit */
+        if (!x) { y.installedAt = t; y.when = 'day'; }   /* changed today; an older date is set in Edit (Trix) */
         var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
         if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
         else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
