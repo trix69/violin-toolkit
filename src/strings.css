@@ -101,3 +101,5 @@
 .st-each-when { margin-top: 2px; font: 600 14px/1.3 var(--font-note); }
 #stPage .st-each li { align-items: start; }
 #stPage .st-each li > b.st-one, #stPage .st-each li > .st-pic { margin-top: 2px; }
+.st-form .st-ro { margin: 0 0 12px; }
+.st-form .st-ro output { display: block; font: 600 16px/1.4 var(--font-note); color: var(--fg); }

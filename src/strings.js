@@ -21,7 +21,7 @@
     'Pick at least one string.': '请至少选一根弦。', 'Enter minutes from 1 to 600.': '请输入 1 到 600 分钟。',
     'Pick a date that isn’t in the future.': '日期不能晚于今天。',
     'Today': '今天', 'Missing': '未记录', 'change date not known': '换弦日期不详',
-    'Other': '其他', 'Brand': '品牌', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
+    'Other': '其他', 'Brand': '品牌', 'Changed': '换弦日期', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
   };
   function T(s) { return zh() && Z[s] ? Z[s] : s; }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -246,7 +246,8 @@
   function editStrings(instrumentId, x) {
     var d = data(), on = x ? x.strings : ALL, t = today();
     open(x ? 'Edit strings' : 'Change strings',
-      '<fieldset class="st-pick"><legend>' + T('Which strings') + '</legend>' + ALL.map(function (s) { return '<label class="st-s' + s + '"><input type="checkbox" value="' + s + '"' + (on.indexOf(s) >= 0 ? ' checked' : '') + '><b>' + s + '</b></label>'; }).join('') + '</fieldset>'
+      (x ? '<div class="st-f st-ro"><span>' + T('Changed') + '</span><output id="stfDate">' + (x.when === 'unknown' ? T('Don’t remember') : x.when === 'day' ? date(x.installedAt) : month(x.installedAt)) + '</output></div>' : '')   /* read only in a history entry (Trix); set on the string's row */
+      + '<fieldset class="st-pick"><legend>' + T('Which strings') + '</legend>' + ALL.map(function (s) { return '<label class="st-s' + s + '"><input type="checkbox" value="' + s + '"' + (on.indexOf(s) >= 0 ? ' checked' : '') + '><b>' + s + '</b></label>'; }).join('') + '</fieldset>'
       + picker()
       + field('Note (optional)', '<input id="stfNote" maxlength="200" autocomplete="off" value="' + esc(x ? x.note : '') + '">'),
       function () {
