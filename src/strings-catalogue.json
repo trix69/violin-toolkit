@@ -1,5 +1,5 @@
 {
-  "note": "String Tracker catalogue (2026-12-05). Brand and line names only, written by us; no makers' text, charts, logos or images. Pictures are drawn by the app (src/strings.js pic()): the brand name in plain text on a pack in a colour close to the line's own (colours from memory, to be checked: reviewed=false). Milestone 3 adds the tone-guide fields.",
+  "note": "String Tracker catalogue (2026-12-05). Brand and line names only, written by us; no makers' text, charts, logos or images. Pictures are drawn by the app (src/strings.js pic()): the brand name in plain text on a pack in a colour close to the line's own (colours from memory, to be checked: reviewed=false). Milestone 3 adds the tone-guide fields. 2026-12-06: 20 more sets and two brands from web research (core types from retailer / maker pages where found, else from memory: see R221); Larsen Original corrected to steel.",
   "brands": [
     {
       "brand": "Thomastik-Infeld",
@@ -36,6 +36,18 @@
       "word": "CORELLI",
       "short": "Co",
       "colour": "#8c6d1f"
+    },
+    {
+      "brand": "Jargar",
+      "word": "JARGAR",
+      "short": "Ja",
+      "colour": "#7a2f3a"
+    },
+    {
+      "brand": "Super-Sensitive",
+      "word": "SUPER SENS",
+      "short": "SS",
+      "colour": "#9c2b2b"
     }
   ],
   "sets": [
@@ -81,6 +93,51 @@
       "line": "Spirocore",
       "short": "Sp",
       "colour": "#3d6e4a",
+      "coreType": "steel",
+      "reviewed": false
+    },
+    {
+      "id": "ti-vision-solo",
+      "brand": "Thomastik-Infeld",
+      "line": "Vision Solo",
+      "short": "VS",
+      "colour": "#1f5f8a",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "ti-vision-titanium-solo",
+      "brand": "Thomastik-Infeld",
+      "line": "Vision Titanium Solo",
+      "short": "VT",
+      "colour": "#4b5563",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "ti-rondo",
+      "brand": "Thomastik-Infeld",
+      "line": "Rondo",
+      "short": "Ro",
+      "colour": "#6b2f6b",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "ti-alphayue",
+      "brand": "Thomastik-Infeld",
+      "line": "Alphayue",
+      "short": "Al",
+      "colour": "#2f7a6b",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "ti-prazision",
+      "brand": "Thomastik-Infeld",
+      "line": "Präzision",
+      "short": "Pz",
+      "colour": "#596273",
       "coreType": "steel",
       "reviewed": false
     },
@@ -157,6 +214,42 @@
       "reviewed": false
     },
     {
+      "id": "pi-perpetual",
+      "brand": "Pirastro",
+      "line": "Perpetual",
+      "short": "Pe",
+      "colour": "#22305e",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "pi-gold-label",
+      "brand": "Pirastro",
+      "line": "Gold Label",
+      "short": "GL",
+      "colour": "#b8922a",
+      "coreType": "gut",
+      "reviewed": false
+    },
+    {
+      "id": "pi-piranito",
+      "brand": "Pirastro",
+      "line": "Piranito",
+      "short": "Pn",
+      "colour": "#3d6fa8",
+      "coreType": "steel",
+      "reviewed": false
+    },
+    {
+      "id": "pi-violino",
+      "brand": "Pirastro",
+      "line": "Violino",
+      "short": "Vo",
+      "colour": "#8a4b2a",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
       "id": "da-prelude",
       "brand": "D'Addario",
       "line": "Prelude",
@@ -193,12 +286,39 @@
       "reviewed": false
     },
     {
+      "id": "da-ascente",
+      "brand": "D'Addario",
+      "line": "Ascenté",
+      "short": "As",
+      "colour": "#2f5f9e",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "da-pro-arte",
+      "brand": "D'Addario",
+      "line": "Pro-Arté",
+      "short": "PA",
+      "colour": "#5c3c8c",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "da-kaplan-amo",
+      "brand": "D'Addario",
+      "line": "Kaplan Amo",
+      "short": "KA",
+      "colour": "#7d1f2f",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
       "id": "la-original",
       "brand": "Larsen",
       "line": "Larsen Original",
       "short": "Or",
       "colour": "#2d5f8b",
-      "coreType": "synthetic",
+      "coreType": "steel",
       "reviewed": false
     },
     {
@@ -207,6 +327,24 @@
       "line": "Il Cannone",
       "short": "IC",
       "colour": "#8c1d1d",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "la-virtuoso",
+      "brand": "Larsen",
+      "line": "Virtuoso",
+      "short": "Vi",
+      "colour": "#1f4f7a",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "la-tzigane",
+      "brand": "Larsen",
+      "line": "Tzigane",
+      "short": "Tz",
+      "colour": "#a0442a",
       "coreType": "synthetic",
       "reviewed": false
     },
@@ -229,12 +367,66 @@
       "reviewed": false
     },
     {
+      "id": "wa-amber",
+      "brand": "Warchal",
+      "line": "Amber",
+      "short": "Am",
+      "colour": "#c27a17",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "wa-timbre",
+      "brand": "Warchal",
+      "line": "Timbre",
+      "short": "Ti",
+      "colour": "#3e6b4f",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
       "id": "co-alliance",
       "brand": "Corelli",
       "line": "Alliance Vivace",
       "short": "AV",
       "colour": "#3a4f8f",
       "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "co-crystal",
+      "brand": "Corelli",
+      "line": "Crystal",
+      "short": "Cr",
+      "colour": "#3f8fb0",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "ja-classic",
+      "brand": "Jargar",
+      "line": "Classic",
+      "short": "Cl",
+      "colour": "#3b5d8f",
+      "coreType": "steel",
+      "reviewed": false
+    },
+    {
+      "id": "ja-superior",
+      "brand": "Jargar",
+      "line": "Superior",
+      "short": "Su",
+      "colour": "#7a2f3a",
+      "coreType": "synthetic",
+      "reviewed": false
+    },
+    {
+      "id": "ss-red-label",
+      "brand": "Super-Sensitive",
+      "line": "Red Label",
+      "short": "RL",
+      "colour": "#b3242b",
+      "coreType": "steel",
       "reviewed": false
     }
   ]

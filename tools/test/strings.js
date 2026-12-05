@@ -35,7 +35,7 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[â€
   const opts = await p.evaluate(() => [...document.querySelectorAll('#stfWhen option')].map(o => o.textContent));
   ok((await txt('#stDlgTitle')) === 'G string' && opts[0] === 'Donâ€™t remember' && (await p.inputValue('#stfWhen')) === 'unknown' && /^\d{2}\/\d{4}$/.test(opts[1]) && opts.length === 26 && !!(await p.$('#stfBrands')), 'G row: last change ' + opts.slice(0, 3).join(' | ') + ' â€¦ ' + opts.length + ', brand pictures');
   const brands = await p.evaluate(() => [...document.querySelectorAll('#stfBrands .st-tile')].map(t => t.querySelector('span').textContent + (t.querySelector('svg') ? '' : ' (no picture)')));
-  ok(brands.length === 7 && brands[6] === 'Other' && !brands.some(x => /no picture/.test(x)) && (await p.evaluate(() => document.getElementById('stfSetF').hidden)), 'brand pictures: ' + brands.join(', '));
+  ok(brands.length === require('../../src/strings-catalogue.json').brands.length + 1 && brands[brands.length - 1] === 'Other' && !brands.some(x => /no picture/.test(x)) && (await p.evaluate(() => document.getElementById('stfSetF').hidden)), 'brand pictures: ' + brands.join(', '));
   await p.click('#stDlgSave'); await sleep(200);
   const fo = await p.evaluate(() => APP.strings.data().firstOpened), want = await p.evaluate(() => STRF.addDays(STRF.dayKey(new Date()), -40));
   ok(fo === want && /first used the app/.test(await txt('.st-assumed')) && (await p.evaluate(() => APP.strings.data().installs.length)) === 0, 'unchanged: nothing saved, still the assumed set from first use (' + want + ')');
@@ -46,7 +46,7 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[â€
   for (const st of ['G', 'D', 'A']) {
     await p.click('.st-each li[data-st="' + st + '"]'); await sleep(200); await p.selectOption('#stfWhen', m30);
     await p.click('#stfBrands [data-brand="Thomastik-Infeld"]'); await sleep(80);
-    if (st === 'G') { const sets = await p.evaluate(() => [...document.querySelectorAll('#stfSets .st-tile')].map(t => t.querySelector('span').textContent)); ok(sets.join('|') === 'Dominant|Dominant Pro|Vision|Peter Infeld|Spirocore|Other', 'Thomastik sets: ' + sets.join(', ')); }
+    if (st === 'G') { const sets = await p.evaluate(() => [...document.querySelectorAll('#stfSets .st-tile')].map(t => t.querySelector('span').textContent)); ok(sets.join('|') === require('../../src/strings-catalogue.json').sets.filter(x => x.brand === 'Thomastik-Infeld').map(x => x.line).concat('Other').join('|'), 'Thomastik sets: ' + sets.join(', ')); }
     await p.click('#stfSets [data-set="ti-dominant"]'); await p.click('#stDlgSave'); await sleep(200);
   }
   const cur0 = await p.evaluate(() => { const d = APP.strings.data(), c = STRF.current(d.installs, d.instruments[0].id); return ['G', 'D', 'A', 'E'].map(s => [c[s].strings.join(''), c[s].when, c[s].installedAt, c[s].productId].join(' ')); });
