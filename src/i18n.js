@@ -277,7 +277,7 @@
     'Sharp. Lower the pitch.': '偏高。请降低音高。',
     /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
     'Practice time and string wear': '练习时间与琴弦磨损', 'Log practice and see when strings are due': '记录练习，看琴弦何时该换', 'String tracker': '琴弦记录',
-    'A guide only: your ear and your teacher come first.': '仅供参考：请以你的耳朵和老师的意见为准。', 'Add instrument': '添加乐器', 'Practice': '练习',
+    'A guide only: your ear and your teacher come first.': '仅供参考：请以你的耳朵和老师的意见为准。', 'Practice': '练习',
     'Average a day (last 28 days)': '日均（最近 28 天）', 'Add practice': '添加练习', 'Show more': '显示更多', 'Forecast': '预测',
     'String life (hours of practice)': '琴弦寿命（练习小时数）', 'Change at least every (months)': '最长更换周期（月）', 'Typical practice a day (minutes)': '平时每天练习（分钟）',
     'Until there’s a week of practice logged, the forecast uses your typical practice a day.': '练习记录满一周之前，预测按你平时每天的练习时间计算。',

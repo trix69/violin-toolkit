@@ -5,7 +5,7 @@ const F = require('../../src/strings-forecast.js');
 const S = { stringLifeHours: 300, maxAgeMonths: 6, typicalMinutesPerDay: 20 };
 const at = (day, hh = 18) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, hh).getTime(); };
 const sess = (day, min, inst = 'v') => ({ id: day + min, instrumentId: inst, startedAt: at(day), durationMinutes: min, source: 'manual' });
-const full = (day, extra) => Object.assign({ id: 'i' + day, instrumentId: 'v', strings: ['E', 'A', 'D', 'G'], installedAt: day, brand: 'X', name: 'Y' }, extra);
+const full = (day, extra) => Object.assign({ id: 'i' + day, instrumentId: 'v', strings: ['G', 'D', 'A', 'E'], installedAt: day, brand: 'X', name: 'Y' }, extra);
 
 test('date helpers: months clamp to the month end, days are calendar days', () => {
   assert.equal(F.addMonths('2026-08-31', 6), '2027-02-28');
@@ -103,7 +103,7 @@ test('single-string change: the oldest string on decides, the new E is its own p
   const f = F.forecast({ instrumentId: 'v', installs, sessions: [], settings: S, today: '2026-12-05' });
   assert.equal(f.parts.length, 2);
   const old = f.parts.find(p => p.install.id === 'i2026-07-01'), e = f.parts.find(p => p.install.id === 'e');
-  assert.deepEqual(old.strings, ['A', 'D', 'G']);
+  assert.deepEqual(old.strings, ['G', 'D', 'A']);   // left to right, as on the violin
   assert.deepEqual(e.strings, ['E']);
   assert.equal(f.worst, old);
   assert.equal(f.dueDate, '2027-01-01');

@@ -3,7 +3,7 @@
      them (tools/test/strings-forecast.test.js). Dates are local calendar days written 'YYYY-MM-DD'; day
      counts come from the calendar date, never from hours elapsed, so a daylight-saving change can't make a
      day 23 or 25 hours long here. Sessions carry startedAt (ms) and durationMinutes. */
-  var STRINGS = ['E', 'A', 'D', 'G'];
+  var STRINGS = ['G', 'D', 'A', 'E'];   /* left to right as on the violin (Trix) */
   function pad(n) { return ('0' + n).slice(-2); }
   function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }   /* a Date or ms -> its local day */
   function dayOf(t) { return key(new Date(t)); }
@@ -38,7 +38,7 @@
     var hist = first === null ? 0 : diffDays(first, today) + 1;
     return hist < 7 ? { minutes: typical, fromHistory: false } : { minutes: sum / 28, fromHistory: true };
   }
-  /* the strings on now: for each of E A D G, the newest install holding it (by date, then by the order logged) */
+  /* the strings on now: for each of G D A E, the newest install holding it (by date, then by the order logged) */
   function current(installs, instrumentId) {
     var mine = (installs || []).filter(function (i) { return i.instrumentId === instrumentId; });
     var byString = {};
