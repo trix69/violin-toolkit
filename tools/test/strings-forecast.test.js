@@ -86,13 +86,10 @@ test('hours run out first: due today, status due', () => {
   assert.equal(f.status, 'due');
 });
 
-test('strings logged on the day they went on: earlier practice that day was on the old set', () => {
-  const put = new Date(2026, 11, 5, 15).getTime();
+test("the day strings go on: all of that day's practice counts for them (Trix)", () => {
   const sessions = [{ instrumentId: 'v', startedAt: new Date(2026, 11, 5, 9).getTime(), durationMinutes: 60 }, { instrumentId: 'v', startedAt: new Date(2026, 11, 5, 18).getTime(), durationMinutes: 30 }];
-  const f = F.forecast({ instrumentId: 'v', installs: [full('2026-12-05', { createdAt: put })], sessions, settings: S, today: '2026-12-05' });
-  assert.equal(f.hoursUsed, 0.5);
-  const g = F.forecast({ instrumentId: 'v', installs: [full('2026-12-05', { createdAt: new Date(2026, 11, 7, 10).getTime() })], sessions, settings: S, today: '2026-12-07' });
-  assert.equal(g.hoursUsed, 1.5);   // back-dated: the whole day counts
+  const f = F.forecast({ instrumentId: 'v', installs: [full('2026-12-05', { createdAt: new Date(2026, 11, 5, 15).getTime() })], sessions, settings: S, today: '2026-12-05' });
+  assert.equal(f.hoursUsed, 1.5);
 });
 
 test('status thresholds', () => {

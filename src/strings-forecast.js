@@ -52,11 +52,10 @@
     });
     return byString;
   }
-  /* one install: hours since its day (that day's practice counts), wear, due dates */
+  /* one install: hours since its day (all of that day's practice counts for the new strings, Trix 2026-12-05), wear, due dates */
   function one(inst, sessions, avg, S, today) {
     var mins = 0;
-    var cut = inst.createdAt && dayOf(inst.createdAt) === inst.installedAt ? inst.createdAt : 0;   /* logged on the day they went on: that day's earlier practice was on the old strings */
-    (sessions || []).forEach(function (s) { var d = dayOf(s.startedAt); if (d >= inst.installedAt && d <= today && !(d === inst.installedAt && s.startedAt < cut)) mins += +s.durationMinutes || 0; });
+    (sessions || []).forEach(function (s) { var d = dayOf(s.startedAt); if (d >= inst.installedAt && d <= today) mins += +s.durationMinutes || 0; });
     var hoursUsed = mins / 60, age = Math.max(0, diffDays(inst.installedAt, today));
     var dueByAge = addMonths(inst.installedAt, S.maxAgeMonths), ageSpan = diffDays(inst.installedAt, dueByAge);
     var left = S.stringLifeHours - hoursUsed, dueByHours = null;

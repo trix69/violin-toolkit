@@ -38,7 +38,7 @@ const shots = process.argv[3];
   await p.fill('#stfBrand', 'Thomastik'); await p.fill('#stfSet', 'Vision'); await p.click('#stDlgSave'); await sleep(200);
   const d1 = await p.evaluate(() => APP.strings.data());
   ok(d1.installs.length === 3 && d1.installs.filter(x => x.retiredAt === today).length === 2 && d1.installs.filter(x => !x.retiredAt).length === 1, 'full change: old two retired today, history kept (' + d1.installs.length + ')');
-  ok(/Fresh/.test(await txt('.st-badge')) && (await txt('.st-line')).startsWith('0 h of 300 h'), 'new set: ' + await txt('.st-line'));
+  ok(/Fresh/.test(await txt('.st-badge')) && (await txt('.st-line')).startsWith('0.3 h of 300 h'), 'new set: ' + await txt('.st-line'));
 
   // manual practice: validation, add, edit, delete
   await p.click('#stAddSess'); await sleep(200); await p.fill('#stfMin', '0'); await p.click('#stDlgSave'); await sleep(100);
