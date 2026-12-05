@@ -69,15 +69,21 @@
   var CAT = window.STRCAT || { brands: [], sets: [] };
   function prod(id) { return CAT.sets.filter(function (p) { return p.id === id; })[0]; }
   function brandOf(name) { return CAT.brands.filter(function (b) { return b.brand === name; })[0]; }
-  function pic(colour, label) {
-    return '<svg class="st-pic" viewBox="0 0 40 48" aria-hidden="true"><rect x="1" y="1" width="38" height="46" rx="5" fill="' + colour + '"/>'
-      + '<path d="M1 14 20 24 39 14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>'
-      + '<circle cx="20" cy="22" r="8.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="20" cy="22" r="5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>'
-      + '<text x="20" y="42.5" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="system-ui, sans-serif">' + esc(label) + '</text></svg>';
+  /* a string pack, drawn: a dark band with the brand name in plain text (no logo), the pack in a colour close to the
+     line's own, the line's short name and VIOLIN; dark text on a light pack */
+  function light(c) { var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return 0.299 * r + 0.587 * g + 0.114 * b > 150; }
+  function pic(colour, label, word) {
+    var ink = light(colour) ? '#1b1f1d' : '#fff';
+    return '<svg class="st-pic" viewBox="0 0 40 48" aria-hidden="true"><rect x="1" y="1" width="38" height="46" rx="4" fill="' + colour + '"/>'
+      + '<rect x="1" y="1" width="38" height="11" rx="4" fill="#111"/><rect x="1" y="7" width="38" height="5" fill="#111"/>'
+      + (word ? '<text x="20" y="9" text-anchor="middle" fill="#fff" font-size="6" font-weight="700" font-family="system-ui, sans-serif"' + (word.length > 6 ? ' textLength="33" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(word) + '</text>' : '')
+      + '<circle cx="31" cy="30" r="10" fill="none" stroke="' + ink + '" stroke-opacity=".18" stroke-width="3"/>'
+      + '<text x="20" y="32" text-anchor="middle" fill="' + ink + '" font-size="14" font-weight="800" font-family="system-ui, sans-serif">' + esc(label) + '</text>'
+      + '<text x="20" y="43" text-anchor="middle" fill="' + ink + '" fill-opacity=".8" font-size="5" font-weight="600" letter-spacing=".6" font-family="system-ui, sans-serif">VIOLIN</text></svg>';
   }
   function picFor(x) {   /* a logged set: its catalogue picture, its brand's colour, or grey */
     var p = x.productId && prod(x.productId), b = p ? brandOf(p.brand) : brandOf(x.brand);
-    return pic(b ? b.colour : '#6b7470', p ? p.short : b ? b.short : '?');
+    return pic(p ? p.colour : b ? b.colour : '#6b7470', p ? p.short : b ? b.short : '?', b ? b.word : x.brand ? x.brand.toUpperCase().slice(0, 12) : '');
   }
   function violin() { var d = data(); return d.instruments.filter(function (i) { return i.isDefault; })[0]; }   /* one violin is tracked (Trix) */
   function retire() {   /* retiredAt follows the installs (kept in the record as the spec's model has it) */
@@ -199,7 +205,7 @@
   /* the brand and set picker, shared by Change strings, a history entry and one string */
   function picker() {
     return '<div class="st-f"><span id="stfBrandL">' + T('Brand (optional)') + '</span><div class="st-tiles" id="stfBrands" role="radiogroup" aria-labelledby="stfBrandL">'
-      + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
+      + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short, b.word), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
       + '<input id="stfBrand" maxlength="40" autocomplete="off" placeholder="' + esc(T('Brand')) + '" aria-label="' + esc(T('Brand')) + '" hidden></div>'
       + '<div class="st-f" id="stfSetF" hidden><span id="stfSetL">' + T('Set (optional)') + '</span><div class="st-tiles" id="stfSets" role="radiogroup" aria-labelledby="stfSetL"></div>'
       + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>';
@@ -272,7 +278,7 @@
     $('stfSetF').hidden = !selBrand;
     var list = selBrand && selBrand !== 'other' ? CAT.sets.filter(function (p) { return p.brand === selBrand; }) : [], b = brandOf(selBrand);
     $('stfSets').hidden = !list.length;
-    $('stfSets').innerHTML = list.map(function (p) { return tile('set', p.id, pic(b.colour, p.short), p.line); }).join('') + (list.length ? tile('set', 'other', pic('#6b7470', '?'), T('Other')) : '');
+    $('stfSets').innerHTML = list.map(function (p) { return tile('set', p.id, pic(p.colour, p.short, b.word), p.line); }).join('') + (list.length ? tile('set', 'other', pic('#6b7470', '?'), T('Other')) : '');
     Array.prototype.forEach.call($('stfSets').children, function (t) { t.setAttribute('aria-checked', t.dataset.set === selSet ? 'true' : 'false'); });
     $('stfSet').hidden = !(selBrand === 'other' || selSet === 'other');
   }

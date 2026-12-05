@@ -98,7 +98,7 @@ const shots = process.argv[3];
   // Chinese: no English left except what the user typed
   await p.evaluate(() => I18N.set('zh')); await sleep(300);
   await p.evaluate(() => document.querySelectorAll('.st-hist').forEach(d => d.open = true));
-  const zhText = await p.evaluate(() => document.getElementById('view-strings').innerText + ' ' + document.getElementById('ttl-strings').innerText);
+  const zhText = await p.evaluate(() => { const c = document.getElementById('view-strings').cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); c.hidden = false; const t = c.innerText; c.remove(); return t + ' ' + document.getElementById('ttl-strings').innerText; });   // the drawn packs (VIOLIN, brand) are pictures
   const left = (zhText.replace(/Thomastik-Infeld|Dominant|Fiddlewire|Student/g, '').match(/[A-Za-z]{2,}/g) || []);
   ok(!left.length, 'Chinese page: English words left: ' + (left.join(' ') || 'none'));
   ok(/\d{4}年\d{1,2}月换/.test(zhText) && !/\d{2}\/\d{4}/.test(zhText), 'Chinese dates as yyyy年m月: ' + (zhText.match(/\d{4}年\d{1,2}月换/) || ['none'])[0]);
