@@ -10,7 +10,7 @@
   function zh() { return window.I18N && I18N.lang === 'zh'; }
   var Z = {
     'My violin': '我的小提琴', 'Fresh': '状态良好', 'Wearing': '渐渐磨损', 'Due': '该换了',
-    'No strings logged yet.': '还没有记录琴弦。', 'Log strings': '记录琴弦', 'Change strings': '更换琴弦', 'Edit': '编辑',
+    'Not logged yet: counted as a full set put on when you first used the app.': '尚未记录：按首次使用本应用时装上的一整套琴弦计算。', 'Change strings': '更换琴弦', 'Edit': '编辑',
     'String history': '琴弦记录', 'On now': '在用', 'Practice is logged to this one': '练习时间记在这把琴上',
     'Edit violin': '编辑小提琴', 'Name': '名称', 'Size': '尺寸', 'Notes': '备注',
     'Which strings': '更换的琴弦', 'Brand (optional)': '品牌（可不填）', 'Set name (optional)': '型号（可不填）', 'Last string change': '上次换弦',
@@ -85,11 +85,25 @@
   }
 
   /* ---- the page ---- */
-  var shown = 10;
+  /* practice = the daily practice time the app already keeps (violin-usage, the Settings > Practice time chart: a
+     tool running, Trix 2026-12-05), one entry per day */
+  function practice(vid) {
+    var u = null, out = [];
+    try { if (APP.usage) APP.usage.days(); } catch (e) {}   /* saves the seconds not yet written */
+    try { u = JSON.parse(localStorage.getItem('violin-usage')); } catch (e) {}
+    if (u && typeof u === 'object') Object.keys(u).forEach(function (k) {
+      var p = k.split('-'), v = +u[k];
+      if (v > 0 && p.length === 3) out.push({ instrumentId: vid, startedAt: new Date(+p[0], p[1] - 1, +p[2], 12).getTime(), durationMinutes: v / 60 });
+    });
+    return out;
+  }
+  /* nothing logged yet: a full set assumed put on the first day the app was opened (Trix), not stored */
+  function assumed(vid) { return { id: 'assumed', instrumentId: vid, strings: ALL.slice(), when: 'unknown', assumed: true, installedAt: data().firstOpened, brand: '', name: '' }; }
   function render() {
     var d = data(), t = today(), html = '';
     [violin()].forEach(function (i) {
-      var f = F.forecast({ instrumentId: i.id, installs: d.installs, sessions: d.sessions, settings: d.settings, today: t });
+      var sess = practice(i.id), mine = d.installs.filter(function (x) { return x.instrumentId === i.id; });
+      var f = F.forecast({ instrumentId: i.id, installs: mine.length ? d.installs : [assumed(i.id)], sessions: sess, settings: d.settings, today: t });
       html += '<article class="st-card" data-id="' + i.id + '"><div class="st-head"><h4 translate="no">' + esc(instName(i)) + '</h4><span class="st-size" translate="no">' + esc(i.size) + '</span>';
       if (f) html += '<span class="st-badge st-' + f.status + '" translate="no">' + T(f.status === 'fresh' ? 'Fresh' : f.status === 'wearing' ? 'Wearing' : 'Due') + '</span>';
       html += '</div>';
@@ -101,12 +115,13 @@
             : (zh() ? '已装 ' + f.worst.daysOn + ' 天' : 'on for ' + f.worst.daysOn + (f.worst.daysOn === 1 ? ' day' : ' days'))) + '</p>'
           + '<p class="st-due" translate="no">' + (zh() ? '预计 ' + due(f.dueDate) + ' 左右该换' : 'Due around ' + due(f.dueDate)) + '</p><ul class="st-on" translate="no">';
         f.parts.forEach(function (p) {
+          if (p.install.assumed) { html += '<li class="st-assumed">' + T('Not logged yet: counted as a full set put on when you first used the app.') + '</li>'; return; }
           html += '<li>' + picFor(p.install) + '<span class="st-chips">' + p.strings.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + [esc(setName(p.install)), p.install.when === 'unknown' ? T('change date not known') : (zh() ? month(p.install.installedAt) + ' 装上' : 'since ' + month(p.install.installedAt))].filter(Boolean).join(' · ') + '</span></li>';
         });
         if (f.missing.length) html += '<li><span class="st-chips">' + f.missing.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + T('Missing') + '</span></li>';
         html += '</ul>';
       } else html += '<p class="st-line" translate="no">' + T('No strings logged yet.') + '</p>';
-      html += '<div class="st-actions" translate="no"><button type="button" class="st-btn" data-act="strings">' + T(f ? 'Change strings' : 'Log strings') + '</button><button type="button" class="st-btn" data-act="inst">' + T('Edit') + '</button></div>';
+      html += '<div class="st-actions" translate="no"><button type="button" class="st-btn" data-act="strings">' + T('Change strings') + '</button><button type="button" class="st-btn" data-act="inst">' + T('Edit') + '</button></div>';
       var hist = d.installs.filter(function (x) { return x.instrumentId === i.id; }).sort(function (a, b) { return a.installedAt < b.installedAt ? 1 : a.installedAt > b.installedAt ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
       if (hist.length) {
         html += '<details class="st-hist" translate="no"><summary>' + T('String history') + ' (' + hist.length + ')</summary><ul>';
@@ -119,16 +134,8 @@
       html += '</article>';
     });
     $('stInsts').innerHTML = html;
-    var tot = F.totals(d.sessions, t);
+    var tot = F.totals(practice(violin().id), t);
     $('stToday').textContent = mins(tot.today); $('stWeek').textContent = mins(tot.week); $('stAvg').textContent = mins(tot.avg28);
-    var list = d.sessions.slice().sort(function (a, b) { return b.startedAt - a.startedAt; }), sh = '';
-    list.slice(0, shown).forEach(function (s) {
-      var k = F.dayOf(s.startedAt);
-      sh += '<li><button type="button" class="st-item" data-act="session" data-x="' + s.id + '"><span class="st-what">' + (k === t ? T('Today') : date(k)) + '</span>'
-        + '<span class="st-when">' + T(s.source === 'tuner' ? 'Tuner' : s.source === 'metronome' ? 'Metronome' : 'Added by hand') + '</span><span class="st-min">' + mins(s.durationMinutes) + '</span></button></li>';
-    });
-    $('stSess').innerHTML = sh || '<li class="st-none">' + T('No practice logged yet.') + '</li>';
-    $('stMore').hidden = list.length <= shown;
   }
 
   /* ---- the window for adding and editing ---- */
@@ -234,35 +241,13 @@
     sync();
     if (!$('stfBrand').hidden && t.dataset.brand === 'other') $('stfBrand').focus(); else if (!$('stfSet').hidden && t.dataset.set === 'other') $('stfSet').focus();
   });
-  function editSession(s) {
-    var d = data(), t = today(), def = violin();
-    var k = s ? F.dayOf(s.startedAt) : t;
-    open(s ? 'Edit practice' : 'Add practice',
-      field('Date', '<input type="date" id="stfDay" max="' + t + '" value="' + k + '">')
-      + field('Minutes', '<input type="number" id="stfMin" inputmode="numeric" min="1" max="600" step="1" value="' + (s ? Math.round(s.durationMinutes) : 20) + '">'),
-      function () {
-        var day = $('stfDay').value, m = +$('stfMin').value;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today()) { err('Pick a date that isn’t in the future.'); return false; }
-        if (!(m >= 1 && m <= 600)) { err('Enter minutes from 1 to 600.'); return false; }
-        var p = day.split('-'), now = new Date(), when = day === F.dayOf(now) ? now.getTime() - m * 60000 : new Date(+p[0], p[1] - 1, +p[2], 12).getTime();
-        if (day === F.dayOf(now) && F.dayOf(when) !== day) when = new Date(+p[0], p[1] - 1, +p[2], 0, 1).getTime();
-        var y = s || { id: uid(), source: 'manual' };
-        y.instrumentId = def.id; y.durationMinutes = m;
-        if (!s || F.dayOf(s.startedAt) !== day) y.startedAt = when;   /* the same day keeps its time */
-        if (!s) d.sessions.push(y);
-      },
-      s ? function () { d.sessions = d.sessions.filter(function (o) { return o !== s; }); } : null);
-  }
-
   $('stPage').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
     var card = b.closest('.st-card'), id = card && card.dataset.id, d = data(), x = b.dataset.x;
     if (b.dataset.act === 'strings') editStrings(id, null);
     else if (b.dataset.act === 'inst') editInstrument(inst(id));
     else if (b.dataset.act === 'install') editStrings(id, d.installs.filter(function (o) { return o.id === x; })[0]);
-    else if (b.dataset.act === 'session') editSession(d.sessions.filter(function (o) { return o.id === x; })[0]);
   });
-  $('stMore').addEventListener('click', function () { shown += 20; render(); });
 
   document.addEventListener('i18n', function () { if (D) render(); });
   load();   /* at start-up, whatever tool opens: records the first time the app was opened (Trix) */
@@ -272,10 +257,9 @@
     show: function () { load(); visible = true; render(); },
     hide: function () { visible = false; if (!dlg.hidden) close(); }
   };
-  /* for the automatic logger (milestone 2) and tests */
+  /* tests */
   APP.strings = {
     data: function () { return data(); },
-    addSession: function (s) { var d = load(); s.id = s.id || uid(); s.instrumentId = s.instrumentId || d.instruments.filter(function (i) { return i.isDefault; })[0].id; d.sessions.push(s); save(); if (visible) render(); return s; },
     reload: function () { load(); if (visible) render(); }
   };
 })();

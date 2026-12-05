@@ -276,7 +276,7 @@
     'Flat. Raise the pitch.': '偏低。请升高音高。',
     'Sharp. Lower the pitch.': '偏高。请降低音高。',
     /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
-    'Practice time and string wear': '练习时间与琴弦磨损', 'Log practice and see when strings are due': '记录练习，看琴弦何时该换', 'String tracker': '琴弦记录',
+    'Practice time and string wear': '练习时间与琴弦磨损', 'See when your strings are due': '看琴弦何时该换', 'Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.': '练习时间是调音器、节拍器或其他工具运行的时间，与“设置 › 练习时间”相同。练得越多，预计换弦日期就越贴合你自己的练习。', 'String tracker': '琴弦记录',
     'A guide only: your ear and your teacher come first.': '仅供参考：请以你的耳朵和老师的意见为准。', 'Practice': '练习',
     'Average a day (last 28 days)': '日均（最近 28 天）', 'Show more': '显示更多',
     'Everything here stays on this device.': '这里的所有数据只保存在本设备上。', 'Save': '保存'

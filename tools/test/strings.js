@@ -11,7 +11,10 @@ const shots = process.argv[3];
   const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; }, sel);
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   ok(await p.evaluate(() => !document.getElementById('view-strings').hidden), 'opens from #strings');
-  ok(/No strings logged yet/.test(await txt('.st-card')) && (await p.evaluate(() => document.querySelectorAll('.st-card').length)) === 1 && !(await p.$('#stAddInst')), 'one violin, no Add instrument');
+  const first = await txt('.st-card'), fo0 = await p.evaluate(() => APP.strings.data().firstOpened);
+  ok(/Not logged yet/.test(first) && /counted from first use/.test(first) && (await p.evaluate(() => document.querySelectorAll('.st-card').length)) === 1 && !(await p.$('#stAddInst')) && !(await p.evaluate(() => APP.strings.data().installs.length)), 'nothing logged: a set assumed from first use (' + fo0 + '), not stored: ' + first.slice(0, 160));
+  { const MO = ['January','February','March','April','May','June','July','August','September','October','November','December'], dd = F.addMonths(fo0, 6);
+    ok(first.includes('Due around ' + MO[+dd.slice(5, 7) - 1] + ' ' + dd.slice(0, 4)), 'default: 6 months after first use (' + dd + ')'); }
 
   // the window: G D A E, "Don't remember" first and chosen, MM/YYYY months, nothing required but a string
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
@@ -26,7 +29,7 @@ const shots = process.argv[3];
 
   // 10 h logged, then edit the entry to the month of 30 days ago
   const today = await p.evaluate(() => STRF.dayKey(new Date())), m30 = F.addDays(today, -30).slice(0, 7);
-  await p.evaluate(t => { for (let i = 0; i < 30; i++) { const d = STRF.addDays(t, -i).split('-'); APP.strings.addSession({ startedAt: new Date(+d[0], d[1] - 1, +d[2], 6).getTime(), durationMinutes: 20, source: 'tuner' }); } APP.strings.reload(); }, today);
+  await p.evaluate(t => { const u = JSON.parse(localStorage.getItem('violin-usage') || '{}'); for (let i = 0; i < 30; i++) u[STRF.addDays(t, -i)] = 1200; localStorage.setItem('violin-usage', JSON.stringify(u)); APP.strings.reload(); }, today);   // the app's own daily practice record
   await p.evaluate(() => document.querySelector('.st-hist').open = true);
   await p.click('.st-hist .st-item'); await sleep(200);
   await p.selectOption('#stfWhen', m30);
@@ -36,7 +39,7 @@ const shots = process.argv[3];
   const sets = await p.evaluate(() => [...document.querySelectorAll('#stfSets .st-tile')].map(t => t.querySelector('span').textContent));
   ok(sets.join('|') === 'Dominant|Dominant Pro|Vision|Peter Infeld|Spirocore|Other', 'Thomastik sets: ' + sets.join(', '));
   await p.click('#stfSets [data-set="ti-dominant"]'); await p.click('#stDlgSave'); await sleep(200);
-  const d0 = await p.evaluate(() => APP.strings.data()), f = F.forecast({ instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: d0.sessions, settings: d0.settings, today });
+  const d0 = await p.evaluate(() => APP.strings.data()), us = await p.evaluate(() => JSON.parse(localStorage.getItem('violin-usage'))), f = F.forecast({ instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: Object.keys(us).map(k => { const q = k.split('-'); return { instrumentId: d0.instruments[0].id, startedAt: new Date(+q[0], q[1] - 1, +q[2], 12).getTime(), durationMinutes: us[k] / 60 }; }), settings: d0.settings, today });
   const card = await txt('.st-card'), due = MON[+f.dueDate.slice(5, 7) - 1] + ' ' + f.dueDate.slice(0, 4), mm = m30.slice(5) + '/' + m30.slice(0, 4);
   ok(d0.installs[0].installedAt === m30 + '-01' && card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h practised') && card.includes('on for ' + f.worst.daysOn + ' days') && card.includes('Due around ' + due) && card.includes('since ' + mm),
     'month chosen: ' + card.slice(0, 140));
@@ -65,18 +68,7 @@ const shots = process.argv[3];
   ok(d1.installs.length === 3 && d1.installs.filter(x => x.retiredAt === thisM + '-01').length === 2 && d1.installs.filter(x => !x.retiredAt).length === 1, 'full change: old two retired, history kept (' + d1.installs.length + ')');
   if (shots) { await p.evaluate(() => { document.querySelector('.st-hist').open = true; window.scrollTo(0, 0); }); await p.screenshot({ path: shots + '/strings-en.png', fullPage: true }); }
 
-  // practice: no Add button, no Forecast section; a logged session can still be edited and deleted
-  ok(!(await p.$('#stAddSess')) && !(await p.$('#stLife')) && !(await p.evaluate(() => /Forecast/.test(document.getElementById('view-strings').innerText))), 'no Add practice, no Forecast section');
-  await p.click('#stSess li:first-child .st-item'); await sleep(200);
-  ok(!(await p.$('#stfInst')), 'practice window has no instrument choice');
-  await p.fill('#stfMin', '0'); await p.click('#stDlgSave'); await sleep(100);
-  ok(/1 to 600/.test(await txt('#stErr')), 'minutes check');
-  await p.fill('#stfMin', '45'); await p.click('#stDlgSave'); await sleep(200);
-  ok((await txt('#stToday')) === '45 min', 'edited today to 45 min: ' + await txt('#stToday'));
-  await p.click('#stSess li:first-child .st-item'); await sleep(200); await p.click('#stDlgDel'); await sleep(80);
-  ok(/Tap again/.test(await txt('#stDlgDel')), 'delete asks for a second tap');
-  await p.click('#stDlgDel'); await sleep(200);
-  ok((await txt('#stToday')) === '0 min', 'deleted: today ' + await txt('#stToday'));
+  ok(!(await p.$('#stAddSess')) && !(await p.$('#stSess')) && !(await p.$('#stLife')) && !(await p.evaluate(() => /Forecast/.test(document.getElementById('view-strings').innerText))), 'no Add practice, no list, no Forecast section');
   await p.click('.st-card [data-act="inst"]'); await sleep(200);
   ok(!(await p.$('#stfDef')) && (await p.evaluate(() => document.getElementById('stDlgDel').hidden)), 'Edit violin: name, size, notes only');
   await p.keyboard.press('Escape'); await sleep(150);
