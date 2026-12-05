@@ -82,6 +82,18 @@ const shots = process.argv[3];
   await p.keyboard.press('Escape'); await sleep(150);
   const d1 = await p.evaluate(() => APP.strings.data());
   ok(d1.installs.length === 6 && d1.installs.filter(x => x.retiredAt === today).length === 5 && d1.installs.filter(x => !x.retiredAt).length === 1, 'full change: all five older records retired, history kept (' + d1.installs.length + ')');
+  // Other with nothing typed: saved, and shown as "Other" (Trix); reopened with Other still chosen
+  await p.click('.st-each li[data-st="E"]'); await sleep(200); await p.fill('#stfBrand', ''); await p.fill('#stfSet', ''); await p.click('#stDlgSave'); await sleep(200);
+  const eRow = await p.evaluate(() => document.querySelector('.st-each li[data-st="E"] .st-each-name').textContent);
+  await p.evaluate(() => document.querySelector('.st-hist').open = true);
+  const hist = await p.evaluate(() => [...document.querySelectorAll('.st-hist .st-what')].map(e => e.textContent));
+  await p.click('.st-each li[data-st="E"]'); await sleep(200);
+  const reo = await p.evaluate(() => document.querySelector('#stfBrands [data-brand="other"]').getAttribute('aria-checked'));
+  await p.keyboard.press('Escape'); await sleep(150);
+  ok(eRow === 'Other' && hist.includes('Other') && reo === 'true', 'Other with no name: row "' + eRow + '", history ' + JSON.stringify(hist) + ', reopens on Other ' + reo);
+  await p.click('.st-each li[data-st="A"]'); await sleep(200); await p.click('#stfBrands [data-brand="Pirastro"]'); await p.click('#stfSets [data-set="other"]'); await p.click('#stDlgSave'); await sleep(200);
+  const aRow = await p.evaluate(() => document.querySelector('.st-each li[data-st="A"] .st-each-name').textContent);
+  ok(aRow === 'Pirastro Other', 'brand with Other set and no name: "' + aRow + '"');
   if (shots) { await p.evaluate(() => { document.querySelector('.st-hist').open = true; window.scrollTo(0, 0); }); await p.screenshot({ path: shots + '/strings-en.png', fullPage: true }); }
 
   ok(!(await p.$('#stAddSess')) && !(await p.$('#stSess')) && !(await p.$('#stLife')) && !(await p.evaluate(() => /Forecast/.test(document.getElementById('view-strings').innerText))), 'no Add practice, no list, no Forecast section');
@@ -99,7 +111,7 @@ const shots = process.argv[3];
   await p.evaluate(() => I18N.set('zh')); await sleep(300);
   await p.evaluate(() => document.querySelectorAll('.st-hist').forEach(d => d.open = true));
   const zhText = await p.evaluate(() => { const c = document.getElementById('view-strings').cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); c.hidden = false; const t = c.innerText; c.remove(); return t + ' ' + document.getElementById('ttl-strings').innerText; });   // the drawn packs (VIOLIN, brand) are pictures
-  const left = (zhText.replace(/Thomastik-Infeld|Dominant|Fiddlewire|Student/g, '').match(/[A-Za-z]{2,}/g) || []);
+  const left = (zhText.replace(/Thomastik-Infeld|Dominant|Fiddlewire|Student|Pirastro/g, '').match(/[A-Za-z]{2,}/g) || []);
   ok(!left.length, 'Chinese page: English words left: ' + (left.join(' ') || 'none'));
   ok(/\d{4}年\d{1,2}月换/.test(zhText) && !/\d{2}\/\d{4}/.test(zhText), 'Chinese dates as yyyy年m月: ' + (zhText.match(/\d{4}年\d{1,2}月换/) || ['none'])[0]);
   await p.click('.st-each li[data-st="E"]'); await sleep(200);

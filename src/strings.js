@@ -63,7 +63,7 @@
   function data() { return D || load(); }
   function inst(id) { return data().instruments.filter(function (i) { return i.id === id; })[0]; }
   function instName(i) { return i && i.name ? i.name : T('My violin'); }
-  function setName(x) { return [x.brand, x.name].filter(Boolean).join(' '); }
+  function setName(x) { return [x.brand || (x.other ? T('Other') : ''), x.name || (x.setOther ? T('Other') : '')].filter(Boolean).join(' '); }   /* Other with no name typed shows "Other" (Trix) */
   /* the catalogue (src/strings-catalogue.json, built in as STRCAT) and its pictures: drawn here, an envelope with a coiled
      string and the set's short name, in a colour we chose per brand (no makers' photos or artwork) */
   var CAT = window.STRCAT || { brands: [], sets: [] };
@@ -212,16 +212,17 @@
   }
   function pickerFrom(x) {
     var p0 = x && x.productId && prod(x.productId);
-    selBrand = p0 ? p0.brand : x && x.brand ? (brandOf(x.brand) ? x.brand : 'other') : '';
-    selSet = p0 ? p0.id : x && x.brand && x.name ? 'other' : '';
-    $('stfBrand').value = x && selBrand === 'other' ? x.brand : '';
-    $('stfSet').value = x && selSet === 'other' ? x.name : '';
+    selBrand = p0 ? p0.brand : x && (x.other || (x.brand && !brandOf(x.brand))) ? 'other' : x && x.brand ? x.brand : '';
+    selSet = p0 ? p0.id : x && selBrand && selBrand !== 'other' && (x.setOther || x.name) ? 'other' : '';
+    $('stfBrand').value = x && selBrand === 'other' ? x.brand || '' : '';
+    $('stfSet').value = x && (selSet === 'other' || selBrand === 'other') ? x.name || '' : '';
     sync();
   }
   function pickerTo(y) {
     var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
     if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
     else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
+    y.other = selBrand === 'other'; y.setOther = !pp && !!selBrand && selBrand !== 'other' && selSet === 'other';   /* kept even with no name typed */
   }
   /* one string (Trix): tap its row to set its brand / set and its last change. A set shared with other strings is split,
      so only this string changes; with nothing logged yet the assumed full set is saved first. */
@@ -230,7 +231,7 @@
     var shown = x || (logged ? null : assumed(vid));
     open(zh() ? st + ' 弦' : st + ' string', field('Last string change', whenSelect(shown)) + picker(), function () {
       var w0 = $('stfWhen').value, tmp = {}, base = shown || {}; pickerTo(tmp);
-      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null)) return;   /* nothing changed: nothing written */
+      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null) && tmp.other === !!base.other && tmp.setOther === !!base.setOther) return;   /* nothing changed: nothing written */
       if (!logged) { x = assumed(vid); delete x.assumed; x.id = uid(); x.productId = null; x.note = ''; x.retiredAt = null; x.createdAt = Date.now(); d.installs.push(x); }
       var y = x;
       if (x && x.strings.length > 1) {   /* split: this string gets its own record, the rest keep theirs */
@@ -284,7 +285,7 @@
   }
   form.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.st-tile'); if (!t) return;
-    if (t.dataset.brand !== undefined) { var nb = t.dataset.brand === selBrand ? '' : t.dataset.brand; if (nb !== selBrand) selSet = ''; selBrand = nb; }   /* a second tap clears it */
+    if (t.dataset.brand !== undefined) { var nb = t.dataset.brand === selBrand ? '' : t.dataset.brand; if (nb !== selBrand) { selSet = ''; $('stfBrand').value = ''; $('stfSet').value = ''; } selBrand = nb; }   /* a second tap clears it; another brand starts empty */
     else selSet = t.dataset.set === selSet ? '' : t.dataset.set;
     sync();
     if (!$('stfBrand').hidden && t.dataset.brand === 'other') $('stfBrand').focus(); else if (!$('stfSet').hidden && t.dataset.set === 'other') $('stfSet').focus();

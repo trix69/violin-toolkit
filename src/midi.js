@@ -3110,12 +3110,12 @@
     for (var i = 0; i < song.bars.length; i++) if (song.bars[i].mi === bo.mi) return song.bars[i].beat + (beat - bo.beat);
     return beat;
   }
-  var fgR = null, fgMap = [], fgSys = -1, fgEarly = -1, bg = false;   /* bg: the player plays on while Fingerings shows */
+  var fgR = null, fgMap = [], fgSys = -1, fgEarly = -1, fgPart = -1, bg = false;   /* bg: the player plays on while Fingerings shows */
   function fgHead(jump) {
     if (!fgMap.length || !song || !fgR) return;
     var on = playing || counting || pos > 0.01;
     fgMap.forEach(function (m) { m.line.style.display = 'none'; });
-    if (!on) { fgSys = -1; fgEarly = -1; return; }
+    if (!on) { fgSys = -1; fgEarly = -1; fgPart = -1; return; }
     var beat = writtenBeat(counting ? Math.max(countBeat, 0) : song.toBeat(pos)), m = fgMap[0];
     for (var i = 0; i < fgMap.length; i++) { if (fgMap[i].b0 <= beat + 1e-6) m = fgMap[i]; else break; }
     var x = m.ox + (fgR.xAt(Math.min(beat, m.b1)) + m.tx) * PG_K, y0 = m.oy + (Y0 - 22) * PG_K, y1 = m.oy + (Y0 + 4 * S + 22) * PG_K;
@@ -3128,6 +3128,7 @@
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;   /* F144: no animation under reduced motion */
     if (m.si !== fgSys) {
       fgSys = m.si;
+      fgPart = -1;
       if (jump || fgEarly !== m.si) fgEarly = -1;   /* a jump, or a line reached without its early turn: placed now */
       if ((playing || counting || jump) && fgEarly !== m.si) {
         var rc = L.getBoundingClientRect(), vh = window.innerHeight, top = rc.top - 30;
@@ -3146,17 +3147,27 @@
       else if (eb >= song.toBeat(song.end) - 1e-3) nxt = loop ? writtenBeat(1e-3) : null;   /* the end: Loop starts again at the top; otherwise no line follows */
       else nxt = writtenBeat(eb + 1e-3);
       if (nxt !== null) for (var j = 0; j < fgMap.length; j++) { if (fgMap[j].b0 <= nxt + 1e-6) n = fgMap[j]; else break; }
-      if (n && n.si !== m.si) {
-        fgEarly = n.si;
+      if (n && n.si !== m.si && fgPart !== n.si) {
         var ctm = n.svg.getScreenCTM(), vh2 = window.innerHeight;
         if (ctm) {
           var nt = ctm.f + ctm.d * (n.oy + (Y0 - 22) * PG_K) - 30, nb = ctm.f + ctm.d * (n.oy + (Y0 + 4 * S + 22) * PG_K);
-          var mt = L.getBoundingClientRect().top - 30;
+          var lr = L.getBoundingClientRect(), mt = lr.top - 30, mb = lr.bottom + 20, below = nt > mt;
           if (nt < 70 || nb > vh2 - 20) {
-            var dy = nt - vh2 * 0.25;
-            if (dy > mt - 40 && nb - (mt - 40) <= vh2 - 20) dy = mt - 40;   /* the line being played stays on screen when both fit */
-            window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: rm ? 'auto' : 'smooth' });
-          }
+            /* the line being played must stay on screen until its last note (Trix: across a page break on a phone the
+               next line is too far below for both). Both fit: bring the next one up now. They don't: the line being
+               played goes to the top, showing as much of the next as fits, and the rest turns as it starts. */
+            var fit = below ? nb - (mt - 40) <= vh2 - 20 : mb - nt <= vh2 - 90, dy = null;
+            if (fit) {
+              fgEarly = n.si;
+              dy = nt - vh2 * 0.25;
+              if (below && dy > mt - 40) dy = mt - 40;
+              if (!below && dy < mb - (vh2 - 20)) dy = mb - (vh2 - 20);
+            } else {
+              fgPart = n.si;
+              if (below && mt - 40 > 2) dy = mt - 40;   /* a jump back up that doesn't fit waits for its line */
+            }
+            if (dy !== null) window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: rm ? 'auto' : 'smooth' });
+          } else fgEarly = n.si;   /* already in view */
         }
       }
     }
