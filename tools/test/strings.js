@@ -41,7 +41,7 @@ const shots = process.argv[3];
   await p.click('#stfSets [data-set="ti-dominant"]'); await p.click('#stDlgSave'); await sleep(200);
   const d0 = await p.evaluate(() => APP.strings.data()), us = await p.evaluate(() => JSON.parse(localStorage.getItem('violin-usage'))), f = F.forecast({ instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: Object.keys(us).map(k => { const q = k.split('-'); return { instrumentId: d0.instruments[0].id, startedAt: new Date(+q[0], q[1] - 1, +q[2], 12).getTime(), durationMinutes: us[k] / 60 }; }), settings: d0.settings, today });
   const card = await txt('.st-card'), due = MON[+f.dueDate.slice(5, 7) - 1] + ' ' + f.dueDate.slice(0, 4), mm = m30.slice(5) + '/' + m30.slice(0, 4);
-  ok(d0.installs[0].installedAt === m30 + '-01' && card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h practised') && card.includes('on for ' + f.worst.daysOn + ' days') && card.includes('Due around ' + due) && card.includes('since ' + mm),
+  ok(d0.installs[0].installedAt === m30 + '-01' && card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h practised') && card.includes('on for ' + f.worst.daysOn + ' days') && card.includes('Due around ' + due) && card.includes('changed ' + mm),
     'month chosen: ' + card.slice(0, 140));
   const bar = await p.evaluate(() => document.querySelector('.st-bar').getAttribute('aria-label'));
   ok(bar === Math.round(f.wear * 100) + '% worn', 'wear bar ' + bar + ' (formula ' + (f.wear * 100).toFixed(1) + '%)');
@@ -52,8 +52,8 @@ const shots = process.argv[3];
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
   await p.selectOption('#stfWhen', thisM); await p.click('#stDlgSave'); await sleep(200);
-  const on = await p.evaluate(() => [...document.querySelectorAll('.st-on li')].map(li => li.innerText.replace(/\s+/g, ' ')));
-  ok(on.length === 2 && on.some(x => /^Do ?G ?D ?A ?Thomastik-Infeld Dominant/.test(x)) && on.some(x => /^\? ?E ?since/.test(x)), 'single E change: ' + on.join(' / '));
+  const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
+  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm)) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs[0].productId)) === 'ti-dominant', 'catalogue set saved by id');
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   await p.selectOption('#stfWhen', thisM); await p.click('#stfBrands [data-brand="other"]'); await sleep(80);

@@ -10,7 +10,7 @@
   function zh() { return window.I18N && I18N.lang === 'zh'; }
   var Z = {
     'My violin': '我的小提琴', 'Fresh': '状态良好', 'Wearing': '渐渐磨损', 'Due': '该换了',
-    'Not logged yet: counted as a full set put on when you first used the app.': '尚未记录：按首次使用本应用时装上的一整套琴弦计算。', 'Change strings': '更换琴弦', 'Edit': '编辑',
+    'Not logged yet: counted as a full set put on when you first used the app.': '尚未记录：按首次使用本应用时装上的一整套琴弦计算。', 'Change strings': '更换琴弦', 'Edit': '编辑', 'Not logged yet': '尚未记录', 'Strings': '琴弦',
     'String history': '琴弦记录', 'On now': '在用', 'Practice is logged to this one': '练习时间记在这把琴上',
     'Edit violin': '编辑小提琴', 'Name': '名称', 'Size': '尺寸', 'Notes': '备注',
     'Which strings': '更换的琴弦', 'Brand (optional)': '品牌（可不填）', 'Set name (optional)': '型号（可不填）', 'Last string change': '上次换弦',
@@ -34,7 +34,7 @@
   function month(k) { var p = k.split('-'); return p[1] + '/' + p[0]; }   /* MM/YYYY in both languages (Trix) */
   function due(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][p[1] - 1] + ' ' + p[0]; }
   function when(x) { return x.when === 'unknown' ? T('Don’t remember') : month(x.installedAt); }
-  function hrs(x) { var v = Math.round(x * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + (zh() ? ' 小时' : ' h'); }
+  function hrs(x) { var v = Math.round(x * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + (zh() ? '\u00a0小时' : '\u00a0h'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function today() { return F.dayKey(new Date()); }
@@ -113,13 +113,21 @@
           + '<p class="st-line" translate="no">' + (zh() ? '已练 ' + hrs(f.hoursUsed) : hrs(f.hoursUsed) + ' practised') + ' · ' + (f.worst.install.when === 'unknown'
             ? (zh() ? '换弦日期不详，从首次使用（' + date(d.firstOpened) + '）算起' : 'change date not known, counted from first use (' + date(d.firstOpened) + ')')
             : (zh() ? '已装 ' + f.worst.daysOn + ' 天' : 'on for ' + f.worst.daysOn + (f.worst.daysOn === 1 ? ' day' : ' days'))) + '</p>'
-          + '<p class="st-due" translate="no">' + (zh() ? '预计 ' + due(f.dueDate) + ' 左右该换' : 'Due around ' + due(f.dueDate)) + '</p><ul class="st-on" translate="no">';
-        f.parts.forEach(function (p) {
-          if (p.install.assumed) { html += '<li class="st-assumed">' + T('Not logged yet: counted as a full set put on when you first used the app.') + '</li>'; return; }
-          html += '<li>' + picFor(p.install) + '<span class="st-chips">' + p.strings.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + [esc(setName(p.install)), p.install.when === 'unknown' ? T('change date not known') : (zh() ? month(p.install.installedAt) + ' 装上' : 'since ' + month(p.install.installedAt))].filter(Boolean).join(' · ') + '</span></li>';
+          + '<p class="st-due" translate="no">' + (zh() ? '预计 ' + due(f.dueDate) + ' 左右该换' : 'Due around ' + due(f.dueDate)) + '</p>';
+        /* each string on its own (Trix): when it was changed, hours since, status and due date */
+        html += '<ul class="st-each" translate="no">';
+        ALL.forEach(function (st) {
+          var p = f.parts.filter(function (q) { return q.strings.indexOf(st) >= 0; })[0];
+          if (!p) { html += '<li><b class="st-one st-s' + st + '">' + st + '</b><span class="st-each-main"><span class="st-each-name">' + T('Missing') + '</span></span></li>'; return; }
+          var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
+          var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + ' 换' : 'changed ' + month(x.installedAt));
+          html += '<li><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + '</span></span>'
+            + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span><span>' + due(p.dueDate) + '</span></span>'
+            + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
         });
-        if (f.missing.length) html += '<li><span class="st-chips">' + f.missing.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span><span>' + T('Missing') + '</span></li>';
         html += '</ul>';
+        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + T('Not logged yet: counted as a full set put on when you first used the app.') + '</p>';
       } else html += '<p class="st-line" translate="no">' + T('No strings logged yet.') + '</p>';
       html += '<div class="st-actions" translate="no"><button type="button" class="st-btn" data-act="strings">' + T('Change strings') + '</button><button type="button" class="st-btn" data-act="inst">' + T('Edit') + '</button></div>';
       var hist = d.installs.filter(function (x) { return x.instrumentId === i.id; }).sort(function (a, b) { return a.installedAt < b.installedAt ? 1 : a.installedAt > b.installedAt ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
