@@ -83,7 +83,7 @@ const shots = process.argv[3];
 
   ok(!(await p.$('#stAddSess')) && !(await p.$('#stSess')) && !(await p.$('#stLife')) && !(await p.evaluate(() => /Forecast/.test(document.getElementById('view-strings').innerText))), 'no Add practice, no list, no Forecast section');
   await p.click('.st-card [data-act="inst"]'); await sleep(200);
-  ok(!(await p.$('#stfDef')) && (await p.evaluate(() => document.getElementById('stDlgDel').hidden)), 'Edit violin: no delete, no default switch');
+  ok(!(await p.$('#stfDef')) && !(await p.$('#stfNotes')) && !!(await p.$('#stfName')) && !!(await p.$('#stfSize')) && (await p.evaluate(() => document.getElementById('stDlgDel').hidden)), 'Edit violin: name and size only');
   await p.keyboard.press('Escape'); await sleep(150);
 
   // reload: everything still there

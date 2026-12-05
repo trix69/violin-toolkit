@@ -193,9 +193,8 @@
   function editInstrument(i) {
     open('Edit violin',
       field('Name', '<input id="stfName" maxlength="40" autocomplete="off" value="' + esc(i.name) + '" placeholder="' + esc(T('My violin')) + '">')
-      + field('Size', '<select id="stfSize">' + SIZES.map(function (s) { return '<option' + (i.size === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>')
-      + field('Notes', '<textarea id="stfNotes" maxlength="300" rows="2">' + esc(i.notes) + '</textarea>'),
-      function () { i.name = val('stfName'); i.size = $('stfSize').value; i.notes = val('stfNotes'); }, null);
+      + field('Size', '<select id="stfSize">' + SIZES.map(function (s) { return '<option' + (i.size === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>'),   /* no Notes (Trix) */
+      function () { i.name = val('stfName'); i.size = $('stfSize').value; }, null);
   }
   /* the brand and set picker, shared by Change strings, a history entry and one string */
   function picker() {
