@@ -1957,6 +1957,7 @@
     cancelAnimationFrame(raf);
     showAt();
     ui();
+    if (fgShown) fgHead();   /* the whole pages back (fgCrop) */
   }
 
   /* ---------- tunes ---------- */
@@ -3086,7 +3087,7 @@
       o.push('</svg>');
       return o.join('');
     }).join('');
-    fgHtml = html; fgPages.innerHTML = html;
+    fgHtml = html; fgPages.innerHTML = html; fgCropped = false; fgPages.classList.remove('fg-cropped');
     /* the play line (Trix): where each system sits on its page, to follow the music; added after fgHtml, so never in the PDF */
     fgR = r; fgMap = [];
     var svgs = fgPages.querySelectorAll('svg.fg-page');
@@ -3110,10 +3111,33 @@
     for (var i = 0; i < song.bars.length; i++) if (song.bars[i].mi === bo.mi) return song.bars[i].beat + (beat - bo.beat);
     return beat;
   }
-  var fgR = null, fgMap = [], fgSys = -1, fgEarly = -1, fgPart = -1, bg = false;   /* bg: the player plays on while Fingerings shows */
+  var fgR = null, fgMap = [], fgSys = -1, fgEarly = -1, fgPart = -1, fgCropped = false, bg = false;   /* bg: the player plays on while Fingerings shows */
+  /* while the music plays (Trix): each page is cut to its music, no title, page number or margins, and the pages meet,
+     so the score reads as one long page with no big gaps; paused, the whole pages come back. The line being played
+     keeps its place on screen across the switch. */
+  function fgCrop(on) {
+    if (on === fgCropped || !fgMap.length) return;
+    fgCropped = on;
+    var ref = fgMap.filter(function (m) { return m.line.style.display === ''; })[0], before = ref ? ref.line.getBoundingClientRect().top : null;
+    Array.prototype.forEach.call(fgPages.querySelectorAll('svg.fg-page'), function (svg, pi) {
+      var y0 = 0, y1 = PG_H;
+      if (on) {
+        var ms = fgMap.filter(function (m) { return m.pi === pi; });
+        if (ms.length) {
+          y0 = Math.max(0, Math.min.apply(null, ms.map(function (m) { return m.oy; })) - 6);
+          y1 = Math.min(PG_H, Math.max.apply(null, ms.map(function (m) { return m.oy; })) + SYS_H * PG_K + 6);
+        }
+      }
+      svg.setAttribute('viewBox', '0 ' + y0.toFixed(1) + ' ' + PG_W + ' ' + (y1 - y0).toFixed(1));
+      svg.setAttribute('height', (y1 - y0).toFixed(1));
+    });
+    fgPages.classList.toggle('fg-cropped', on);
+    if (ref) { var d = ref.line.getBoundingClientRect().top - before; if (Math.abs(d) > 0.5) window.scrollBy(0, d); }
+  }
   function fgHead(jump) {
     if (!fgMap.length || !song || !fgR) return;
     var on = playing || counting || pos > 0.01;
+    fgCrop(playing || counting);
     fgMap.forEach(function (m) { m.line.style.display = 'none'; });
     if (!on) { fgSys = -1; fgEarly = -1; fgPart = -1; return; }
     var beat = writtenBeat(counting ? Math.max(countBeat, 0) : song.toBeat(pos)), m = fgMap[0];
@@ -3124,22 +3148,28 @@
       var lr = L.getBoundingClientRect(), pr = fgPages.getBoundingClientRect();
       if (lr.left < pr.left + 20 || lr.right > pr.right - 20) fgPages.scrollLeft += lr.left - pr.left - pr.width * 0.25;
     }
-    /* a new line of music: keep it on screen (Trix), about a quarter of the way down; only while the music moves, or on opening */
-    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;   /* F144: no animation under reduced motion */
+    /* Scrolling (Trix, 2026-12-05, replacing R215's turn a bar early): the bar being played never leaves the screen.
+       At a line change the page moves the least that brings the new line fully into view. In the last bar of a line the
+       next one may come up early, by the same least amount, only if the bar being played stays fully on screen; if
+       not, nothing moves until the line changes. So at most one scroll per line change. A tap or opening the page
+       places the line a quarter of the way down, at once. F144: no animation under reduced motion. */
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var E = fgEdges();
+    if (window.__fgLog) window.__fgSi = m.si;   /* tests only */
     if (m.si !== fgSys) {
       fgSys = m.si;
       fgPart = -1;
-      if (jump || fgEarly !== m.si) fgEarly = -1;   /* a jump, or a line reached without its early turn: placed now */
-      if ((playing || counting || jump) && fgEarly !== m.si) {
+      if (jump || !(playing || counting)) {
+        fgEarly = -1;
         var rc = L.getBoundingClientRect(), vh = window.innerHeight, top = rc.top - 30;
-        if (top < 70 || rc.bottom > vh - 20) window.scrollTo({ top: Math.max(0, window.scrollY + top - vh * 0.25), behavior: jump || rm ? 'auto' : 'smooth' });
+        if (top < E[0] || rc.bottom > vh - 20) fgGo(top - vh * 0.25, jump || rm, m.si, 'place');
+      } else if (fgEarly !== m.si) {   /* not brought up early: now, the least that shows it whole */
+        var need = fgNeed(fgBand(m), E);
+        if (Math.abs(need) > 1) fgGo(need, rm, m.si, 'change');
       }
-      fgEarly = m.si;
+      fgEarly = m.si;   /* this line is placed; the early check below looks after the next one, once */
     }
-    /* the line turns one bar early (Trix): once the playhead is in the last bar before the music moves to another line
-       (in play order, so a repeat's way back, A–B and Loop count), that line comes up a quarter of the way down the screen, so it is
-       in view before its first note; once per line, and none after the last line */
-    if (!jump && playing && fgEarly === m.si) {
+    if (!jump && playing && !counting && fgEarly === m.si) {
       var pb = song.toBeat(pos), wEnd = Infinity;
       fgR.bars.forEach(function (b) { if (b.beat > beat + 1e-6 && b.beat < wEnd) wEnd = b.beat; });
       var eb = isFinite(wEnd) ? pb + (wEnd - beat) : Infinity, rr = abRange(), nxt = null, n = null;   /* where the music goes on after this bar */
@@ -3147,30 +3177,34 @@
       else if (eb >= song.toBeat(song.end) - 1e-3) nxt = loop ? writtenBeat(1e-3) : null;   /* the end: Loop starts again at the top; otherwise no line follows */
       else nxt = writtenBeat(eb + 1e-3);
       if (nxt !== null) for (var j = 0; j < fgMap.length; j++) { if (fgMap[j].b0 <= nxt + 1e-6) n = fgMap[j]; else break; }
-      if (n && n.si !== m.si && fgPart !== n.si) {
-        var ctm = n.svg.getScreenCTM(), vh2 = window.innerHeight;
-        if (ctm) {
-          var nt = ctm.f + ctm.d * (n.oy + (Y0 - 22) * PG_K) - 30, nb = ctm.f + ctm.d * (n.oy + (Y0 + 4 * S + 22) * PG_K);
-          var lr = L.getBoundingClientRect(), mt = lr.top - 30, mb = lr.bottom + 20, below = nt > mt;
-          if (nt < 70 || nb > vh2 - 20) {
-            /* the line being played must stay on screen until its last note (Trix: across a page break on a phone the
-               next line is too far below for both). Both fit: bring the next one up now. They don't: the line being
-               played goes to the top, showing as much of the next as fits, and the rest turns as it starts. */
-            var fit = below ? nb - (mt - 40) <= vh2 - 20 : mb - nt <= vh2 - 90, dy = null;
-            if (fit) {
-              fgEarly = n.si;
-              dy = nt - vh2 * 0.25;
-              if (below && dy > mt - 40) dy = mt - 40;
-              if (!below && dy < mb - (vh2 - 20)) dy = mb - (vh2 - 20);
-            } else {
-              fgPart = n.si;
-              if (below && mt - 40 > 2) dy = mt - 40;   /* a jump back up that doesn't fit waits for its line */
-            }
-            if (dy !== null) window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: rm ? 'auto' : 'smooth' });
-          } else fgEarly = n.si;   /* already in view */
-        }
+      if (n && n.si !== m.si && fgPart !== n.si) {   /* in the last bar before another line (play order: repeats, A–B, Loop) */
+        var nbd = fgBand(n), cbd = fgBand(m), dy = nbd && cbd ? fgNeed(nbd, E) : 0;
+        if (!nbd || !cbd || dy === 0) fgEarly = n.si;   /* already in view: nothing to do */
+        else if (cbd.t - dy >= E[0] && cbd.b - dy <= E[1]) { fgEarly = n.si; fgGo(dy, rm, n.si, 'early'); }   /* the bar being played stays whole */
+        else fgPart = n.si;   /* it would not: wait for the line change (once per line) */
       }
     }
+  }
+  /* the music's band of a line on screen (px): staff with room for fingerings and marks above, dynamics below */
+  function fgBand(e) {
+    var c = e.svg.getScreenCTM(); if (!c) return null;
+    return { t: c.f + c.d * (e.oy + (Y0 - 34) * PG_K), b: c.f + c.d * (e.oy + (Y0 + 4 * S + 30) * PG_K) };
+  }
+  /* the part of the window the music can use: below the floating player bar (sticky 8 px from the top) */
+  function fgEdges() {
+    var t = 8, fb = document.querySelector('#view-fingering .fg-fitbar');
+    if (fb && fb.getClientRects().length) { var cs = getComputedStyle(fb); t = (parseFloat(cs.top) || 0) + fb.getBoundingClientRect().height + 6; }
+    return [t, window.innerHeight - 8];
+  }
+  /* the least scroll (px, + = down) that shows a band whole; a band taller than the window: its top at the top */
+  function fgNeed(bd, E) {
+    if (bd.b - bd.t > E[1] - E[0] || bd.t < E[0]) return bd.t - E[0];
+    if (bd.b > E[1]) return bd.b - E[1];
+    return 0;
+  }
+  function fgGo(dy, instant, si, kind) {
+    if (window.__fgLog) window.__fgLog.push({ t: performance.now(), si: si, kind: kind });   /* tests only (tools/test/scroll-rule.js) */
+    window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: instant ? 'auto' : 'smooth' });
   }
   if (fgSel) {
     fgSel.addEventListener('change', function () { fgNote = ''; songSel.value = fgSel.value; load(+songSel.value); });   /* one current tune for both tools */
@@ -3452,6 +3486,7 @@
     });
     function exportPdf() {
       if (!song) return;
+      fgCrop(false);   /* whole pages for the PDF */
       if (!window.VTiOSApp && homeScreenIos()) { rasterPdf(); return; }
       var ios = window.VTiOSApp && window.webkit && webkit.messageHandlers && webkit.messageHandlers.vt;
       if (ios) {   /* the iPhone app: only the A4 pages on screen (html.fg-shot), captured page by page into a PDF for the share sheet */

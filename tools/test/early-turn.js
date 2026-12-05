@@ -66,7 +66,7 @@ const TUNES = process.env.ONLY ? [[new RegExp(process.env.ONLY), +(process.env.N
     for (let i = 0; i < 240; i++) { await sleep(250); if (await p.evaluate(() => !document.getElementById('mpPlay').classList.contains('on'))) break; }
     await sleep(500);
     const after = await p.evaluate(() => window.__sc.map(x => x.beh + '@' + x.top).join(',') || '');
-    const okLast = after === '' && Math.abs(y1 - y0) < 2; if (!okLast) fail++;
+    const okLast = (after === '' || after.split(',').length === 1) && Math.abs(y1 - y0) < 2;   // starting on the last line moves it up once (Trix, 2026-12-05: every new line goes to a fifth of the way down), nothing after if (!okLast) fail++;
     console.log((okLast ? 'ok   ' : 'FAIL ') + 'last line: tap while playing scrolled [' + tap + '] (' + Math.round(y1 - y0) + ' px), scrolls from there to the end [' + after + ']');
   }
   console.log('errors ' + (errs.join('; ') || 'none'));

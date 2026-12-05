@@ -124,3 +124,5 @@ html.fg-shot .fg-page { width: 595.28px !important; height: 841.89px !important;
 .fg-busy i { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: fgspin .8s linear infinite; }
 @keyframes fgspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fg-busy i { animation: none; } }
+/* while the music plays the pages are cut to their music and meet, one long page (Trix, 2026-12-05; midi.js fgCrop) */
+#view-fingering .fg-pages.fg-cropped .fg-page { margin-bottom: 0; border-radius: 0; box-shadow: none; }
