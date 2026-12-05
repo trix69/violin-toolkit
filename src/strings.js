@@ -10,7 +10,7 @@
   function zh() { return window.I18N && I18N.lang === 'zh'; }
   var Z = {
     'My violin': '我的小提琴', 'Fresh': '状态良好', 'Wearing': '渐渐磨损', 'Due': '该换了',
-    'Not logged yet: counted as a full set put on when you first used the app.': '尚未记录：按首次使用本应用时装上的一整套琴弦计算。', 'Change strings': '更换琴弦', 'Edit': '编辑', 'Not logged yet': '尚未记录', 'Strings': '琴弦',
+'Change strings': '更换琴弦', 'Edit': '编辑', 'Not logged yet': '尚未记录', 'Strings': '琴弦',
     'String history': '琴弦记录', 'On now': '在用', 'Practice is logged to this one': '练习时间记在这把琴上',
     'Edit violin': '编辑小提琴', 'Name': '名称', 'Size': '尺寸', 'Notes': '备注',
     'Which strings': '更换的琴弦', 'Brand (optional)': '品牌（可不填）', 'Set name (optional)': '型号（可不填）', 'Last string change': '上次换弦',
@@ -105,14 +105,9 @@
       var sess = practice(i.id), mine = d.installs.filter(function (x) { return x.instrumentId === i.id; });
       var f = F.forecast({ instrumentId: i.id, installs: mine.length ? d.installs : [assumed(i.id)], sessions: sess, settings: d.settings, today: t });
       html += '<article class="st-card" data-id="' + i.id + '"><div class="st-head"><h4 translate="no">' + esc(instName(i)) + '</h4><span class="st-size" translate="no">' + esc(i.size) + '</span>';
-      if (f) html += '<span class="st-badge st-' + f.status + '" translate="no">' + T(f.status === 'fresh' ? 'Fresh' : f.status === 'wearing' ? 'Wearing' : 'Due') + '</span>';
       html += '</div>';
       if (f) {
-        var pct = Math.round(f.wear * 100);
-        html += '<div class="st-bar st-' + f.status + '" role="img" aria-label="' + esc(zh() ? '磨损 ' + Math.min(pct, 999) + '%' : Math.min(pct, 999) + '% worn') + '" translate="no"><i style="width:' + Math.min(100, pct) + '%"></i></div>'
-          + '<p class="st-line" translate="no">' + (zh() ? '已练 ' + hrs(f.hoursUsed) : hrs(f.hoursUsed) + ' practised') + ' · ' + (f.worst.install.when === 'unknown'
-            ? (zh() ? '换弦日期不详，从首次使用（' + date(d.firstOpened) + '）算起' : 'change date not known, counted from first use (' + date(d.firstOpened) + ')')
-            : (zh() ? '已装 ' + f.worst.daysOn + ' 天' : 'on for ' + f.worst.daysOn + (f.worst.daysOn === 1 ? ' day' : ' days'))) + '</p>'
+        html += ''   /* no overall badge, bar or hours line (Trix): each string's row has them */
           + '<p class="st-due" translate="no">' + (zh() ? '预计 ' + due(f.dueDate) + ' 左右该换' : 'Due around ' + due(f.dueDate)) + '</p>';
         /* each string on its own (Trix): when it was changed, hours since, status and due date */
         html += '<ul class="st-each" translate="no">';
@@ -127,7 +122,7 @@
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
         });
         html += '</ul>';
-        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + T('Not logged yet: counted as a full set put on when you first used the app.') + '</p>';
+        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + (zh() ? '尚未记录：按首次使用本应用（' + date(d.firstOpened) + '）时装上的一整套琴弦计算。' : 'Not logged yet: counted as a full set put on when you first used the app (' + date(d.firstOpened) + ').') + '</p>';
       } else html += '<p class="st-line" translate="no">' + T('No strings logged yet.') + '</p>';
       html += '<div class="st-actions" translate="no"><button type="button" class="st-btn" data-act="strings">' + T('Change strings') + '</button><button type="button" class="st-btn" data-act="inst">' + T('Edit') + '</button></div>';
       var hist = d.installs.filter(function (x) { return x.instrumentId === i.id; }).sort(function (a, b) { return a.installedAt < b.installedAt ? 1 : a.installedAt > b.installedAt ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });

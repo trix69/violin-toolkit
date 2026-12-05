@@ -12,7 +12,7 @@ const shots = process.argv[3];
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   ok(await p.evaluate(() => !document.getElementById('view-strings').hidden), 'opens from #strings');
   const first = await txt('.st-card'), fo0 = await p.evaluate(() => APP.strings.data().firstOpened);
-  ok(/Not logged yet/.test(first) && /counted from first use/.test(first) && (await p.evaluate(() => document.querySelectorAll('.st-card').length)) === 1 && !(await p.$('#stAddInst')) && !(await p.evaluate(() => APP.strings.data().installs.length)), 'nothing logged: a set assumed from first use (' + fo0 + '), not stored: ' + first.slice(0, 160));
+  ok(/Not logged yet/.test(first) && /counted as a full set put on when you first used the app \(\d+ \w+ \d{4}\)/.test(first) && !(await p.$('.st-card .st-head .st-badge')) && !(await p.$('.st-card > .st-bar')) && !(await p.$('.st-line')) && (await p.evaluate(() => document.querySelectorAll('.st-card').length)) === 1 && !(await p.$('#stAddInst')) && !(await p.evaluate(() => APP.strings.data().installs.length)), 'nothing logged: a set assumed from first use (' + fo0 + '), not stored: ' + first.slice(0, 160));
   { const MO = ['January','February','March','April','May','June','July','August','September','October','November','December'], dd = F.addMonths(fo0, 6);
     ok(first.includes('Due around ' + MO[+dd.slice(5, 7) - 1] + ' ' + dd.slice(0, 4)), 'default: 6 months after first use (' + dd + ')'); }
 
@@ -26,7 +26,7 @@ const shots = process.argv[3];
   ok(opts[0] === 'Don’t remember' && (await p.inputValue('#stfWhen')) === 'unknown' && /^\d{2}\/\d{4}$/.test(opts[1]) && opts.length === 26, 'Edit: Last string change ' + opts.slice(0, 3).join(' | ') + ' … ' + opts.length);
   await p.click('#stDlgSave'); await sleep(200);
   const fo = await p.evaluate(() => APP.strings.data().firstOpened), want = await p.evaluate(() => STRF.addDays(STRF.dayKey(new Date()), -40));
-  ok(fo === want && /counted from first use/.test(await txt('.st-line')) && (await p.evaluate(() => APP.strings.data().installs.length)) === 0, 'Don’t remember kept the assumed set from first use (' + want + ')');
+  ok(fo === want && /first used the app/.test(await txt('.st-assumed')) && (await p.evaluate(() => APP.strings.data().installs.length)) === 0, 'Don’t remember kept the assumed set from first use (' + want + ')');
 
   // 10 h logged, then Edit: the month of 30 days ago; then name the set from its history entry
   const today = await p.evaluate(() => STRF.dayKey(new Date())), m30 = F.addDays(today, -30).slice(0, 7);
@@ -45,10 +45,10 @@ const shots = process.argv[3];
   await p.click('#stfSets [data-set="ti-dominant"]'); await p.click('#stDlgSave'); await sleep(200);
   const d0 = await p.evaluate(() => APP.strings.data()), us = await p.evaluate(() => JSON.parse(localStorage.getItem('violin-usage'))), f = F.forecast({ instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: Object.keys(us).map(k => { const q = k.split('-'); return { instrumentId: d0.instruments[0].id, startedAt: new Date(+q[0], q[1] - 1, +q[2], 12).getTime(), durationMinutes: us[k] / 60 }; }), settings: d0.settings, today });
   const card = await txt('.st-card'), due = MON[+f.dueDate.slice(5, 7) - 1] + ' ' + f.dueDate.slice(0, 4), mm = m30.slice(5) + '/' + m30.slice(0, 4);
-  ok(d0.installs[0].installedAt === m30 + '-01' && card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h practised') && card.includes('on for ' + f.worst.daysOn + ' days') && card.includes('Due around ' + due) && card.includes('changed ' + mm),
+  ok(d0.installs[0].installedAt === m30 + '-01' && card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h') && card.includes('Due around ' + due) && card.includes('changed ' + mm),
     'month chosen: ' + card.slice(0, 140));
-  const bar = await p.evaluate(() => document.querySelector('.st-bar').getAttribute('aria-label'));
-  ok(bar === Math.round(f.wear * 100) + '% worn', 'wear bar ' + bar + ' (formula ' + (f.wear * 100).toFixed(1) + '%)');
+  const bar = await p.evaluate(() => document.querySelector('.st-each-bar i').style.width);
+  ok(bar === Math.min(100, Math.round(f.wear * 100)) + '%', 'G row wear bar ' + bar + ' (formula ' + (f.wear * 100).toFixed(1) + '%)');
   ok((await txt('#stToday')) === '20 min' && (await txt('#stWeek')) === '2 h 20 min' && (await txt('#stAvg')) === '20 min', 'totals ' + [await txt('#stToday'), await txt('#stWeek'), await txt('#stAvg')].join(' / '));
 
   // change only the E string (this month), then the whole set
