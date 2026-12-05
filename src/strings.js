@@ -107,8 +107,7 @@
       html += '<article class="st-card" data-id="' + i.id + '"><div class="st-head"><h4 translate="no">' + esc(instName(i)) + '</h4><span class="st-size" translate="no">' + esc(i.size) + '</span>';
       html += '</div>';
       if (f) {
-        html += ''   /* no overall badge, bar or hours line (Trix): each string's row has them */
-          + '<p class="st-due" translate="no">' + (zh() ? '预计 ' + due(f.dueDate) + ' 左右该换' : 'Due around ' + due(f.dueDate)) + '</p>';
+        /* no overall badge, bar, hours or due line (Trix): each string's row has them */
         /* each string on its own (Trix): when it was changed, hours since, status and due date */
         html += '<ul class="st-each" translate="no">';
         ALL.forEach(function (st) {
@@ -117,8 +116,9 @@
           var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
           var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
           html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
-            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + '</span></span>'
-            + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span><span>' + due(p.dueDate) + '</span></span>'
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + '</span>'
+            + '<span class="st-each-when">' + (zh() ? '约 ' + due(p.dueDate) + ' 该换' : 'Due around ' + due(p.dueDate)) + '</span></span>'
+            + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span></span>'
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
         });
         html += '</ul>';

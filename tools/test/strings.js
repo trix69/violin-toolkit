@@ -14,7 +14,8 @@ const shots = process.argv[3];
   const first = await txt('.st-card'), fo0 = await p.evaluate(() => APP.strings.data().firstOpened);
   ok(/Not logged yet/.test(first) && /counted as a full set put on when you first used the app \(\d+ \w+ \d{4}\)/.test(first) && !(await p.$('.st-card .st-head .st-badge')) && !(await p.$('.st-card > .st-bar')) && !(await p.$('.st-line')) && (await p.evaluate(() => document.querySelectorAll('.st-card').length)) === 1 && !(await p.$('#stAddInst')) && !(await p.evaluate(() => APP.strings.data().installs.length)), 'nothing logged: a set assumed from first use (' + fo0 + '), not stored: ' + first.slice(0, 160));
   { const MO = ['January','February','March','April','May','June','July','August','September','October','November','December'], dd = F.addMonths(fo0, 6);
-    ok(first.includes('Due around ' + MO[+dd.slice(5, 7) - 1] + ' ' + dd.slice(0, 4)), 'default: 6 months after first use (' + dd + ')'); }
+    const rows = await p.evaluate(() => [...document.querySelectorAll('.st-each-due')].map(e => e.innerText.replace(/\s+/g, ' ')));
+    ok(!(await p.$('p.st-due')) && rows.length === 4 && rows.every(r => r === 'Fresh') && (await p.evaluate(() => [...document.querySelectorAll('.st-each-when')].map(e => e.textContent))).every(r => r === 'Due around ' + MO[+dd.slice(5, 7) - 1] + ' ' + dd.slice(0, 4)), 'due around on each string, none on the card: ' + rows[0] + ' (6 months after first use ' + dd + ')'); }
 
   // Change strings: G D A E, no date (a change logged today)
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
@@ -65,7 +66,7 @@ const shots = process.argv[3];
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
   await p.click('#stDlgSave'); await sleep(200);
   const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
-  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm)) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
+  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm)) && /^E Strings changed \d{2}\/\d{4} · [\d.]+ h Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs.filter(x => x.productId === 'ti-dominant').length)) === 3, 'catalogue set saved by id');
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   await p.click('#stfBrands [data-brand="other"]'); await sleep(80);
