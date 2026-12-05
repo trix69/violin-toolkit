@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pp="2026-11-18">
+<html lang="en" data-pp="2026-12-05">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -42,7 +42,7 @@
   --g: #66AEE6;
   --d: #74C493;
   --a: #E3A24C;
-  --e: #EE6A5E;
+  --e: #E0457B;
   --font-display: 'Outfit', 'DM Sans', 'VT Ord', system-ui, sans-serif;
   --font-note: 'Outfit', 'DM Sans', 'VT Ord', system-ui, sans-serif;
   --font-body: 'DM Sans', 'VT Ord', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -91,7 +91,7 @@
   --t-s-g: #66AEE6;
   --t-s-d: #74C493;
   --t-s-a: #E3A24C;
-  --t-s-e: #EE6A5E;
+  --t-s-e: #E0457B;
   --t-on-sc: #15110F;
   --t-wood: #D8B988;
   --t-box: #B08A55;
@@ -119,7 +119,7 @@
     --t-s-g: #66AEE6;
     --t-s-d: #74C493;
     --t-s-a: #E3A24C;
-    --t-s-e: #EE6A5E;
+    --t-s-e: #E0457B;
   --t-on-sc: #15110F;
   --t-wood: #8E7048;
   --t-box: #5F4A2E;
@@ -144,7 +144,7 @@
   --t-s-g: #66AEE6;
   --t-s-d: #74C493;
   --t-s-a: #E3A24C;
-  --t-s-e: #EE6A5E;
+  --t-s-e: #E0457B;
   --t-on-sc: #15110F;
   --t-wood: #8E7048;
   --t-box: #5F4A2E;
@@ -965,6 +965,113 @@ h1 {
 #symbols .sym-grid b, #symbols .sym-grid small { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 359px) { #symbols .sym-grid b, #symbols .sym-grid small { hyphens: auto; -webkit-hyphens: auto; } #symbols .sym.w, #symbols .sym.r { font-size: 16px; } #symbols .sym.n { font-size: 14px; } #symbols .sym-grid b { font-size: 13px; } }
 
+/* ---- strings ---- */
+/* String Tracker (2026-12-05) */
+#view-strings { color: var(--fg); font-family: var(--font-note); padding-bottom: 40px;
+  --st-fresh: #1d7a46; --st-wear: #9a5a00; --st-due: #b4231a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #view-strings { --st-fresh: #5bd08e; --st-wear: #f0b04a; --st-due: #ff7a6e; } }
+:root[data-theme="dark"] #view-strings { --st-fresh: #5bd08e; --st-wear: #f0b04a; --st-due: #ff7a6e; }
+#stPage h3 { margin: 26px 0 10px; font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#stPage .st-guide { margin: 4px 0 14px; font: 400 14px/1.45 var(--font-note); color: var(--muted); }
+#stPage .st-note { margin: 10px 0 0; font: 400 13px/1.45 var(--font-note); color: var(--muted); }
+#stPage .st-insts { display: grid; gap: 12px; }
+#stPage .st-card { padding: 14px 16px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+#stPage .st-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#stPage .st-head h4 { margin: 0; font: 700 19px/1.2 var(--font-display); min-width: 0; overflow-wrap: anywhere; }
+#stPage .st-size { font: 500 13px var(--font-mono); color: var(--muted); }
+#stPage .st-badge { margin-left: auto; padding: 3px 10px; border-radius: 999px; font: 700 13px/1.3 var(--font-note); border: 1.5px solid currentColor; }
+#stPage .st-fresh { color: var(--st-fresh); } #stPage .st-wearing { color: var(--st-wear); } #stPage .st-due { color: var(--st-due); }
+#stPage .st-bar { height: 10px; margin: 12px 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+#stPage .st-bar i { display: block; height: 100%; border-radius: inherit; background: currentColor; }
+#stPage .st-line { margin: 4px 0 0; font: 400 14px/1.4 var(--font-note); font-variant-numeric: tabular-nums; }
+#stPage p.st-due { margin: 2px 0 0; color: var(--fg); font: 600 15px/1.4 var(--font-note); }
+#stPage .st-on { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font: 400 14px/1.35 var(--font-note); }
+#stPage .st-on li { display: flex; gap: 8px; align-items: baseline; }
+.st-chips { display: inline-flex; gap: 3px; flex: none; }
+.st-chips b, .st-pick b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 2px; border-radius: 6px; font: 700 12px var(--font-mono); color: #fff; }
+.st-sE b, b.st-sE { background: #c2275f; } .st-sA b, b.st-sA { background: #a35a00; }
+.st-sD b, b.st-sD { background: #23794a; } .st-sG b, b.st-sG { background: #2f6fb0; }
+#stPage .st-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.st-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); font: 600 15px var(--font-note); cursor: pointer; }
+.st-btn:focus-visible, .st-item:focus-visible, #stPage summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#stPage .st-wide { width: 100%; margin-top: 12px; }
+#stPage .st-actions .st-btn[data-act="strings"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#stPage .st-hist { margin-top: 10px; }
+#stPage summary { cursor: pointer; padding: 6px 0; font: 500 14px var(--font-note); color: var(--muted); }
+#stPage .st-hist ul, #stPage .st-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.st-item { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg); text-align: left; font: 400 14px/1.3 var(--font-note); cursor: pointer; }
+.st-item .st-what { min-width: 0; overflow-wrap: anywhere; }
+.st-item .st-when { color: var(--muted); font-size: 13px; }
+.st-hist .st-item .st-when { grid-column: 2 / 4; }
+#stPage .st-list .st-item { grid-template-columns: 1fr auto auto; }
+.st-item .st-min { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#stPage .st-list { margin-top: 10px; }
+#stPage .st-none { padding: 6px 2px; color: var(--muted); font-size: 14px; }
+#stPage .st-more { width: 100%; margin-top: 8px; }
+#stPage .st-more[hidden] { display: none; }
+#stPage .st-tot { margin-top: 0; }
+#stPage .st-tot .st-avg { grid-column: 1 / -1; }
+#stPage .st-set { display: grid; grid-template-columns: 1fr 96px; gap: 8px 12px; align-items: center; font: 400 15px/1.35 var(--font-note); }
+.st-set input, .st-f input, .st-f select, .st-f textarea { box-sizing: border-box; width: 100%; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: 400 16px var(--font-note); -webkit-user-select: text; user-select: text; }
+.st-f textarea { height: auto; padding: 8px 10px; resize: vertical; }
+.st-set input:focus-visible, .st-f input:focus-visible, .st-f select:focus-visible, .st-f textarea:focus-visible, .st-check input:focus-visible, .st-pick input:focus-visible + b { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* the add / edit window */
+.st-form .st-f { display: grid; gap: 5px; margin-top: 12px; font: 500 14px var(--font-note); }
+.st-form .st-f > span { color: var(--muted); }
+.st-form .st-check { display: flex; gap: 10px; align-items: center; margin-top: 14px; font: 400 15px/1.35 var(--font-note); }
+.st-form .st-check input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.st-pick { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
+.st-pick legend { padding: 0; margin-bottom: 6px; font: 500 14px var(--font-note); color: var(--muted); }
+.st-pick label { position: relative; cursor: pointer; }
+.st-pick input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.st-pick b { min-width: 48px; height: 44px; font-size: 17px; border-radius: 12px; opacity: .28; transition: opacity .15s; }
+.st-pick input:checked + b { opacity: 1; }
+.st-form .st-err { min-height: 0; margin: 10px 0 0; color: var(--st-due, #b4231a); font: 600 14px/1.4 var(--font-note); }
+.st-form .st-err:empty { display: none; }
+.st-form .st-del { width: 100%; color: #b4231a; border-color: currentColor; }
+.st-form .st-del.armed { background: #b4231a; color: #fff; }
+.st-form .st-del[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .st-pick b { transition: none; } }
+/* iOS draws a date field at its own minimum width and centres the text: keep it inside the window */
+.st-f input[type="date"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; line-height: 42px; }
+.st-f input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+/* the string picker: brands, then sets, as rows of pictures (drawn by strings.js pic(), our own artwork) */
+.st-pic { width: 30px; height: 36px; flex: none; }
+#stPage .st-on li { align-items: center; }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.st-tiles[hidden], .st-form [hidden] { display: none; }
+.st-tile { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); font: 500 12.5px/1.25 var(--font-note); text-align: center; cursor: pointer; min-height: 44px; }
+.st-tile .st-pic { width: 40px; height: 48px; }
+.st-tile span { overflow-wrap: anywhere; }
+.st-tile[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.st-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.st-form #stfBrand, .st-form #stfSet { margin-top: 8px; }
+/* each string on its own row (2026-12-05) */
+#stPage .st-each { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+#stPage .st-each li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 4px 10px; padding: 8px 10px 9px; border: 1px solid var(--line); border-radius: 12px; }
+#stPage .st-each li > b.st-one { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: #fff; font: 700 14px var(--font-mono); }
+#stPage .st-each li > .st-pic { width: 24px; height: 29px; }
+#stPage .st-each li > b.st-one + .st-each-main { grid-column: 2 / 4; }
+#stPage .st-each li > .st-pic + .st-each-main { grid-column: 3; }
+.st-each-main { display: grid; min-width: 0; font: 400 14px/1.3 var(--font-note); }
+.st-each-name { font-weight: 600; overflow-wrap: anywhere; }
+.st-each-meta { color: var(--muted); font-size: 13px; }
+.st-each-due { display: grid; justify-items: end; gap: 3px; font: 500 13px/1.2 var(--font-note); white-space: nowrap; }
+#stPage .st-each-due .st-badge { margin: 0; padding: 1px 8px; font-size: 12px; }
+.st-each-bar { grid-column: 1 / -1; height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+.st-each-bar i { display: block; height: 100%; background: currentColor; border-radius: inherit; }
+#stPage .st-assumed { margin: 8px 0 0; font: 400 13px/1.4 var(--font-note); color: var(--muted); }
+#stPage .st-guide-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font: 400 14px/1.45 var(--font-note); }
+#stPage .st-each li.st-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#stPage .st-each li.st-tap:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+#stPage .st-each li.st-tap:active { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+#stPage .st-each li.st-tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.st-each-when { margin-top: 2px; font: 600 14px/1.3 var(--font-note); }
+#stPage .st-each li { align-items: start; }
+#stPage .st-each li > b.st-one, #stPage .st-each li > .st-pic { margin-top: 2px; }
+.st-form .st-ro { margin: 0 0 12px; }
+.st-form .st-ro output { display: block; font: 600 16px/1.4 var(--font-note); color: var(--fg); }
+
 /* ---- midi player ---- */
 /* MIDI player: the score and tune picker above, the fingerboard (#view-board in player mode) below, the
    controls in a bar at the bottom where the position bar usually is */
@@ -1349,6 +1456,8 @@ html.fg-shot .fg-page { width: 595.28px !important; height: 841.89px !important;
 .fg-busy i { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: fgspin .8s linear infinite; }
 @keyframes fgspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fg-busy i { animation: none; } }
+/* while the music plays the pages are cut to their music and meet, one long page (Trix, 2026-12-05; midi.js fgCrop) */
+#view-fingering .fg-pages.fg-cropped .fg-page { margin-bottom: 0; border-radius: 0; box-shadow: none; }
 
 /* ---- play-along ---- */
 /* Play-along (跟音练习): the take bar over the pages or the live view, the headphone gate, the result */
@@ -1692,6 +1801,7 @@ html.fg-printing .shell:not([data-view="playalong"]) .pa-bt { display: none !imp
 @media (min-width: 900px) {   /* five in a row: a wider card so each name fits on one line (Trix) */
   .launch-card { width: min(100%, 900px); }
   .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* seven tools: 3 x 3, the last across */ .launch-grid > :last-child:nth-child(odd) { grid-column: auto; } .launch-grid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  .launch-grid:has(> :nth-child(8):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* eight tools (Strings, 2026-12-05): 2 x 4 */
   .launch-btn b { white-space: nowrap; }
 }
 @media (max-width: 480px) { .launch-btn { padding: 16px 10px; min-height: 0; gap: 6px; } .launch-btn b { font-size: 18px; } .launch-btn span { font-size: 13px; } }
@@ -1940,7 +2050,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
 .coach-pic .cp-board { fill: var(--board, #46524C); }
 .coach-pic .cp-string { stroke: var(--string, #D9D1BF); stroke-width: 2; }
 .coach-pic .cp-nut { stroke: var(--string, #D9D1BF); stroke-width: 4; }
-.coach-pic .cp-note { fill: var(--e, #EE6A5E); stroke: var(--board, #46524C); stroke-width: 2; }
+.coach-pic .cp-note { fill: var(--e, #E0457B); stroke: var(--board, #46524C); stroke-width: 2; }
 .coach-pic .cp-name { font: 700 15px var(--font-note); fill: #16201B; text-anchor: middle; }
 .coach-pic .cp-disc { fill: var(--pc-good, #5BD08E); opacity: .6; }
 .coach-pic .cp-in .cp-disc { opacity: .75; }
@@ -2063,6 +2173,10 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       <h1><span class="ttl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3-1.2 6-1 8.5.8 2.5-1.8 5.5-2 8.5-.8v13.2c-3-1.2-6-1-8.5.8-2.5-1.8-5.5-2-8.5-.8z"/><path d="M12 6.3v13.2"/><path d="M16.2 9v5.2"/><ellipse cx="15.2" cy="14.4" rx="1.3" ry="1" fill="currentColor"/></svg></span>Symbols</h1>
       <p class="appsub">Tap for the meaning</p>
     </div>
+    <div id="ttl-strings" hidden>
+      <h1><span class="ttl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3v18M11 3v18M13.5 3v18M16 3v18"/><path d="M6 16.5h12.5"/><path d="M4 21h16"/></svg></span>Strings</h1>
+      <p class="appsub">Practice time and string wear</p>
+    </div>
     <div id="ttl-midi" hidden>
       <h1><span class="ttl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2" fill="currentColor"/><path d="M9 9.5l10-2"/></svg></span>MIDI Player</h1>
       <p class="appsub" id="ttl-midi-sub"></p>
@@ -2081,6 +2195,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       <button type="button" class="tab" data-view="metronome" aria-label="Metronome" title="Metronome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 3h5.6l3.4 18H5.8z"/><path d="M12 17.5L15.6 6.5"/><circle cx="14.2" cy="10.6" r="1.2" fill="currentColor"/><path d="M8 21h8" opacity=".0"/></svg></button>
       <button type="button" class="tab" data-view="midi" aria-label="MIDI Player" title="MIDI Player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2" fill="currentColor"/><path d="M9 9.5l10-2"/></svg></button>
       <button type="button" class="tab" data-view="fingering" aria-label="Fingerings" title="Fingerings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7H18"/><path d="M8.5 14h7M8.5 17h7"/><text x="8.3" y="11.6" font-size="5" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">1 3</text></svg></button>
+      <button type="button" class="tab" data-view="strings" aria-label="Strings" title="Strings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3v18M11 3v18M13.5 3v18M16 3v18"/><path d="M6 16.5h12.5"/><path d="M4 21h16"/></svg></button>
       <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3-1.2 6-1 8.5.8 2.5-1.8 5.5-2 8.5-.8v13.2c-3-1.2-6-1-8.5.8-2.5-1.8-5.5-2-8.5-.8z"/><path d="M12 6.3v13.2"/><path d="M16.2 9v5.2"/><ellipse cx="15.2" cy="14.4" rx="1.3" ry="1" fill="currentColor"/></svg></button>
       <button type="button" class="tab" data-view="playalong" aria-label="Play-along" title="Play-along"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v4"/><path d="M8.5 21.5h7"/></svg></button>
       <button type="button" class="tab" id="switchTool" aria-label="Switch tool" title="Switch tool" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></button>
@@ -2504,6 +2619,39 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
 
   </section>
 
+  <section id="view-strings" aria-label="String tracker" hidden>
+<div class="stpage" id="stPage">
+        <p class="st-guide">A guide only: your ear and your teacher come first.</p>
+        <div class="st-insts" id="stInsts"></div>
+        <h3>Practice</h3>
+        <dl class="usage st-tot">
+          <div><dt>Today</dt><dd id="stToday">0 min</dd></div>
+          <div><dt>Last 7 days</dt><dd id="stWeek">0 min</dd></div>
+          <div class="st-avg"><dt>Average a day (last 28 days)</dt><dd id="stAvg">0 min</dd></div>
+        </dl>
+        <p class="st-note">Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.</p>
+        <h3>How often to change strings</h3>
+        <ul class="st-guide-list">
+          <li><b>Time:</b> about every 3 months for students who practise daily, 3–6 months for an hour or more a day, and 6–12 months for casual players.</li>
+          <li><b>Hours:</b> 120–300 hours of playing.</li>
+        </ul>
+        <p class="st-note">From string shops’ and luthiers’ advice; string makers give no fixed rule. A dull or harsh tone, strings that won’t stay in tune, or fraying are signs it’s time.</p>
+        <p class="st-note">Everything here stays on this device.</p>
+      </div>
+      <div class="sheet" id="stDlg" role="dialog" aria-modal="true" aria-labelledby="stDlgTitle" hidden>
+        <form class="sheet-card st-form" id="stDlgCard" tabindex="-1" novalidate>
+          <h2 id="stDlgTitle" translate="no"></h2>
+          <div id="stDlgBody" translate="no"></div>
+          <button type="button" class="upd-later st-del" id="stDlgDel" translate="no" hidden></button>
+          <div class="upd-row">
+            <button type="button" class="upd-later" id="stDlgCancel">Cancel</button>
+            <button type="submit" class="sheet-done" id="stDlgSave">Save</button>
+          </div>
+        </form>
+      </div>
+
+  </section>
+
   <section id="view-tuner" aria-label="Violin tuner" hidden>
     <div class="wrap">
   <section class="controls" aria-label="Tuner settings">
@@ -2677,7 +2825,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       </div>
       </div>
     </div>
-    <button type="button" class="ver" id="verBtn" data-version="1.57" data-build="20261203-190127" data-cache="violin-toolkit-"><span>Version 1.57</span> · <span id="verMsg">Check for updates</span></button>
+    <button type="button" class="ver" id="verBtn" data-version="1.58" data-build="20261205-230828" data-cache="violin-toolkit-"><span>Version 1.58</span> · <span id="verMsg">Check for updates</span></button>
     <button type="button" class="sheet-done" id="sheetDone">Done</button>
   </div>
 </div>
@@ -2787,7 +2935,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
     <h2 id="ppTitle" tabindex="-1">Privacy policy</h2>
     <p class="pp-date" id="ppDate"></p>
     <div class="pp-body">
-      <p id="ppText">Violin Toolkit has no accounts and no cookies. Your settings, practice time, downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.</p>
+      <p id="ppText">Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.</p>
       <p><a id="ppLink" href="https://trix69.github.io/violin-toolkit/docs/privacy.html" target="_blank" rel="noopener">Read the full policy</a></p>
       <p class="pp-msg" id="ppMsg" role="status" hidden></p>
     </div>
@@ -2850,6 +2998,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       <button type="button" class="launch-btn" data-view="midi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2" fill="currentColor"/><path d="M9 9.5l10-2"/></svg><b>MIDI Player</b><span>Play a tune and watch it on the fingerboard</span></button>
       <button type="button" class="launch-btn" data-view="fingering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7H18"/><path d="M8.5 14h7M8.5 17h7"/><text x="8.3" y="11.6" font-size="5" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">1 3</text></svg><b>Fingerings</b><span>Marks the violin part with fingerings, exports a PDF</span></button>
       <button type="button" class="launch-btn" data-view="playalong"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v4"/><path d="M8.5 21.5h7"/></svg><b>Play-along</b><span>Play a piece to the microphone, see each bar</span></button>
+      <button type="button" class="launch-btn" data-view="strings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3v18M11 3v18M13.5 3v18M16 3v18"/><path d="M6 16.5h12.5"/><path d="M4 21h16"/></svg><b>Strings</b><span>See when your strings are due</span></button>
       <button type="button" class="launch-btn" data-view="symbols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3-1.2 6-1 8.5.8 2.5-1.8 5.5-2 8.5-.8v13.2c-3-1.2-6-1-8.5.8-2.5-1.8-5.5-2-8.5-.8z"/><path d="M12 6.3v13.2"/><path d="M16.2 9v5.2"/><ellipse cx="15.2" cy="14.4" rx="1.3" ry="1" fill="currentColor"/></svg><b>Symbols</b><span>Look up music signs and what they mean</span></button>
     </div>
     <button type="button" class="launch-days" id="launchDays" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
@@ -5041,7 +5190,7 @@ function noteGate() {
   });
 
   fixLevels(); drawBeats(); drawTempo(); drawPlay();
-  /* keeps playing when you switch to another tool; the tab shows a dot while it runs */
+  /* keeps playing into the fingerboard only (build.py show()); the tab shows a dot while it runs */
   APP.views.metronome = { show: function () { drawTempo(); }, hide: function () {}, stop: stop };
 })();
 </script>
@@ -5141,6 +5290,460 @@ function noteGate() {
   APP.views.symbols = {
     show: function () {},
     hide: function () { closeTip(); endHold(); }
+  };
+})();
+</script>
+<script>
+window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short":"TI","colour":"#34588f"},{"brand":"Pirastro","word":"PIRASTRO","short":"Pi","colour":"#8b3a5a"},{"brand":"D'Addario","word":"D'ADDARIO","short":"DA","colour":"#a8581b"},{"brand":"Larsen","word":"LARSEN","short":"La","colour":"#3f7a4c"},{"brand":"Warchal","word":"WARCHAL","short":"Wa","colour":"#5f55a0"},{"brand":"Corelli","word":"CORELLI","short":"Co","colour":"#8c6d1f"}],"sets":[{"id":"ti-dominant","brand":"Thomastik-Infeld","line":"Dominant","short":"Do","colour":"#c8642a","coreType":"synthetic","reviewed":false},{"id":"ti-dominant-pro","brand":"Thomastik-Infeld","line":"Dominant Pro","short":"DP","colour":"#2b2f36","coreType":"synthetic","reviewed":false},{"id":"ti-vision","brand":"Thomastik-Infeld","line":"Vision","short":"Vi","colour":"#2f7fa8","coreType":"synthetic","reviewed":false},{"id":"ti-peter-infeld","brand":"Thomastik-Infeld","line":"Peter Infeld","short":"PI","colour":"#1f2328","coreType":"synthetic","reviewed":false},{"id":"ti-spirocore","brand":"Thomastik-Infeld","line":"Spirocore","short":"Sp","colour":"#3d6e4a","coreType":"steel","reviewed":false},{"id":"pi-evah-pirazzi","brand":"Pirastro","line":"Evah Pirazzi","short":"EP","colour":"#2e8b57","coreType":"synthetic","reviewed":false},{"id":"pi-evah-pirazzi-gold","brand":"Pirastro","line":"Evah Pirazzi Gold","short":"EG","colour":"#c9a227","coreType":"synthetic","reviewed":false},{"id":"pi-obligato","brand":"Pirastro","line":"Obligato","short":"Ob","colour":"#7b2e5f","coreType":"synthetic","reviewed":false},{"id":"pi-tonica","brand":"Pirastro","line":"Tonica","short":"To","colour":"#2c5aa0","coreType":"synthetic","reviewed":false},{"id":"pi-passione","brand":"Pirastro","line":"Passione","short":"Pa","colour":"#a3262e","coreType":"gut","reviewed":false},{"id":"pi-chromcor","brand":"Pirastro","line":"Chromcor","short":"Ch","colour":"#5b6670","coreType":"steel","reviewed":false},{"id":"da-prelude","brand":"D'Addario","line":"Prelude","short":"Pr","colour":"#b3242b","coreType":"steel","reviewed":false},{"id":"da-helicore","brand":"D'Addario","line":"Helicore","short":"He","colour":"#2a2a2a","coreType":"steel","reviewed":false},{"id":"da-zyex","brand":"D'Addario","line":"Zyex","short":"Zy","colour":"#5a3d8a","coreType":"synthetic","reviewed":false},{"id":"da-kaplan-vivo","brand":"D'Addario","line":"Kaplan Vivo","short":"KV","colour":"#0f5f63","coreType":"synthetic","reviewed":false},{"id":"la-original","brand":"Larsen","line":"Larsen Original","short":"Or","colour":"#2d5f8b","coreType":"synthetic","reviewed":false},{"id":"la-il-cannone","brand":"Larsen","line":"Il Cannone","short":"IC","colour":"#8c1d1d","coreType":"synthetic","reviewed":false},{"id":"wa-brilliant","brand":"Warchal","line":"Brilliant","short":"Br","colour":"#b8860b","coreType":"synthetic","reviewed":false},{"id":"wa-karneol","brand":"Warchal","line":"Karneol","short":"Ka","colour":"#9b3d2a","coreType":"synthetic","reviewed":false},{"id":"co-alliance","brand":"Corelli","line":"Alliance Vivace","short":"AV","colour":"#3a4f8f","coreType":"synthetic","reviewed":false}]};
+(function (root) {
+  /* String Tracker forecast (Trix, 2026-12-05): pure functions, no DOM and no storage, so node:test can run
+     them (tools/test/strings-forecast.test.js). Dates are local calendar days written 'YYYY-MM-DD'; day
+     counts come from the calendar date, never from hours elapsed, so a daylight-saving change can't make a
+     day 23 or 25 hours long here. Sessions carry startedAt (ms) and durationMinutes. */
+  var STRINGS = ['G', 'D', 'A', 'E'];   /* left to right as on the violin (Trix) */
+  function pad(n) { return ('0' + n).slice(-2); }
+  function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }   /* a Date or ms -> its local day */
+  function dayOf(t) { return key(new Date(t)); }
+  function parse(k) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || ''); return m ? [+m[1], +m[2] - 1, +m[3]] : null; }
+  function serial(k) { var p = parse(k); return p ? Math.round(Date.UTC(p[0], p[1], p[2]) / 864e5) : NaN; }   /* whole days since 1970 for a calendar day */
+  function fromSerial(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function addDays(k, n) { return fromSerial(serial(k) + n); }
+  function diffDays(a, b) { return serial(b) - serial(a); }   /* b - a in calendar days */
+  function addMonths(k, n) {   /* 31 Aug + 6 months = 28 (or 29) Feb: the day is kept, or the month's last day */
+    var p = parse(k), y = p[0], m = p[1] + n;
+    y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return y + '-' + pad(m + 1) + '-' + pad(Math.min(p[2], last));
+  }
+  /* Trix (2026-12-05): due 6 months after the change by default; more practice brings it forward, but never under 3
+     months. 150 hours of playing: shops and luthiers quote 120-300 h (300 h on a string-maker-sponsored page), and
+     "3-6 months at an hour or more a day". At 150 h: 50 min a day = 6 months, 1 h = 5 months, 1 h 40 min or more = 3. */
+  var DEF = { stringLifeHours: 150, maxAgeMonths: 6, minAgeMonths: 3, typicalMinutesPerDay: 20 };
+  function clamp(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
+  function settings(s) {
+    s = s || {};
+    var mx = Math.round(clamp(s.maxAgeMonths, 1, 12, DEF.maxAgeMonths));
+    return { stringLifeHours: clamp(s.stringLifeHours, 50, 600, DEF.stringLifeHours), maxAgeMonths: mx,
+      minAgeMonths: Math.min(mx, Math.round(clamp(s.minAgeMonths, 1, 12, DEF.minAgeMonths))),   /* never longer than the longest */
+      typicalMinutesPerDay: clamp(s.typicalMinutesPerDay, 1, 600, DEF.typicalMinutesPerDay) };
+  }
+  /* average practice minutes a day over the 28 days up to today; under 7 days of history (counted from the
+     first session ever logged) the typical figure from Settings stands in */
+  function avgPerDay(sessions, today, typical) {
+    var first = null, sum = 0, from = addDays(today, -27);
+    (sessions || []).forEach(function (s) {
+      var d = dayOf(s.startedAt);
+      if (d > today) return;
+      if (first === null || d < first) first = d;
+      if (d >= from) sum += +s.durationMinutes || 0;
+    });
+    var hist = first === null ? 0 : diffDays(first, today) + 1;
+    return hist < 7 ? { minutes: typical, fromHistory: false } : { minutes: sum / 28, fromHistory: true };
+  }
+  /* the strings on now: for each of G D A E, the newest install holding it (by date, then by the order logged) */
+  function current(installs, instrumentId) {
+    var mine = (installs || []).filter(function (i) { return i.instrumentId === instrumentId; });
+    var byString = {};
+    STRINGS.forEach(function (st) {
+      var best = null;
+      mine.forEach(function (i, n) {
+        if ((i.strings || STRINGS).indexOf(st) < 0) return;
+        if (!best || i.installedAt > best.i.installedAt || (i.installedAt === best.i.installedAt && n > best.n)) best = { i: i, n: n };
+      });
+      if (best) byString[st] = best.i;
+    });
+    return byString;
+  }
+  /* one install: hours since its day (all of that day's practice counts for the new strings, Trix 2026-12-05), wear, due dates */
+  function one(inst, sessions, avg, S, today) {
+    var mins = 0;
+    (sessions || []).forEach(function (s) { var d = dayOf(s.startedAt); if (d >= inst.installedAt && d <= today) mins += +s.durationMinutes || 0; });
+    var hoursUsed = mins / 60, age = Math.max(0, diffDays(inst.installedAt, today));
+    var dueByAge = addMonths(inst.installedAt, S.maxAgeMonths), earliest = addMonths(inst.installedAt, S.minAgeMonths);
+    var left = S.stringLifeHours - hoursUsed, dueByHours = null;
+    if (left <= 0) dueByHours = today;
+    else if (avg > 0) dueByHours = addDays(today, Math.ceil(left / (avg / 60)));
+    /* the hours forecast, held between the shortest and the longest time (no practice: the longest) */
+    var dueDate = dueByHours === null || dueByHours > dueByAge ? dueByAge : dueByHours < earliest ? earliest : dueByHours;
+    var span = diffDays(inst.installedAt, dueDate), wear = span > 0 ? age / span : 1;   /* how far along the way to the due date */
+    return { install: inst, hoursUsed: hoursUsed, daysOn: age, dueByHours: dueByHours, dueByAge: dueByAge, earliest: earliest, dueDate: dueDate, wear: wear, status: status(wear) };
+  }
+  function status(w) { return w >= 0.9 ? 'due' : w >= 0.5 ? 'wearing' : 'fresh'; }
+  /* the instrument: each install still on it, and the one that is most worn decides the status;
+     the earliest due date of any of them is the due date. null when no strings are logged. */
+  function forecast(o) {
+    var S = settings(o.settings), today = o.today || key(new Date(o.now == null ? Date.now() : o.now));
+    var sess = (o.sessions || []).filter(function (s) { return s.instrumentId === o.instrumentId; });
+    var a = avgPerDay(sess, today, S.typicalMinutesPerDay);
+    var cur = current(o.installs, o.instrumentId), seen = [], parts = [];
+    STRINGS.forEach(function (st) { var i = cur[st]; if (i && seen.indexOf(i) < 0) { seen.push(i); parts.push(one(i, sess, a.minutes, S, today)); } });
+    parts.forEach(function (p) { p.strings = STRINGS.filter(function (st) { return cur[st] === p.install; }); });
+    if (!parts.length) return null;
+    var worst = parts.reduce(function (x, y) { return y.wear > x.wear ? y : x; });
+    var due = parts.reduce(function (x, y) { return y.dueDate < x.dueDate ? y : x; });
+    return { today: today, avgPerDay: a.minutes, avgFromHistory: a.fromHistory, parts: parts, worst: worst,
+      hoursUsed: worst.hoursUsed, wear: worst.wear, status: worst.status, dueDate: due.dueDate, missing: STRINGS.filter(function (st) { return !cur[st]; }) };
+  }
+  /* totals for the practice panel: today, the 7 days up to today, average a day over 28 days */
+  function totals(sessions, today) {
+    var t = 0, w = 0, m = 0, from7 = addDays(today, -6), from28 = addDays(today, -27);
+    (sessions || []).forEach(function (s) {
+      var d = dayOf(s.startedAt), v = +s.durationMinutes || 0;
+      if (d > today) return;
+      if (d === today) t += v;
+      if (d >= from7) w += v;
+      if (d >= from28) m += v;
+    });
+    return { today: t, week: w, avg28: m / 28 };
+  }
+  /* sessions from the automatic logger: gaps under 5 minutes join two runs; a run under a minute is dropped */
+  function merge(runs, gapMin, minMin) {
+    gapMin = gapMin == null ? 5 : gapMin; minMin = minMin == null ? 1 : minMin;
+    var out = [];
+    runs.slice().sort(function (a, b) { return a.start - b.start; }).forEach(function (r) {
+      var p = out[out.length - 1];
+      if (p && r.start - p.end < gapMin * 60000) { p.end = Math.max(p.end, r.end); p.active += r.active; }
+      else out.push({ start: r.start, end: r.end, active: r.active });
+    });
+    return out.filter(function (s) { return s.active >= minMin * 60000; });
+  }
+  /* retired: an install none of whose strings are on the instrument any more retires on the day its last
+     string was replaced */
+  function retiredAt(inst, installs) {
+    var cur = current(installs, inst.instrumentId), on = (inst.strings || STRINGS).some(function (st) { return cur[st] === inst; });
+    if (on) return null;
+    var mine = installs.filter(function (i) { return i.instrumentId === inst.instrumentId; }), n = mine.indexOf(inst), last = null;
+    (inst.strings || STRINGS).forEach(function (st) {   /* the first later install of each string replaced it */
+      var by = null;
+      mine.forEach(function (j, m) {
+        if (j === inst || (j.strings || STRINGS).indexOf(st) < 0) return;
+        if (j.installedAt > inst.installedAt || (j.installedAt === inst.installedAt && m > n)) { if (!by || j.installedAt < by.installedAt) by = j; }
+      });
+      if (by && (!last || by.installedAt > last)) last = by.installedAt;
+    });
+    return last;
+  }
+  var F = { STRINGS: STRINGS, DEFAULTS: DEF, settings: settings, dayKey: key, dayOf: dayOf, addDays: addDays, addMonths: addMonths, diffDays: diffDays,
+    avgPerDay: avgPerDay, current: current, forecast: forecast, status: status, totals: totals, merge: merge, retiredAt: retiredAt };
+  if (typeof module !== 'undefined' && module.exports) module.exports = F; else root.STRF = F;
+})(this);
+
+(function () {
+  /* String Tracker (Trix, 2026-12-05; one violin only, strings G D A E left to right, brand and set name optional, the
+     last string change as a month (MM/YYYY) or "Don't remember"; like Strava's gear: the violin is the bike, a string set the shoes, practice
+     time the distance). Instruments, the strings on each, practice sessions and the forecast settings live in one
+     local-storage record, violin-strings, and never leave the device. The forecast itself is STRF
+     (strings-forecast.js, unit-tested). Text built here is in both languages (Z below) and marked translate="no";
+     the page's fixed text goes through i18n.js. */
+  var F = window.STRF, KEY = 'violin-strings', $ = function (id) { return document.getElementById(id); };
+  var SIZES = ['4/4', '3/4', '1/2', '1/4', '1/8', '1/10', '1/16'], ALL = F.STRINGS;
+  function zh() { return window.I18N && I18N.lang === 'zh'; }
+  var Z = {
+    'My violin': '我的小提琴', 'Fresh': '状态良好', 'Wearing': '渐渐磨损', 'Due': '该换了',
+'Change strings': '更换琴弦', 'Edit': '编辑', 'Not logged yet': '尚未记录', 'Strings': '琴弦',
+    'String history': '琴弦记录', 'On now': '在用', 'Practice is logged to this one': '练习时间记在这把琴上',
+    'Edit violin': '编辑小提琴', 'Name': '名称', 'Size': '尺寸', 'Notes': '备注',
+    'Which strings': '更换的琴弦', 'Brand (optional)': '品牌（可不填）', 'Set name (optional)': '型号（可不填）', 'Last string change': '上次换弦',
+    'Don’t remember': '不记得了', 'Note (optional)': '备注（可不填）',
+    'Edit strings': '编辑琴弦记录', 'Delete this entry': '删除这条记录', 'Tap again to delete': '再按一次即删除',
+    'Add practice': '添加练习', 'Edit practice': '编辑练习', 'Instrument': '乐器', 'Date': '日期', 'Minutes': '分钟',
+    'Tuner': '调音器', 'Metronome': '节拍器', 'Added by hand': '手动添加', 'No practice logged yet.': '还没有练习记录。',
+    'Pick at least one string.': '请至少选一根弦。', 'Enter minutes from 1 to 600.': '请输入 1 到 600 分钟。',
+    'Pick a date that isn’t in the future.': '日期不能晚于今天。',
+    'Today': '今天', 'Missing': '未记录', 'change date not known': '换弦日期不详',
+    'Other': '其他', 'Brand': '品牌', 'Changed': '换弦日期', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
+  };
+  function T(s) { return zh() && Z[s] ? Z[s] : s; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function date(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' + +p[2] + '日' : +p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0]; }
+  function mins(m) {   /* 45 min, 1 h 5 min / 45 分钟, 1 小时 5 分钟 */
+    m = Math.round(m); var h = Math.floor(m / 60), r = m % 60, z = zh();
+    if (h < 1) return m + (z ? ' 分钟' : ' min');
+    return h + (z ? ' 小时' : ' h') + (r ? ' ' + r + (z ? ' 分钟' : ' min') : '');
+  }
+  function month(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : p[1] + '/' + p[0]; }   /* MM/YYYY; Chinese yyyy年m月 (Trix) */
+  function due(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][p[1] - 1] + ' ' + p[0]; }
+  function when(x) { return x.when === 'unknown' ? T('Don’t remember') : month(x.installedAt); }
+  function hrs(x) { var v = Math.round(x * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + (zh() ? '\u00a0小时' : '\u00a0h'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function today() { return F.dayKey(new Date()); }
+
+  /* ---- storage ---- */
+  var D = null;
+  function load() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!o || typeof o !== 'object') o = {};
+    D = { v: 1, instruments: Array.isArray(o.instruments) ? o.instruments : [], installs: Array.isArray(o.installs) ? o.installs : [],
+      sessions: Array.isArray(o.sessions) ? o.sessions : [], settings: F.settings(null), firstOpened: /^\d{4}-\d{2}-\d{2}$/.test(o.firstOpened) ? o.firstOpened : '' };
+    if (!D.firstOpened) {   /* the first time the app was opened (Trix): today, or the first day of practice time already counted */
+      var u = null, first = today();
+      try { u = JSON.parse(localStorage.getItem('violin-usage')); } catch (e) {}
+      if (u && typeof u === 'object') Object.keys(u).forEach(function (k) { if (+u[k] > 0 && /^\d{4}-\d{2}-\d{2}$/.test(k) && k < first) first = k; });
+      D.firstOpened = first; D.fresh = true;
+    }
+    D.installs.forEach(function (x) { if (x.when === 'unknown') x.installedAt = D.firstOpened; });   /* "Don't remember" counts from then */
+    if (!D.instruments.length) D.instruments.push({ id: uid(), name: '', size: '4/4', notes: '', isDefault: true, createdAt: Date.now() });   /* one default on first use */
+    if (!D.instruments.some(function (i) { return i.isDefault; })) D.instruments[0].isDefault = true;
+    if (D.fresh) { delete D.fresh; save(); }
+    return D;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+  function data() { return D || load(); }
+  function inst(id) { return data().instruments.filter(function (i) { return i.id === id; })[0]; }
+  function instName(i) { return i && i.name ? i.name : T('My violin'); }
+  function setName(x) { return [x.brand || (x.other ? T('Other') : ''), x.name || (x.setOther ? T('Other') : '')].filter(Boolean).join(' '); }   /* Other with no name typed shows "Other" (Trix) */
+  /* the catalogue (src/strings-catalogue.json, built in as STRCAT) and its pictures: drawn here, an envelope with a coiled
+     string and the set's short name, in a colour we chose per brand (no makers' photos or artwork) */
+  var CAT = window.STRCAT || { brands: [], sets: [] };
+  function prod(id) { return CAT.sets.filter(function (p) { return p.id === id; })[0]; }
+  function brandOf(name) { return CAT.brands.filter(function (b) { return b.brand === name; })[0]; }
+  /* a string pack, drawn: a dark band with the brand name in plain text (no logo), the pack in a colour close to the
+     line's own, the line's short name and VIOLIN; dark text on a light pack */
+  function light(c) { var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return 0.299 * r + 0.587 * g + 0.114 * b > 150; }
+  function pic(colour, label, word) {
+    var ink = light(colour) ? '#1b1f1d' : '#fff';
+    return '<svg class="st-pic" viewBox="0 0 40 48" aria-hidden="true"><rect x="1" y="1" width="38" height="46" rx="4" fill="' + colour + '"/>'
+      + '<rect x="1" y="1" width="38" height="11" rx="4" fill="#111"/><rect x="1" y="7" width="38" height="5" fill="#111"/>'
+      + (word ? '<text x="20" y="9" text-anchor="middle" fill="#fff" font-size="6" font-weight="700" font-family="system-ui, sans-serif"' + (word.length > 6 ? ' textLength="33" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(word) + '</text>' : '')
+      + '<circle cx="31" cy="30" r="10" fill="none" stroke="' + ink + '" stroke-opacity=".18" stroke-width="3"/>'
+      + '<text x="20" y="32" text-anchor="middle" fill="' + ink + '" font-size="14" font-weight="800" font-family="system-ui, sans-serif">' + esc(label) + '</text>'
+      + '<text x="20" y="43" text-anchor="middle" fill="' + ink + '" fill-opacity=".8" font-size="5" font-weight="600" letter-spacing=".6" font-family="system-ui, sans-serif">VIOLIN</text></svg>';
+  }
+  function picFor(x) {   /* a logged set: its catalogue picture, its brand's colour, or grey */
+    var p = x.productId && prod(x.productId), b = p ? brandOf(p.brand) : brandOf(x.brand);
+    return pic(p ? p.colour : b ? b.colour : '#6b7470', p ? p.short : b ? b.short : '?', b ? b.word : x.brand ? x.brand.toUpperCase().slice(0, 12) : '');
+  }
+  function violin() { var d = data(); return d.instruments.filter(function (i) { return i.isDefault; })[0]; }   /* one violin is tracked (Trix) */
+  function retire() {   /* retiredAt follows the installs (kept in the record as the spec's model has it) */
+    D.installs.forEach(function (x) { x.retiredAt = F.retiredAt(x, D.installs); });
+  }
+
+  /* ---- the page ---- */
+  /* practice = the daily practice time the app already keeps (violin-usage, the Settings > Practice time chart: a
+     tool running, Trix 2026-12-05), one entry per day */
+  function practice(vid) {
+    var u = null, out = [];
+    try { if (APP.usage) APP.usage.days(); } catch (e) {}   /* saves the seconds not yet written */
+    try { u = JSON.parse(localStorage.getItem('violin-usage')); } catch (e) {}
+    if (u && typeof u === 'object') Object.keys(u).forEach(function (k) {
+      var p = k.split('-'), v = +u[k];
+      if (v > 0 && p.length === 3) out.push({ instrumentId: vid, startedAt: new Date(+p[0], p[1] - 1, +p[2], 12).getTime(), durationMinutes: v / 60 });
+    });
+    return out;
+  }
+  /* nothing logged yet: a full set assumed put on the first day the app was opened (Trix), not stored */
+  function assumed(vid) { return { id: 'assumed', instrumentId: vid, strings: ALL.slice(), when: 'unknown', assumed: true, installedAt: data().firstOpened, brand: '', name: '' }; }
+  function render() {
+    var d = data(), t = today(), html = '';
+    [violin()].forEach(function (i) {
+      var sess = practice(i.id), mine = d.installs.filter(function (x) { return x.instrumentId === i.id; });
+      var f = F.forecast({ instrumentId: i.id, installs: mine.length ? d.installs : [assumed(i.id)], sessions: sess, settings: d.settings, today: t });
+      html += '<article class="st-card" data-id="' + i.id + '"><div class="st-head"><h4 translate="no">' + esc(instName(i)) + '</h4><span class="st-size" translate="no">' + esc(i.size) + '</span>';
+      html += '</div>';
+      if (f) {
+        /* no overall badge, bar, hours or due line (Trix): each string's row has them */
+        /* each string on its own (Trix): when it was changed, hours since, status and due date */
+        html += '<ul class="st-each" translate="no">';
+        ALL.forEach(function (st) {
+          var p = f.parts.filter(function (q) { return q.strings.indexOf(st) >= 0; })[0];
+          if (!p) { html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0"><b class="st-one st-s' + st + '">' + st + '</b><span class="st-each-main"><span class="st-each-name">' + T('Missing') + '</span></span></li>'; return; }
+          var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
+          var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
+          html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + '</span>'
+            + '<span class="st-each-when">' + (zh() ? '约 ' + due(p.dueDate) + ' 该换' : 'Due around ' + due(p.dueDate)) + '</span></span>'
+            + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span></span>'
+            + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
+        });
+        html += '</ul>';
+        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + (zh() ? '尚未记录：按首次使用本应用（' + date(d.firstOpened) + '）时装上的一整套琴弦计算。' : 'Not logged yet: counted as a full set put on when you first used the app (' + date(d.firstOpened) + ').') + '</p>';
+      } else html += '<p class="st-line" translate="no">' + T('No strings logged yet.') + '</p>';
+      html += '<div class="st-actions" translate="no"><button type="button" class="st-btn" data-act="strings">' + T('Change strings') + '</button><button type="button" class="st-btn" data-act="inst">' + T('Edit') + '</button></div>';
+      var hist = d.installs.filter(function (x) { return x.instrumentId === i.id; }).sort(function (a, b) { return a.installedAt < b.installedAt ? 1 : a.installedAt > b.installedAt ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
+      if (hist.length) {
+        html += '<details class="st-hist" translate="no"><summary>' + T('String history') + ' (' + hist.length + ')</summary><ul>';
+        hist.forEach(function (x) {
+          html += '<li><button type="button" class="st-item" data-act="install" data-x="' + x.id + '"><span class="st-chips">' + x.strings.map(function (s) { return '<b class="st-s' + s + '">' + s + '</b>'; }).join('') + '</span>'
+            + '<span class="st-what">' + esc(setName(x)) + '</span><span class="st-when">' + when(x) + ' – ' + (x.retiredAt ? month(x.retiredAt) : T('On now')) + '</span></button></li>';
+        });
+        html += '</ul></details>';
+      }
+      html += '</article>';
+    });
+    $('stInsts').innerHTML = html;
+    var tot = F.totals(practice(violin().id), t);
+    $('stToday').textContent = mins(tot.today); $('stWeek').textContent = mins(tot.week); $('stAvg').textContent = mins(tot.avg28);
+  }
+
+  /* ---- the window for adding and editing ---- */
+  var dlg = $('stDlg'), form = $('stDlgCard'), opener = null, onSave = null, onDel = null, armed = false;
+  function field(label, inner) { return '<label class="st-f"><span>' + T(label) + '</span>' + inner + '</label>'; }
+  function open(title, body, save, del, delLabel) {
+    opener = document.activeElement;
+    $('stDlgTitle').textContent = T(title);
+    $('stDlgBody').innerHTML = body + '<p class="st-err" id="stErr" role="alert"></p>';
+    $('stDlgCancel').textContent = zh() ? '取消' : 'Cancel';
+    $('stDlgSave').textContent = zh() ? '保存' : 'Save';
+    var db = $('stDlgDel'); db.hidden = !del; armed = false; db.textContent = T(delLabel || 'Delete this entry'); db.classList.remove('armed');
+    onSave = save; onDel = del;
+    dlg.hidden = false;
+    window.addEventListener('keydown', onKey, true);
+    try { form.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function close() {
+    dlg.hidden = true; onSave = onDel = null;
+    window.removeEventListener('keydown', onKey, true);
+    try { if (opener && document.contains(opener)) opener.focus(); else $('stPage').querySelector('button').focus(); } catch (e) {}
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); }
+    else if (e.key === 'Tab') {
+      var els = Array.prototype.filter.call(form.querySelectorAll('input, select, textarea, button'), function (x) { return !x.disabled && x.getClientRects().length; });
+      var i = els.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); els[els.length - 1].focus(); }
+      else if (!e.shiftKey && i === els.length - 1) { e.preventDefault(); els[0].focus(); }
+      e.stopPropagation();
+    }
+  }
+  function err(msg) { $('stErr').textContent = T(msg); }
+  form.addEventListener('submit', function (e) { e.preventDefault(); if (onSave && onSave() !== false) { save(); close(); render(); } });
+  $('stDlgCancel').addEventListener('click', close);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  $('stDlgDel').addEventListener('click', function () {   /* a second tap deletes: no window on a window */
+    var b = $('stDlgDel');
+    if (!armed) { armed = true; b.classList.add('armed'); b.textContent = T('Tap again to delete'); return; }
+    if (onDel) onDel(); save(); close(); render();
+  });
+  function val(id) { var el = $(id); return el ? el.value.trim() : ''; }
+
+  /* "Last string change" lives on the violin (Trix): it dates the newest change still on the violin, or, with nothing
+     logged, records a full set from that month. Change strings itself logs a change made today. */
+  function whenSelect(x) {
+    var cur = x && x.when !== 'unknown' ? x.installedAt.slice(0, 7) : '', opts = [], now = new Date();
+    for (var m = 0; m < 25; m++) opts.push(F.dayKey(new Date(now.getFullYear(), now.getMonth() - m, 1)).slice(0, 7));
+    if (cur && opts.indexOf(cur) < 0) opts.push(cur);   /* an older month already saved stays choosable */
+    return '<select id="stfWhen"><option value="unknown">' + T('Don’t remember') + '</option>' + opts.map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + month(k + '-01') + '</option>'; }).join('') + '</select>';
+  }
+  function editInstrument(i) {
+    open('Edit violin',
+      field('Name', '<input id="stfName" maxlength="40" autocomplete="off" value="' + esc(i.name) + '" placeholder="' + esc(T('My violin')) + '">')
+      + field('Size', '<select id="stfSize">' + SIZES.map(function (s) { return '<option' + (i.size === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>'),   /* no Notes (Trix) */
+      function () { i.name = val('stfName'); i.size = $('stfSize').value; }, null);
+  }
+  /* the brand and set picker, shared by Change strings, a history entry and one string */
+  function picker() {
+    return '<div class="st-f"><span id="stfBrandL">' + T('Brand (optional)') + '</span><div class="st-tiles" id="stfBrands" role="radiogroup" aria-labelledby="stfBrandL">'
+      + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short, b.word), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
+      + '<input id="stfBrand" maxlength="40" autocomplete="off" placeholder="' + esc(T('Brand')) + '" aria-label="' + esc(T('Brand')) + '" hidden></div>'
+      + '<div class="st-f" id="stfSetF" hidden><span id="stfSetL">' + T('Set (optional)') + '</span><div class="st-tiles" id="stfSets" role="radiogroup" aria-labelledby="stfSetL"></div>'
+      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>';
+  }
+  function pickerFrom(x) {
+    var p0 = x && x.productId && prod(x.productId);
+    selBrand = p0 ? p0.brand : x && (x.other || (x.brand && !brandOf(x.brand))) ? 'other' : x && x.brand ? x.brand : '';
+    selSet = p0 ? p0.id : x && selBrand && selBrand !== 'other' && (x.setOther || x.name) ? 'other' : '';
+    $('stfBrand').value = x && selBrand === 'other' ? x.brand || '' : '';
+    $('stfSet').value = x && (selSet === 'other' || selBrand === 'other') ? x.name || '' : '';
+    sync();
+  }
+  function pickerTo(y) {
+    var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
+    if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
+    else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
+    y.other = selBrand === 'other'; y.setOther = !pp && !!selBrand && selBrand !== 'other' && selSet === 'other';   /* kept even with no name typed */
+  }
+  /* one string (Trix): tap its row to set its brand / set and its last change. A set shared with other strings is split,
+     so only this string changes; with nothing logged yet the assumed full set is saved first. */
+  function editOne(vid, st) {
+    var d = data(), x = F.current(d.installs, vid)[st] || null, logged = d.installs.some(function (o) { return o.instrumentId === vid; });
+    var shown = x || (logged ? null : assumed(vid));
+    open(zh() ? st + ' 弦' : st + ' string', field('Last string change', whenSelect(shown)) + picker(), function () {
+      var w0 = $('stfWhen').value, tmp = {}, base = shown || {}; pickerTo(tmp);
+      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null) && tmp.other === !!base.other && tmp.setOther === !!base.setOther) return;   /* nothing changed: nothing written */
+      if (!logged) { x = assumed(vid); delete x.assumed; x.id = uid(); x.productId = null; x.note = ''; x.retiredAt = null; x.createdAt = Date.now(); d.installs.push(x); }
+      var y = x;
+      if (x && x.strings.length > 1) {   /* split: this string gets its own record, the rest keep theirs */
+        x.strings = x.strings.filter(function (s) { return s !== st; });
+        y = JSON.parse(JSON.stringify(x)); y.id = uid(); d.installs.push(y);
+      }
+      if (!y) { y = { id: uid(), instrumentId: vid, productId: null, brand: '', name: '', note: '', retiredAt: null, createdAt: Date.now(), installedAt: d.firstOpened, when: 'unknown' }; d.installs.push(y); }
+      y.strings = [st];
+      var w = $('stfWhen').value, was = x ? (x.when === 'unknown' ? 'unknown' : x.installedAt.slice(0, 7)) : '';
+      if (w !== was) {   /* unchanged: a change logged on its day keeps that day */
+        if (w === 'unknown') { y.installedAt = d.firstOpened; y.when = 'unknown'; }
+        else { y.installedAt = w + '-01'; y.when = 'month'; }
+      }
+      pickerTo(y);
+      retire();
+    }, null);
+    pickerFrom(shown && !shown.assumed ? shown : null);
+  }
+  function editStrings(instrumentId, x) {
+    var d = data(), on = x ? x.strings : ALL, t = today();
+    open(x ? 'Edit strings' : 'Change strings',
+      (x ? '<div class="st-f st-ro"><span>' + T('Changed') + '</span><output id="stfDate">' + (x.when === 'unknown' ? T('Don’t remember') : x.when === 'day' ? date(x.installedAt) : month(x.installedAt)) + '</output></div>' : '')   /* read only in a history entry (Trix); set on the string's row */
+      + '<fieldset class="st-pick"><legend>' + T('Which strings') + '</legend>' + ALL.map(function (s) { return '<label class="st-s' + s + '"><input type="checkbox" value="' + s + '"' + (on.indexOf(s) >= 0 ? ' checked' : '') + '><b>' + s + '</b></label>'; }).join('') + '</fieldset>'
+      + picker()
+      + field('Note (optional)', '<input id="stfNote" maxlength="200" autocomplete="off" value="' + esc(x ? x.note : '') + '">'),
+      function () {
+        var strs = ALL.filter(function (s) { var c = form.querySelector('.st-pick input[value="' + s + '"]'); return c && c.checked; });
+        if (!strs.length) { err('Pick at least one string.'); return false; }
+        var y = x || { id: uid(), instrumentId: instrumentId, productId: null, retiredAt: null, createdAt: Date.now() };
+        /* a month counts from its 1st; "Don't remember" from the first time the app was opened (Trix); both set on a string's row */
+        if (!x) { y.installedAt = t; y.when = 'day'; }   /* changed today; an older date is set on the string's row (Trix) */
+        pickerTo(y);
+        y.strings = strs; y.note = val('stfNote');
+        if (!x) d.installs.push(y);
+        retire();
+      },
+      x ? function () { d.installs = d.installs.filter(function (o) { return o !== x; }); retire(); } : null);
+    pickerFrom(x);   /* brand, then set, each a row of pictures; Other asks for the name */
+  }
+  var selBrand = '', selSet = '';
+  function tile(kind, v, art, label) { return '<button type="button" class="st-tile" role="radio" aria-checked="false" data-' + kind + '="' + esc(v) + '">' + art + '<span>' + esc(label) + '</span></button>'; }
+  function sync() {
+    Array.prototype.forEach.call($('stfBrands').children, function (b) { b.setAttribute('aria-checked', b.dataset.brand === selBrand ? 'true' : 'false'); });
+    $('stfBrand').hidden = selBrand !== 'other';
+    $('stfSetF').hidden = !selBrand;
+    var list = selBrand && selBrand !== 'other' ? CAT.sets.filter(function (p) { return p.brand === selBrand; }) : [], b = brandOf(selBrand);
+    $('stfSets').hidden = !list.length;
+    $('stfSets').innerHTML = list.map(function (p) { return tile('set', p.id, pic(p.colour, p.short, b.word), p.line); }).join('') + (list.length ? tile('set', 'other', pic('#6b7470', '?'), T('Other')) : '');
+    Array.prototype.forEach.call($('stfSets').children, function (t) { t.setAttribute('aria-checked', t.dataset.set === selSet ? 'true' : 'false'); });
+    $('stfSet').hidden = !(selBrand === 'other' || selSet === 'other');
+  }
+  form.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.st-tile'); if (!t) return;
+    if (t.dataset.brand !== undefined) { var nb = t.dataset.brand === selBrand ? '' : t.dataset.brand; if (nb !== selBrand) { selSet = ''; $('stfBrand').value = ''; $('stfSet').value = ''; } selBrand = nb; }   /* a second tap clears it; another brand starts empty */
+    else selSet = t.dataset.set === selSet ? '' : t.dataset.set;
+    sync();
+    if (!$('stfBrand').hidden && t.dataset.brand === 'other') $('stfBrand').focus(); else if (!$('stfSet').hidden && t.dataset.set === 'other') $('stfSet').focus();
+  });
+  $('stPage').addEventListener('keydown', function (e) {   /* a string row is a button: Enter or Space opens it */
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('st-tap')) { e.preventDefault(); e.target.click(); }
+  });
+  $('stPage').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+    var card = b.closest('.st-card'), id = card && card.dataset.id, d = data(), x = b.dataset.x;
+    if (b.dataset.act === 'strings') editStrings(id, null);
+    else if (b.dataset.act === 'inst') editInstrument(inst(id));
+    else if (b.dataset.act === 'one') editOne(id, b.dataset.st);
+    else if (b.dataset.act === 'install') editStrings(id, d.installs.filter(function (o) { return o.id === x; })[0]);
+  });
+
+  document.addEventListener('i18n', function () { if (D) render(); });
+  load();   /* at start-up, whatever tool opens: records the first time the app was opened (Trix) */
+
+  var visible = false;
+  APP.views.strings = {
+    show: function () { load(); visible = true; render(); },
+    hide: function () { visible = false; if (!dlg.hidden) close(); }
+  };
+  /* tests */
+  APP.strings = {
+    data: function () { return data(); },
+    reload: function () { load(); if (visible) render(); }
   };
 })();
 </script>
@@ -7552,6 +8155,7 @@ function noteGate() {
     cancelAnimationFrame(raf);
     showAt();
     ui();
+    if (fgShown) fgHead();   /* the whole pages back (fgCrop) */
   }
 
   /* ---------- tunes ---------- */
@@ -7570,7 +8174,8 @@ function noteGate() {
   var partsEl = $('mpParts'), partsSr = $('mpPartsSr'), partsT = 0;
   function flashParts() {
     clearTimeout(partsT); partsEl.classList.remove('show'); partsEl.hidden = true; partsSr.textContent = '';
-    if (!song) return;   /* a solo tune too: "Violin: …" alone (Trix: Caprice 24 showed nothing) */
+    if (!song || ['midi', 'fingering', 'playalong'].indexOf(document.body.getAttribute('data-view')) < 0) return;   /* only on the music tools (2026-12-05: it floated over the Strings page at start-up) */
+    /* a solo tune too: "Violin: …" alone (Trix: Caprice 24 showed nothing) */
     /* over the MIDI player's score when it is on screen; otherwise (Fingerings, Play-along pages) floating over the page (Trix) */
     var host = $('mpScore'), onScore = !!host.getClientRects().length;
     if (onScore && partsEl.parentNode !== host) host.appendChild(partsEl);
@@ -8680,7 +9285,7 @@ function noteGate() {
       o.push('</svg>');
       return o.join('');
     }).join('');
-    fgHtml = html; fgPages.innerHTML = html;
+    fgHtml = html; fgPages.innerHTML = html; fgCropped = false; fgPages.classList.remove('fg-cropped');
     /* the play line (Trix): where each system sits on its page, to follow the music; added after fgHtml, so never in the PDF */
     fgR = r; fgMap = [];
     var svgs = fgPages.querySelectorAll('svg.fg-page');
@@ -8704,10 +9309,33 @@ function noteGate() {
     for (var i = 0; i < song.bars.length; i++) if (song.bars[i].mi === bo.mi) return song.bars[i].beat + (beat - bo.beat);
     return beat;
   }
-  var fgR = null, fgMap = [], fgSys = -1, bg = false;   /* bg: the player plays on while Fingerings shows */
+  var fgR = null, fgMap = [], fgSys = -1, fgCropped = false, bg = false;   /* bg: the player plays on while Fingerings shows */
+  /* while the music plays (Trix): each page is cut to its music, no title, page number or margins, and the pages meet,
+     so the score reads as one long page with no big gaps; paused, the whole pages come back. The line being played
+     keeps its place on screen across the switch. */
+  function fgCrop(on) {
+    if (on === fgCropped || !fgMap.length) return;
+    fgCropped = on;
+    var ref = fgMap.filter(function (m) { return m.line.style.display === ''; })[0], before = ref ? ref.line.getBoundingClientRect().top : null;
+    Array.prototype.forEach.call(fgPages.querySelectorAll('svg.fg-page'), function (svg, pi) {
+      var y0 = 0, y1 = PG_H;
+      if (on) {
+        var ms = fgMap.filter(function (m) { return m.pi === pi; });
+        if (ms.length) {
+          y0 = Math.max(0, Math.min.apply(null, ms.map(function (m) { return m.oy; })) - 6);
+          y1 = Math.min(PG_H, Math.max.apply(null, ms.map(function (m) { return m.oy; })) + SYS_H * PG_K + 6);
+        }
+      }
+      svg.setAttribute('viewBox', '0 ' + y0.toFixed(1) + ' ' + PG_W + ' ' + (y1 - y0).toFixed(1));
+      svg.setAttribute('height', (y1 - y0).toFixed(1));
+    });
+    fgPages.classList.toggle('fg-cropped', on);
+    if (ref) { var d = ref.line.getBoundingClientRect().top - before; if (Math.abs(d) > 0.5) window.scrollBy(0, d); }
+  }
   function fgHead(jump) {
     if (!fgMap.length || !song || !fgR) return;
     var on = playing || counting || pos > 0.01;
+    fgCrop(playing || counting);
     fgMap.forEach(function (m) { m.line.style.display = 'none'; });
     if (!on) { fgSys = -1; return; }
     var beat = writtenBeat(counting ? Math.max(countBeat, 0) : song.toBeat(pos)), m = fgMap[0];
@@ -8718,14 +9346,53 @@ function noteGate() {
       var lr = L.getBoundingClientRect(), pr = fgPages.getBoundingClientRect();
       if (lr.left < pr.left + 20 || lr.right > pr.right - 20) fgPages.scrollLeft += lr.left - pr.left - pr.width * 0.25;
     }
-    /* a new line of music: keep it on screen (Trix), about a quarter of the way down; only while the music moves, or on opening */
+    /* Scrolling (Trix, 2026-12-05): only when a new line starts, never while a bar is being played (no turn a bar
+       early). The least scroll that shows the new line whole and, if it fits, the line after it too (to read ahead),
+       without pushing the line just played off unless the new line needs it. A jump back (a repeat, Loop) shows the
+       new line whole. A tap or opening the page places the line a quarter of the way down, at once. F144: no
+       animation under reduced motion. At most one scroll per line change. */
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var E = fgEdges();
+    if (window.__fgLog) window.__fgSi = m.si;   /* tests only */
     if (m.si !== fgSys) {
+      var was = fgMap.filter(function (e) { return e.si === fgSys; })[0];
       fgSys = m.si;
-      if (playing || counting || jump) {
+      if (jump || !(playing || counting)) {
         var rc = L.getBoundingClientRect(), vh = window.innerHeight, top = rc.top - 30;
-        if (top < 70 || rc.bottom > vh - 20) window.scrollTo({ top: Math.max(0, window.scrollY + top - vh * 0.25), behavior: jump ? 'auto' : 'smooth' });
+        if (top < E[0] || rc.bottom > vh - 20) fgGo(top - vh * 0.25, jump || rm, m.si, 'place');
+      } else {
+        var cur = fgBand(m), dy = cur ? fgNeed(cur, E) : 0;
+        if (cur && dy >= 0) {   /* going on down the music */
+          var after = fgMap.filter(function (e) { return e.si === m.si + 1; })[0], ab = after && fgBand(after), pv = was && was.si < m.si ? fgBand(was) : null;
+          var both = ab ? fgNeed({ t: cur.t, b: ab.b }, E) : dy;   /* the new line and the next, if they fit together */
+          if (ab && ab.b - cur.t > E[1] - E[0]) both = dy;
+          if (pv && both > pv.t - E[0]) both = Math.max(dy, pv.t - E[0]);   /* keep the line just played whole when the new one allows */
+          dy = Math.max(dy, both);
+        }
+        if (Math.abs(dy) > 4) fgGo(dy, rm, m.si, 'change');   /* not for a few pixels */
       }
     }
+  }
+  /* the music's band of a line on screen (px): staff with room for fingerings and marks above, dynamics below */
+  function fgBand(e) {
+    var c = e.svg.getScreenCTM(); if (!c) return null;
+    return { t: c.f + c.d * (e.oy + (Y0 - 34) * PG_K), b: c.f + c.d * (e.oy + (Y0 + 4 * S + 30) * PG_K) };
+  }
+  /* the part of the window the music can use: below the floating player bar (sticky 8 px from the top) */
+  function fgEdges() {
+    var t = 8, fb = document.querySelector('#view-fingering .fg-fitbar');
+    if (fb && fb.getClientRects().length) { var cs = getComputedStyle(fb); t = (parseFloat(cs.top) || 0) + fb.getBoundingClientRect().height + 6; }
+    return [t, window.innerHeight - 8];
+  }
+  /* the least scroll (px, + = down) that shows a band whole; a band taller than the window: its top at the top */
+  function fgNeed(bd, E) {
+    if (bd.b - bd.t > E[1] - E[0] || bd.t < E[0]) return bd.t - E[0];
+    if (bd.b > E[1]) return bd.b - E[1];
+    return 0;
+  }
+  function fgGo(dy, instant, si, kind) {
+    if (window.__fgLog) window.__fgLog.push({ t: performance.now(), si: si, kind: kind });   /* tests only (tools/test/scroll-rule.js) */
+    window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: instant ? 'auto' : 'smooth' });
   }
   if (fgSel) {
     fgSel.addEventListener('change', function () { fgNote = ''; songSel.value = fgSel.value; load(+songSel.value); });   /* one current tune for both tools */
@@ -9007,6 +9674,7 @@ function noteGate() {
     });
     function exportPdf() {
       if (!song) return;
+      fgCrop(false);   /* whole pages for the PDF */
       if (!window.VTiOSApp && homeScreenIos()) { rasterPdf(); return; }
       var ios = window.VTiOSApp && window.webkit && webkit.messageHandlers && webkit.messageHandlers.vt;
       if (ios) {   /* the iPhone app: only the A4 pages on screen (html.fg-shot), captured page by page into a PDF for the share sheet */
@@ -9445,7 +10113,7 @@ function noteGate() {
     na = Math.max(-0.4, na);
     function mm(x) { return PA_LEN * (1 - Math.pow(2, -x / 12)); }
     oth.forEach(function (q) { q.ne = q.n.m - PA_OPEN[q.n.si] + TN(q.n.m, q.n.si); q.na = Math.max(-0.4, q.ne + q.cents / 100); });
-    var top = Math.max(7, minTop || 0, Math.ceil(Math.max.apply(null, [ne, na].concat(oth.map(function (q) { return Math.max(q.ne, q.na); })))) + 1), COL = ['#66AEE6', '#74C493', '#E3A24C', '#EE6A5E'];
+    var top = Math.max(7, minTop || 0, Math.ceil(Math.max.apply(null, [ne, na].concat(oth.map(function (q) { return Math.max(q.ne, q.na); })))) + 1), COL = ['#66AEE6', '#74C493', '#E3A24C', '#E0457B'];
     var W = 150, X0 = 22, DX = (W - 2 * X0) / 3, Y0 = 26, H = Math.max(210, 22 * top + 40), K = (H - Y0 - 14) / mm(top), R = Math.min(10, K * (mm(1) - mm(0)) / 2 - 1);
     function Y(x) { return Y0 + K * mm(x); }
     var kn = song.keyAt ? song.keyAt(n.b || 0) : { sf: song.sf || 0 }, root = ((kn.sf * 7) % 12 + 12) % 12, inKey = {};
@@ -9916,7 +10584,7 @@ function noteGate() {
 (function () {
   /* Each tool registers APP.views[name] = { show, hide } and has a #view-name section,
      a #ttl-name heading block and a .tab button with data-view="name". */
-  var names = ['tuner', 'board', 'metronome', 'symbols', 'midi', 'fingering', 'playalong'];
+  var names = ['tuner', 'board', 'metronome', 'symbols', 'midi', 'fingering', 'playalong', 'strings'];
   var shell = document.getElementById('shell');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-view]'));
   var cur = null;
@@ -9927,9 +10595,8 @@ function noteGate() {
     APP.nextView = name;   /* the MIDI player keeps playing into Fingerings (Trix) */
     if (cur && APP.views[cur]) APP.views[cur].hide();
     cur = name;
-    /* the tuner listens through the microphone and the MIDI player plays its own time (Trix), so the metronome
-       stops when either opens; the fingerboard and Symbols leave it running */
-    if ((name === 'tuner' || name === 'midi' || name === 'playalong') && APP.views.metronome && APP.views.metronome.stop) APP.views.metronome.stop();
+    /* the metronome keeps going only into the fingerboard (Trix, 2026-12-05); any other tool stops it */
+    if (name !== 'board' && name !== 'metronome' && APP.views.metronome && APP.views.metronome.stop) APP.views.metronome.stop();
     names.forEach(function (n) {
       var v = document.getElementById('view-' + n), t = document.getElementById('ttl-' + n);
       if (v) v.hidden = n !== name && !(name === 'midi' && n === 'board') && !(name === 'playalong' && APP.paShows && APP.paShows(n));   /* the MIDI player shows the fingerboard below its own part; Play-along the pages, or the player and the board */
@@ -10553,9 +11220,9 @@ function noteGate() {
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 
   var h = (location.hash || '').replace('#', '').split(/[,&;]/).map(function (t) { return t.trim().toLowerCase(); })
-    .filter(function (t) { return ['fingerboard', 'board', 'tuner', 'metronome', 'symbols', 'midi', 'fingering', 'fingerings'].indexOf(t) >= 0; })[0] || '';
+    .filter(function (t) { return ['fingerboard', 'board', 'tuner', 'metronome', 'symbols', 'midi', 'fingering', 'fingerings', 'strings'].indexOf(t) >= 0; })[0] || '';
   if (!h && /(?:^|[#,&;])t=[a-z0-9]{2}(?=$|[,&;])/i.test(location.hash)) h = 'fingering';   /* a piece's QR (#t=cs): its Fingerings page, no start screen (Trix) */
-  var map = { fingerboard: 'board', board: 'board', tuner: 'tuner', metronome: 'metronome', symbols: 'symbols', midi: 'midi', fingering: 'fingering', fingerings: 'fingering' };
+  var map = { fingerboard: 'board', board: 'board', tuner: 'tuner', metronome: 'metronome', symbols: 'symbols', midi: 'midi', fingering: 'fingering', fingerings: 'fingering', strings: 'strings' };
   show(map[h] || 'board');
 
   /* start overlay: asked once per load unless the link already names a tool (#tuner, #metronome, #fingerboard) */
@@ -11035,7 +11702,7 @@ function noteGate() {
     'in tune': '音准正确', 'off the board': '超出指板',
     'no sharps or flats': '无升降号', 'no ♯ or ♭': '无升降号',
     /* metronome */
-    'Symbols': '符号', 'MIDI Player': 'MIDI 播放器', 'Play': '播放', 'Pause': '暂停', 'MIDI player': 'MIDI 播放器', 'Play a tune and watch it on the fingerboard': '播放乐曲，在指板上看指法', 'Import': '导入', 'Delete this file': '删除这个文件', 'This file plays now, but there is no room to keep it for next time.': '这个文件现在可以播放，但没有空间留到下次。', 'Tune': '曲目', 'Back to start': '回到开头', 'Loop': '循环', 'Mixer': '混音', 'Violin': '小提琴', 'Accompaniment': '伴奏', 'Violin volume': '小提琴音量', 'Accompaniment volume': '伴奏音量', 'Metronome volume': '节拍器音量', 'This tune has no accompaniment.': '这首曲子没有伴奏。', 'Full screen': '全屏', 'Exit full screen': '退出全屏', 'This is not a MIDI or MusicXML file.': '这不是 MIDI 或 MusicXML 文件。', 'This MusicXML file could not be read.': '无法读取这个 MusicXML 文件。', 'This browser can’t open compressed MusicXML (.mxl). Export the score as uncompressed MusicXML (.musicxml) instead.': '这个浏览器无法打开压缩的 MusicXML（.mxl）。请把乐谱导出为未压缩的 MusicXML（.musicxml）。', 'This file has no score in it.': '这个文件里没有乐谱。', 'This MusicXML file is in the timewise layout, which the player can’t read. Export it again as MusicXML from your notation app.': '这个 MusicXML 文件是按时间排列的格式，播放器无法读取。请在打谱软件中重新导出为 MusicXML。', 'This file could not be read.': '无法读取这个文件。', 'Repeat a passage (A–B)': '反复播放一段（A–B）', 'Repeat bars': '反复小节', 'From bar (A)': '从第几小节（A）', 'To bar (B)': '到第几小节（B）', 'Repeat': '反复', 'Cancel': '取消', 'Imported piece': '导入的曲谱', 'Delete this file?': '删除这个文件？', 'Loop on': '循环：开', 'Loop off': '循环：关', 'A–B on': 'A–B 反复：开', 'A–B off': 'A–B 反复：关', 'More controls': '更多控制', 'Full width': '全宽显示', 'Back to normal size': '恢复正常大小', 'MIDI Player (playing)': 'MIDI 播放器（正在播放）', 'Clear': '清除', 'Clear practice time?': '清除练习时间？', 'This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.': '这会删除这台设备上保存的所有练习日期和时间：图表、练习天数和总练习时间都会归零。删除后无法恢复。', 'Privacy policy': '隐私政策', 'Privacy policy updated': '隐私政策已更新', 'Read the full policy': '阅读完整政策', 'Accept': '同意', 'Decline': '不同意', 'Not accepted': '尚未同意', 'Close': '关闭', 'The app needs your agreement to the privacy policy to run.': '需要你同意隐私政策才能使用本应用。', 'You are offline. The full policy opens when you are online; the summary above covers it.': '现在离线。联网后可以打开完整政策；上面的摘要已涵盖要点。', 'Violin Toolkit has no accounts and no cookies. Your settings, practice time, downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.': '小提琴工具箱没有账号，不使用 Cookie。你的设置、练习时间以及下载和导入的曲目都只存在这台设备上。麦克风（调音器、音准检查、跟音练习）的声音只在这台设备上即时分析，从不录音。应用只在两种情况下联网：检查新版本（会发送应用版本、应用类型和在这台设备上生成的一个随机数，我们会统计这些），以及首次播放某首内置曲目时下载它（应用里只自带《小星星》和《欢乐颂》），在手机应用里还会检查已保存的内置曲目是否仍是网站上的版本。通往应用外部的链接（例如“报告问题”）要在你确认后才会打开浏览器。“报告问题”会预先填好应用版本和这个随机数，发布前可以删掉。', 'Delete': '删除', 'This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score\'s licence or copyright allows it.': '这首曲子来自你导入的文件。导出的乐谱仅供个人使用。分享或出售之前，请先确认原乐谱的许可或版权允许这样做。', 'Only the fingerings added by Violin Toolkit are CC0.': '只有小提琴工具箱添加的指法以 CC0 发布。', 'Choose a MIDI or MusicXML file (.mid, .midi, .musicxml, .xml or .mxl).': '请选择 MIDI 或 MusicXML 文件（.mid、.midi、.musicxml、.xml 或 .mxl）。', 'Vibrato on long notes': '长音揉弦', 'Updates come from Google Play': '更新通过 Google Play 进行', 'Choose a built-in tune or one you imported.': '选择内置曲目或你导入的曲目。', 'Play counts in, then each note lights up on the fingerboard as the score scrolls by with its fingering. − and + change the speed; Loop and A–B repeat the tune or a passage.': '播放前先数拍，然后每个音在指板上亮起，乐谱带着指法滚动。− 和 + 调整速度；循环和 A–B 可反复整首或一段。', 'Levels for the violin, accompaniment and metronome, and vibrato on long notes.': '调节小提琴、伴奏和节拍器的音量，以及长音揉弦。', 'A bigger score and the whole fingerboard. On a phone, just turn it sideways.': '更大的乐谱和完整的指板。手机上只要横过来即可。', 'Add a MIDI or MusicXML file. The violin part lights up and the other parts play along.': '添加 MIDI 或 MusicXML 文件。小提琴声部会亮起，其他声部一起伴奏。', 'Play and follow along': '播放并跟着看', 'Import your own': '导入自己的文件', 'Touch a coloured note to hear it.': '按住彩色音符即可听到它。', 'Hold for 3 seconds and it keeps sounding, like a tuning fork. Tap anywhere to stop.': '按住 3 秒后松手也会继续发声，像音叉一样。点任意处停止。', 'Pick a major or minor key; swipe a row for more. Notes outside the key are grey.': '选择大调或小调，左右滑动查看更多。调外的音显示为灰色。', 'Tap here to pick a major or minor key. Notes outside the key are grey.': '点这里选择大调或小调。调外的音显示为灰色。', 'Equal, Just or Pythagorean tuning. The notes on the board move to match.': '平均律、纯律或五度相生律。指板上的音会随之移动。', 'Switch the hand between 1st, 2nd and 3rd position. Each note shows the finger that plays it.': '在一把位、二把位和三把位之间切换。每个音都标有所用的手指。', 'Tap it and play a note: a disc shows where it lands. On the note is in tune, below is sharp, above is flat.': '点它然后演奏一个音：圆盘显示它的位置。在音符上为准，偏下为偏高，偏上为偏低。', '1 Hz lower': '降低 1 Hz', '1 Hz higher': '升高 1 Hz', 'Update in Google Play': '在 Google Play 中更新', 'Update on the App Store': '在 App Store 中更新', 'Fingerings': '指法谱', 'Marks the violin part with fingerings, exports a PDF': '把谱面标上指法，导出 PDF', 'Violin Toolkit has marked the fingerings, strings and positions automatically and can make mistakes.': '小提琴工具箱自动标注了指法、弦和把位，可能会有错误。', 'Fingered violin part': '标有指法的小提琴分谱', 'Fingerings: this tune on pages, as a PDF': '指法谱：把这首曲子排成页面，导出 PDF', 'Automatic fingerings · PDF': '自动指法 · PDF', 'Play in the MIDI player': '在 MIDI 播放器中播放', 'Export': '导出', 'Export as PDF': '导出 PDF', 'Minuet in G': 'G 大调小步舞曲', 'Minuets in G major and G minor, BWV Anh. 114–115': 'G 大调与 G 小调小步舞曲（BWV Anh. 114–115）', 'Minuet in G major, BWV Anh. 116': 'G 大调小步舞曲（BWV Anh. 116）', 'Gavotte': '加沃特舞曲', 'Gavotte by Martini': '马蒂尼：加沃特舞曲', 'Air (BWV 1068)': 'G弦上的咏叹调（原调）', 'Ave Maria': '圣母颂', 'Ständchen (Serenade)': '舒伯特小夜曲', 'The Swan (Le Cygne)': '天鹅', 'Humoresque No. 7': '幽默曲（第七首）', 'Habanera (Carmen)': '哈巴涅拉（卡门）', 'Grande Valse brillante (opening)': '华丽大圆舞曲（开头）', 'Spring (La primavera), 1st movement': '春 · 第一乐章', 'Score credits': '曲谱来源', 'The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.': '内置曲目及其所用的乐谱版本。乐曲本身均属公有领域；各版本按所示许可使用。', 'Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.': '用内置曲目生成的指法谱沿用其来源的许可（见每页页脚）；小提琴工具箱添加的指法和排版以 CC0 发布。', 'Opening the score…': '正在打开乐谱…', 'Downloading this tune…': '正在下载这首曲子…', 'This tune downloads the first time you play it. Connect to the internet and choose it again.': '这首曲子第一次播放时需要下载。请连接网络后再选择一次。', 'Playback position': '播放进度', 'Twinkle, Twinkle, Little Star': '小星星', 'Ode to Joy': '欢乐颂', 'Canon': '卡农', 'Canon in D, P. 37': '卡农（D 大调，P. 37）', 'In the Hall of the Mountain King': '在山魔王的宫殿里', 'Serenade': '小夜曲', 'Serenade (K525), 1st movement': '小夜曲（K525）· 第一乐章', 'Autumn (L\'autunno), 1st movement': '秋 · 第一乐章', 'Por una Cabeza': '一步之遥', 'Winter (L\'inverno), 1st movement': '冬 · 第一乐章', 'Summer (L\'estate), 3rd movement': '夏 · 第三乐章', 'Winter (L\'inverno), 2nd movement': '冬 · 第二乐章', 'Concerto in A minor (RV 356), 1st movement': 'A 小调协奏曲（RV 356）· 第一乐章', 'Romance No. 2 in F major, Op. 50': 'F 大调第二浪漫曲（Op. 50）', 'Romance No. 1 in G major, Op. 40': 'G 大调第一浪漫曲（Op. 40）', 'Ave Maria (Bach–Gounod)': '圣母颂（巴赫–古诺）', 'Élégie': '悲歌（马斯奈）', 'Concerto for Two Violins, BWV 1043, 1st movement': '双小提琴协奏曲（BWV 1043）· 第一乐章', 'Violin Concerto in A minor, BWV 1041, 1st movement': 'A 小调小提琴协奏曲（BWV 1041）· 第一乐章', 'Violin Concerto in E major, BWV 1042, 1st movement': 'E 大调小提琴协奏曲（BWV 1042）· 第一乐章', 'Sonata in A major, HWV 361, 1st movement (Andante)': 'A 大调奏鸣曲（HWV 361）· 第一乐章（行板）', 'Sonata in A major, HWV 361, 2nd movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第二乐章（快板）', 'Sonata in A major, HWV 361, 3rd movement (Adagio)': 'A 大调奏鸣曲（HWV 361）· 第三乐章（柔板）', 'Sonata in A major, HWV 361, 4th movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第四乐章（快板）', 'Sonata in F major, HWV 370, 1st movement (Adagio)': 'F 大调奏鸣曲（HWV 370）· 第一乐章（柔板）', 'Sonata in F major, HWV 370, 2nd movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第二乐章（快板）', 'Sonata in F major, HWV 370, 3rd movement (Largo)': 'F 大调奏鸣曲（HWV 370）· 第三乐章（广板）', 'Sonata in F major, HWV 370, 4th movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第四乐章（快板）', 'Sonata in G minor, 1st movement (Grave)': 'G 小调奏鸣曲 · 第一乐章（庄板）', 'Sonata in G minor, 2nd movement (Courante)': 'G 小调奏鸣曲 · 第二乐章（库朗特舞曲）', 'Sonata in G minor, 3rd movement (Adagio)': 'G 小调奏鸣曲 · 第三乐章（柔板）', 'Sonata in G minor, 4th movement (Vivace)': 'G 小调奏鸣曲 · 第四乐章（活泼的快板）', 'Greensleeves': '绿袖子', "Soldier's Joy": '士兵的欢乐', 'The Holly and the Ivy': '冬青和常春藤', 'Home! Sweet Home!': '甜蜜的家', 'Heidenröslein': '野玫瑰', 'An die Musik': '致音乐', 'Die Forelle (The Trout)': '鳟鱼', 'Der Lindenbaum': '菩提树', 'Caprice No. 24 in A minor, Op. 1': 'A 小调第 24 首随想曲（Op. 1）', 'Concerto in B minor, Op. 35, 1st movement': 'B 小调协奏曲（Op. 35）· 第一乐章', 'Replace this file?': '替换这个文件？', 'Report an issue': '报告问题', 'This tune has been updated. Update the app to play it.': '这首曲子已更新。请更新应用后再播放。', 'Full fingerings': '全部指法', 'Medium fingerings': '中等指法', 'Minimum fingerings': '最少指法', 'Note size': '音符大小', 'Note size on pages': '谱页音符大小', 'Small': '小', 'Large': '大', 'Small notes': '小号音符', 'Medium notes': '中号音符', 'Large notes': '大号音符', 'Full': '全部', 'Medium': '中等', 'Minimum': '最少', 'Fingerings shown': '显示的指法', 'The same tunes as the MIDI player, laid out on pages.': '与 MIDI 播放器相同的曲目，排成页面。', 'Fingers and positions': '指法和把位', 'Each note shows its finger in its string’s colour; Roman numerals mark the position. Tap a note to play from there.': '每个音都用所在弦的颜色标出指法；罗马数字表示把位。点一个音即可从那里开始播放。', 'Plays the tune; a line follows along on the pages.': '播放乐曲，页面上有一条线跟着走。', 'More controls': '更多控制', 'Back to start, speed, Mixer, Loop and A–B.': '回到开头、速度、混音、循环和 A–B。', "Choose the piece to play: the same tunes as the MIDI player and Fingerings.": "选择要演奏的曲子：和 MIDI 播放器、指法谱是同样的曲目。", "Pages or Live": "谱页或实时", "Pages shows the Fingerings pages; Live shows the scrolling score and the fingerboard. You can switch during a take.": "谱页显示指法谱的页面；实时显示滚动的乐谱和指板。演奏中也可以切换。", "Start a take": "开始一次演奏", "Tap Start, choose headphones or no sound, and play along after the count-in. Tap Stop when you are done.": "点“开始”，选择戴耳机或不出声，数拍后跟着演奏。演奏完点“停止”。", "Microphone": "麦克风", "The bar shows the microphone hears you. During a take a needle shows the note you play and how far off it is.": "这条横条表示麦克风听到了你。演奏时会有指针显示你拉的音以及偏差多少。", "Listen first": "先听一听", "Speed, Mixer, A–B and zoom, to listen and practise. A take plays at the speed set here.": "速度、混音、A–B 和缩放，用来试听和练习。正式演奏时按这里设定的速度。", "Your result": "你的结果", "How many notes were in tune and on time. The bar shows the green, amber, red and missed share.": "有多少音音准合格、节奏合格。横条显示合格、接近、偏差和未录到的比例。", "Shadow notes": "影子音符", "Each note you played is drawn as a coloured shadow: higher or lower when sharp or flat, moved left or right when early or late, with a longer or shorter stem when held too long or cut short. Each bar gets a light green, amber or red background.": "你拉的每个音都画成一个彩色的影子：偏高或偏低时画得高一些或低一些，抢拍或拖拍时向左或向右移，拉得太长或太短时符干变长或变短。每个小节会有浅绿、浅黄或浅红的底色。", "Tap a note": "点一个音", "Tap a note for its card: how many cents off, how early or late, and on the fingerboard where your finger landed and how far to move it.": "点一个音可以看它的卡片：偏差多少音分、早了或晚了多少，以及在指板上你的手指落在哪里、该移动多远。", "Pitch, Timing or Both": "音准、节奏或两者", "Show only the pitch marks, only the timing marks, or both.": "只显示音准标记、只显示节奏标记，或两者都显示。", 'Save the pages as a PDF to print or share.': '把页面存成 PDF，用来打印或分享。', 'Open this link?': '打开这个链接？', 'Open': '打开', 'Replace': '替换', 'Hungarian Dance No. 5': '匈牙利舞曲第五号', 'Csárdás': '查尔达什舞曲', 'La Campanella (Violin Concerto No. 2, Rondo)': '钟（第二小提琴协奏曲 · 回旋曲）', 'Gavotte en Rondeau, BWV 1006': '加沃特舞曲（BWV 1006）', 'Andante, BWV 1003': '行板（BWV 1003）', 'Adagio, BWV 1001': '柔板（BWV 1001）', 'Preludio, BWV 1006': '前奏曲（BWV 1006）', 'Orpheus in the Underworld (Can-Can)': '天堂与地狱（康康舞）', 'Swan Lake: Dance of the Little Swans': '天鹅湖 · 四小天鹅舞曲', 'Wiegenlied (Lullaby)': '摇篮曲', 'Après un rêve': '梦后', "String Quartet 'Emperor', 2nd movement (theme)": '皇帝四重奏 · 第二乐章（主题）', 'String Quartet No. 1, 2nd movement (Andante cantabile)': '第一弦乐四重奏 · 如歌的行板', "String Quartet No. 12 'American', 2nd movement": '美国四重奏 · 第二乐章', 'String Quartet No. 2, 3rd movement (Nocturne)': '第二弦乐四重奏 · 夜曲', 'Méditation (Thaïs)': '沉思（泰伊思）', 'Violin Concerto in D major, Op. 61, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 61）· 第一乐章（开头）', 'Violin Concerto in D major, Op. 35, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 35）· 第一乐章（开头）', 'Violin Concerto in E minor, Op. 64, 1st movement (opening)': 'E 小调小提琴协奏曲（Op. 64）· 第一乐章（开头）', 'This is not a MIDI file.': '这不是 MIDI 文件。', 'This MIDI file keeps time in a way the player can’t read.': '播放器无法读取这个 MIDI 文件的计时方式。', 'This file has no notes.': '这个文件里没有音符。', 'This file has only drums or sound effects.': '这个文件只有打击乐或音效。', 'Multiple sound tracks detected. The MIDI player only supports MIDI files with a single violin solo track.': '检测到多个音轨。MIDI 播放器只支持仅含一个小提琴独奏音轨的 MIDI 文件。', 'Every note in this file is below the violin’s G string.': '这个文件的所有音符都低于小提琴的 G 弦。', 'This MIDI file could not be read.': '无法读取这个 MIDI 文件。', 'The tune was added, but it could not be shown. Choose it again from the list.': '乐曲已添加，但无法显示。请在列表中重新选择它。', 'Music symbols': '乐谱符号', 'Tap for the meaning': '点按查看含义', 'Tap ▶ to play.': '点 ▶ 播放。', 'Colour key': '颜色说明', 'This piece is in a newer version of the app. Update the app to open it.': '这首曲子在新版应用里。请更新应用后再打开。', 'Downloading the score…': '正在下载乐谱…', 'This tune needs the internet once. Choose it again when you are online.': '这首曲子需要先联网下载一次，联网后再选它。', 'Saved on this device. It opens offline from now on.': '已保存到本设备，以后可离线打开。', 'This tune plays now but could not be saved for offline use.': '这首曲子可以播放，但无法保存以便离线使用。', 'The download failed: no answer from the website. Choose the tune again to retry.': '下载失败：网站没有响应。请再次选择这首曲子重试。', 'The download failed: the website returned an error. Choose the tune again to retry.': '下载失败：网站返回了错误。请再次选择这首曲子重试。', 'The downloaded score could not be read. Choose the tune again to retry.': '下载的乐谱无法读取。请再次选择这首曲子重试。', 'This score could not be read.': '无法读取这份乐谱。', 'Look up music signs and what they mean': '查找乐谱符号及其含义', 'Search': '搜索', 'Search symbols': '搜索符号', 'No symbols match.': '没有匹配的符号。', 'Notes': '音符', 'Bowing': '弓法', 'Accidentals': '变音记号',
+    'Symbols': '符号', 'MIDI Player': 'MIDI 播放器', 'Play': '播放', 'Pause': '暂停', 'MIDI player': 'MIDI 播放器', 'Play a tune and watch it on the fingerboard': '播放乐曲，在指板上看指法', 'Import': '导入', 'Delete this file': '删除这个文件', 'This file plays now, but there is no room to keep it for next time.': '这个文件现在可以播放，但没有空间留到下次。', 'Tune': '曲目', 'Back to start': '回到开头', 'Loop': '循环', 'Mixer': '混音', 'Violin': '小提琴', 'Accompaniment': '伴奏', 'Violin volume': '小提琴音量', 'Accompaniment volume': '伴奏音量', 'Metronome volume': '节拍器音量', 'This tune has no accompaniment.': '这首曲子没有伴奏。', 'Full screen': '全屏', 'Exit full screen': '退出全屏', 'This is not a MIDI or MusicXML file.': '这不是 MIDI 或 MusicXML 文件。', 'This MusicXML file could not be read.': '无法读取这个 MusicXML 文件。', 'This browser can’t open compressed MusicXML (.mxl). Export the score as uncompressed MusicXML (.musicxml) instead.': '这个浏览器无法打开压缩的 MusicXML（.mxl）。请把乐谱导出为未压缩的 MusicXML（.musicxml）。', 'This file has no score in it.': '这个文件里没有乐谱。', 'This MusicXML file is in the timewise layout, which the player can’t read. Export it again as MusicXML from your notation app.': '这个 MusicXML 文件是按时间排列的格式，播放器无法读取。请在打谱软件中重新导出为 MusicXML。', 'This file could not be read.': '无法读取这个文件。', 'Repeat a passage (A–B)': '反复播放一段（A–B）', 'Repeat bars': '反复小节', 'From bar (A)': '从第几小节（A）', 'To bar (B)': '到第几小节（B）', 'Repeat': '反复', 'Cancel': '取消', 'Imported piece': '导入的曲谱', 'Delete this file?': '删除这个文件？', 'Loop on': '循环：开', 'Loop off': '循环：关', 'A–B on': 'A–B 反复：开', 'A–B off': 'A–B 反复：关', 'More controls': '更多控制', 'Full width': '全宽显示', 'Back to normal size': '恢复正常大小', 'MIDI Player (playing)': 'MIDI 播放器（正在播放）', 'Clear': '清除', 'Clear practice time?': '清除练习时间？', 'This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.': '这会删除这台设备上保存的所有练习日期和时间：图表、练习天数和总练习时间都会归零。删除后无法恢复。', 'Privacy policy': '隐私政策', 'Privacy policy updated': '隐私政策已更新', 'Read the full policy': '阅读完整政策', 'Accept': '同意', 'Decline': '不同意', 'Not accepted': '尚未同意', 'Close': '关闭', 'The app needs your agreement to the privacy policy to run.': '需要你同意隐私政策才能使用本应用。', 'You are offline. The full policy opens when you are online; the summary above covers it.': '现在离线。联网后可以打开完整政策；上面的摘要已涵盖要点。', 'Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.': '小提琴工具箱没有账号，不使用 Cookie。你的设置、练习时间、你记录的琴弦以及下载和导入的曲目都只存在这台设备上。麦克风（调音器、音准检查、跟音练习）的声音只在这台设备上即时分析，从不录音。应用只在两种情况下联网：检查新版本（会发送应用版本、应用类型和在这台设备上生成的一个随机数，我们会统计这些），以及首次播放某首内置曲目时下载它（应用里只自带《小星星》和《欢乐颂》），在手机应用里还会检查已保存的内置曲目是否仍是网站上的版本。通往应用外部的链接（例如“报告问题”）要在你确认后才会打开浏览器。“报告问题”会预先填好应用版本和这个随机数，发布前可以删掉。', 'Delete': '删除', 'This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score\'s licence or copyright allows it.': '这首曲子来自你导入的文件。导出的乐谱仅供个人使用。分享或出售之前，请先确认原乐谱的许可或版权允许这样做。', 'Only the fingerings added by Violin Toolkit are CC0.': '只有小提琴工具箱添加的指法以 CC0 发布。', 'Choose a MIDI or MusicXML file (.mid, .midi, .musicxml, .xml or .mxl).': '请选择 MIDI 或 MusicXML 文件（.mid、.midi、.musicxml、.xml 或 .mxl）。', 'Vibrato on long notes': '长音揉弦', 'Updates come from Google Play': '更新通过 Google Play 进行', 'Choose a built-in tune or one you imported.': '选择内置曲目或你导入的曲目。', 'Play counts in, then each note lights up on the fingerboard as the score scrolls by with its fingering. − and + change the speed; Loop and A–B repeat the tune or a passage.': '播放前先数拍，然后每个音在指板上亮起，乐谱带着指法滚动。− 和 + 调整速度；循环和 A–B 可反复整首或一段。', 'Levels for the violin, accompaniment and metronome, and vibrato on long notes.': '调节小提琴、伴奏和节拍器的音量，以及长音揉弦。', 'A bigger score and the whole fingerboard. On a phone, just turn it sideways.': '更大的乐谱和完整的指板。手机上只要横过来即可。', 'Add a MIDI or MusicXML file. The violin part lights up and the other parts play along.': '添加 MIDI 或 MusicXML 文件。小提琴声部会亮起，其他声部一起伴奏。', 'Play and follow along': '播放并跟着看', 'Import your own': '导入自己的文件', 'Touch a coloured note to hear it.': '按住彩色音符即可听到它。', 'Hold for 3 seconds and it keeps sounding, like a tuning fork. Tap anywhere to stop.': '按住 3 秒后松手也会继续发声，像音叉一样。点任意处停止。', 'Pick a major or minor key; swipe a row for more. Notes outside the key are grey.': '选择大调或小调，左右滑动查看更多。调外的音显示为灰色。', 'Tap here to pick a major or minor key. Notes outside the key are grey.': '点这里选择大调或小调。调外的音显示为灰色。', 'Equal, Just or Pythagorean tuning. The notes on the board move to match.': '平均律、纯律或五度相生律。指板上的音会随之移动。', 'Switch the hand between 1st, 2nd and 3rd position. Each note shows the finger that plays it.': '在一把位、二把位和三把位之间切换。每个音都标有所用的手指。', 'Tap it and play a note: a disc shows where it lands. On the note is in tune, below is sharp, above is flat.': '点它然后演奏一个音：圆盘显示它的位置。在音符上为准，偏下为偏高，偏上为偏低。', '1 Hz lower': '降低 1 Hz', '1 Hz higher': '升高 1 Hz', 'Update in Google Play': '在 Google Play 中更新', 'Update on the App Store': '在 App Store 中更新', 'Fingerings': '指法谱', 'Marks the violin part with fingerings, exports a PDF': '把谱面标上指法，导出 PDF', 'Violin Toolkit has marked the fingerings, strings and positions automatically and can make mistakes.': '小提琴工具箱自动标注了指法、弦和把位，可能会有错误。', 'Fingered violin part': '标有指法的小提琴分谱', 'Fingerings: this tune on pages, as a PDF': '指法谱：把这首曲子排成页面，导出 PDF', 'Automatic fingerings · PDF': '自动指法 · PDF', 'Play in the MIDI player': '在 MIDI 播放器中播放', 'Export': '导出', 'Export as PDF': '导出 PDF', 'Minuet in G': 'G 大调小步舞曲', 'Minuets in G major and G minor, BWV Anh. 114–115': 'G 大调与 G 小调小步舞曲（BWV Anh. 114–115）', 'Minuet in G major, BWV Anh. 116': 'G 大调小步舞曲（BWV Anh. 116）', 'Gavotte': '加沃特舞曲', 'Gavotte by Martini': '马蒂尼：加沃特舞曲', 'Air (BWV 1068)': 'G弦上的咏叹调（原调）', 'Ave Maria': '圣母颂', 'Ständchen (Serenade)': '舒伯特小夜曲', 'The Swan (Le Cygne)': '天鹅', 'Humoresque No. 7': '幽默曲（第七首）', 'Habanera (Carmen)': '哈巴涅拉（卡门）', 'Grande Valse brillante (opening)': '华丽大圆舞曲（开头）', 'Spring (La primavera), 1st movement': '春 · 第一乐章', 'Score credits': '曲谱来源', 'The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.': '内置曲目及其所用的乐谱版本。乐曲本身均属公有领域；各版本按所示许可使用。', 'Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.': '用内置曲目生成的指法谱沿用其来源的许可（见每页页脚）；小提琴工具箱添加的指法和排版以 CC0 发布。', 'Opening the score…': '正在打开乐谱…', 'Downloading this tune…': '正在下载这首曲子…', 'This tune downloads the first time you play it. Connect to the internet and choose it again.': '这首曲子第一次播放时需要下载。请连接网络后再选择一次。', 'Playback position': '播放进度', 'Twinkle, Twinkle, Little Star': '小星星', 'Ode to Joy': '欢乐颂', 'Canon': '卡农', 'Canon in D, P. 37': '卡农（D 大调，P. 37）', 'In the Hall of the Mountain King': '在山魔王的宫殿里', 'Serenade': '小夜曲', 'Serenade (K525), 1st movement': '小夜曲（K525）· 第一乐章', 'Autumn (L\'autunno), 1st movement': '秋 · 第一乐章', 'Por una Cabeza': '一步之遥', 'Winter (L\'inverno), 1st movement': '冬 · 第一乐章', 'Summer (L\'estate), 3rd movement': '夏 · 第三乐章', 'Winter (L\'inverno), 2nd movement': '冬 · 第二乐章', 'Concerto in A minor (RV 356), 1st movement': 'A 小调协奏曲（RV 356）· 第一乐章', 'Romance No. 2 in F major, Op. 50': 'F 大调第二浪漫曲（Op. 50）', 'Romance No. 1 in G major, Op. 40': 'G 大调第一浪漫曲（Op. 40）', 'Ave Maria (Bach–Gounod)': '圣母颂（巴赫–古诺）', 'Élégie': '悲歌（马斯奈）', 'Concerto for Two Violins, BWV 1043, 1st movement': '双小提琴协奏曲（BWV 1043）· 第一乐章', 'Violin Concerto in A minor, BWV 1041, 1st movement': 'A 小调小提琴协奏曲（BWV 1041）· 第一乐章', 'Violin Concerto in E major, BWV 1042, 1st movement': 'E 大调小提琴协奏曲（BWV 1042）· 第一乐章', 'Sonata in A major, HWV 361, 1st movement (Andante)': 'A 大调奏鸣曲（HWV 361）· 第一乐章（行板）', 'Sonata in A major, HWV 361, 2nd movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第二乐章（快板）', 'Sonata in A major, HWV 361, 3rd movement (Adagio)': 'A 大调奏鸣曲（HWV 361）· 第三乐章（柔板）', 'Sonata in A major, HWV 361, 4th movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第四乐章（快板）', 'Sonata in F major, HWV 370, 1st movement (Adagio)': 'F 大调奏鸣曲（HWV 370）· 第一乐章（柔板）', 'Sonata in F major, HWV 370, 2nd movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第二乐章（快板）', 'Sonata in F major, HWV 370, 3rd movement (Largo)': 'F 大调奏鸣曲（HWV 370）· 第三乐章（广板）', 'Sonata in F major, HWV 370, 4th movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第四乐章（快板）', 'Sonata in G minor, 1st movement (Grave)': 'G 小调奏鸣曲 · 第一乐章（庄板）', 'Sonata in G minor, 2nd movement (Courante)': 'G 小调奏鸣曲 · 第二乐章（库朗特舞曲）', 'Sonata in G minor, 3rd movement (Adagio)': 'G 小调奏鸣曲 · 第三乐章（柔板）', 'Sonata in G minor, 4th movement (Vivace)': 'G 小调奏鸣曲 · 第四乐章（活泼的快板）', 'Greensleeves': '绿袖子', "Soldier's Joy": '士兵的欢乐', 'The Holly and the Ivy': '冬青和常春藤', 'Home! Sweet Home!': '甜蜜的家', 'Heidenröslein': '野玫瑰', 'An die Musik': '致音乐', 'Die Forelle (The Trout)': '鳟鱼', 'Der Lindenbaum': '菩提树', 'Caprice No. 24 in A minor, Op. 1': 'A 小调第 24 首随想曲（Op. 1）', 'Concerto in B minor, Op. 35, 1st movement': 'B 小调协奏曲（Op. 35）· 第一乐章', 'Replace this file?': '替换这个文件？', 'Report an issue': '报告问题', 'This tune has been updated. Update the app to play it.': '这首曲子已更新。请更新应用后再播放。', 'Full fingerings': '全部指法', 'Medium fingerings': '中等指法', 'Minimum fingerings': '最少指法', 'Note size': '音符大小', 'Note size on pages': '谱页音符大小', 'Small': '小', 'Large': '大', 'Small notes': '小号音符', 'Medium notes': '中号音符', 'Large notes': '大号音符', 'Full': '全部', 'Medium': '中等', 'Minimum': '最少', 'Fingerings shown': '显示的指法', 'The same tunes as the MIDI player, laid out on pages.': '与 MIDI 播放器相同的曲目，排成页面。', 'Fingers and positions': '指法和把位', 'Each note shows its finger in its string’s colour; Roman numerals mark the position. Tap a note to play from there.': '每个音都用所在弦的颜色标出指法；罗马数字表示把位。点一个音即可从那里开始播放。', 'Plays the tune; a line follows along on the pages.': '播放乐曲，页面上有一条线跟着走。', 'More controls': '更多控制', 'Back to start, speed, Mixer, Loop and A–B.': '回到开头、速度、混音、循环和 A–B。', "Choose the piece to play: the same tunes as the MIDI player and Fingerings.": "选择要演奏的曲子：和 MIDI 播放器、指法谱是同样的曲目。", "Pages or Live": "谱页或实时", "Pages shows the Fingerings pages; Live shows the scrolling score and the fingerboard. You can switch during a take.": "谱页显示指法谱的页面；实时显示滚动的乐谱和指板。演奏中也可以切换。", "Start a take": "开始一次演奏", "Tap Start, choose headphones or no sound, and play along after the count-in. Tap Stop when you are done.": "点“开始”，选择戴耳机或不出声，数拍后跟着演奏。演奏完点“停止”。", "Microphone": "麦克风", "The bar shows the microphone hears you. During a take a needle shows the note you play and how far off it is.": "这条横条表示麦克风听到了你。演奏时会有指针显示你拉的音以及偏差多少。", "Listen first": "先听一听", "Speed, Mixer, A–B and zoom, to listen and practise. A take plays at the speed set here.": "速度、混音、A–B 和缩放，用来试听和练习。正式演奏时按这里设定的速度。", "Your result": "你的结果", "How many notes were in tune and on time. The bar shows the green, amber, red and missed share.": "有多少音音准合格、节奏合格。横条显示合格、接近、偏差和未录到的比例。", "Shadow notes": "影子音符", "Each note you played is drawn as a coloured shadow: higher or lower when sharp or flat, moved left or right when early or late, with a longer or shorter stem when held too long or cut short. Each bar gets a light green, amber or red background.": "你拉的每个音都画成一个彩色的影子：偏高或偏低时画得高一些或低一些，抢拍或拖拍时向左或向右移，拉得太长或太短时符干变长或变短。每个小节会有浅绿、浅黄或浅红的底色。", "Tap a note": "点一个音", "Tap a note for its card: how many cents off, how early or late, and on the fingerboard where your finger landed and how far to move it.": "点一个音可以看它的卡片：偏差多少音分、早了或晚了多少，以及在指板上你的手指落在哪里、该移动多远。", "Pitch, Timing or Both": "音准、节奏或两者", "Show only the pitch marks, only the timing marks, or both.": "只显示音准标记、只显示节奏标记，或两者都显示。", 'Save the pages as a PDF to print or share.': '把页面存成 PDF，用来打印或分享。', 'Open this link?': '打开这个链接？', 'Open': '打开', 'Replace': '替换', 'Hungarian Dance No. 5': '匈牙利舞曲第五号', 'Csárdás': '查尔达什舞曲', 'La Campanella (Violin Concerto No. 2, Rondo)': '钟（第二小提琴协奏曲 · 回旋曲）', 'Gavotte en Rondeau, BWV 1006': '加沃特舞曲（BWV 1006）', 'Andante, BWV 1003': '行板（BWV 1003）', 'Adagio, BWV 1001': '柔板（BWV 1001）', 'Preludio, BWV 1006': '前奏曲（BWV 1006）', 'Orpheus in the Underworld (Can-Can)': '天堂与地狱（康康舞）', 'Swan Lake: Dance of the Little Swans': '天鹅湖 · 四小天鹅舞曲', 'Wiegenlied (Lullaby)': '摇篮曲', 'Après un rêve': '梦后', "String Quartet 'Emperor', 2nd movement (theme)": '皇帝四重奏 · 第二乐章（主题）', 'String Quartet No. 1, 2nd movement (Andante cantabile)': '第一弦乐四重奏 · 如歌的行板', "String Quartet No. 12 'American', 2nd movement": '美国四重奏 · 第二乐章', 'String Quartet No. 2, 3rd movement (Nocturne)': '第二弦乐四重奏 · 夜曲', 'Méditation (Thaïs)': '沉思（泰伊思）', 'Violin Concerto in D major, Op. 61, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 61）· 第一乐章（开头）', 'Violin Concerto in D major, Op. 35, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 35）· 第一乐章（开头）', 'Violin Concerto in E minor, Op. 64, 1st movement (opening)': 'E 小调小提琴协奏曲（Op. 64）· 第一乐章（开头）', 'This is not a MIDI file.': '这不是 MIDI 文件。', 'This MIDI file keeps time in a way the player can’t read.': '播放器无法读取这个 MIDI 文件的计时方式。', 'This file has no notes.': '这个文件里没有音符。', 'This file has only drums or sound effects.': '这个文件只有打击乐或音效。', 'Multiple sound tracks detected. The MIDI player only supports MIDI files with a single violin solo track.': '检测到多个音轨。MIDI 播放器只支持仅含一个小提琴独奏音轨的 MIDI 文件。', 'Every note in this file is below the violin’s G string.': '这个文件的所有音符都低于小提琴的 G 弦。', 'This MIDI file could not be read.': '无法读取这个 MIDI 文件。', 'The tune was added, but it could not be shown. Choose it again from the list.': '乐曲已添加，但无法显示。请在列表中重新选择它。', 'Music symbols': '乐谱符号', 'Tap for the meaning': '点按查看含义', 'Tap ▶ to play.': '点 ▶ 播放。', 'Colour key': '颜色说明', 'This piece is in a newer version of the app. Update the app to open it.': '这首曲子在新版应用里。请更新应用后再打开。', 'Downloading the score…': '正在下载乐谱…', 'This tune needs the internet once. Choose it again when you are online.': '这首曲子需要先联网下载一次，联网后再选它。', 'Saved on this device. It opens offline from now on.': '已保存到本设备，以后可离线打开。', 'This tune plays now but could not be saved for offline use.': '这首曲子可以播放，但无法保存以便离线使用。', 'The download failed: no answer from the website. Choose the tune again to retry.': '下载失败：网站没有响应。请再次选择这首曲子重试。', 'The download failed: the website returned an error. Choose the tune again to retry.': '下载失败：网站返回了错误。请再次选择这首曲子重试。', 'The downloaded score could not be read. Choose the tune again to retry.': '下载的乐谱无法读取。请再次选择这首曲子重试。', 'This score could not be read.': '无法读取这份乐谱。', 'Look up music signs and what they mean': '查找乐谱符号及其含义', 'Search': '搜索', 'Search symbols': '搜索符号', 'No symbols match.': '没有匹配的符号。', 'Notes': '音符', 'Bowing': '弓法', 'Accidentals': '变音记号',
     'Quaver (eighth note)': '八分音符', 'Crotchet (quarter note)': '四分音符', 'Minim (half note)': '二分音符', 'Semibreve (whole note)': '全音符',
     '½ beat in 4/4': '4/4 拍中占半拍', '1 beat in 4/4': '4/4 拍中占 1 拍', '2 beats in 4/4': '4/4 拍中占 2 拍', '4 beats in 4/4': '4/4 拍中占 4 拍',
     'Up bow': '上弓', 'Push, tip to frog': '推弓：弓尖到弓根', 'Down bow': '下弓', 'Pull, frog to tip': '拉弓：弓根到弓尖',
@@ -11287,13 +11954,22 @@ function noteGate() {
     'Microphone paused while a reference tone plays.': '播放参考音时麦克风已暂停。',
     'In tune.': '音准正确。',
     'Flat. Raise the pitch.': '偏低。请升高音高。',
-    'Sharp. Lower the pitch.': '偏高。请降低音高。'
+    'Sharp. Lower the pitch.': '偏高。请降低音高。',
+    /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
+    'Practice time and string wear': '练习时间与琴弦磨损', 'See when your strings are due': '看琴弦何时该换', 'How often to change strings': '多久换一次琴弦', 'Time:': '时间：', 'Hours:': '时长：',
+    'about every 3 months for students who practise daily, 3–6 months for an hour or more a day, and 6–12 months for casual players.': '每天练琴的学生约每 3 个月一次；每天练 1 小时以上约 3–6 个月；偶尔拉琴约 6–12 个月。',
+    '120–300 hours of playing.': '约 120–300 小时的演奏。',
+    'From string shops’ and luthiers’ advice; string makers give no fixed rule. A dull or harsh tone, strings that won’t stay in tune, or fraying are signs it’s time.': '依据琴弦店和制琴师的建议；琴弦厂商没有固定规定。音色发闷或刺耳、总是跑音、琴弦起毛，都说明该换了。', 'Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.': '练习时间是调音器、节拍器或其他工具运行的时间，与“设置 › 练习时间”相同。练得越多，预计换弦日期就越贴合你自己的练习。', 'String tracker': '琴弦记录',
+    'A guide only: your ear and your teacher come first.': '仅供参考：请以你的耳朵和老师的意见为准。', 'Practice': '练习',
+    'Average a day (last 28 days)': '日均（最近 28 天）', 'Show more': '显示更多',
+    'Everything here stays on this device.': '这里的所有数据只保存在本设备上。', 'Save': '保存'
   };
   /* the same English word means different things in different places */
   var CTX = [
     ['#posbar', P],
     ['#labels', { '1st': '一', '2nd': '二', '3rd': '三', '4th': '四', 'finger': '指', '1st finger': '一指', '2nd finger': '二指', '3rd finger': '三指', '4th finger': '四指',
-                  'open': '空弦', 'above': '高于', 'below': '低于', 'harm.': '泛音', 'octave': '八度' }]
+                  'open': '空弦', 'above': '高于', 'below': '低于', 'harm.': '泛音', 'octave': '八度' }],
+    ['#ttl-strings, .launch-btn[data-view="strings"], .tab[data-view="strings"]', { 'Strings': '琴弦' }]   /* the String Tracker; elsewhere Strings = 弦号 */
   ];
   var Q = { major: '大调', minor: '小调' };
   var T = { Equal: '平均律', Just: '纯律', 'Pyth.': '五度' };   /* Settings > Intonation, in the fingerboard subtitle; 五度 is short so it keeps one line (Settings says 五度相生律) */
