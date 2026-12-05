@@ -1489,7 +1489,7 @@ nav_js = """(function () {
     }
     function newer() {
       if (IOSAPP) return Promise.all([versionJson().catch(function () { return null; }), storeVersion()]).then(function (r) {
-        var j = r[0], v = r[1] || (j && j.appstore);
+        var j = r[0], a = j && j.appstore, v = r[1] && (!a || num(r[1]) >= num(a)) ? r[1] : a || r[1];   /* the higher of Apple's answer and version.json's: Apple's lookup can lag a day after approval (2026-12-06), the site's number is set at once */
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);
         if (!v) { if (!j) throw new Error('offline'); return null; }
         return num(v) > num(btn.dataset.version) ? { version: v, build: 'appstore-' + v, pp: j && j.pp } : null;

@@ -41,12 +41,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         }
     }
     /* Check for updates (Trix): the version the App Store offers now, from Apple's lookup service (the page cannot
-       read it: no CORS). The answer goes back as VTStoreVersion('1.56'), or '' when the lookup failed. */
+       read it: no CORS). &t= changes every 10 minutes: Apple's CDN kept the plain address ~12 h after 1.58 was approved. The answer goes back as VTStoreVersion('1.56'), or '' when the lookup failed. */
     private func storeVersion(_ id: String) {
         let reply: (String) -> Void = { v in
             DispatchQueue.main.async { self.web.callAsyncJavaScript("window.VTStoreVersion && window.VTStoreVersion(v)", arguments: ["v": v], in: nil, in: .page) { _ in } }
         }
-        guard id.allSatisfy(\.isNumber), !id.isEmpty, let url = URL(string: "https://itunes.apple.com/lookup?id=" + id) else { reply(""); return }
+        guard id.allSatisfy(\.isNumber), !id.isEmpty, let url = URL(string: "https://itunes.apple.com/lookup?id=" + id + "&t=" + String(Int(Date().timeIntervalSince1970 / 600))) else { reply(""); return }
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         URLSession.shared.dataTask(with: req) { data, _, _ in
