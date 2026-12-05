@@ -1,0 +1,69 @@
+/* String Tracker (2026-12-05) */
+#view-strings { color: var(--fg); font-family: var(--font-note); padding-bottom: 40px;
+  --st-fresh: #1d7a46; --st-wear: #9a5a00; --st-due: #b4231a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #view-strings { --st-fresh: #5bd08e; --st-wear: #f0b04a; --st-due: #ff7a6e; } }
+:root[data-theme="dark"] #view-strings { --st-fresh: #5bd08e; --st-wear: #f0b04a; --st-due: #ff7a6e; }
+#stPage h3 { margin: 26px 0 10px; font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#stPage .st-guide { margin: 4px 0 14px; font: 400 14px/1.45 var(--font-note); color: var(--muted); }
+#stPage .st-note { margin: 10px 0 0; font: 400 13px/1.45 var(--font-note); color: var(--muted); }
+#stPage .st-insts { display: grid; gap: 12px; }
+#stPage .st-card { padding: 14px 16px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+#stPage .st-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#stPage .st-head h4 { margin: 0; font: 700 19px/1.2 var(--font-display); min-width: 0; overflow-wrap: anywhere; }
+#stPage .st-size { font: 500 13px var(--font-mono); color: var(--muted); }
+#stPage .st-badge { margin-left: auto; padding: 3px 10px; border-radius: 999px; font: 700 13px/1.3 var(--font-note); border: 1.5px solid currentColor; }
+#stPage .st-fresh { color: var(--st-fresh); } #stPage .st-wearing { color: var(--st-wear); } #stPage .st-due { color: var(--st-due); }
+#stPage .st-bar { height: 10px; margin: 12px 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+#stPage .st-bar i { display: block; height: 100%; border-radius: inherit; background: currentColor; }
+#stPage .st-line { margin: 4px 0 0; font: 400 14px/1.4 var(--font-note); font-variant-numeric: tabular-nums; }
+#stPage p.st-due { margin: 2px 0 0; color: var(--fg); font: 600 15px/1.4 var(--font-note); }
+#stPage .st-on { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font: 400 14px/1.35 var(--font-note); }
+#stPage .st-on li { display: flex; gap: 8px; align-items: baseline; }
+.st-chips { display: inline-flex; gap: 3px; flex: none; }
+.st-chips b, .st-pick b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 2px; border-radius: 6px; font: 700 12px var(--font-mono); color: #fff; }
+.st-sE b, b.st-sE { background: #c2412f; } .st-sA b, b.st-sA { background: #a35a00; }
+.st-sD b, b.st-sD { background: #23794a; } .st-sG b, b.st-sG { background: #2f6fb0; }
+#stPage .st-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.st-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); font: 600 15px var(--font-note); cursor: pointer; }
+.st-btn:focus-visible, .st-item:focus-visible, #stPage summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#stPage .st-wide { width: 100%; margin-top: 12px; }
+#stPage .st-actions .st-btn[data-act="strings"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#stPage .st-hist { margin-top: 10px; }
+#stPage summary { cursor: pointer; padding: 6px 0; font: 500 14px var(--font-note); color: var(--muted); }
+#stPage .st-hist ul, #stPage .st-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.st-item { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg); text-align: left; font: 400 14px/1.3 var(--font-note); cursor: pointer; }
+.st-item .st-what { min-width: 0; overflow-wrap: anywhere; }
+.st-item .st-when { color: var(--muted); font-size: 13px; }
+.st-hist .st-item .st-when { grid-column: 2 / 4; }
+#stPage .st-list .st-item { grid-template-columns: 1fr auto auto; }
+.st-item .st-min { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#stPage .st-list { margin-top: 10px; }
+#stPage .st-none { padding: 6px 2px; color: var(--muted); font-size: 14px; }
+#stPage .st-more { width: 100%; margin-top: 8px; }
+#stPage .st-more[hidden] { display: none; }
+#stPage .st-tot { margin-top: 0; }
+#stPage .st-tot .st-avg { grid-column: 1 / -1; }
+#stPage .st-set { display: grid; grid-template-columns: 1fr 96px; gap: 8px 12px; align-items: center; font: 400 15px/1.35 var(--font-note); }
+.st-set input, .st-f input, .st-f select, .st-f textarea { box-sizing: border-box; width: 100%; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: 400 16px var(--font-note); -webkit-user-select: text; user-select: text; }
+.st-f textarea { height: auto; padding: 8px 10px; resize: vertical; }
+.st-set input:focus-visible, .st-f input:focus-visible, .st-f select:focus-visible, .st-f textarea:focus-visible, .st-check input:focus-visible, .st-pick input:focus-visible + b { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* the add / edit window */
+.st-form .st-f { display: grid; gap: 5px; margin-top: 12px; font: 500 14px var(--font-note); }
+.st-form .st-f > span { color: var(--muted); }
+.st-form .st-check { display: flex; gap: 10px; align-items: center; margin-top: 14px; font: 400 15px/1.35 var(--font-note); }
+.st-form .st-check input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.st-pick { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
+.st-pick legend { padding: 0; margin-bottom: 6px; font: 500 14px var(--font-note); color: var(--muted); }
+.st-pick label { position: relative; cursor: pointer; }
+.st-pick input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.st-pick b { min-width: 48px; height: 44px; font-size: 17px; border-radius: 12px; opacity: .28; transition: opacity .15s; }
+.st-pick input:checked + b { opacity: 1; }
+.st-form .st-err { min-height: 0; margin: 10px 0 0; color: var(--st-due, #b4231a); font: 600 14px/1.4 var(--font-note); }
+.st-form .st-err:empty { display: none; }
+.st-form .st-del { width: 100%; color: #b4231a; border-color: currentColor; }
+.st-form .st-del.armed { background: #b4231a; color: #fff; }
+.st-form .st-del[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .st-pick b { transition: none; } }
+/* iOS draws a date field at its own minimum width and centres the text: keep it inside the window */
+.st-f input[type="date"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; line-height: 42px; }
+.st-f input[type="date"]::-webkit-date-and-time-value { text-align: left; }

@@ -1,0 +1,33 @@
+<div class="stpage" id="stPage">
+        <p class="st-guide">A guide only: your ear and your teacher come first.</p>
+        <div class="st-insts" id="stInsts"></div>
+        <button type="button" class="st-btn st-wide" id="stAddInst">Add instrument</button>
+        <h3>Practice</h3>
+        <dl class="usage st-tot">
+          <div><dt>Today</dt><dd id="stToday">0 min</dd></div>
+          <div><dt>Last 7 days</dt><dd id="stWeek">0 min</dd></div>
+          <div class="st-avg"><dt>Average a day (last 28 days)</dt><dd id="stAvg">0 min</dd></div>
+        </dl>
+        <button type="button" class="st-btn st-wide" id="stAddSess">Add practice</button>
+        <ul class="st-list" id="stSess" translate="no"></ul>
+        <button type="button" class="st-btn st-more" id="stMore" hidden>Show more</button>
+        <h3>Forecast</h3>
+        <div class="st-set">
+          <label for="stLife">String life (hours of practice)</label><input type="number" id="stLife" inputmode="numeric" min="100" max="600" step="10">
+          <label for="stAge">Change at least every (months)</label><input type="number" id="stAge" inputmode="numeric" min="1" max="12" step="1">
+          <label for="stTyp">Typical practice a day (minutes)</label><input type="number" id="stTyp" inputmode="numeric" min="1" max="600" step="5">
+        </div>
+        <p class="st-note">Until there’s a week of practice logged, the forecast uses your typical practice a day.</p>
+        <p class="st-note">Everything here stays on this device.</p>
+      </div>
+      <div class="sheet" id="stDlg" role="dialog" aria-modal="true" aria-labelledby="stDlgTitle" hidden>
+        <form class="sheet-card st-form" id="stDlgCard" tabindex="-1" novalidate>
+          <h2 id="stDlgTitle" translate="no"></h2>
+          <div id="stDlgBody" translate="no"></div>
+          <button type="button" class="upd-later st-del" id="stDlgDel" translate="no" hidden></button>
+          <div class="upd-row">
+            <button type="button" class="upd-later" id="stDlgCancel">Cancel</button>
+            <button type="submit" class="sheet-done" id="stDlgSave">Save</button>
+          </div>
+        </form>
+      </div>

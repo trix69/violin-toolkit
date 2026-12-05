@@ -274,13 +274,21 @@
     'Microphone paused while a reference tone plays.': '播放参考音时麦克风已暂停。',
     'In tune.': '音准正确。',
     'Flat. Raise the pitch.': '偏低。请升高音高。',
-    'Sharp. Lower the pitch.': '偏高。请降低音高。'
+    'Sharp. Lower the pitch.': '偏高。请降低音高。',
+    /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
+    'Practice time and string wear': '练习时间与琴弦磨损', 'Log practice and see when strings are due': '记录练习，看琴弦何时该换', 'String tracker': '琴弦记录',
+    'A guide only: your ear and your teacher come first.': '仅供参考：请以你的耳朵和老师的意见为准。', 'Add instrument': '添加乐器', 'Practice': '练习',
+    'Average a day (last 28 days)': '日均（最近 28 天）', 'Add practice': '添加练习', 'Show more': '显示更多', 'Forecast': '预测',
+    'String life (hours of practice)': '琴弦寿命（练习小时数）', 'Change at least every (months)': '最长更换周期（月）', 'Typical practice a day (minutes)': '平时每天练习（分钟）',
+    'Until there’s a week of practice logged, the forecast uses your typical practice a day.': '练习记录满一周之前，预测按你平时每天的练习时间计算。',
+    'Everything here stays on this device.': '这里的所有数据只保存在本设备上。', 'Save': '保存'
   };
   /* the same English word means different things in different places */
   var CTX = [
     ['#posbar', P],
     ['#labels', { '1st': '一', '2nd': '二', '3rd': '三', '4th': '四', 'finger': '指', '1st finger': '一指', '2nd finger': '二指', '3rd finger': '三指', '4th finger': '四指',
-                  'open': '空弦', 'above': '高于', 'below': '低于', 'harm.': '泛音', 'octave': '八度' }]
+                  'open': '空弦', 'above': '高于', 'below': '低于', 'harm.': '泛音', 'octave': '八度' }],
+    ['#ttl-strings, .launch-btn[data-view="strings"], .tab[data-view="strings"]', { 'Strings': '琴弦' }]   /* the String Tracker; elsewhere Strings = 弦号 */
   ];
   var Q = { major: '大调', minor: '小调' };
   var T = { Equal: '平均律', Just: '纯律', 'Pyth.': '五度' };   /* Settings > Intonation, in the fingerboard subtitle; 五度 is short so it keeps one line (Settings says 五度相生律) */

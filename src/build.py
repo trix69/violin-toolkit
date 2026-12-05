@@ -453,6 +453,7 @@ launch_css = '''
 @media (min-width: 900px) {   /* five in a row: a wider card so each name fits on one line (Trix) */
   .launch-card { width: min(100%, 900px); }
   .launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* seven tools: 3 x 3, the last across */ .launch-grid > :last-child:nth-child(odd) { grid-column: auto; } .launch-grid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  .launch-grid:has(> :nth-child(8):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* eight tools (Strings, 2026-12-05): 2 x 4 */
   .launch-btn b { white-space: nowrap; }
 }
 @media (max-width: 480px) { .launch-btn { padding: 16px 10px; min-height: 0; gap: 6px; } .launch-btn b { font-size: 18px; } .launch-btn span { font-size: 13px; } }
@@ -509,6 +510,10 @@ sym_html = open(SP + 'sym.html').read()
 # each card carries its English name (data-sym), so other pages can find it whatever the language (Trix: Fingerings' note card)
 sym_html = re.sub(r'<li ([^>]*data-tip="[^"]*"[^>]*)>(.*?<b>([^<]*)</b>)', lambda m: '<li %s data-sym="%s">%s' % (m.group(1), m.group(3), m.group(2)), sym_html, flags=re.S)
 sym_js = open(SP + 'sym.js').read()
+# String Tracker (Trix, 2026-12-05): the forecast (pure, unit-tested in tools/test/strings-forecast.test.js) and the page
+str_css = open(SP + 'strings.css').read()
+str_html = open(SP + 'strings.html').read()
+str_js = open(SP + 'strings-forecast.js').read() + '\n' + open(SP + 'strings.js').read()
 # MIDI player (2026-11-06): demo tunes from src/midi/ (made by src/midi/make_demos.py) embedded as base64
 import base64, json
 midi_css = open(SP + 'midi.css').read()
@@ -989,7 +994,7 @@ APP.setA4 = function (v) {
 nav_js = """(function () {
   /* Each tool registers APP.views[name] = { show, hide } and has a #view-name section,
      a #ttl-name heading block and a .tab button with data-view="name". */
-  var names = ['tuner', 'board', 'metronome', 'symbols', 'midi', 'fingering', 'playalong'];
+  var names = ['tuner', 'board', 'metronome', 'symbols', 'midi', 'fingering', 'playalong', 'strings'];
   var shell = document.getElementById('shell');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-view]'));
   var cur = null;
@@ -1625,9 +1630,9 @@ nav_js = """(function () {
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 
   var h = (location.hash || '').replace('#', '').split(/[,&;]/).map(function (t) { return t.trim().toLowerCase(); })
-    .filter(function (t) { return ['fingerboard', 'board', 'tuner', 'metronome', 'symbols', 'midi', 'fingering', 'fingerings'].indexOf(t) >= 0; })[0] || '';
+    .filter(function (t) { return ['fingerboard', 'board', 'tuner', 'metronome', 'symbols', 'midi', 'fingering', 'fingerings', 'strings'].indexOf(t) >= 0; })[0] || '';
   if (!h && /(?:^|[#,&;])t=[a-z0-9]{2}(?=$|[,&;])/i.test(location.hash)) h = 'fingering';   /* a piece's QR (#t=cs): its Fingerings page, no start screen (Trix) */
-  var map = { fingerboard: 'board', board: 'board', tuner: 'tuner', metronome: 'metronome', symbols: 'symbols', midi: 'midi', fingering: 'fingering', fingerings: 'fingering' };
+  var map = { fingerboard: 'board', board: 'board', tuner: 'tuner', metronome: 'metronome', symbols: 'symbols', midi: 'midi', fingering: 'fingering', fingerings: 'fingering', strings: 'strings' };
   show(map[h] || 'board');
 
   /* start overlay: asked once per load unless the link already names a tool (#tuner, #metronome, #fingerboard) */
@@ -1862,6 +1867,7 @@ ICON_MET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 3h5.6l3.4 
 ICON_SWITCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>'
 ICON_SET = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
 ICON_SYM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3-1.2 6-1 8.5.8 2.5-1.8 5.5-2 8.5-.8v13.2c-3-1.2-6-1-8.5.8-2.5-1.8-5.5-2-8.5-.8z"/><path d="M12 6.3v13.2"/><path d="M16.2 9v5.2"/><ellipse cx="15.2" cy="14.4" rx="1.3" ry="1" fill="currentColor"/></svg>'
+ICON_STR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3v18M11 3v18M13.5 3v18M16 3v18"/><path d="M6 16.5h12.5"/><path d="M4 21h16"/></svg>'
 ICON_PA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v4"/><path d="M8.5 21.5h7"/></svg>'
 ICON_FING = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7H18"/><path d="M8.5 14h7M8.5 17h7"/><text x="8.3" y="11.6" font-size="5" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">1 3</text></svg>'
 ICON_MIDI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2" fill="currentColor"/><path d="M9 9.5l10-2"/></svg>'
@@ -1889,6 +1895,10 @@ markup = f"""
       <h1><span class="ttl-ico">{ICON_SYM}</span>Symbols</h1>
       <p class="appsub">Tap for the meaning</p>
     </div>
+    <div id="ttl-strings" hidden>
+      <h1><span class="ttl-ico">{ICON_STR}</span>Strings</h1>
+      <p class="appsub">Practice time and string wear</p>
+    </div>
     <div id="ttl-midi" hidden>
       <h1><span class="ttl-ico">{ICON_MIDI}</span>MIDI Player</h1>
       <p class="appsub" id="ttl-midi-sub"></p>
@@ -1908,6 +1918,7 @@ markup = f"""
       <button type="button" class="tab" data-view="midi" aria-label="MIDI Player" title="MIDI Player">{ICON_MIDI}</button>
       <button type="button" class="tab" data-view="fingering" aria-label="Fingerings" title="Fingerings">{ICON_FING}</button>
       <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols">{ICON_SYM}</button>
+      <button type="button" class="tab" data-view="strings" aria-label="Strings" title="Strings">{ICON_STR}</button>
 {PA_TAB}
       <button type="button" class="tab" id="switchTool" aria-label="Switch tool" title="Switch tool" aria-haspopup="dialog">{ICON_SWITCH}</button>
       <button type="button" class="tab tab-set" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">{ICON_SET}</button>
@@ -1937,6 +1948,10 @@ markup = f"""
 
   <section id="view-symbols" aria-label="Music symbols" hidden>
 {sym_html}
+  </section>
+
+  <section id="view-strings" aria-label="String tracker" hidden>
+{str_html}
   </section>
 
   <section id="view-tuner" aria-label="Violin tuner" hidden>
@@ -2221,6 +2236,7 @@ markup = f"""
       <button type="button" class="launch-btn" data-view="fingering">{ICON_FING}<b>Fingerings</b><span>Marks the violin part with fingerings, exports a PDF</span></button>
 {PA_TILE}
       <button type="button" class="launch-btn" data-view="symbols">{ICON_SYM}<b>Symbols</b><span>Look up music signs and what they mean</span></button>
+      <button type="button" class="launch-btn" data-view="strings">{ICON_STR}<b>Strings</b><span>Log practice and see when strings are due</span></button>
     </div>
     <button type="button" class="launch-days" id="launchDays" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
   </div>
@@ -2229,9 +2245,9 @@ markup = f"""
 """
 
 doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --t- so they never clash with the fingerboard */\n' + t_tokens.strip() + '\n'
-       + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
+       + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
        + '\n' + init_js + markup
-       + '\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
+       + '\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
 
 assert doc.count(_DEMOS_LEAN) == 1
 open(DIST + 'violin-fingerboard.html', 'w', encoding='utf-8').write(doc.replace(_DEMOS_LEAN, _DEMOS_FULL))   # the artifact: all tunes inside

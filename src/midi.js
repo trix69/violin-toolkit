@@ -1975,7 +1975,8 @@
   var partsEl = $('mpParts'), partsSr = $('mpPartsSr'), partsT = 0;
   function flashParts() {
     clearTimeout(partsT); partsEl.classList.remove('show'); partsEl.hidden = true; partsSr.textContent = '';
-    if (!song) return;   /* a solo tune too: "Violin: …" alone (Trix: Caprice 24 showed nothing) */
+    if (!song || ['midi', 'fingering', 'playalong'].indexOf(document.body.getAttribute('data-view')) < 0) return;   /* only on the music tools (2026-12-05: it floated over the Strings page at start-up) */
+    /* a solo tune too: "Violin: …" alone (Trix: Caprice 24 showed nothing) */
     /* over the MIDI player's score when it is on screen; otherwise (Fingerings, Play-along pages) floating over the page (Trix) */
     var host = $('mpScore'), onScore = !!host.getClientRects().length;
     if (onScore && partsEl.parentNode !== host) host.appendChild(partsEl);
