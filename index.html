@@ -1071,6 +1071,10 @@ h1 {
 #stPage .st-each li > b.st-one, #stPage .st-each li > .st-pic { margin-top: 2px; }
 .st-form .st-ro { margin: 0 0 12px; }
 .st-form .st-ro output { display: block; font: 600 16px/1.4 var(--font-note); color: var(--fg); }
+.st-table { width: 100%; margin: 10px 0 0; border-collapse: collapse; font: 400 13.5px/1.35 var(--font-note); }
+.st-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); }
+.st-table td { padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.st-table td:last-child, .st-table th:last-child { white-space: nowrap; font-weight: 600; }
 
 /* ---- midi player ---- */
 /* MIDI player: the score and tune picker above, the fingerboard (#view-board in player mode) below, the
@@ -1817,6 +1821,8 @@ html.fg-printing .shell:not([data-view="playalong"]) .pa-bt { display: none !imp
 .launch-btn[aria-current="page"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }   /* the tool in use, when reopened with Switch tool */
 .launch-days { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: 500 15px var(--font-note); cursor: pointer; }
 .launch-days[hidden] { display: none; }
+.launch-app { margin-left: 8px; text-decoration: none; font: inherit; }   /* Get the iPhone app (Trix): iPhones and iPads not in Safari */
+@media (max-width: 480px) { .launch-app { margin-left: 0; } .launch-days + .launch-app, .launch-days[hidden] + .launch-app { margin-left: 4px; } }
 .launch-days:hover { border-color: var(--accent); }
 .launch-days:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .launch-days svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
@@ -2630,12 +2636,25 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
           <div class="st-avg"><dt>Average a day (last 28 days)</dt><dd id="stAvg">0 min</dd></div>
         </dl>
         <p class="st-note">Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.</p>
-        <h3>How often to change strings</h3>
+        <h3>How long strings last</h3>
         <ul class="st-guide-list">
-          <li><b>Time:</b> about every 3 months for students who practise daily, 3–6 months for an hour or more a day, and 6–12 months for casual players.</li>
-          <li><b>Hours:</b> 120–300 hours of playing.</li>
+          <li><b>Synthetic core</b> (for example Thomastik Dominant, Pirastro Evah Pirazzi): the most popular strings for intermediate and advanced players. The G, D and A have a synthetic core (such as nylon or Perlon) wound with aluminium, silver or hydronalium, for a warm, rich tone. Usually 3–6 months of regular playing before they lose their brilliance.</li>
+          <li><b>Steel core</b> (for example D’Addario Prelude, Pirastro Chromcor): common for beginners and school instruments. Very durable and little affected by humidity, often 6–12 months.</li>
+          <li><b>Gut core</b> (for example Pirastro Eudoxa, Oliv): mostly for Baroque and some classical playing. Sensitive to the weather and the quickest to wear, often every 1–3 months.</li>
+          <li><b>The E string:</b> in every set, synthetic and gut ones too, the E is solid steel, sometimes plated with tin, aluminium, gold or platinum to change the tone and stop whistling. A synthetic or gut core is too thick and weak for the high E’s tension. The thin E wears out and starts to whistle sooner: many violinists keep a spare in the case and change it twice as often as the G, D and A strings.</li>
         </ul>
-        <p class="st-note">From string shops’ and luthiers’ advice; string makers give no fixed rule. A dull or harsh tone, strings that won’t stay in tune, or fraying are signs it’s time.</p>
+        <p class="st-note">Strings wear in two ways: from playing (bow friction, finger pressure, sweat) and from age (the metal oxidises and the string tires under tension). Even strings that are rarely played lose their spring in the end. A set lasts roughly 120–300 hours of playing.</p>
+        <table class="st-table">
+          <thead><tr><th>Practice a week</th><th>About a month</th><th>Change every</th></tr></thead>
+          <tbody>
+            <tr><td>1–2 hours (casual)</td><td>4–8 hours</td><td>9–12 months</td></tr>
+            <tr><td>3–5 hours</td><td>12–20 hours</td><td>6–9 months</td></tr>
+            <tr><td>7–10 hours (keen student)</td><td>30–40 hours</td><td>3–5 months</td></tr>
+            <tr><td>15+ hours (advanced)</td><td>60+ hours</td><td>1–3 months</td></tr>
+          </tbody>
+        </table>
+        <p class="st-note">Little playing: age and tension wear the strings out before the hours add up. More playing: the windings flatten under your fingers and the tone dulls sooner.</p>
+        <p class="st-note">The app combines both: each string’s type sets its shortest and longest time (steel when the type isn’t known), and your practice decides where in between. A dull or harsh tone, strings that won’t stay in tune, or fraying mean it’s time, whatever the date. This is a guide from string shops’ and teachers’ experience; string makers give no fixed rule.</p>
         <p class="st-note">Everything here stays on this device.</p>
       </div>
       <div class="sheet" id="stDlg" role="dialog" aria-modal="true" aria-labelledby="stDlgTitle" hidden>
@@ -2825,7 +2844,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       </div>
       </div>
     </div>
-    <button type="button" class="ver" id="verBtn" data-version="1.58" data-build="20261205-230828" data-cache="violin-toolkit-"><span>Version 1.58</span> · <span id="verMsg">Check for updates</span></button>
+    <button type="button" class="ver" id="verBtn" data-version="1.59" data-build="20261207-071817" data-cache="violin-toolkit-"><span>Version 1.59</span> · <span id="verMsg">Check for updates</span></button>
     <button type="button" class="sheet-done" id="sheetDone">Done</button>
   </div>
 </div>
@@ -3002,6 +3021,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       <button type="button" class="launch-btn" data-view="symbols"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3-1.2 6-1 8.5.8 2.5-1.8 5.5-2 8.5-.8v13.2c-3-1.2-6-1-8.5.8-2.5-1.8-5.5-2-8.5-.8z"/><path d="M12 6.3v13.2"/><path d="M16.2 9v5.2"/><ellipse cx="15.2" cy="14.4" rx="1.3" ry="1" fill="currentColor"/></svg><b>Symbols</b><span>Look up music signs and what they mean</span></button>
     </div>
     <button type="button" class="launch-days" id="launchDays" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
+    <a class="launch-days launch-app" id="launchApp" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M12 7v6.5"/><path d="M9.2 10.8 12 13.6l2.8-2.8"/></svg><span id="launchAppTxt">Get the iPhone app</span></a>
   </div>
   <button type="button" class="tab launch-set" id="launchSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div>
@@ -5294,10 +5314,10 @@ function noteGate() {
 })();
 </script>
 <script>
-window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short":"TI","colour":"#34588f"},{"brand":"Pirastro","word":"PIRASTRO","short":"Pi","colour":"#8b3a5a"},{"brand":"D'Addario","word":"D'ADDARIO","short":"DA","colour":"#a8581b"},{"brand":"Larsen","word":"LARSEN","short":"La","colour":"#3f7a4c"},{"brand":"Warchal","word":"WARCHAL","short":"Wa","colour":"#5f55a0"},{"brand":"Corelli","word":"CORELLI","short":"Co","colour":"#8c6d1f"}],"sets":[{"id":"ti-dominant","brand":"Thomastik-Infeld","line":"Dominant","short":"Do","colour":"#c8642a","coreType":"synthetic","reviewed":false},{"id":"ti-dominant-pro","brand":"Thomastik-Infeld","line":"Dominant Pro","short":"DP","colour":"#2b2f36","coreType":"synthetic","reviewed":false},{"id":"ti-vision","brand":"Thomastik-Infeld","line":"Vision","short":"Vi","colour":"#2f7fa8","coreType":"synthetic","reviewed":false},{"id":"ti-peter-infeld","brand":"Thomastik-Infeld","line":"Peter Infeld","short":"PI","colour":"#1f2328","coreType":"synthetic","reviewed":false},{"id":"ti-spirocore","brand":"Thomastik-Infeld","line":"Spirocore","short":"Sp","colour":"#3d6e4a","coreType":"steel","reviewed":false},{"id":"pi-evah-pirazzi","brand":"Pirastro","line":"Evah Pirazzi","short":"EP","colour":"#2e8b57","coreType":"synthetic","reviewed":false},{"id":"pi-evah-pirazzi-gold","brand":"Pirastro","line":"Evah Pirazzi Gold","short":"EG","colour":"#c9a227","coreType":"synthetic","reviewed":false},{"id":"pi-obligato","brand":"Pirastro","line":"Obligato","short":"Ob","colour":"#7b2e5f","coreType":"synthetic","reviewed":false},{"id":"pi-tonica","brand":"Pirastro","line":"Tonica","short":"To","colour":"#2c5aa0","coreType":"synthetic","reviewed":false},{"id":"pi-passione","brand":"Pirastro","line":"Passione","short":"Pa","colour":"#a3262e","coreType":"gut","reviewed":false},{"id":"pi-chromcor","brand":"Pirastro","line":"Chromcor","short":"Ch","colour":"#5b6670","coreType":"steel","reviewed":false},{"id":"da-prelude","brand":"D'Addario","line":"Prelude","short":"Pr","colour":"#b3242b","coreType":"steel","reviewed":false},{"id":"da-helicore","brand":"D'Addario","line":"Helicore","short":"He","colour":"#2a2a2a","coreType":"steel","reviewed":false},{"id":"da-zyex","brand":"D'Addario","line":"Zyex","short":"Zy","colour":"#5a3d8a","coreType":"synthetic","reviewed":false},{"id":"da-kaplan-vivo","brand":"D'Addario","line":"Kaplan Vivo","short":"KV","colour":"#0f5f63","coreType":"synthetic","reviewed":false},{"id":"la-original","brand":"Larsen","line":"Larsen Original","short":"Or","colour":"#2d5f8b","coreType":"synthetic","reviewed":false},{"id":"la-il-cannone","brand":"Larsen","line":"Il Cannone","short":"IC","colour":"#8c1d1d","coreType":"synthetic","reviewed":false},{"id":"wa-brilliant","brand":"Warchal","line":"Brilliant","short":"Br","colour":"#b8860b","coreType":"synthetic","reviewed":false},{"id":"wa-karneol","brand":"Warchal","line":"Karneol","short":"Ka","colour":"#9b3d2a","coreType":"synthetic","reviewed":false},{"id":"co-alliance","brand":"Corelli","line":"Alliance Vivace","short":"AV","colour":"#3a4f8f","coreType":"synthetic","reviewed":false}]};
+window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short":"TI","colour":"#34588f"},{"brand":"Pirastro","word":"PIRASTRO","short":"Pi","colour":"#8b3a5a"},{"brand":"D'Addario","word":"D'ADDARIO","short":"DA","colour":"#a8581b"},{"brand":"Larsen","word":"LARSEN","short":"La","colour":"#3f7a4c"},{"brand":"Warchal","word":"WARCHAL","short":"Wa","colour":"#5f55a0"},{"brand":"Corelli","word":"CORELLI","short":"Co","colour":"#8c6d1f"},{"brand":"Jargar","word":"JARGAR","short":"Ja","colour":"#7a2f3a"},{"brand":"Super-Sensitive","word":"SUPER SENS","short":"SS","colour":"#9c2b2b"}],"sets":[{"id":"ti-dominant","brand":"Thomastik-Infeld","line":"Dominant","short":"Do","colour":"#c8642a","coreType":"synthetic","reviewed":false},{"id":"ti-dominant-pro","brand":"Thomastik-Infeld","line":"Dominant Pro","short":"DP","colour":"#2b2f36","coreType":"synthetic","reviewed":false},{"id":"ti-vision","brand":"Thomastik-Infeld","line":"Vision","short":"Vi","colour":"#2f7fa8","coreType":"synthetic","reviewed":false},{"id":"ti-peter-infeld","brand":"Thomastik-Infeld","line":"Peter Infeld","short":"PI","colour":"#1f2328","coreType":"synthetic","reviewed":false},{"id":"ti-spirocore","brand":"Thomastik-Infeld","line":"Spirocore","short":"Sp","colour":"#3d6e4a","coreType":"steel","reviewed":false},{"id":"ti-vision-solo","brand":"Thomastik-Infeld","line":"Vision Solo","short":"VS","colour":"#1f5f8a","coreType":"synthetic","reviewed":false},{"id":"ti-vision-titanium-solo","brand":"Thomastik-Infeld","line":"Vision Titanium Solo","short":"VT","colour":"#4b5563","coreType":"synthetic","reviewed":false},{"id":"ti-rondo","brand":"Thomastik-Infeld","line":"Rondo","short":"Ro","colour":"#6b2f6b","coreType":"synthetic","reviewed":false},{"id":"ti-alphayue","brand":"Thomastik-Infeld","line":"Alphayue","short":"Al","colour":"#2f7a6b","coreType":"synthetic","reviewed":false},{"id":"ti-prazision","brand":"Thomastik-Infeld","line":"Präzision","short":"Pz","colour":"#596273","coreType":"steel","reviewed":false},{"id":"pi-evah-pirazzi","brand":"Pirastro","line":"Evah Pirazzi","short":"EP","colour":"#2e8b57","coreType":"synthetic","reviewed":false},{"id":"pi-evah-pirazzi-gold","brand":"Pirastro","line":"Evah Pirazzi Gold","short":"EG","colour":"#c9a227","coreType":"synthetic","reviewed":false},{"id":"pi-obligato","brand":"Pirastro","line":"Obligato","short":"Ob","colour":"#7b2e5f","coreType":"synthetic","reviewed":false},{"id":"pi-tonica","brand":"Pirastro","line":"Tonica","short":"To","colour":"#2c5aa0","coreType":"synthetic","reviewed":false},{"id":"pi-passione","brand":"Pirastro","line":"Passione","short":"Pa","colour":"#a3262e","coreType":"gut","reviewed":false},{"id":"pi-eudoxa","brand":"Pirastro","line":"Eudoxa","short":"Eu","colour":"#4a3b78","coreType":"gut","reviewed":false},{"id":"pi-oliv","brand":"Pirastro","line":"Oliv","short":"Ol","colour":"#6b7a2e","coreType":"gut","reviewed":false},{"id":"pi-chromcor","brand":"Pirastro","line":"Chromcor","short":"Ch","colour":"#5b6670","coreType":"steel","reviewed":false},{"id":"pi-perpetual","brand":"Pirastro","line":"Perpetual","short":"Pe","colour":"#22305e","coreType":"synthetic","reviewed":false},{"id":"pi-gold-label","brand":"Pirastro","line":"Gold Label","short":"GL","colour":"#b8922a","coreType":"gut","reviewed":false},{"id":"pi-piranito","brand":"Pirastro","line":"Piranito","short":"Pn","colour":"#3d6fa8","coreType":"steel","reviewed":false},{"id":"pi-violino","brand":"Pirastro","line":"Violino","short":"Vo","colour":"#8a4b2a","coreType":"synthetic","reviewed":false},{"id":"da-prelude","brand":"D'Addario","line":"Prelude","short":"Pr","colour":"#b3242b","coreType":"steel","reviewed":false},{"id":"da-helicore","brand":"D'Addario","line":"Helicore","short":"He","colour":"#2a2a2a","coreType":"steel","reviewed":false},{"id":"da-zyex","brand":"D'Addario","line":"Zyex","short":"Zy","colour":"#5a3d8a","coreType":"synthetic","reviewed":false},{"id":"da-kaplan-vivo","brand":"D'Addario","line":"Kaplan Vivo","short":"KV","colour":"#0f5f63","coreType":"synthetic","reviewed":false},{"id":"da-ascente","brand":"D'Addario","line":"Ascenté","short":"As","colour":"#2f5f9e","coreType":"synthetic","reviewed":false},{"id":"da-pro-arte","brand":"D'Addario","line":"Pro-Arté","short":"PA","colour":"#5c3c8c","coreType":"synthetic","reviewed":false},{"id":"da-kaplan-amo","brand":"D'Addario","line":"Kaplan Amo","short":"KA","colour":"#7d1f2f","coreType":"synthetic","reviewed":false},{"id":"la-original","brand":"Larsen","line":"Larsen Original","short":"Or","colour":"#2d5f8b","coreType":"steel","reviewed":false},{"id":"la-il-cannone","brand":"Larsen","line":"Il Cannone","short":"IC","colour":"#8c1d1d","coreType":"synthetic","reviewed":false},{"id":"la-virtuoso","brand":"Larsen","line":"Virtuoso","short":"Vi","colour":"#1f4f7a","coreType":"synthetic","reviewed":false},{"id":"la-tzigane","brand":"Larsen","line":"Tzigane","short":"Tz","colour":"#a0442a","coreType":"synthetic","reviewed":false},{"id":"wa-brilliant","brand":"Warchal","line":"Brilliant","short":"Br","colour":"#b8860b","coreType":"synthetic","reviewed":false},{"id":"wa-karneol","brand":"Warchal","line":"Karneol","short":"Ka","colour":"#9b3d2a","coreType":"synthetic","reviewed":false},{"id":"wa-amber","brand":"Warchal","line":"Amber","short":"Am","colour":"#c27a17","coreType":"synthetic","reviewed":false},{"id":"wa-timbre","brand":"Warchal","line":"Timbre","short":"Ti","colour":"#3e6b4f","coreType":"synthetic","reviewed":false},{"id":"co-alliance","brand":"Corelli","line":"Alliance Vivace","short":"AV","colour":"#3a4f8f","coreType":"synthetic","reviewed":false},{"id":"co-crystal","brand":"Corelli","line":"Crystal","short":"Cr","colour":"#3f8fb0","coreType":"synthetic","reviewed":false},{"id":"ja-classic","brand":"Jargar","line":"Classic","short":"Cl","colour":"#3b5d8f","coreType":"steel","reviewed":false},{"id":"ja-superior","brand":"Jargar","line":"Superior","short":"Su","colour":"#7a2f3a","coreType":"synthetic","reviewed":false},{"id":"ss-red-label","brand":"Super-Sensitive","line":"Red Label","short":"RL","colour":"#b3242b","coreType":"steel","reviewed":false}]};
 (function (root) {
   /* String Tracker forecast (Trix, 2026-12-05): pure functions, no DOM and no storage, so node:test can run
-     them (tools/test/strings-forecast.test.js). Dates are local calendar days written 'YYYY-MM-DD'; day
+     them (tools/unit/strings-forecast.test.js). Dates are local calendar days written 'YYYY-MM-DD'; day
      counts come from the calendar date, never from hours elapsed, so a daylight-saving change can't make a
      day 23 or 25 hours long here. Sessions carry startedAt (ms) and durationMinutes. */
   var STRINGS = ['G', 'D', 'A', 'E'];   /* left to right as on the violin (Trix) */
@@ -5315,18 +5335,20 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
     return y + '-' + pad(m + 1) + '-' + pad(Math.min(p[2], last));
   }
-  /* Trix (2026-12-05): due 6 months after the change by default; more practice brings it forward, but never under 3
-     months. 150 hours of playing: shops and luthiers quote 120-300 h (300 h on a string-maker-sponsored page), and
-     "3-6 months at an hour or more a day". At 150 h: 50 min a day = 6 months, 1 h = 5 months, 1 h 40 min or more = 3. */
-  var DEF = { stringLifeHours: 150, maxAgeMonths: 6, minAgeMonths: 3, typicalMinutesPerDay: 20 };
-  function clamp(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
-  function settings(s) {
-    s = s || {};
-    var mx = Math.round(clamp(s.maxAgeMonths, 1, 12, DEF.maxAgeMonths));
-    return { stringLifeHours: clamp(s.stringLifeHours, 50, 600, DEF.stringLifeHours), maxAgeMonths: mx,
-      minAgeMonths: Math.min(mx, Math.round(clamp(s.minAgeMonths, 1, 12, DEF.minAgeMonths))),   /* never longer than the longest */
-      typicalMinutesPerDay: clamp(s.typicalMinutesPerDay, 1, 600, DEF.typicalMinutesPerDay) };
+  /* Lifespan by string type (Trix, 1.59): the type sets the shortest and longest life, practice picks where in it:
+     synthetic 3-6 months, steel 6-12, gut 1-3. Practice uses the 120-300 hour
+     rule (hours of playing a set lasts: synthetic 150, steel 250, gut 60), so little practice reaches the longest
+     time, a lot the shortest. The E string, thin steel in any set, wears about twice as fast: half of everything.
+     A type not known counts as steel (Trix: the usual beginner / school strings). */
+  var CORE = { synthetic: { min: 3, max: 6, hours: 150 }, steel: { min: 6, max: 12, hours: 250 }, gut: { min: 1, max: 3, hours: 60 } };
+  var MONTH = 365.25 / 12;
+  function profile(core, st) {
+    var c = CORE[core] || CORE.steel, k = st === 'E' ? 0.5 : 1;
+    return { core: CORE[core] ? core : 'steel', minDays: Math.round(c.min * k * MONTH), maxDays: Math.round(c.max * k * MONTH), hours: c.hours * k };
   }
+  var DEF = { typicalMinutesPerDay: 20 };
+  function clamp(v, lo, hi, d) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
+  function settings(s) { s = s || {}; return { typicalMinutesPerDay: clamp(s.typicalMinutesPerDay, 1, 600, DEF.typicalMinutesPerDay) }; }
   /* average practice minutes a day over the 28 days up to today; under 7 days of history (counted from the
      first session ever logged) the typical figure from Settings stands in */
   function avgPerDay(sessions, today, typical) {
@@ -5354,30 +5376,32 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     });
     return byString;
   }
-  /* one install: hours since its day (all of that day's practice counts for the new strings, Trix 2026-12-05), wear, due dates */
-  function one(inst, sessions, avg, S, today) {
+  /* one string: hours since its day (all of that day's practice counts for the new strings, Trix 2026-12-05), wear, due */
+  function one(inst, sessions, avg, P, today) {
     var mins = 0;
     (sessions || []).forEach(function (s) { var d = dayOf(s.startedAt); if (d >= inst.installedAt && d <= today) mins += +s.durationMinutes || 0; });
     var hoursUsed = mins / 60, age = Math.max(0, diffDays(inst.installedAt, today));
-    var dueByAge = addMonths(inst.installedAt, S.maxAgeMonths), earliest = addMonths(inst.installedAt, S.minAgeMonths);
-    var left = S.stringLifeHours - hoursUsed, dueByHours = null;
+    var dueByAge = addDays(inst.installedAt, P.maxDays), earliest = addDays(inst.installedAt, P.minDays);
+    var left = P.hours - hoursUsed, dueByHours = null;
     if (left <= 0) dueByHours = today;
     else if (avg > 0) dueByHours = addDays(today, Math.ceil(left / (avg / 60)));
     /* the hours forecast, held between the shortest and the longest time (no practice: the longest) */
     var dueDate = dueByHours === null || dueByHours > dueByAge ? dueByAge : dueByHours < earliest ? earliest : dueByHours;
     var span = diffDays(inst.installedAt, dueDate), wear = span > 0 ? age / span : 1;   /* how far along the way to the due date */
-    return { install: inst, hoursUsed: hoursUsed, daysOn: age, dueByHours: dueByHours, dueByAge: dueByAge, earliest: earliest, dueDate: dueDate, wear: wear, status: status(wear) };
+    return { install: inst, core: P.core, hoursUsed: hoursUsed, daysOn: age, dueByHours: dueByHours, dueByAge: dueByAge, earliest: earliest, dueDate: dueDate, wear: wear, status: status(wear) };
   }
   function status(w) { return w >= 0.9 ? 'due' : w >= 0.5 ? 'wearing' : 'fresh'; }
   /* the instrument: each install still on it, and the one that is most worn decides the status;
      the earliest due date of any of them is the due date. null when no strings are logged. */
+  /* the instrument, string by string (each has its own type and the E its own life); the most worn decides the
+     status, the earliest due date is the due date. o.coreOf(install) -> 'synthetic' | 'steel' | 'gut' (else steel).
+     null when no strings are logged. */
   function forecast(o) {
     var S = settings(o.settings), today = o.today || key(new Date(o.now == null ? Date.now() : o.now));
     var sess = (o.sessions || []).filter(function (s) { return s.instrumentId === o.instrumentId; });
     var a = avgPerDay(sess, today, S.typicalMinutesPerDay);
-    var cur = current(o.installs, o.instrumentId), seen = [], parts = [];
-    STRINGS.forEach(function (st) { var i = cur[st]; if (i && seen.indexOf(i) < 0) { seen.push(i); parts.push(one(i, sess, a.minutes, S, today)); } });
-    parts.forEach(function (p) { p.strings = STRINGS.filter(function (st) { return cur[st] === p.install; }); });
+    var cur = current(o.installs, o.instrumentId), parts = [];
+    STRINGS.forEach(function (st) { var i = cur[st]; if (!i) return; var p = one(i, sess, a.minutes, profile(o.coreOf ? o.coreOf(i) : null, st), today); p.strings = [st]; parts.push(p); });
     if (!parts.length) return null;
     var worst = parts.reduce(function (x, y) { return y.wear > x.wear ? y : x; });
     var due = parts.reduce(function (x, y) { return y.dueDate < x.dueDate ? y : x; });
@@ -5423,7 +5447,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     });
     return last;
   }
-  var F = { STRINGS: STRINGS, DEFAULTS: DEF, settings: settings, dayKey: key, dayOf: dayOf, addDays: addDays, addMonths: addMonths, diffDays: diffDays,
+  var F = { STRINGS: STRINGS, DEFAULTS: DEF, CORE: CORE, profile: profile, settings: settings, dayKey: key, dayOf: dayOf, addDays: addDays, addMonths: addMonths, diffDays: diffDays,
     avgPerDay: avgPerDay, current: current, forecast: forecast, status: status, totals: totals, merge: merge, retiredAt: retiredAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else root.STRF = F;
 })(this);
@@ -5451,7 +5475,8 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     'Pick at least one string.': '请至少选一根弦。', 'Enter minutes from 1 to 600.': '请输入 1 到 600 分钟。',
     'Pick a date that isn’t in the future.': '日期不能晚于今天。',
     'Today': '今天', 'Missing': '未记录', 'change date not known': '换弦日期不详',
-    'Other': '其他', 'Brand': '品牌', 'Changed': '换弦日期', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
+    'Other': '其他', 'Brand': '品牌', 'synthetic': '合成芯', 'steel': '钢芯', 'gut': '羊肠芯', 'steel (assumed)': '按钢芯计',
+    'String type (optional)': '琴弦类型（可不填）', 'Not sure': '不确定', 'Changed': '换弦日期', 'Set (optional)': '型号（可不填）', 'Set name': '型号名称'
   };
   function T(s) { return zh() && Z[s] ? Z[s] : s; }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -5493,6 +5518,9 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
   function data() { return D || load(); }
   function inst(id) { return data().instruments.filter(function (i) { return i.id === id; })[0]; }
   function instName(i) { return i && i.name ? i.name : T('My violin'); }
+  /* a string's type (1.59): the catalogue set's core, else the type chosen for an Other set, else not known (counts as steel, Trix) */
+  function coreOf(x) { var p = x.productId && prod(x.productId); return p ? p.coreType : x.core || null; }
+  function coreLabel(x, st) { if (st === 'E') return T('steel'); var c = coreOf(x); return c ? T(c) : T('steel (assumed)'); }   /* the E is solid steel in every set (Trix); synthetic or gut means G D A */
   function setName(x) { return [x.brand || (x.other ? T('Other') : ''), x.name || (x.setOther ? T('Other') : '')].filter(Boolean).join(' '); }   /* Other with no name typed shows "Other" (Trix) */
   /* the catalogue (src/strings-catalogue.json, built in as STRCAT) and its pictures: drawn here, an envelope with a coiled
      string and the set's short name, in a colour we chose per brand (no makers' photos or artwork) */
@@ -5539,7 +5567,9 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     var d = data(), t = today(), html = '';
     [violin()].forEach(function (i) {
       var sess = practice(i.id), mine = d.installs.filter(function (x) { return x.instrumentId === i.id; });
-      var f = F.forecast({ instrumentId: i.id, installs: mine.length ? d.installs : [assumed(i.id)], sessions: sess, settings: d.settings, today: t });
+      var cur = F.current(d.installs, i.id), gap = ALL.filter(function (st) { return !cur[st]; }), as = assumed(i.id);
+      as.strings = gap;   /* a string with nothing logged (none yet, or its entry deleted from history): assumed from first use, never "Missing" (Trix) */
+      var f = F.forecast({ instrumentId: i.id, installs: gap.length ? [as].concat(d.installs) : d.installs, sessions: sess, settings: d.settings, today: t, coreOf: coreOf });
       html += '<article class="st-card" data-id="' + i.id + '"><div class="st-head"><h4 translate="no">' + esc(instName(i)) + '</h4><span class="st-size" translate="no">' + esc(i.size) + '</span>';
       html += '</div>';
       if (f) {
@@ -5552,13 +5582,14 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
           var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
           var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
           html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
-            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + '</span>'
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + ' · ' + coreLabel(x, st) + '</span>'
             + '<span class="st-each-when">' + (zh() ? '约 ' + due(p.dueDate) + ' 该换' : 'Due around ' + due(p.dueDate)) + '</span></span>'
             + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span></span>'
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
         });
         html += '</ul>';
-        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + (zh() ? '尚未记录：按首次使用本应用（' + date(d.firstOpened) + '）时装上的一整套琴弦计算。' : 'Not logged yet: counted as a full set put on when you first used the app (' + date(d.firstOpened) + ').') + '</p>';
+        if (f.parts.some(function (q) { return q.install.assumed; })) html += '<p class="st-assumed">' + (gap.length === 4 ? (zh() ? '尚未记录：按首次使用本应用（' + date(d.firstOpened) + '）时装上的一整套琴弦计算。' : 'Not logged yet: counted as a full set put on when you first used the app (' + date(d.firstOpened) + ').')
+          : (zh() ? '尚未记录的琴弦：按首次使用本应用（' + date(d.firstOpened) + '）时装上计算。' : 'Strings not logged yet: counted as put on when you first used the app (' + date(d.firstOpened) + ').')) + '</p>';
       } else html += '<p class="st-line" translate="no">' + T('No strings logged yet.') + '</p>';
       html += '<div class="st-actions" translate="no"><button type="button" class="st-btn" data-act="strings">' + T('Change strings') + '</button><button type="button" class="st-btn" data-act="inst">' + T('Edit') + '</button></div>';
       var hist = d.installs.filter(function (x) { return x.instrumentId === i.id; }).sort(function (a, b) { return a.installedAt < b.installedAt ? 1 : a.installedAt > b.installedAt ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
@@ -5638,7 +5669,9 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
       + CAT.brands.map(function (b) { return tile('brand', b.brand, pic(b.colour, b.short, b.word), b.brand); }).join('') + tile('brand', 'other', pic('#6b7470', '?'), T('Other')) + '</div>'
       + '<input id="stfBrand" maxlength="40" autocomplete="off" placeholder="' + esc(T('Brand')) + '" aria-label="' + esc(T('Brand')) + '" hidden></div>'
       + '<div class="st-f" id="stfSetF" hidden><span id="stfSetL">' + T('Set (optional)') + '</span><div class="st-tiles" id="stfSets" role="radiogroup" aria-labelledby="stfSetL"></div>'
-      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>';
+      + '<input id="stfSet" maxlength="60" autocomplete="off" placeholder="' + esc(T('Set name')) + '" aria-label="' + esc(T('Set name')) + '" hidden></div>'
+      + '<div class="st-f" id="stfCoreF"><label for="stfCore">' + T('String type (optional)') + '</label><select id="stfCore"><option value="">' + T('Not sure') + '</option>'
+      + ['synthetic', 'steel', 'gut'].map(function (c) { return '<option value="' + c + '">' + T(c) + '</option>'; }).join('') + '</select></div>';   /* for a set the app doesn't know; a known set has its own */
   }
   function pickerFrom(x) {
     var p0 = x && x.productId && prod(x.productId);
@@ -5646,22 +5679,23 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     selSet = p0 ? p0.id : x && selBrand && selBrand !== 'other' && (x.setOther || x.name) ? 'other' : '';
     $('stfBrand').value = x && selBrand === 'other' ? x.brand || '' : '';
     $('stfSet').value = x && (selSet === 'other' || selBrand === 'other') ? x.name || '' : '';
+    $('stfCore').value = x && !p0 && x.core ? x.core : '';
     sync();
   }
   function pickerTo(y) {
     var pp = selSet && selSet !== 'other' ? prod(selSet) : null;
-    if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; }
-    else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; }
+    if (pp) { y.productId = pp.id; y.brand = pp.brand; y.name = pp.line; y.core = null; }
+    else { y.productId = null; y.brand = selBrand === 'other' ? val('stfBrand') : selBrand; y.name = selBrand ? val('stfSet') : ''; y.core = $('stfCore').value || null; }
     y.other = selBrand === 'other'; y.setOther = !pp && !!selBrand && selBrand !== 'other' && selSet === 'other';   /* kept even with no name typed */
   }
   /* one string (Trix): tap its row to set its brand / set and its last change. A set shared with other strings is split,
      so only this string changes; with nothing logged yet the assumed full set is saved first. */
   function editOne(vid, st) {
     var d = data(), x = F.current(d.installs, vid)[st] || null, logged = d.installs.some(function (o) { return o.instrumentId === vid; });
-    var shown = x || (logged ? null : assumed(vid));
+    var shown = x || assumed(vid);   /* nothing logged for this string: show what its row shows */
     open(zh() ? st + ' 弦' : st + ' string', field('Last string change', whenSelect(shown)) + picker(), function () {
       var w0 = $('stfWhen').value, tmp = {}, base = shown || {}; pickerTo(tmp);
-      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null) && tmp.other === !!base.other && tmp.setOther === !!base.setOther) return;   /* nothing changed: nothing written */
+      if (shown && w0 === (base.when === 'unknown' ? 'unknown' : base.installedAt.slice(0, 7)) && tmp.brand === (base.brand || '') && tmp.name === (base.name || '') && tmp.productId === (base.productId || null) && tmp.other === !!base.other && tmp.setOther === !!base.setOther && tmp.core === (base.core || null)) return;   /* nothing changed: nothing written */
       if (!logged) { x = assumed(vid); delete x.assumed; x.id = uid(); x.productId = null; x.note = ''; x.retiredAt = null; x.createdAt = Date.now(); d.installs.push(x); }
       var y = x;
       if (x && x.strings.length > 1) {   /* split: this string gets its own record, the rest keep theirs */
@@ -5712,6 +5746,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     $('stfSets').innerHTML = list.map(function (p) { return tile('set', p.id, pic(p.colour, p.short, b.word), p.line); }).join('') + (list.length ? tile('set', 'other', pic('#6b7470', '?'), T('Other')) : '');
     Array.prototype.forEach.call($('stfSets').children, function (t) { t.setAttribute('aria-checked', t.dataset.set === selSet ? 'true' : 'false'); });
     $('stfSet').hidden = !(selBrand === 'other' || selSet === 'other');
+    $('stfCoreF').hidden = !!(selSet && selSet !== 'other');   /* a catalogue set: its type is known */
   }
   form.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.st-tile'); if (!t) return;
@@ -11077,7 +11112,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     }
     function newer() {
       if (IOSAPP) return Promise.all([versionJson().catch(function () { return null; }), storeVersion()]).then(function (r) {
-        var j = r[0], v = r[1] || (j && j.appstore);
+        var j = r[0], a = j && j.appstore, v = r[1] && (!a || num(r[1]) >= num(a)) ? r[1] : a || r[1];   /* the higher of Apple's answer and version.json's: Apple's lookup can lag a day after approval (2026-12-06), the site's number is set at once */
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);
         if (!v) { if (!j) throw new Error('offline'); return null; }
         return num(v) > num(btn.dataset.version) ? { version: v, build: 'appstore-' + v, pp: j && j.pp } : null;
@@ -11259,6 +11294,17 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
       if (t.indexOf('solfege') >= 0 || t.indexOf('sol') >= 0) I18N.setNames('solfege'); else if (t.indexOf('letter') >= 0) I18N.setNames('letter');
     }
   });
+  /* Get the iPhone app (Trix, 1.59): Safari shows Apple's Smart App Banner (the apple-itunes-app meta, make_pwa.py); other
+     browsers on an iPhone or iPad (Chrome, Firefox, Edge, in-app browsers such as WeChat) get this pill on the start screen */
+  (function () {
+    var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var other = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram|Line\/|MicroMessenger|QQ\/|Weibo|Twitter|Snapchat/i.test(ua) || !/Safari\//.test(ua);
+    var home = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var a = document.getElementById('launchApp');
+    if (!a || !ios || !other || home || window.VTiOSApp) return;
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) document.getElementById('launchAppTxt').textContent = 'Get the iPad app';   /* an iPad asks for desktop sites (Macintosh) */
+    a.hidden = false;
+  })();
   function openLaunch(mark, from) {
     if (APP.syncDays) APP.syncDays();   /* up to date when the start screen comes back */
     lastFocus = from || document.activeElement;   /* Safari doesn't focus a clicked button */
@@ -11956,10 +12002,19 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     'Flat. Raise the pitch.': '偏低。请升高音高。',
     'Sharp. Lower the pitch.': '偏高。请降低音高。',
     /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
-    'Practice time and string wear': '练习时间与琴弦磨损', 'See when your strings are due': '看琴弦何时该换', 'How often to change strings': '多久换一次琴弦', 'Time:': '时间：', 'Hours:': '时长：',
-    'about every 3 months for students who practise daily, 3–6 months for an hour or more a day, and 6–12 months for casual players.': '每天练琴的学生约每 3 个月一次；每天练 1 小时以上约 3–6 个月；偶尔拉琴约 6–12 个月。',
-    '120–300 hours of playing.': '约 120–300 小时的演奏。',
-    'From string shops’ and luthiers’ advice; string makers give no fixed rule. A dull or harsh tone, strings that won’t stay in tune, or fraying are signs it’s time.': '依据琴弦店和制琴师的建议；琴弦厂商没有固定规定。音色发闷或刺耳、总是跑音、琴弦起毛，都说明该换了。', 'Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.': '练习时间是调音器、节拍器或其他工具运行的时间，与“设置 › 练习时间”相同。练得越多，预计换弦日期就越贴合你自己的练习。', 'String tracker': '琴弦记录',
+    'Practice time and string wear': '练习时间与琴弦磨损', 'See when your strings are due': '看琴弦何时该换', 'Get the iPhone app': '下载 iPhone 应用', 'Get the iPad app': '下载 iPad 应用',
+    'How long strings last': '琴弦能用多久', 'Synthetic core': '合成芯', 'Steel core': '钢芯', 'Gut core': '羊肠芯', 'The E string:': 'E 弦：',
+    '(for example Thomastik Dominant, Pirastro Evah Pirazzi): the most popular strings for intermediate and advanced players. The G, D and A have a synthetic core (such as nylon or Perlon) wound with aluminium, silver or hydronalium, for a warm, rich tone. Usually 3–6 months of regular playing before they lose their brilliance.': '（例如 Thomastik Dominant、Pirastro Evah Pirazzi）：中高级演奏者最常用的琴弦。G、D、A 弦为合成纤维芯（如尼龙或 Perlon），外缠铝、银或 hydronalium 合金，音色温暖丰富。经常演奏的话，一般 3–6 个月后就不再明亮。',
+    '(for example D’Addario Prelude, Pirastro Chromcor): common for beginners and school instruments. Very durable and little affected by humidity, often 6–12 months.': '（例如 D’Addario Prelude、Pirastro Chromcor）：初学者和学校用琴常用。非常耐用，不太受湿度影响，通常能用 6–12 个月。',
+    '(for example Pirastro Eudoxa, Oliv): mostly for Baroque and some classical playing. Sensitive to the weather and the quickest to wear, often every 1–3 months.': '（例如 Pirastro Eudoxa、Oliv）：多用于巴洛克和部分古典演奏。对天气敏感，磨损最快，通常每 1–3 个月就要更换。',
+    'in every set, synthetic and gut ones too, the E is solid steel, sometimes plated with tin, aluminium, gold or platinum to change the tone and stop whistling. A synthetic or gut core is too thick and weak for the high E’s tension. The thin E wears out and starts to whistle sooner: many violinists keep a spare in the case and change it twice as often as the G, D and A strings.': '每一套琴弦（包括合成芯和羊肠芯的）中的 E 弦都是实心钢弦，有时镀锡、铝、金或铂，用来改变音色、防止啸音。合成芯或羊肠芯太粗、强度不够，承受不了高音 E 弦的张力。细的 E 弦磨损更快，也更早出现啸音：很多小提琴手会在琴盒里备一根，更换频率是 G、D、A 弦的两倍。',
+    'Strings wear in two ways: from playing (bow friction, finger pressure, sweat) and from age (the metal oxidises and the string tires under tension). Even strings that are rarely played lose their spring in the end. A set lasts roughly 120–300 hours of playing.': '琴弦的磨损来自两方面：演奏（弓的摩擦、手指压力、汗水）和时间（金属氧化、长期受张力而疲劳）。即使很少演奏，琴弦最终也会失去弹性。一套琴弦大约能演奏 120–300 小时。',
+    'Practice a week': '每周练习', 'About a month': '每月约', 'Change every': '更换周期',
+    '1–2 hours (casual)': '1–2 小时（休闲）', '4–8 hours': '4–8 小时', '9–12 months': '9–12 个月', '3–5 hours': '3–5 小时', '12–20 hours': '12–20 小时', '6–9 months': '6–9 个月',
+    '7–10 hours (keen student)': '7–10 小时（用功的学生）', '30–40 hours': '30–40 小时', '3–5 months': '3–5 个月', '15+ hours (advanced)': '15 小时以上（高阶）', '60+ hours': '60 小时以上', '1–3 months': '1–3 个月',
+    'Little playing: age and tension wear the strings out before the hours add up. More playing: the windings flatten under your fingers and the tone dulls sooner.': '练得少：在累计足够的演奏时长之前，时间和张力就已让琴弦老化。练得多：缠绕层会在手指下被压平，音色更快变闷。',
+    'The app combines both: each string’s type sets its shortest and longest time (steel when the type isn’t known), and your practice decides where in between. A dull or harsh tone, strings that won’t stay in tune, or fraying mean it’s time, whatever the date. This is a guide from string shops’ and teachers’ experience; string makers give no fixed rule.': '本应用把两者结合起来：每根弦的类型决定最短和最长使用时间（类型不明时按钢芯计），你的练习量决定落在其中哪里。不论日期，只要音色发闷或刺耳、总是跑音或琴弦起毛，就该换了。这是根据琴弦店和老师经验的参考；琴弦厂商没有固定规定。', 
+ 'Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.': '练习时间是调音器、节拍器或其他工具运行的时间，与“设置 › 练习时间”相同。练得越多，预计换弦日期就越贴合你自己的练习。', 'String tracker': '琴弦记录',
     'A guide only: your ear and your teacher come first.': '仅供参考：请以你的耳朵和老师的意见为准。', 'Practice': '练习',
     'Average a day (last 28 days)': '日均（最近 28 天）', 'Show more': '显示更多',
     'Everything here stays on this device.': '这里的所有数据只保存在本设备上。', 'Save': '保存'
@@ -12100,7 +12155,8 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     if (out == null) out = m[2];
     if (names === 'solfege') out = sol(out);
     if (lang === 'en' && !isAttr) out = ord(out);
-    return out === m[2] ? null : m[1] + out + m[3];
+    if (out === m[2]) return null;
+    return (/^[（，。：；、！？]/.test(out) ? '' : m[1]) + out + (/[（）。，：；！？]$/.test(out) ? '' : m[3]);   /* no space next to full-width punctuation (zh) */
   }
   function active() { return true; }
 
