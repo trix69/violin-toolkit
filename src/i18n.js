@@ -429,7 +429,8 @@
     if (out == null) out = m[2];
     if (names === 'solfege') out = sol(out);
     if (lang === 'en' && !isAttr) out = ord(out);
-    return out === m[2] ? null : m[1] + out + m[3];
+    if (out === m[2]) return null;
+    return (/^[（，。：；、！？]/.test(out) ? '' : m[1]) + out + (/[（）。，：；！？]$/.test(out) ? '' : m[3]);   /* no space next to full-width punctuation (zh) */
   }
   function active() { return true; }
 
