@@ -11,8 +11,11 @@ const { open, sleep } = require('./common.js');
   ok(!/Missing/.test(e) && /Not logged yet/.test(e) && /change date not known/.test(e) && /Due around/.test(e), 'E not changed: ' + e);
   ok(/changed \d\d\/\d{4}/.test(g) && !/Not logged/.test(g), 'G changed today: ' + g);
   ok(/^Strings not logged yet: counted as put on when you first used the app/.test(note), 'note: ' + note);
-  // delete every history entry: back to the full assumed set
-  await p.evaluate(() => { const d = APP.strings.data(); d.installs.length = 0; }); await p.evaluate(() => APP.strings.render && APP.strings.render());
+  // Trix's exact steps: delete the history entry with its own button (a second tap deletes): back to the full assumed set
+  await p.click('.st-hist summary'); await p.click('.st-hist [data-act="install"]'); await sleep(200);
+  await p.click('#stDlgDel'); await p.click('#stDlgDel'); await sleep(200);
+  const rows = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(l => l.innerText.replace(/\s+/g, ' ')).join(' | '));
+  ok((await p.evaluate(() => APP.strings.data().installs.length)) === 0 && !/Missing/.test(rows) && (rows.match(/Not logged yet/g) || []).length === 4 && !(await p.$('.st-hist')), 'history entry deleted with its button: ' + rows.slice(0, 120));
   await p.click('.st-each li[data-st="E"]'); await sleep(200);
   ok((await p.inputValue('#stfWhen')) === 'unknown', 'E dialog opens on Don’t remember');
   await p.click('#stDlgSave'); await sleep(200);
