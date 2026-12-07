@@ -157,7 +157,7 @@
     ps.forEach(function (s) { var k = F.dayOf(s.startedAt); if (k >= from && k <= t) since += +s.durationMinutes || 0; });
     var on = first.when === 'unknown' ? (zh() ? '首次使用' : 'first use') : first.when === 'day' ? date(from) : month(from);
     $('stSinceT').textContent = zh() ? '换弦以来（自' + on + '起）' : 'Since the strings were changed (' + on + ')';
-    $('stToday').textContent = mins(tot.today); $('stWeek').textContent = mins(tot.week); $('stSince').textContent = mins(since); $('stAvg').textContent = mins(tot.avg28);
+    $('stSince').textContent = mins(since); $('stAvg').textContent = mins(tot.avg28);
   }
 
   /* ---- the window for adding and editing ---- */

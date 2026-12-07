@@ -65,7 +65,7 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[â€
   const bar = await p.evaluate(() => document.querySelector('.st-each-bar i').style.width);
   const gw = f.parts.filter(q => q.strings.includes('G'))[0].wear;
   ok(bar === Math.min(100, Math.round(gw * 100)) + '%', 'G row wear bar ' + bar + ' (formula ' + (gw * 100).toFixed(1) + '%)');
-  ok((await txt('#stToday')) === '20 min' && (await txt('#stWeek')) === '2 h 20 min' && (await txt('#stAvg')) === '20 min', 'totals ' + [await txt('#stToday'), await txt('#stWeek'), await txt('#stAvg')].join(' / '));
+  ok(!(await p.$('#stToday')) && !(await p.$('#stWeek')) && (await txt('#stAvg')) === '20 min', 'totals: only the daily average and the total since the strings were changed (Trix); avg ' + (await txt('#stAvg')));
   const sinceM = Math.round(Object.keys(us).filter(k => { const q = k.split('-'); return F.dayKey(new Date(+q[0], q[1] - 1, +q[2])) >= d0.firstOpened; }).reduce((a, k) => a + us[k] / 60, 0));
   const fmtM = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
   ok((await txt('#stSinceT')) === 'Since the strings were changed (first use)' && (await txt('#stSince')) === fmtM(sinceM), 'G D A changed, E never logged: from first use: ' + (await txt('#stSinceT')) + ' ' + (await txt('#stSince')) + ' (expected ' + fmtM(sinceM) + ')');
