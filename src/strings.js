@@ -35,7 +35,6 @@
   function month(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : p[1] + '/' + p[0]; }   /* MM/YYYY; Chinese yyyy年m月 (Trix) */
   function due(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][p[1] - 1] + ' ' + p[0]; }
   function when(x) { return x.when === 'unknown' ? T('Don’t remember') : month(x.installedAt); }
-  function hrs(x) { var v = Math.round(x * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + (zh() ? '\u00a0小时' : '\u00a0h'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function today() { return F.dayKey(new Date()); }
@@ -128,7 +127,7 @@
           var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
           var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
           html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
-            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + ' · ' + coreLabel(x, st) + '</span>'
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + '<span style="white-space:nowrap">' + (zh() ? '已练 ' + Math.round(p.hoursUsed) + ' 小时' : Math.round(p.hoursUsed) + ' h practised') + '</span>' + ' · ' + coreLabel(x, st) + '</span>'
             + '<span class="st-each-when">' + (zh() ? '约 ' + due(p.dueDate) + ' 该换' : 'Due around ' + due(p.dueDate)) + '</span></span>'
             + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span></span>'
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
@@ -150,8 +149,15 @@
       html += '</article>';
     });
     $('stInsts').innerHTML = html;
-    var tot = F.totals(practice(violin().id), t);
-    $('stToday').textContent = mins(tot.today); $('stWeek').textContent = mins(tot.week); $('stAvg').textContent = mins(tot.avg28);
+    var vid = violin().id, ps = practice(vid), tot = F.totals(ps, t), cur = F.current(d.installs, vid), first = null;
+    /* practice since the strings were changed (Trix): from the EARLIEST change among the strings now on (one string changed
+       12 months ago and three last month = 12 months), its whole day counted; a string with nothing logged = first use */
+    ALL.forEach(function (st) { var x = cur[st] || { installedAt: d.firstOpened, when: 'unknown' }; if (!first || x.installedAt < first.installedAt) first = x; });
+    var from = first.installedAt, since = 0;
+    ps.forEach(function (s) { var k = F.dayOf(s.startedAt); if (k >= from && k <= t) since += +s.durationMinutes || 0; });
+    var on = first.when === 'unknown' ? (zh() ? '首次使用' : 'first use') : first.when === 'day' ? date(from) : month(from);
+    $('stSinceT').textContent = zh() ? '换弦以来（自' + on + '起）' : 'Since the strings were changed (' + on + ')';
+    $('stToday').textContent = mins(tot.today); $('stWeek').textContent = mins(tot.week); $('stSince').textContent = mins(since); $('stAvg').textContent = mins(tot.avg28);
   }
 
   /* ---- the window for adding and editing ---- */

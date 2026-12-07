@@ -10,6 +10,7 @@ const { open, sleep } = require('./common.js');
   const e = await row('E'), g = await row('G'), note = await p.evaluate(() => (document.querySelector('.st-assumed') || {}).innerText || '');
   ok(!/Missing/.test(e) && /Not logged yet/.test(e) && /change date not known/.test(e) && /Due around/.test(e), 'E not changed: ' + e);
   ok(/changed \d\d\/\d{4}/.test(g) && !/Not logged/.test(g), 'G changed today: ' + g);
+  ok(/\(first use\)$/.test(await p.evaluate(() => document.getElementById('stSinceT').textContent)), 'E never logged: practice total counted from first use');
   ok(/^Strings not logged yet: counted as put on when you first used the app/.test(note), 'note: ' + note);
   // Trix's exact steps: delete the history entry with its own button (a second tap deletes): back to the full assumed set
   await p.click('.st-hist summary'); await p.click('.st-hist [data-act="install"]'); await sleep(200);

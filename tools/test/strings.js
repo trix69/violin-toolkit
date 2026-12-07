@@ -60,12 +60,15 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[鈥
   await p.keyboard.press('Escape'); await sleep(150);
   const d0 = await p.evaluate(() => APP.strings.data()), us = await p.evaluate(() => JSON.parse(localStorage.getItem('violin-usage'))), f = F.forecast({ coreOf: x => { const c = require('../../src/strings-catalogue.json').sets.find(q => q.id === x.productId); return c ? c.coreType : x.core || null; }, instrumentId: d0.instruments[0].id, installs: d0.installs, sessions: Object.keys(us).map(k => { const q = k.split('-'); return { instrumentId: d0.instruments[0].id, startedAt: new Date(+q[0], q[1] - 1, +q[2], 12).getTime(), durationMinutes: us[k] / 60 }; }), settings: d0.settings, today });
   const card = await txt('.st-card'), due = MON[+f.dueDate.slice(5, 7) - 1] + ' ' + f.dueDate.slice(0, 4), mm = m30.slice(5) + '/' + m30.slice(0, 4);
-  ok(card.includes(Math.round(f.hoursUsed * 10) / 10 + ' h') && card.includes('Due around ' + due) && card.includes('changed ' + mm),
+  ok(card.includes(Math.round(f.hoursUsed) + ' h practised') && card.includes('Due around ' + due) && card.includes('changed ' + mm),
     'month chosen: ' + card.slice(0, 140));
   const bar = await p.evaluate(() => document.querySelector('.st-each-bar i').style.width);
   const gw = f.parts.filter(q => q.strings.includes('G'))[0].wear;
   ok(bar === Math.min(100, Math.round(gw * 100)) + '%', 'G row wear bar ' + bar + ' (formula ' + (gw * 100).toFixed(1) + '%)');
   ok((await txt('#stToday')) === '20 min' && (await txt('#stWeek')) === '2 h 20 min' && (await txt('#stAvg')) === '20 min', 'totals ' + [await txt('#stToday'), await txt('#stWeek'), await txt('#stAvg')].join(' / '));
+  const sinceM = Math.round(Object.keys(us).filter(k => { const q = k.split('-'); return F.dayKey(new Date(+q[0], q[1] - 1, +q[2])) >= d0.firstOpened; }).reduce((a, k) => a + us[k] / 60, 0));
+  const fmtM = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+  ok((await txt('#stSinceT')) === 'Since the strings were changed (first use)' && (await txt('#stSince')) === fmtM(sinceM), 'G D A changed, E never logged: from first use: ' + (await txt('#stSinceT')) + ' ' + (await txt('#stSince')) + ' (expected ' + fmtM(sinceM) + ')');
 
   // change only the E string (this month), then the whole set
   const thisM = today.slice(0, 7);
@@ -73,8 +76,9 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[鈥
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
   await p.click('#stDlgSave'); await sleep(200);
   const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
-  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' 路 10 h 路 synthetic')) && /^E Strings changed \d{2}\/\d{4} 路 [\d.]+ h 路 steel Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
+  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' 路 10 h practised 路 synthetic')) && /^E Strings changed \d{2}\/\d{4} 路 \d+ h practised 路 steel Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs.filter(x => x.productId === 'ti-dominant').length)) === 3, 'catalogue set saved by id');
+  ok((await txt('#stSinceT')) === 'Since the strings were changed (' + mm + ')', 'E changed today, G D A earlier: counted from the earliest change: ' + (await txt('#stSinceT')));
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
   await p.click('#stfBrands [data-brand="other"]'); await sleep(80);
   ok(await p.evaluate(() => !document.getElementById('stfBrand').hidden && !document.getElementById('stfSet').hidden && document.getElementById('stfSets').hidden && document.activeElement.id === 'stfBrand'), 'Other brand: two text fields, focus in Brand');
