@@ -384,7 +384,8 @@
     [/^([GDAE]) string, ([\d.]+ Hz)(, playing)?$/, function (m, s, f, p) { return s + '弦，' + f + (p ? '，正在播放' : ''); }],
     [/^([GDAE]) string · (\d)(?:st|nd|rd|th)$/, function (m, s, n) { return s + '弦 · 第' + n + '弦'; }],
     [/^(Flat|Sharp) by ([\d.]+) cents\. (Raise|Lower) the pitch( with the fine tuner)?\.$/, function (m, d, a, r, f) { return (d === 'Flat' ? '偏低' : '偏高') + ' ' + a + ' 音分。请' + (r === 'Raise' ? '升高' : '降低') + '音高' + (f ? '（可用微调器）' : '') + '。'; }],
-    [/^Open strings at A4 = (\d+) Hz: (.+) Hz\. 100 cents make a semitone; within 3 cents counts as in tune\.$/, function (m, a, b) { return '空弦音高（A4 = ' + a + ' Hz）：' + b + ' Hz。100 音分为一个半音；误差在 3 音分以内视为音准正确。'; }]
+    [/^Open strings at A4 = (\d+) Hz: (.+) Hz\. 100 cents make a semitone; within 5 cents counts as in tune \(light green\), within 3 is spot on \(dark green\)\.$/, function (m, a, b) { return '空弦音高（A4 = ' + a + ' Hz）：' + b + ' Hz。100 音分为一个半音；误差在 5 音分以内视为音准正确（浅绿），3 音分以内为非常准（深绿）。'; }],
+    [/^In tune \(within 5 cents\)\. A touch (higher|lower) for dark green\.$/, function (m, d) { return '音准正确（5 音分以内）。再调' + (d === 'higher' ? '高' : '低') + '一点点就是深绿。'; }]
   ];
 
   var lang = 'en';
