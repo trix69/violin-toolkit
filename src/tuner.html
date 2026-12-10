@@ -141,6 +141,16 @@ button:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 2px
 .stats dt { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .stats dd { margin: 0; font: 500 17px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 
+/* guided order (Trix, from the AR app): Start tuning walks through A, D, G, E; each ticks off after 1 s in tune */
+.steps { margin: 0 0 12px; }
+.steps ol { list-style: none; display: flex; gap: 8px; margin: 0 0 8px; padding: 0; }
+.steps li { flex: 1 1 0; position: relative; overflow: hidden; text-align: center; border: 2px solid var(--line); border-radius: 10px; padding: 7px 0 9px; font: 600 20px/1 var(--sans-display); color: var(--muted); }
+.steps li small { font: 500 11px/1 var(--mono); margin-right: 4px; vertical-align: middle; }
+.steps li.now { border-color: var(--sc); color: var(--fg); }
+.steps li.done { background: var(--sc); border-color: var(--sc); color: var(--on-sc); }
+.steps li i { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--good); }
+.steps-msg { margin: 0; font-weight: 600; font-size: 17px; min-height: 1.4em; }
+.steps-msg.ok { color: var(--good); }
 .hint { margin: 14px 0 0; min-height: 1.5em; font-weight: 500; }
 .hint.ok { color: var(--good); }
 .hint.off { color: var(--fg); }
@@ -227,6 +237,12 @@ button:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 2px
   </section>
 
   <section class="panel" aria-label="Tuner">
+    <div class="steps" id="steps" hidden>
+      <ol id="stepRow" aria-label="Tuning order" translate="no">
+        <li data-s="A"><small>1</small>A<i></i></li><li data-s="D"><small>2</small>D<i></i></li><li data-s="G"><small>3</small>G<i></i></li><li data-s="E"><small>4</small>E<i></i></li>
+      </ol>
+      <p class="steps-msg" id="stepMsg"></p>
+    </div>
     <svg id="gauge" class="idle" viewBox="40 0 320 235" role="img" aria-label="Pitch gauge from minus 50 to plus 50 cents"></svg>
     <div class="readout">
       <div class="note" aria-hidden="true"><span id="nn">–</span><sup id="no"></sup></div>
@@ -463,6 +479,43 @@ function noteGate() {
   }
   function mark(idx, ok) { hitIdx = idx; hitOk = ok; paintStrings(); }
 
+  /* ---------- guided order: A, D, G, E (Trix) ----------
+     Start tuning shows the four strings in order. The tuner still reads whichever string is bowed; the current
+     step ticks off once its string has been held in tune (within 3 cents) for 1 s, and the next one lights up. */
+  var ORDER = [2, 1, 0, 3], NEXT = ['Step 1 of 4: tune the A string first.', 'Step 2 of 4: now tune the D string.', 'Step 3 of 4: now tune the G string.', 'Step 4 of 4: now tune the E string.'];
+  var stepsEl = $('steps'), stepLis = $('stepRow').children, stepMsg = $('stepMsg'), step = 0, holdT = 0, passedAt = -1e9, HOLD = 1000;
+  function paintSteps(p) {
+    for (var i = 0; i < 4; i++) {
+      stepLis[i].classList.toggle('done', i < step);
+      stepLis[i].classList.toggle('now', i === step);
+      stepLis[i].lastChild.style.width = i === step ? Math.round((p || 0) * 100) + '%' : '0';
+    }
+  }
+  function stepText(t, ok) { if (stepMsg.textContent !== t) stepMsg.textContent = t; stepMsg.className = 'steps-msg' + (ok ? ' ok' : ''); }
+  function resetSteps() { step = 0; holdT = 0; passedAt = -1e9; paintSteps(0); stepText(NEXT[0]); showSteps(); }
+  function showSteps() { stepsEl.hidden = !(running && mode === 'violin'); }
+  function feedSteps(idx, cents) {
+    if (!running || mode !== 'violin' || step > 3) return;
+    var want = ORDER[step];
+    var praise = performance.now() - passedAt < 2000;   // keep "A is in tune" up for 2 s after a pass
+    if (idx !== want) {
+      holdT = 0; paintSteps(0);
+      // a string not tuned yet, played out of order, gets a nudge; one already ticked off (or still ringing) does not
+      var done = ORDER.indexOf(idx) < step;
+      if (!praise) stepText(idx >= 0 && !done ? "That's the " + STR[idx].n + ' string. Tune the ' + STR[want].n + ' string now.' : NEXT[step]);
+      return;
+    }
+    if (!praise) stepText(NEXT[step]);
+    var now = performance.now();
+    if (Math.abs(cents) > 3) { holdT = 0; paintSteps(0); return; }
+    if (!holdT) holdT = now;
+    var p = (now - holdT) / HOLD;
+    if (p < 1) { paintSteps(p); return; }
+    step++; holdT = 0; paintSteps(0); passedAt = now;
+    stepText(step > 3 ? 'All four strings are in tune.' : 'The ' + STR[want].n + ' string is in tune. ' + NEXT[step], true);
+  }
+  function quietSteps() { holdT = 0; if (step <= 3) { paintSteps(0); if (performance.now() - passedAt >= 2000) stepText(NEXT[step]); } }
+
   /* Violin mode: the octave check can also be fooled by two strings sounding together (G + D repeat
      together at G2), so keep whichever answer is closer to an open string; a tie goes to the octave-checked one. */
   function nearerString(first, checked) {
@@ -506,6 +559,7 @@ function noteGate() {
     }
     needleT = Math.max(-25, Math.min(25, c)) / 25 * 45;
     mark(r.idx, inTune);
+    feedSteps(r.idx, c);
     kick();
   }
 
@@ -523,6 +577,7 @@ function noteGate() {
     announce(lastHint);
     needleT = 0;
     mark(-1, false);
+    quietSteps();
     kick();
   }
 
@@ -674,6 +729,7 @@ function noteGate() {
         lastVoiced = 0;
         running = true;
         setGo(true);
+        resetSteps();
         setIdle('Listening… bow an open string and hold it.');
         if (ctx.state === 'running') {
           setStatus('Listening. Pluck or bow one string at a time.');
@@ -698,6 +754,7 @@ function noteGate() {
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
     an = null;
     setGo(false);
+    showSteps();
     drawWave(null);
   }
 
@@ -796,6 +853,7 @@ function noteGate() {
     mode = m;
     mv.setAttribute('aria-pressed', m === 'violin' ? 'true' : 'false');
     mc.setAttribute('aria-pressed', m === 'chromatic' ? 'true' : 'false');
+    showSteps();
     if (last) setFreq(last); else mark(-1, false);
   }
   mv.addEventListener('click', function () { setMode('violin'); });

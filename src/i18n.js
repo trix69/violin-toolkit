@@ -273,6 +273,9 @@
     'The microphone started but audio could not be processed.': '麦克风已启动，但无法处理音频。',
     'Microphone paused while a reference tone plays.': '播放参考音时麦克风已暂停。',
     'In tune.': '音准正确。',
+    'Step 1 of 4: tune the A string first.': '第 1 步（共 4 步）：先调 A 弦。',
+    'All four strings are in tune.': '四根弦都调好了。',
+    'Tuning order': '调弦顺序',
     'Flat. Raise the pitch.': '偏低。请升高音高。',
     'Sharp. Lower the pitch.': '偏高。请降低音高。',
     /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
@@ -322,6 +325,9 @@
     [/^(Start|End): (\d+) ms (late|early)$/, function (m, w, v, d) { return (w === 'Start' ? '起音' : '收音') + '：' + (d === 'late' ? '晚了 ' : '早了 ') + v + ' 毫秒'; }],
     [/^Played (\S+) instead of (\S+) \(([+−])(\d+) ¢\)$/, function (m, p, w, sg, v) { return '拉成了 ' + p + '（应为 ' + w + '，偏' + (sg === '+' ? '高 ' : '低 ') + v + ' 音分）'; }],
     [/^(Pitch|Timing|Rhythm): ([\d%, ]+)$/, function (m, w, v) { return (w === 'Pitch' ? '音准' : '节奏') + '：' + v; }],   /* the result bars' labels (Hermes F88) */
+    [/^The ([GDAE]) string is in tune\. Step (\d) of 4: now tune the ([GDAE]) string\.$/, function (m, a, n, st) { return a + ' 弦调好了。第 ' + n + ' 步（共 4 步）：现在调 ' + st + ' 弦。'; }],
+    [/^Step (\d) of 4: now tune the ([GDAE]) string\.$/, function (m, n, st) { return '第 ' + n + ' 步（共 4 步）：现在调 ' + st + ' 弦。'; }],   /* the tuner's guided order */
+    [/^That's the ([GDAE]) string\. Tune the ([GDAE]) string now\.$/, function (m, h, st) { return '这是 ' + h + ' 弦。现在请调 ' + st + ' 弦。'; }],
     [/^Open string: tune the ([GDAE]) string (up|down) by (\d+) ¢\.$/, function (m, st, d, v) { return '空弦：把 ' + st + ' 弦调' + (d === 'up' ? '高 ' : '低 ') + v + ' 音分。'; }],
     [/^Finger about ([\d.]+) mm too close to the (bridge|scroll)\.$/, function (m, v, w) { return '手指离' + (w === 'bridge' ? '琴马' : '琴头') + '近了约 ' + v + ' 毫米。'; }],
     [/^(\d+)(?:st|nd|rd|th) time$/, function (m, n) { return '第 ' + n + ' 遍'; }],
