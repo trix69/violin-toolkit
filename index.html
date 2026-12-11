@@ -1138,12 +1138,12 @@ h1 {
 /* the clef and key at the left: the sheet colour, fading out over the notes passing underneath */
 .mp-score .mp-key { left: 0; z-index: 1; background: linear-gradient(90deg, var(--sc-bg) calc(100% - 14px), color-mix(in srgb, var(--sc-bg) 0%, transparent)); }
 .mp-head { position: absolute; z-index: 2; top: 10px; bottom: 10px; left: 33%; width: 2px; margin-left: -1px; border-radius: 1px; background: color-mix(in srgb, var(--sc-ink) 35%, transparent); pointer-events: none; }
-.mp-score .sl { stroke: color-mix(in srgb, currentColor 55%, transparent); stroke-width: 1; }
-.mp-score .bl { stroke: color-mix(in srgb, currentColor 70%, transparent); stroke-width: 1.2; }
+.mp-score .sl { stroke: currentColor; stroke-opacity: .55; stroke-width: 1; }   /* opacity, not color-mix(): Android WebViews before Chrome 111 dropped it and drew no staff lines (RedNote user) */
+.mp-score .bl { stroke: currentColor; stroke-opacity: .7; stroke-width: 1.2; }
 .mp-score .bl.end { stroke-width: 3.5; }
 .mp-rest { fill: currentColor; color: var(--sc-ink); }   /* rests, in the score ink */
 .mp-rest .f { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
-.mp-score .ledger { stroke: color-mix(in srgb, currentColor 70%, transparent); stroke-width: 1.2; }
+.mp-score .ledger { stroke: currentColor; stroke-opacity: .7; stroke-width: 1.2; }
 .mp-score .acc { fill: currentColor; font: 400 15px 'Times New Roman', 'Noto Serif', Georgia, serif; text-anchor: middle; }
 .mp-score .ts { fill: currentColor; font-family: 'Times New Roman', 'Noto Serif', 'DejaVu Serif', Georgia, serif; font-weight: 900; text-anchor: middle; }   /* size set per score: digits two staff spaces tall (APP.digitRatio) */
 .mp-n { color: var(--sc-ink); transition: color .15s, opacity .3s; }
@@ -1153,7 +1153,8 @@ h1 {
 .mp-n .stem { stroke: currentColor; stroke-width: 1.3; }
 .mp-score .beam { fill: var(--sc-ink); }
 .mp-n .acc { fill: currentColor; }
-.mp-n .fing { fill: color-mix(in srgb, var(--hue), #000 var(--sc-fing)); font: 700 13px var(--font-note); text-anchor: middle; }
+.mp-n .fing { fill: var(--hue); font: 700 13px var(--font-note); text-anchor: middle; }
+@supports (color: color-mix(in srgb, red, blue)) { .mp-n .fing { fill: color-mix(in srgb, var(--hue), #000 var(--sc-fing)); } }   /* a declaration with var() can't fall back to the line before (it fails after parsing, to black), hence @supports for WebViews before Chrome 111 */
 .mp-n .fing.side { font-size: 11px; text-anchor: start; }   /* fingering: 0 open, 1-4 fingers, in the string colour */
 .mp-n.done { opacity: .5; }
 /* the note sounding: in its string colour and glowing, like the board */
@@ -1635,7 +1636,7 @@ html.fg-printing .shell:not([data-view="playalong"]) .mp-n.pa-p .head:not(.hollo
 /* a wrong note (Trix): the note played, a red head on its own line or space; the written one grey */
 .pa-wrong { pointer-events: none; }
 .pa-wrong .pa-whead { fill: #d23b2f; }
-.pa-wrong .ledger { stroke: #d23b2f; }
+.pa-wrong .ledger { stroke: #d23b2f; stroke-opacity: 1; }
 .pa-wrong .pa-wacc, .pa-wrong .pa-wacc * { fill: #d23b2f; stroke: #d23b2f; }
 :is(.pa-legend, .pa-bars) .sw-wrong { background: #d23b2f; box-shadow: -7px 4px 0 -2px #9a9a9a; }
 html.fg-printing .shell:not([data-view="playalong"]) .pa-wrong { display: none !important; } @media print { .shell:not([data-view="playalong"]) .pa-wrong { display: none !important; } }
@@ -1684,8 +1685,8 @@ html.fg-printing .shell:not([data-view="playalong"]) .pa-wrong { display: none !
 .pa-fb-str { stroke-width: 1.6; opacity: .75; }
 .pa-fb-lab { font: 700 12px var(--font-note); text-anchor: middle; }
 .pa-fb-n { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .22); stroke-width: 1; }
-.pa-fb-n.key { fill: color-mix(in srgb, var(--c) 15%, transparent); stroke: color-mix(in srgb, var(--c) 30%, transparent); }
-.pa-fb-n.lit { fill: var(--c); stroke: #fff; stroke-width: 2; }
+.pa-fb-n.key { fill: var(--c); fill-opacity: .15; stroke: var(--c); stroke-opacity: .3; }
+.pa-fb-n.lit { fill: var(--c); fill-opacity: 1; stroke: #fff; stroke-opacity: 1; stroke-width: 2; }
 .pa-fb-t { fill: rgba(255, 255, 255, .6); font: 600 8px var(--font-body); text-anchor: middle; }
 .pa-fb-t.lit { fill: #10201a; font-size: 10px; font-weight: 800; }
 .pa-fb-got { stroke: #fff; stroke-width: 1.5; }
@@ -2078,8 +2079,10 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
 .coach-pic .cp-name { font: 700 15px var(--font-note); fill: #16201B; text-anchor: middle; }
 .coach-pic .cp-disc { fill: var(--pc-good, #5BD08E); opacity: .6; }
 .coach-pic .cp-in .cp-disc { opacity: .75; }
-.coach-pic .cp-flat .cp-disc { fill: color-mix(in srgb, var(--pc-good, #5BD08E) 40%, var(--pc-off, #9AA59F)); }
-.coach-pic .cp-sharp .cp-disc { fill: color-mix(in srgb, var(--pc-good, #5BD08E) 40%, var(--pc-off, #9AA59F)); }
+.coach-pic .cp-flat .cp-disc { fill: var(--pc-off, #9AA59F); }
+@supports (color: color-mix(in srgb, red, blue)) { .coach-pic .cp-flat .cp-disc { fill: color-mix(in srgb, var(--pc-good, #5BD08E) 40%, var(--pc-off, #9AA59F)); } }
+.coach-pic .cp-sharp .cp-disc { fill: var(--pc-off, #9AA59F); }
+@supports (color: color-mix(in srgb, red, blue)) { .coach-pic .cp-sharp .cp-disc { fill: color-mix(in srgb, var(--pc-good, #5BD08E) 40%, var(--pc-off, #9AA59F)); } }
 .coach-pic figcaption { margin-top: 5px; font: 400 12px/1.3 var(--font-note); color: var(--muted); }
 .coach-pic figcaption b { display: block; font-weight: 600; color: var(--fg); }
 @media (max-height: 400px) { .coach-pic { display: none; } }   /* short landscape screens: keep the whole tip, and its buttons, on screen (Hermes R6.1) */
@@ -2104,6 +2107,43 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
 .shell[data-view="tuner"] .tab[aria-current="page"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 </style>
 
+<script>
+/* CSS color-mix() needs Chrome 111 / Safari 16.2. Older Android WebViews (the app runs from Android 7) don't know it, and as
+   it is always written with var(), each such declaration resets instead of being skipped: staff lines and ledger lines vanished,
+   backgrounds turned see-through (RedNote user, 2026-12-11). There, each color-mix(in srgb, A p%, B q%) becomes its heavier
+   colour: mostly A gives A, a faint tint over transparent gives transparent; a weight written as var() counts as 0. */
+(function () {
+  var T = 'color-mix(';
+  if (!window.CSS || !CSS.supports || CSS.supports('color', T + 'in srgb, red, blue)')) return;
+  function parts(s) { var out = [], d = 0, from = 0; for (var i = 0; i < s.length; i++) { var c = s[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) { out.push(s.slice(from, i).trim()); from = i + 1; } } out.push(s.slice(from).trim()); return out; }
+  function side(p) { var m = /^(.*\S)\s+(-?[\d.]+%|var\([^()]*\))$/.exec(p); return m ? { c: m[1], w: /%$/.test(m[2]) ? parseFloat(m[2]) : 0 } : { c: p, w: null }; }
+  function mix(v) {
+    var i, n = 0;
+    while ((i = v.indexOf(T)) >= 0 && n++ < 50) {
+      var d = 0, j = i + T.length;
+      for (; j < v.length; j++) { var ch = v[j]; if (ch === '(') d++; else if (ch === ')') { if (!d) break; d--; } }
+      var p = parts(v.slice(i + T.length, j)), a = side(p[1] || ''), b = side(p[2] || '');
+      var wa = a.w === null ? (b.w === null ? 50 : 100 - b.w) : a.w, wb = b.w === null ? 100 - wa : b.w;
+      v = v.slice(0, i) + (wa >= wb ? a.c : b.c) + v.slice(j + 1);
+    }
+    return v;
+  }
+  function walk(rules) {
+    for (var r = 0; r < rules.length; r++) {
+      var x = rules[r], st = x.style;
+      if (st && st.cssText.indexOf(T) >= 0) {   /* from the rule's text: a shorthand with var() (background: …) doesn't show in its longhands */
+        var fix = [];
+        st.cssText.split(';').forEach(function (dcl) { var c = dcl.indexOf(':'); if (c < 0 || dcl.indexOf(T) < 0) return; var pn = dcl.slice(0, c).trim(), pv = dcl.slice(c + 1).trim(), imp = /!important$/.test(pv); fix.push([pn, mix(pv.replace(/\s*!important$/, '')), imp ? 'important' : '']); });
+        fix.forEach(function (q) { st.setProperty(q[0], q[1], q[2]); });
+      }
+      if (x.cssRules) walk(x.cssRules);
+    }
+  }
+  function run() { for (var s = 0; s < document.styleSheets.length; s++) { try { walk(document.styleSheets[s].cssRules); } catch (e) {} } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.VT_mixFallback = mix;   /* for tools/test/old-css.js */
+})();
+</script>
 <script>
 (function () {
   var ACC = ['teal', 'sage', 'slate', 'violet', 'classic'], mode = 'light', acc = 'teal';   /* new users start in light; a saved choice wins */
@@ -2867,7 +2907,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       </div>
       </div>
     </div>
-    <button type="button" class="ver" id="verBtn" data-version="1.60" data-build="20261211-134707" data-cache="violin-toolkit-"><span>Version 1.60</span> · <span id="verMsg">Check for updates</span></button>
+    <button type="button" class="ver" id="verBtn" data-version="1.61" data-build="20261211-153053" data-cache="violin-toolkit-"><span>Version 1.61</span> · <span id="verMsg">Check for updates</span></button>
     <button type="button" class="sheet-done" id="sheetDone">Done</button>
   </div>
 </div>
@@ -2964,7 +3004,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
   <div class="sheet-card" id="updCard" tabindex="-1">
     <h2 id="updTitle">New version</h2>
     <p class="upd-msg" id="updMsg"></p>
-    <p class="upd-note" id="updNote">Your settings, practice time and imported pieces are kept.</p>
+    <p class="upd-note" id="updNote">Your imported pieces, practice time, string change history and settings are all kept.</p>
     <div class="upd-prog" id="updProg" hidden><div class="upd-bar" id="updBar" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="updFill"></i></div><span class="upd-pct" id="updPct" translate="no">0%</span></div>
     <div class="upd-row">
       <button type="button" class="upd-later" id="updLater">Later</button>
@@ -11212,6 +11252,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     var APK = location.hostname === 'appassets.androidplatform.net' && !window.VTiOSApp;   /* the iPhone mark wins (its page is a file, but be sure) */
     var IOSAPP = !!window.VTiOSApp;   /* the iPhone app (iOS/ WKWebView, page from the app bundle): no service worker either; it only says whether a newer version exists (Trix: it reloaded to the start screen) */
     var APK_URL = 'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk';
+    document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('#apkLink'); if (l) l.href = APK_URL + '?v=' + Date.now(); }, true);   /* the website's Download button: never a cached older APK */
     /* the Google Play install (Android/wrapper/build.sh marks the .aab page): Play updates it, so no popup and no APK
        download (Play policy); Check for updates opens the app's Play page (Trix) */
     var PLAY = APK && !!window.VTPlay, PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit';
@@ -11367,7 +11408,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
       pending = j; offered = j.build || j.version;
       document.getElementById('updMsg').textContent = STORE ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
       if (STORE) { updNow.textContent = 'Update now'; }   /* App Store and Google Play: short, one line in zh too (Trix) */
-      else if (APK) { updNow.textContent = 'Download'; document.getElementById('updNote').textContent = 'Install it over this app: your settings, practice time and imported pieces are kept.'; }
+      else if (APK) { updNow.textContent = 'Download'; document.getElementById('updNote').textContent = 'Install it over this app: your imported pieces, practice time, string change history and settings are all kept.'; }
       updOpener = document.activeElement;
       upd.hidden = false;
       window.addEventListener('keydown', onUpdKey, true);
@@ -11389,7 +11430,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
       closeUpd();
       if (STORE) { openStore(); return; }   /* the store updates the app; no download, no reload */
       if (!APK && pending && !busy) { updNow.blur(); }
-      if (APK) { location.href = APK_URL; return; }   /* the app opens it in the browser, which downloads the APK */
+      if (APK) { location.href = APK_URL + '?v=' + Date.now(); return; }   /* the app opens it in the browser, which downloads the APK; a fresh query each time, or the browser hands back the APK it fetched before (Pages caches 10 min; Trix got 1.59 just after 1.60 shipped) */
       if (pending && !busy) {   /* the window stays, showing the progress (Trix) */
         upd.hidden = false; upd.classList.add('upd-going');
         document.getElementById('updTitle').textContent = 'Updating…';
@@ -11902,7 +11943,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     /* chrome */
     'Skip to content': '跳到内容',
     'Tools': '工具', 'Switch tool': '切换工具', 'Settings': '设置', 'Done': '完成', 'Check for updates': '检查更新', 'Checking…': '正在检查…', 'Up to date': '已是最新版本', 'Can’t check while offline': '离线时无法检查',
-    'Automatic update check': '自动检查更新', 'New version': '新版本', 'Later': '以后再说', 'Update': '更新', 'Download': '下载', 'Install it over this app: your settings, practice time and imported pieces are kept.': '直接覆盖安装即可：设置、练习时间和导入的曲谱都会保留。', 'Your settings, practice time and imported pieces are kept.': '设置、练习时间和导入的曲谱都会保留。',
+    'Automatic update check': '自动检查更新', 'New version': '新版本', 'Later': '以后再说', 'Update': '更新', 'Download': '下载', 'Install it over this app: your imported pieces, practice time, string change history and settings are all kept.': '直接覆盖安装即可：导入的曲谱、练习时间、换弦记录和设置都会保留。', 'Your imported pieces, practice time, string change history and settings are all kept.': '导入的曲谱、练习时间、换弦记录和设置都会保留。',
     'Fingerboard': '指板', 'Tuner': '调音器', 'Metronome': '节拍器',
     'Violin Toolkit': '小提琴工具箱',
     'What would you like to start with?': '想从哪个工具开始？',
