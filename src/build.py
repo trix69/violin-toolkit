@@ -1419,6 +1419,7 @@ nav_js = """(function () {
     var APK = location.hostname === 'appassets.androidplatform.net' && !window.VTiOSApp;   /* the iPhone mark wins (its page is a file, but be sure) */
     var IOSAPP = !!window.VTiOSApp;   /* the iPhone app (iOS/ WKWebView, page from the app bundle): no service worker either; it only says whether a newer version exists (Trix: it reloaded to the start screen) */
     var APK_URL = 'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk';
+    document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('#apkLink'); if (l) l.href = APK_URL + '?v=' + Date.now(); }, true);   /* the website's Download button: never a cached older APK */
     /* the Google Play install (Android/wrapper/build.sh marks the .aab page): Play updates it, so no popup and no APK
        download (Play policy); Check for updates opens the app's Play page (Trix) */
     var PLAY = APK && !!window.VTPlay, PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit';
@@ -1596,7 +1597,7 @@ nav_js = """(function () {
       closeUpd();
       if (STORE) { openStore(); return; }   /* the store updates the app; no download, no reload */
       if (!APK && pending && !busy) { updNow.blur(); }
-      if (APK) { location.href = APK_URL; return; }   /* the app opens it in the browser, which downloads the APK */
+      if (APK) { location.href = APK_URL + '?v=' + Date.now(); return; }   /* the app opens it in the browser, which downloads the APK; a fresh query each time, or the browser hands back the APK it fetched before (Pages caches 10 min; Trix got 1.59 just after 1.60 shipped) */
       if (pending && !busy) {   /* the window stays, showing the progress (Trix) */
         upd.hidden = false; upd.classList.add('upd-going');
         document.getElementById('updTitle').textContent = 'Updating…';
