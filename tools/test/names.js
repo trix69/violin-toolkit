@@ -12,7 +12,7 @@ const { open, tune, sleep } = require('./common');
   await go('fingering'); await tune(p, 'Twinkle, Twinkle, Little Star');
   const menu = await p.evaluate(() => [...document.querySelectorAll('#fgLvMenu [data-lv]')].map(b => b.textContent).join(' | '));
   ok(menu === 'Full fingerings + pitch + octave | Full fingerings + solfège + octave | Full fingerings + pitch | Full fingerings + solfège | Full fingerings | Medium fingerings | Minimum fingerings', 'menu: ' + menu);
-  ok(await p.evaluate(() => APP.fgLevel() === 'pitch-oct' && document.getElementById('fgLvGlyph').textContent === 'D4' && document.querySelector('#fgLvMenu [aria-checked="true"]').dataset.lv === 'pitch-oct'), 'default: pitch + octave, glyph D4');
+  ok(await p.evaluate(() => APP.fgLevel() === 'pitch-oct' && document.getElementById('fgLvGlyph').textContent === 'A4' && document.querySelector('#fgLvMenu [aria-checked="true"]').dataset.lv === 'pitch-oct'), 'default: pitch + octave, glyph A4');
   let n = await names(); ok(n.slice(0, 7).join(' ') === 'D4 D4 A4 A4 B4 B4 A4', 'pitch + octave: ' + n.slice(0, 7).join(' '));
   const o = await p.evaluate(() => { const t = document.querySelector('#fgPages .mp-nm'), s = t.querySelector('tspan'); return s && { big: parseFloat(getComputedStyle(t).fontSize), small: parseFloat(getComputedStyle(s).fontSize), dy: +s.getAttribute('dy') }; });
   ok(o && o.small < o.big && o.dy > 0, 'octave number smaller and lowered ' + JSON.stringify(o));
