@@ -2067,7 +2067,7 @@ markup = f"""
       <button type="button" role="radio" aria-checked="true" data-lv="full">Full</button>
       <button type="button" role="radio" aria-checked="false" data-lv="medium">Medium</button>
       <button type="button" role="radio" aria-checked="false" data-lv="minimum">Minimum</button>
-      <button type="button" role="radio" aria-checked="false" data-lv="names">Names</button>
+      <button type="button" role="radio" aria-checked="false" data-lv="names" translate="no">Names</button>
       <button type="button" role="radio" aria-checked="false" data-lv="octave" translate="no">D4</button>
     </div>
     <h3 id="lblFgSz">Note size on pages</h3>

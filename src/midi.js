@@ -1118,7 +1118,7 @@
   /* Names and Octave (Trix, 2026-12-12): Full, plus each note's name in a row under the staff, as letters or solfège as
      Settings has it; Octave adds the octave number (D4, A4), small and lowered. On the pages only: the player's strip
      draws them as Full */
-  var FG_LEVELS = ['full', 'medium', 'minimum', 'names', 'octave'], FG_LEVEL = 'full', fgForce = null, NM_H = 16;   /* NM_H: the names row's height */   /* fgForce: beats whose first note must show (each page's first note) */
+  var FG_LEVELS = ['full', 'medium', 'minimum', 'names', 'octave'], FG_LEVEL = 'full', fgForce = null, NM_H = 22;   /* NM_H: the names row's height */   /* fgForce: beats whose first note must show (each page's first note) */
   try { var lv0 = localStorage.getItem('violin-fg-level'); if (FG_LEVELS.indexOf(lv0) >= 0) FG_LEVEL = lv0; } catch (e) {}
   function fgMark(sg) {   /* sets n._fs (shown) on every note for the current level */
     var key = FG_LEVEL + '|' + (fgForce ? fgForce.join(',') : '');
@@ -1597,7 +1597,7 @@
       beams.push([x0, '<g class="mp-beams">' + b.join('') + '</g>']);
     });
     /* second pass: draw (a chord's stem, flags and beam belong to its first note) */
-    var slurOpen = {}, slurItems = [], slurArcs = [];   /* slurArcs: [x0, x1, highest y] of slurs above the notes, for the free space over them */
+    var slurOpen = {}, slurItems = [], slurArcs = [], nmXs = {}, lowBoxes = [];   /* nmXs: the names row's notes; lowBoxes: [x0, x1, baseline] of what is written under the staff */   /* slurArcs: [x0, x1, highest y] of slurs above the notes, for the free space over them */
     inf.forEach(function (f, k) {
       var hd = inf[f.head], isHead = f.head === k, chord = hd.members.length > 1;
       var nt = f.nt, y = f.y, hx = f.hx, step = f.step, len = f.len, up = hd.up, g = [];
@@ -1685,7 +1685,8 @@
       /* the note's name under the staff (the Names level): a chord's top note, in its string's colour */
       if (nmOn() && opts.paged && isHead && !nt.grace) {
         var nmTop = hd.members.reduce(function (a, j) { return inf[j].y < inf[a].y ? j : a; }, k), nf = inf[nmTop];
-        g.push('<text class="mp-nm" x="' + hx + '" y="' + (BOT + 52) + '" style="fill:' + hueOf(nf.nt) + '">' + nmText(nf.L, nf.acc, nf.oct) + '</text>');
+        nmXs[k] = hx;
+        g.push('<text class="mp-nm" x="' + hx + '" y="@NM' + k + '@" style="fill:' + hueOf(nf.nt) + '">' + nmText(nf.L, nf.acc, nf.oct) + '</text>');
       }
       var upY = Math.min(stem && up ? (hd.beam >= 0 ? hd.tip : hd.yTop - 3.4 * S) : topY - (fg !== null && !chord && !fgBelow ? 12 : 0), Y0) - 7;
       arts.forEach(function (a) {   /* above the note and its fingering */
@@ -1822,17 +1823,24 @@
       if (m.kind === 'dyn') {
         items.push([x, '<text class="mp-dyn" x="' + (x - 4) + '" y="' + DY + '">' + m.text + '</text>']); lastDynX = x;
         lastDynEnd = x - 4 + m.text.length * 8 + (m.word ? 6 + m.word.length * 6.2 : 0);   /* where the sign (and its own word) end */
+        lowBoxes.push([x - 4, lastDynEnd, DY]);
         if (m.word) items.push([x, '<text class="mp-word" x="' + (x - 4 + m.text.length * 8 + 6) + '" y="' + DY + '">' + m.word.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>']);   /* "p dolce": the word after the sign (Hermes F105) */
       }
       else if (m.kind === 'words' && posWord(m.text)) return;   /* drawn as a position mark (posMarks) */
-      else if (m.kind === 'words') items.push([x, '<text class="mp-word" x="' + (Math.abs(x - lastDynX) < 1 ? lastDynEnd + 8 : x - 4) + '" y="' + wordY(Math.abs(x - lastDynX) < 1 ? lastDynEnd + 8 : x - 4, m.text) + '">' + m.text.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>']);
+      else if (m.kind === 'words') { var wx = Math.abs(x - lastDynX) < 1 ? lastDynEnd + 8 : x - 4, wy = wordY(wx, m.text); lowBoxes.push([wx, wx + m.text.length * 6.2, wy]); items.push([x, '<text class="mp-word" x="' + wx + '" y="' + wy + '">' + m.text.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>']); }
       else if (m.text === 'stop') {
         if (!wedge) return;
         var x0 = wedge.x + (Math.abs(wedge.x - lastDynX) < 1 ? 18 : 0), x1 = Math.max(x0 + 16, x - 4), yc = DY - 5, op = wedge.cresc;
+        lowBoxes.push([x0, x1, yc + 2]);
         items.push([x0, '<path class="art" d="M' + (op ? x1 : x0) + ' ' + (yc - 4.5) + 'L' + (op ? x0 : x1) + ' ' + yc + 'L' + (op ? x1 : x0) + ' ' + (yc + 4.5) + '"/>']);
         wedge = null;
       } else wedge = { x: x, cresc: m.text === 'crescendo' };
     });
+    /* the names row (Names levels): under the staff, lowered under a word, dynamic or hairpin in its way (Trix) */
+    if (Object.keys(nmXs).length) {
+      var nmY = function (k) { var hx = nmXs[k], yy = BOT + 52; lowBoxes.forEach(function (bx) { if (bx[0] < hx + 13 && bx[1] > hx - 13) yy = Math.max(yy, bx[2] + 15); }); return yy; };
+      items.forEach(function (it) { if (it[1].indexOf('@NM') >= 0) it[1] = it[1].replace(/@NM(\d+)@/g, function (m0, k) { return nmY(+k); }); });
+    }
     /* the clef area at a beat (a later system on the pages, the strip as it scrolls): the key then, and the time */
     function headAt(b, ts) {
       var h = [keySig(sfAt(b), sfAt(b), 40)[0]];
@@ -2855,12 +2863,14 @@
       function shown() { return all.filter(function (b) { return b.offsetParent !== null; }); }   /* the size items show only over pages */
       var items = all;
       function ui() {
+        nmLabels();
+        var sol = window.I18N && I18N.names === 'solfege';
         var lv = APP.fgLevel(); if (!menu.querySelector('[data-lv="' + lv + '"]')) lv = 'full';   /* the player's menu has no Names levels: its strip shows them as Full */
         var sz = APP.fgSize(), zh = window.I18N && I18N.lang === 'zh';
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         var lab;
         $(glyphId).textContent = GLYPH[lv];
-        lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { names: '全部＋音名', octave: '全部＋音名和八度', full: '全部', medium: '中等', minimum: '最少' } : { names: 'Full + note names', octave: 'Full + note names with octave', full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
+        lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { names: '全部＋' + (sol ? '唱名' : '音名'), octave: '全部＋' + (sol ? '唱名' : '音名') + '和八度', full: '全部', medium: '中等', minimum: '最少' } : { names: 'Full + ' + (sol ? 'solfège' : 'note names'), octave: 'Full + ' + (sol ? 'solfège' : 'note names') + ' with octave', full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
         btn.setAttribute('aria-label', lab); btn.title = lab;
       }
       function open(on, focusIt) {
@@ -2880,7 +2890,16 @@
       document.addEventListener('pointerdown', function (e) { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
       uis.push(ui); ui();
     }
+    /* the Names levels' labels say which names (Trix: 唱名 when Settings has solfège); translate="no", set here */
+    function nmLabels() {
+      var zh = window.I18N && I18N.lang === 'zh', sol = window.I18N && I18N.names === 'solfege', nm = zh ? (sol ? '唱名' : '音名') : (sol ? 'solfège' : 'note names'), d4 = sol ? 'Re4' : 'D4';
+      Array.prototype.forEach.call(document.querySelectorAll('.fg-lvmenu [data-lv="names"]'), function (b) { b.textContent = zh ? '全部指法＋' + nm : 'Full fingerings + ' + nm; });
+      Array.prototype.forEach.call(document.querySelectorAll('.fg-lvmenu [data-lv="octave"]'), function (b) { b.textContent = zh ? '全部指法＋' + nm + '和八度（' + d4 + '）' : 'Full fingerings + ' + nm + ' with octave (' + d4 + ')'; });
+      Array.prototype.forEach.call(document.querySelectorAll('#segFgLv [data-lv="names"]'), function (b) { b.textContent = zh ? nm : (sol ? 'Solfège' : 'Names'); });
+      Array.prototype.forEach.call(document.querySelectorAll('#segFgLv [data-lv="octave"]'), function (b) { b.textContent = d4; });
+    }
     APP.fgLvUi = function () { uis.forEach(function (f) { f(); }); };
+    document.addEventListener('i18n', function () { APP.fgLvUi(); });
     setup('fgLvBtn', 'fgLvMenu', 'fgLvGlyph');
     setup('mpLvBtn', 'mpLvMenu', 'mpLvGlyph');
     /* the note-size button (Trix 1.57): no menu; each press goes Small -> Medium -> Large -> Small. The note drawn on it

@@ -35,6 +35,26 @@ const { open, tune, sleep } = require('./common');
   if (shots) { await p.evaluate(() => document.querySelector('#fgPages svg.fg-page').scrollIntoView()); await sleep(300); await p.screenshot({ path: shots + '/octave-pages.png' }); }
   await p.evaluate(() => I18N.setNames('solfege')); await sleep(2000);
   n = await names('#fgPages'); ok(n[0] === 'Re4', 'solfège octave: ' + n[0]); await p.evaluate(() => I18N.setNames('letter')); await sleep(1500);
+  // no name touches a word, dynamic or hairpin under the staff, in every tune that has them
+  const tunes = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent));
+  let hit = [], checked = 0;
+  for (const t of tunes) {
+    await tune(p, t);
+    const r = await p.evaluate(() => { const H = [], nm = [...document.querySelectorAll('#fgPages .mp-nm')].map(e => e.getBoundingClientRect()), w = [...document.querySelectorAll('#fgPages .mp-word, #fgPages .mp-dyn')].map(e => [e.textContent, e.getBoundingClientRect()]);
+      w.forEach(([tx, b]) => { if (b.width && nm.some(n => n.width && n.left < b.right - 0.5 && n.right > b.left + 0.5 && n.top < b.bottom - 1 && n.bottom > b.top + 1)) H.push(tx); }); return { H, n: w.length }; });
+    if (r.n) checked++; if (r.H.length) hit.push(t + ': ' + r.H.slice(0, 3).join(','));
+  }
+  ok(hit.length === 0, 'no name overlaps a word or dynamic (' + checked + ' tunes with them) ' + hit.slice(0, 5).join(' | '));
+  // labels follow Settings: 唱名 / 音名, Re4 / D4
+  await p.evaluate(() => { I18N.set('zh'); I18N.setNames('solfege'); }); await sleep(800);
+  let lb = await p.evaluate(() => [...document.querySelectorAll('#fgLvMenu [data-lv="names"], #fgLvMenu [data-lv="octave"], #segFgLv [data-lv="names"], #segFgLv [data-lv="octave"]')].map(b => b.textContent).join(' / '));
+  ok(lb === '全部指法＋唱名 / 全部指法＋唱名和八度（Re4） / 唱名 / Re4', 'zh solfège labels: ' + lb);
+  await p.evaluate(() => I18N.setNames('letter')); await sleep(800);
+  lb = await p.evaluate(() => [...document.querySelectorAll('#fgLvMenu [data-lv="names"], #segFgLv [data-lv="names"]')].map(b => b.textContent).join(' / '));
+  ok(lb === '全部指法＋音名 / 音名', 'zh letter labels: ' + lb);
+  await p.evaluate(() => I18N.set('en')); await sleep(800);
+  lb = await p.evaluate(() => document.querySelector('#fgLvMenu [data-lv="octave"]').textContent);
+  ok(lb === 'Full fingerings + note names with octave (D4)', 'en label: ' + lb);
   // the MIDI player: no names, strip as before, its menu shows Full
   await go('midi'); await sleep(1500);
   const st = await p.evaluate(() => ({ h: document.getElementById('mpScore').getBoundingClientRect().height, n: document.querySelectorAll('#mpScore .mp-nm').length, g: document.getElementById('mpLvGlyph').textContent, c: (document.querySelector('#mpLvMenu [aria-checked="true"]') || {}).dataset }));
