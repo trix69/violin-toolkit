@@ -4,7 +4,7 @@
     /* chrome */
     'Skip to content': '跳到内容',
     'Tools': '工具', 'Switch tool': '切换工具', 'Settings': '设置', 'Done': '完成', 'Check for updates': '检查更新', 'Checking…': '正在检查…', 'Up to date': '已是最新版本', 'Can’t check while offline': '离线时无法检查',
-    'Automatic update check': '自动检查更新', 'New version': '新版本', 'Later': '以后再说', 'Update': '更新', 'Download': '下载', 'Install it over this app: your imported pieces, practice time, string change history and settings are all kept.': '直接覆盖安装即可：导入的曲谱、练习时间、换弦记录和设置都会保留。', 'Your imported pieces, practice time, string change history and settings are all kept.': '导入的曲谱、练习时间、换弦记录和设置都会保留。',
+    'Automatic update check': '自动检查更新', 'New version': '新版本', 'Update required': '需要更新', 'Later': '以后再说', 'Update': '更新', 'Download': '下载', 'Install it over this app: your imported pieces, practice time, string change history and settings are all kept.': '直接覆盖安装即可：导入的曲谱、练习时间、换弦记录和设置都会保留。', 'Your imported pieces, practice time, string change history and settings are all kept.': '导入的曲谱、练习时间、换弦记录和设置都会保留。',
     'Fingerboard': '指板', 'Tuner': '调音器', 'Metronome': '节拍器',
     'Violin Toolkit': '小提琴工具箱',
     'What would you like to start with?': '想从哪个工具开始？',
@@ -370,6 +370,8 @@
     [/^Version ([\d.]+) is available\. Download the new Android app from the website to update\.$/, function (m, v) { return '版本 ' + v + ' 已推出。请从网站下载新的安卓应用来更新。'; }],
     [/^Version ([\d.]+) available$/, function (m, v) { return '有新版本 ' + v; }],
     [/^Version ([\d.]+) is available\.$/, function (m, v) { return '版本 ' + v + ' 已推出。'; }],
+    [/^You are using version ([\d.]+), which is no longer supported\. Please update to version ([\d.]+) before using this app\.$/, function (m, a, b) { return '你正在使用的版本 ' + a + ' 已不再受支持。请先更新到版本 ' + b + '，再使用本应用。'; }],
+    [/^You are using version ([\d.]+), which is no longer supported\. Download version ([\d.]+) from the website and install it before using this app\.$/, function (m, a, b) { return '你正在使用的版本 ' + a + ' 已不再受支持。请先从网站下载版本 ' + b + ' 并安装，再使用本应用。'; }],
     [/^(\d+) notes? (?:is|are) below the violin’s G string and left out\.(?: (\d+) notes? (?:is|are) above the fingerboard shown: heard, not lit\.)?$/, function (m, a, b) { return a + ' 个音低于小提琴的 G 弦，已略去。' + (b ? b + ' 个音高于所显示的指板：只播放声音，不点亮。' : ''); }],
     [/^(\d+) notes? (?:is|are) above the fingerboard shown: heard, not lit\.$/, function (m, b) { return b + ' 个音高于所显示的指板：只播放声音，不点亮。'; }],
     [/^Version ([\d.]+)$/, function (m, v) { return '版本 ' + v; }],

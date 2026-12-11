@@ -2860,7 +2860,7 @@
   /* the fingerings-shown drop-downs (Trix): in the Fingerings page's floating controls and in the MIDI player's bar
      next to A–B; Settings has the same choice. All of them set APP.fgLevel and follow it */
   (function () {
-    var GLYPH = { 'pitch-oct': 'A4', 'sol-oct': 'La4', pitch: 'A', sol: 'La', full: '123', medium: '1·3', minimum: '1' }, uis = [];
+    var GLYPH = { 'pitch-oct': 'A<sub class="oc">4</sub>', 'sol-oct': 'La<sub class="oc">4</sub>', pitch: 'A', sol: 'La', full: '123', medium: '1·3', minimum: '1' }, uis = [];
     function setup(btnId, menuId, glyphId) {
       var btn = $(btnId), menu = $(menuId); if (!btn || !menu) return;
       var all = Array.prototype.slice.call(menu.querySelectorAll('button'));
@@ -2871,7 +2871,7 @@
         var sz = APP.fgSize(), zh = window.I18N && I18N.lang === 'zh';
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         var lab;
-        $(glyphId).textContent = GLYPH[lv];
+        $(glyphId).innerHTML = GLYPH[lv];
         lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { 'pitch-oct': '全部＋音名＋八度', 'sol-oct': '全部＋唱名＋八度', pitch: '全部＋音名', sol: '全部＋唱名', full: '全部', medium: '中等', minimum: '最少' } : { 'pitch-oct': 'Full + pitch + octave', 'sol-oct': 'Full + solfège + octave', pitch: 'Full + pitch', sol: 'Full + solfège', full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
         btn.setAttribute('aria-label', lab); btn.title = lab;
       }

@@ -173,13 +173,13 @@ b_main = re.sub(r'\n  <header>.*?</header>\n', '\n', b_main, flags=re.S)
 b_main = b_main.replace('<main class="app">', '<div class="app">').replace('</main>', '</div>')
 # A4 is chosen once in Settings; the board only shows it
 b_main = must(b_main, """    <label class="inl" for="tuning">
-      <span class="lbl lbl-a4">A4</span>
+      <span class="lbl lbl-a4">A<sub class="oc">4</sub></span>
       <select id="tuning">
         <option value="442">442 Hz</option>
         <option value="440">440 Hz</option>
       </select>
     </label>""", """    <span class="inl">
-      <span class="lbl lbl-a4">A4</span>
+      <span class="lbl lbl-a4">A<sub class="oc">4</sub></span>
       <span class="a4v" id="tuning">= 442 Hz</span>
     </span>""")
 assert '<header' not in b_main
@@ -187,7 +187,7 @@ assert '<header' not in b_main
 # ---------------------------------------------------------------- tuner HTML
 t_body = tuner[tuner.index('</header>') + len('</header>'):tuner.index('</main>')]
 t_body = t_body.strip('\n')
-t_body = must(t_body, '<label class="a4">A4 <select id="a4"></select></label>', '<span class="a4">A4 <span class="a4v" id="a4">= 442 Hz</span></span>')
+t_body = must(t_body, '<label class="a4">A4 <select id="a4"></select></label>', '<span class="a4"><span>A<sub class="oc">4</sub></span> <span class="a4v" id="a4">= 442 Hz</span></span>')
 # move the Start tuning row to the top of the panel so it is visible on small screens
 a0 = t_body.index('    <div class="actions">')
 a1 = t_body.index('</div>', t_body.index('id="status"', a0)) + len('</div>')
@@ -331,6 +331,8 @@ html[lang="zh-CN"] {
 .a4list button:focus-visible, .a4step button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* "new version" popup: Later and Update side by side */
 #upd { z-index: 140; }
+sub.oc { font-size: .7em; line-height: 0; vertical-align: -.25em; }   /* an octave number (A4): small and lowered (Trix, 2026-12-12) */
+#upd.upd-forced .upd-row { justify-content: center; }
 #upd.upd-going .upd-row { display: none; }
 .upd-prog { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .upd-prog[hidden] { display: none; }
@@ -1297,14 +1299,15 @@ nav_js = """(function () {
     ['full', '123', 'Full fingerings', '全部指法', '', ''],
     ['medium', '1·3', 'Medium fingerings', '中等指法', 'leaves out repeats', '省略重复的指法'],
     ['minimum', '1', 'Minimum fingerings', '最少指法', 'only where needed', '只标必要的地方']];
+  function ocHtml(t) { return String(t).replace(/(\d)$/, '<sub class="oc">$1</sub>'); }   /* A4: the octave number small and lowered (Trix) */
   var fgLvPop = document.getElementById('fgLvPop'), fgLvMore = document.getElementById('fgLvMore');
   function fgL(lv) { return FGL.filter(function (x) { return x[0] === lv; })[0] || FGL[0]; }
   APP.fgLvSetUi = function () {
     var lv = APP.fgLevel ? APP.fgLevel() : 'pitch-oct', zh = window.I18N && I18N.lang === 'zh', row = document.getElementById('segFgLv'), L = fgL(lv);
     var inRow = !!row.querySelector('[data-lv="' + lv + '"]');
     Array.prototype.forEach.call(row.children, function (b) { if (b.dataset.lv) b.setAttribute('aria-checked', b.dataset.lv === lv ? 'true' : 'false'); });
-    document.getElementById('fgLvA4').textContent = zh ? '全部＋A4' : 'Full + A4';   /* translate="no": Settings' solfège would turn A4 into La4 */
-    fgLvMore.textContent = inRow ? (zh ? '更多' : 'More') : L[1] + '…';
+    document.getElementById('fgLvA4').innerHTML = (zh ? '全部＋' : 'Full + ') + ocHtml('A4');   /* translate="no": Settings' solfège would turn A4 into La4 */
+    fgLvMore.innerHTML = inRow ? (zh ? '更多' : 'More') : ocHtml(L[1]) + '…';
     fgLvMore.setAttribute('aria-pressed', inRow ? 'false' : 'true');
     fgLvMore.setAttribute('aria-label', (zh ? '更多指法选项' : 'More fingering options') + (inRow ? '' : (zh ? '，当前 ' : ', now ') + L[zh ? 3 : 2]));
     document.getElementById('fgLvName').textContent = L[zh ? 3 : 2] + (L[4] ? ' · ' + L[zh ? 5 : 4] : '');
@@ -1319,7 +1322,7 @@ nav_js = """(function () {
   }
   function closeFgLv() { fgLvPop.hidden = true; window.removeEventListener('keydown', onFgLvKey, true); try { fgLvMore.focus(); } catch (e) {} }
   fgLvMore.addEventListener('click', function () {
-    document.getElementById('fgLvList').innerHTML = FGL.map(function (x) { return '<button type="button" role="radio" aria-checked="false" data-lv="' + x[0] + '"><b>' + x[1] + '</b><span></span></button>'; }).join('');
+    document.getElementById('fgLvList').innerHTML = FGL.map(function (x) { return '<button type="button" role="radio" aria-checked="false" data-lv="' + x[0] + '"><b>' + ocHtml(x[1]) + '</b><span></span></button>'; }).join('');
     fgLvPop.hidden = false; APP.fgLvSetUi();
     window.addEventListener('keydown', onFgLvKey, true);
     document.getElementById('fgLvCard').focus();
@@ -1539,12 +1542,12 @@ nav_js = """(function () {
         var j = r[0], a = j && j.appstore, v = r[1] && (!a || num(r[1]) >= num(a)) ? r[1] : a || r[1];   /* the higher of Apple's answer and version.json's: Apple's lookup can lag a day after approval (2026-12-06), the site's number is set at once */
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);
         if (!v) { if (!j) throw new Error('offline'); return null; }
-        return num(v) > num(btn.dataset.version) ? { version: v, build: 'appstore-' + v, pp: j && j.pp } : null;
+        return num(v) > num(btn.dataset.version) ? { version: v, build: 'appstore-' + v, pp: j && j.pp, min: j && j.min } : null;
       });
       return versionJson().then(function (j) {
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);   /* the policy's date on the site (no extra request) */
         /* the Play app: what Google Play offers, not the website's release, which Play may not have yet (Trix); no Play number: nothing (Hermes) */
-        if (PLAY) { if (!j || !j.play) return null; j = { version: j.play, build: 'play-' + j.play, pp: j.pp }; }
+        if (PLAY) { if (!j || !j.play) return null; j = { version: j.play, build: 'play-' + j.play, pp: j.pp, min: j.min }; }
         if (APK) return num(j.version) > num(btn.dataset.version) ? j : null;   /* the app: only a higher version number */
         /* a different build stamp means a new release (test builds keep the same version number) */
         return (j.build && btn.dataset.build ? j.build !== btn.dataset.build : num(j.version) > num(btn.dataset.version)) ? j : null;
@@ -1605,19 +1608,25 @@ nav_js = """(function () {
        per visit. Offline it stays silent and tries again on the next return. Only where a service worker
        serves the page (not the single-file copy or the artifact). */
     var upd = document.getElementById('upd'), updNow = document.getElementById('updNow'), updLater = document.getElementById('updLater');
-    var pending = null, offered = '', lastCheck = 0, updOpener = null;
+    var pending = null, offered = '', lastCheck = 0, updOpener = null, forced = false;
+    /* a forced update (Trix, 2026-12-12): this copy is older than version.json "min" (src/MIN_VERSION) and a newer one is
+       there to install. Only with the automatic check on: turned off, it never happens. No Later; the window stays */
+    function mustUpdate(j) { return !!(APP.autoUpd && j && j.min && /^[0-9]+(\.[0-9]+)?$/.test(j.min) && num(btn.dataset.version) < num(j.min)); }
     function autoCheck() {
       var sw = navigator.serviceWorker;
       if (!APP.autoUpd || busy || (IOSAPP && !STORE) || document.hidden || (APP.ppOpen && APP.ppOpen()) || (!APK && !STORE && (!sw || !sw.controller)) || Date.now() - lastCheck < 6 * 3600e3) return;   /* not before the privacy policy is answered: no count, no install id (Hermes F44) */
       lastCheck = Date.now();
-      newer().then(function (j) { if (j && (j.build || j.version) !== offered) ask(j); }).catch(function () { lastCheck = 0; });
+      newer().then(function (j) { if (j && (mustUpdate(j) || (j.build || j.version) !== offered)) ask(j); }).catch(function () { lastCheck = 0; });
     }
     function ask(j, now) {   /* now: asked for (Check for updates), so not held back by the automatic-check setting */
       if ((!APP.autoUpd && !now) || busy) return;
       var tips = document.getElementById('coach');   /* a first-use tour makes the rest of the page inert: wait for it */
       if (anyBusy() || document.hidden || (tips && !tips.hidden) || (APP.ppOpen && APP.ppOpen())) { setTimeout(function () { ask(j, now); }, tips && !tips.hidden ? 1000 : 5000); return; }   /* keeps 'asked for' across the wait (Hermes F43) */
-      pending = j; offered = j.build || j.version;
-      document.getElementById('updMsg').textContent = STORE ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
+      pending = j; offered = j.build || j.version; forced = mustUpdate(j);
+      upd.classList.toggle('upd-forced', forced); updLater.hidden = forced;
+      document.getElementById('updTitle').textContent = forced ? 'Update required' : 'New version';
+      if (forced) document.getElementById('updMsg').textContent = APK ? 'You are using version ' + btn.dataset.version + ', which is no longer supported. Download version ' + j.version + ' from the website and install it before using this app.' : 'You are using version ' + btn.dataset.version + ', which is no longer supported. Please update to version ' + j.version + ' before using this app.';
+      else document.getElementById('updMsg').textContent = STORE ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
       if (STORE) { updNow.textContent = 'Update now'; }   /* App Store and Google Play: short, one line in zh too (Trix) */
       else if (APK) { updNow.textContent = 'Download'; document.getElementById('updNote').textContent = 'Install it over this app: your imported pieces, practice time, string change history and settings are all kept.'; }
       updOpener = document.activeElement;
@@ -1626,14 +1635,14 @@ nav_js = """(function () {
       updNow.focus();
     }
     function closeUpd() {
-      if (upd.classList.contains('upd-going')) return;   /* the update is under way: it ends in the reload */
+      if (upd.classList.contains('upd-going') || forced) return;   /* the update is under way: it ends in the reload; a forced one never closes */
       upd.hidden = true;
       window.removeEventListener('keydown', onUpdKey, true);
       try { updOpener.focus(); } catch (e) {}
     }
     function onUpdKey(e) {   /* capture on window, so the overlays underneath stay quiet */
       if (e.key === 'Escape') { e.stopPropagation(); closeUpd(); }
-      else if (e.key === 'Tab') { e.stopPropagation(); e.preventDefault(); (document.activeElement === updNow ? updLater : updNow).focus(); }
+      else if (e.key === 'Tab') { e.stopPropagation(); e.preventDefault(); (forced || document.activeElement === updLater ? updNow : updLater).focus(); }
     }
     updLater.addEventListener('click', closeUpd);
     upd.addEventListener('click', function (e) { if (e.target === upd) closeUpd(); });
@@ -2088,7 +2097,7 @@ markup = f"""
       <button type="button" role="radio" aria-checked="false" data-names="letter">Pitch names</button>
       <button type="button" role="radio" aria-checked="false" data-names="solfege">Solfège</button>
     </div>
-    <h3 id="lblA4">Tuning pitch <span class="nc">(A4)</span></h3>
+    <h3 id="lblA4">Tuning pitch <span class="nc">(A<sub class="oc">4</sub>)</span></h3>
     <div class="segc six" role="radiogroup" aria-labelledby="lblA4" id="segA4">
       <button type="button" role="radio" aria-checked="false" data-a4="415" translate="no">415</button>
       <button type="button" role="radio" aria-checked="false" data-a4="430" translate="no">430</button>
@@ -2248,7 +2257,7 @@ markup = f"""
 </div>
 <div class="sheet" id="a4pop" role="dialog" aria-modal="true" aria-labelledby="a4Title" hidden>
   <div class="sheet-card" id="a4Card" tabindex="-1">
-    <h2 id="a4Title">Tuning pitch <span class="nc">(A4)</span></h2>
+    <h2 id="a4Title">Tuning pitch <span class="nc">(A<sub class="oc">4</sub>)</span></h2>
     <div class="a4step"><button type="button" id="a4Down" aria-label="1 Hz lower">−</button><output id="a4Val" translate="no" aria-live="polite">442 Hz</output><button type="button" id="a4Up" aria-label="1 Hz higher">+</button></div>
     <div class="a4list" id="a4List" role="radiogroup" aria-labelledby="a4Title" translate="no"></div>
     <button type="button" class="sheet-done" id="a4Done">Done</button>

@@ -852,8 +852,15 @@ function noteGate() {
     if (v === a4) o.selected = true;
     sel.appendChild(o);
   });
+  document.addEventListener('i18n', function () { refreshFoot(); });   /* the language or note names changed */
   function refreshFoot() {
-    $('foot').textContent = 'Open strings at A4 = ' + a4 + ' Hz: G3 ' + hz(55).toFixed(1) + ' · D4 ' + hz(62).toFixed(1) + ' · A4 ' + hz(69).toFixed(1) + ' · E5 ' + hz(76).toFixed(1) + ' Hz. 100 cents make a semitone; within 5 cents counts as in tune (light green), within 3 is spot on (dark green).';
+    /* built here in both languages (translate="no"): the octave numbers are small and lowered (Trix, 2026-12-12) */
+    var zh = window.I18N && I18N.lang === 'zh', sol = window.I18N && I18N.names === 'solfege', SOL = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+    var oc = function (n) { return (sol ? SOL[n[0]] : n[0]) + '<sub class="oc">' + n.slice(1) + '</sub>'; };
+    var list = oc('G3') + ' ' + hz(55).toFixed(1) + ' · ' + oc('D4') + ' ' + hz(62).toFixed(1) + ' · ' + oc('A4') + ' ' + hz(69).toFixed(1) + ' · ' + oc('E5') + ' ' + hz(76).toFixed(1);
+    var f = $('foot'); f.setAttribute('translate', 'no');
+    f.innerHTML = zh ? '空弦音高（' + oc('A4') + ' = ' + a4 + ' Hz）：' + list + ' Hz。100 音分为一个半音；误差在 5 音分以内视为音准正确（浅绿），3 音分以内为非常准（深绿）。'
+      : 'Open strings at ' + oc('A4') + ' = ' + a4 + ' Hz: ' + list + ' Hz. 100 cents make a semitone; within 5 cents counts as in tune (light green), within 3 is spot on (dark green).';
   }
   sel.addEventListener('change', function () {
     a4 = +sel.value;
