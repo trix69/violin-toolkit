@@ -1822,6 +1822,43 @@ nav_js = """(function () {
 """
 
 init_js = '''<script>
+/* CSS color-mix() needs Chrome 111 / Safari 16.2. Older Android WebViews (the app runs from Android 7) don't know it, and as
+   it is always written with var(), each such declaration resets instead of being skipped: staff lines and ledger lines vanished,
+   backgrounds turned see-through (RedNote user, 2026-12-11). There, each color-mix(in srgb, A p%, B q%) becomes its heavier
+   colour: mostly A gives A, a faint tint over transparent gives transparent; a weight written as var() counts as 0. */
+(function () {
+  var T = 'color-mix(';
+  if (!window.CSS || !CSS.supports || CSS.supports('color', T + 'in srgb, red, blue)')) return;
+  function parts(s) { var out = [], d = 0, from = 0; for (var i = 0; i < s.length; i++) { var c = s[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) { out.push(s.slice(from, i).trim()); from = i + 1; } } out.push(s.slice(from).trim()); return out; }
+  function side(p) { var m = /^(.*\S)\s+(-?[\d.]+%|var\([^()]*\))$/.exec(p); return m ? { c: m[1], w: /%$/.test(m[2]) ? parseFloat(m[2]) : 0 } : { c: p, w: null }; }
+  function mix(v) {
+    var i, n = 0;
+    while ((i = v.indexOf(T)) >= 0 && n++ < 50) {
+      var d = 0, j = i + T.length;
+      for (; j < v.length; j++) { var ch = v[j]; if (ch === '(') d++; else if (ch === ')') { if (!d) break; d--; } }
+      var p = parts(v.slice(i + T.length, j)), a = side(p[1] || ''), b = side(p[2] || '');
+      var wa = a.w === null ? (b.w === null ? 50 : 100 - b.w) : a.w, wb = b.w === null ? 100 - wa : b.w;
+      v = v.slice(0, i) + (wa >= wb ? a.c : b.c) + v.slice(j + 1);
+    }
+    return v;
+  }
+  function walk(rules) {
+    for (var r = 0; r < rules.length; r++) {
+      var x = rules[r], st = x.style;
+      if (st && st.cssText.indexOf(T) >= 0) {   /* from the rule's text: a shorthand with var() (background: …) doesn't show in its longhands */
+        var fix = [];
+        st.cssText.split(';').forEach(function (dcl) { var c = dcl.indexOf(':'); if (c < 0 || dcl.indexOf(T) < 0) return; var pn = dcl.slice(0, c).trim(), pv = dcl.slice(c + 1).trim(), imp = /!important$/.test(pv); fix.push([pn, mix(pv.replace(/\s*!important$/, '')), imp ? 'important' : '']); });
+        fix.forEach(function (q) { st.setProperty(q[0], q[1], q[2]); });
+      }
+      if (x.cssRules) walk(x.cssRules);
+    }
+  }
+  function run() { for (var s = 0; s < document.styleSheets.length; s++) { try { walk(document.styleSheets[s].cssRules); } catch (e) {} } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.VT_mixFallback = mix;   /* for tools/test/old-css.js */
+})();
+</script>
+<script>
 (function () {
   var ACC = ['teal', 'sage', 'slate', 'violet', 'classic'], mode = 'light', acc = 'teal';   /* new users start in light; a saved choice wins */
   try {

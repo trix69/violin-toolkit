@@ -151,7 +151,7 @@ html.fg-printing .shell:not([data-view="playalong"]) .mp-n.pa-p .head:not(.hollo
 /* a wrong note (Trix): the note played, a red head on its own line or space; the written one grey */
 .pa-wrong { pointer-events: none; }
 .pa-wrong .pa-whead { fill: #d23b2f; }
-.pa-wrong .ledger { stroke: #d23b2f; }
+.pa-wrong .ledger { stroke: #d23b2f; stroke-opacity: 1; }
 .pa-wrong .pa-wacc, .pa-wrong .pa-wacc * { fill: #d23b2f; stroke: #d23b2f; }
 :is(.pa-legend, .pa-bars) .sw-wrong { background: #d23b2f; box-shadow: -7px 4px 0 -2px #9a9a9a; }
 html.fg-printing .shell:not([data-view="playalong"]) .pa-wrong { display: none !important; } @media print { .shell:not([data-view="playalong"]) .pa-wrong { display: none !important; } }
@@ -200,8 +200,8 @@ html.fg-printing .shell:not([data-view="playalong"]) .pa-wrong { display: none !
 .pa-fb-str { stroke-width: 1.6; opacity: .75; }
 .pa-fb-lab { font: 700 12px var(--font-note); text-anchor: middle; }
 .pa-fb-n { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .22); stroke-width: 1; }
-.pa-fb-n.key { fill: color-mix(in srgb, var(--c) 15%, transparent); stroke: color-mix(in srgb, var(--c) 30%, transparent); }
-.pa-fb-n.lit { fill: var(--c); stroke: #fff; stroke-width: 2; }
+.pa-fb-n.key { fill: var(--c); fill-opacity: .15; stroke: var(--c); stroke-opacity: .3; }
+.pa-fb-n.lit { fill: var(--c); fill-opacity: 1; stroke: #fff; stroke-opacity: 1; stroke-width: 2; }
 .pa-fb-t { fill: rgba(255, 255, 255, .6); font: 600 8px var(--font-body); text-anchor: middle; }
 .pa-fb-t.lit { fill: #10201a; font-size: 10px; font-weight: 800; }
 .pa-fb-got { stroke: #fff; stroke-width: 1.5; }
