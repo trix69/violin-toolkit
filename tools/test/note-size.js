@@ -4,6 +4,7 @@ const { open, tune, sleep } = require('./common');
 (async () => {
   const shots = process.argv[3];
   const { b, p, errs } = await open(process.argv[2], 'tuner'); await sleep(500);
+  await p.evaluate(() => APP.fgLevel('full'));   // page counts below are for Full fingerings (the names levels add a row)
   const go = async v => { await p.evaluate(() => { if (document.getElementById('launch').hidden) document.getElementById('switchTool').click(); }); await sleep(400); await p.evaluate(v => document.querySelector('.launch-btn[data-view="' + v + '"]').click(), v); await sleep(1500); };
   const info = () => p.evaluate(() => { const g = document.querySelector('#fgPages svg.fg-page > g[transform*="scale"]'); return { pages: document.querySelectorAll('#fgPages svg.fg-page').length, k: g && +(+g.getAttribute('transform').match(/scale\(([\d.]+)\)/)[1]).toFixed(4), sz: APP.fgSize() }; });
   const ticked = m => p.evaluate(m => document.querySelector('#' + m + ' [data-sz][aria-checked="true"]').dataset.sz, m);

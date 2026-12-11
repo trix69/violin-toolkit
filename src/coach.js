@@ -51,6 +51,7 @@
       { sel: '#fgPages .fg-page:first-child', title: 'Fingers and positions', text: 'Each note shows its finger in its string’s colour; Roman numerals mark the position. Tap a note to play from there.' },
       { sel: '#fgPlay', title: 'Play', text: 'Plays the tune; a line follows along on the pages.' },
       { sel: '#view-fingering .fg-fitbar', title: 'More controls', text: 'Back to start, speed, Mixer, Loop and A–B.' },   /* the pill (Hermes F99) */
+      { sel: '#fgLvBtn', title: 'Fingerings shown', text: 'Tap here to choose what the pages show: every fingering with each note’s name under it (pitch name or solfège, with or without the octave), every fingering, or fewer. Settings has the same choice.' },   /* the level button (Trix, 2026-12-12) */
       { sel: '#fgPdf', title: 'Export', text: 'Save the pages as a PDF to print or share.' }
     ],
     /* Play-along (Trix): the first visit, then a second tour after the first result ("view:part" keys run in that view) */
@@ -60,6 +61,10 @@
       { sel: '#paRec', title: 'Start a take', text: 'Tap Start, choose headphones or no sound, and play along after the count-in. Tap Stop when you are done.' },
       { sel: '#pa .pa-mic', title: 'Microphone', text: 'The bar shows the microphone hears you. During a take a needle shows the note you play and how far off it is.' },
       { sel: '#paFloat', title: 'Listen first', text: 'Speed, Mixer, A–B and zoom, to listen and practise. A take plays at the speed set here.' }
+    ],
+    /* the level button for those who saw the Fingerings tour before it had this step: once, on their next visit */
+    'fingering:levels': [
+      { sel: '#fgLvBtn', title: 'Fingerings shown', text: 'Tap here to choose what the pages show: every fingering with each note’s name under it (pitch name or solfège, with or without the octave), every fingering, or fewer. Settings has the same choice.' }
     ],
     'playalong:result': [
       { sel: '#paStats', title: 'Your result', text: 'How many notes were in tune and on time. The bar shows the green, amber, red and missed share.' },
@@ -210,7 +215,7 @@
   /* done = the person finished or skipped it (remembered); a tool switch only interrupts it */
   function close(done) {
     if (!tour) return;
-    if (done !== false) remember(view);
+    if (done !== false) { remember(view); if (view === 'fingering') remember('fingering:levels'); }   /* the full tour has the level step */
     tour = null; target = null; targets = [];
     root.hidden = true;
     inerted.forEach(function (el) { el.inert = false; });
@@ -260,6 +265,7 @@
     /* show this tool's tour once, after the page has settled and nothing else is open */
     maybe: function (v) {
       clearTimeout(timer);
+      if (v === 'fingering' && isSeen(v)) v = 'fingering:levels';   /* the tour seen before the level step: that step alone */
       if (isSeen(v)) return;
       /* Fingerings entered while a tune plays (or counts in): no tour, and it stays unseen for the next quiet visit (Trix) */
       var quiet = function () { return v !== 'fingering' || !(APP.midiPlaying && APP.midiPlaying()); };

@@ -239,8 +239,9 @@ swatch_html = ''.join('<button type="button" class="swatch" role="radio" aria-ch
 
 settings_css = """
 .segc.two { grid-template-columns: repeat(2, 1fr); }
-.segc.five { grid-template-columns: repeat(5, 1fr); }
+.segc.five { grid-template-columns: 1fr 1fr 1.25fr 1.35fr 1.15fr; }   /* Fingerings shown: D4, Full, Medium, Minimum, More (Trix: like A4) */
 .segc.five button { padding: 0 2px; font-size: 14px; }
+#fgLvPop { z-index: 130; }
 html[lang="zh-CN"] {
   --font-display: 'Outfit', 'VT Ord', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-note: 'Outfit', 'VT Ord', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
@@ -1053,7 +1054,7 @@ nav_js = """(function () {
     Array.prototype.forEach.call(segA4.children, function (b) { if (b.dataset.a4) b.setAttribute('aria-checked', +b.dataset.a4 === APP.a4 ? 'true' : 'false'); });
     APP.a4Ui();
     Array.prototype.forEach.call(document.getElementById('segFgSz').children, function (b) { b.setAttribute('aria-checked', b.dataset.sz === (APP.fgSize ? APP.fgSize() : 'medium') ? 'true' : 'false'); });
-    Array.prototype.forEach.call(document.getElementById('segFgLv').children, function (b) { b.setAttribute('aria-checked', b.dataset.lv === (APP.fgLevel ? APP.fgLevel() : 'full') ? 'true' : 'false'); });
+    if (APP.fgLvSetUi) APP.fgLvSetUi();
     Array.prototype.forEach.call(segTemper.children, function (b) { b.setAttribute('aria-checked', b.dataset.temper === (APP.temper ? APP.temper.id : 'equal') ? 'true' : 'false'); });
     Array.prototype.forEach.call(segApp.children, function (b) { b.setAttribute('aria-checked', b.dataset.mode === THEME.mode ? 'true' : 'false'); });
     Array.prototype.forEach.call(swatches.children, function (b) { b.setAttribute('aria-checked', b.dataset.accent === THEME.accent ? 'true' : 'false'); });
@@ -1286,6 +1287,45 @@ nav_js = """(function () {
     APP.a4Ui();
     Array.prototype.forEach.call(document.querySelectorAll('#a4List button'), function (b) { b.querySelector('span').textContent = a4Name(+b.dataset.a4); });
   });
+  /* Fingerings shown (Trix): D4, Full, Medium, Minimum in the row and every level under More, as A4 has it; the line
+     under the row names the level */
+  var FGL = [['pitch-oct', 'D4', 'Full fingerings + pitch + octave', '全部指法＋音名＋八度', '', ''],
+    ['sol-oct', 'Re4', 'Full fingerings + solfège + octave', '全部指法＋唱名＋八度', '', ''],
+    ['pitch', 'D', 'Full fingerings + pitch', '全部指法＋音名', '', ''],
+    ['sol', 'Re', 'Full fingerings + solfège', '全部指法＋唱名', '', ''],
+    ['full', '123', 'Full fingerings', '全部指法', '', ''],
+    ['medium', '1·3', 'Medium fingerings', '中等指法', 'leaves out repeats', '省略重复的指法'],
+    ['minimum', '1', 'Minimum fingerings', '最少指法', 'only where needed', '只标必要的地方']];
+  var fgLvPop = document.getElementById('fgLvPop'), fgLvMore = document.getElementById('fgLvMore');
+  function fgL(lv) { return FGL.filter(function (x) { return x[0] === lv; })[0] || FGL[0]; }
+  APP.fgLvSetUi = function () {
+    var lv = APP.fgLevel ? APP.fgLevel() : 'pitch-oct', zh = window.I18N && I18N.lang === 'zh', row = document.getElementById('segFgLv'), L = fgL(lv);
+    var inRow = !!row.querySelector('[data-lv="' + lv + '"]');
+    Array.prototype.forEach.call(row.children, function (b) { if (b.dataset.lv) b.setAttribute('aria-checked', b.dataset.lv === lv ? 'true' : 'false'); });
+    fgLvMore.textContent = inRow ? (zh ? '更多' : 'More') : L[1] + '…';
+    fgLvMore.setAttribute('aria-pressed', inRow ? 'false' : 'true');
+    fgLvMore.setAttribute('aria-label', (zh ? '更多指法选项' : 'More fingering options') + (inRow ? '' : (zh ? '，当前 ' : ', now ') + L[zh ? 3 : 2]));
+    document.getElementById('fgLvName').textContent = L[zh ? 3 : 2] + (L[4] ? ' · ' + L[zh ? 5 : 4] : '');
+    Array.prototype.forEach.call(document.querySelectorAll('#fgLvList button'), function (b) { var x = fgL(b.dataset.lv); b.setAttribute('aria-checked', b.dataset.lv === lv ? 'true' : 'false'); b.querySelector('span').textContent = x[zh ? 3 : 2] + (x[4] ? ' · ' + x[zh ? 5 : 4] : ''); });
+  };
+  function onFgLvKey(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); closeFgLv(); return; }
+    if (e.key !== 'Tab') return;
+    e.stopPropagation();
+    var f = Array.prototype.slice.call(fgLvPop.querySelectorAll('button')), i = f.indexOf(document.activeElement), n = e.shiftKey ? i - 1 : i + 1;
+    e.preventDefault(); f[(n + f.length) % f.length].focus();
+  }
+  function closeFgLv() { fgLvPop.hidden = true; window.removeEventListener('keydown', onFgLvKey, true); try { fgLvMore.focus(); } catch (e) {} }
+  fgLvMore.addEventListener('click', function () {
+    document.getElementById('fgLvList').innerHTML = FGL.map(function (x) { return '<button type="button" role="radio" aria-checked="false" data-lv="' + x[0] + '"><b>' + x[1] + '</b><span></span></button>'; }).join('');
+    fgLvPop.hidden = false; APP.fgLvSetUi();
+    window.addEventListener('keydown', onFgLvKey, true);
+    document.getElementById('fgLvCard').focus();
+  });
+  document.getElementById('fgLvList').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && APP.fgLevel) { APP.fgLevel(b.dataset.lv); APP.fgLvSetUi(); } });
+  document.getElementById('fgLvDone').addEventListener('click', closeFgLv);
+  fgLvPop.addEventListener('click', function (e) { if (e.target === fgLvPop) closeFgLv(); });
+  document.addEventListener('i18n', function () { APP.fgLvSetUi(); });
   var credits = document.getElementById('credits'), credOpener = null;
   function onCredKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeCred(); } else if (e.key === 'Tab') { e.stopPropagation(); e.preventDefault(); document.getElementById('creditsDone').focus(); } }
   function closeCred() { credits.hidden = true; window.removeEventListener('keydown', onCredKey, true); try { credOpener.focus(); } catch (e) {} }
@@ -1405,7 +1445,7 @@ nav_js = """(function () {
     APP.fgSize(b.dataset.sz); syncSheet();
   });
   document.getElementById('segFgLv').addEventListener('click', function (e) {   /* fingerings shown: MIDI player and Fingerings (Trix) */
-    var b = e.target.closest('button'); if (!b || !APP.fgLevel) return;
+    var b = e.target.closest('button'); if (!b || !b.dataset.lv || !APP.fgLevel) return;   /* More opens its own list */
     APP.fgLevel(b.dataset.lv); syncSheet();
   });
   segTemper.addEventListener('click', function (e) {
@@ -2064,12 +2104,13 @@ markup = f"""
     </div>
     <h3 id="lblFgLv">Fingerings shown</h3>
     <div class="segc five" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
-      <button type="button" role="radio" aria-checked="true" data-lv="full">Full</button>
+      <button type="button" role="radio" aria-checked="false" data-lv="pitch-oct" translate="no">D4</button>
+      <button type="button" role="radio" aria-checked="false" data-lv="full">Full</button>
       <button type="button" role="radio" aria-checked="false" data-lv="medium">Medium</button>
       <button type="button" role="radio" aria-checked="false" data-lv="minimum">Minimum</button>
-      <button type="button" role="radio" aria-checked="false" data-lv="names" translate="no">Names</button>
-      <button type="button" role="radio" aria-checked="false" data-lv="octave" translate="no">D4</button>
+      <button type="button" class="a4more" id="fgLvMore" aria-haspopup="dialog" aria-pressed="false" translate="no">More</button>
     </div>
+    <p class="a4name" id="fgLvName" translate="no" aria-live="polite"></p>
     <h3 id="lblFgSz">Note size on pages</h3>
     <div class="segc" role="radiogroup" aria-labelledby="lblFgSz" id="segFgSz">
       <button type="button" role="radio" aria-checked="false" data-sz="small">Small</button>
@@ -2210,6 +2251,13 @@ markup = f"""
     <div class="a4step"><button type="button" id="a4Down" aria-label="1 Hz lower">−</button><output id="a4Val" translate="no" aria-live="polite">442 Hz</output><button type="button" id="a4Up" aria-label="1 Hz higher">+</button></div>
     <div class="a4list" id="a4List" role="radiogroup" aria-labelledby="a4Title" translate="no"></div>
     <button type="button" class="sheet-done" id="a4Done">Done</button>
+  </div>
+</div>
+<div class="sheet" id="fgLvPop" role="dialog" aria-modal="true" aria-labelledby="fgLvTitle" hidden>
+  <div class="sheet-card" id="fgLvCard" tabindex="-1">
+    <h2 id="fgLvTitle">Fingerings shown</h2>
+    <div class="a4list" id="fgLvList" role="radiogroup" aria-labelledby="fgLvTitle" translate="no"></div>
+    <button type="button" class="sheet-done" id="fgLvDone">Done</button>
   </div>
 </div>
 <div class="sheet" id="upd" role="dialog" aria-modal="true" aria-labelledby="updTitle" aria-describedby="updMsg" hidden>
