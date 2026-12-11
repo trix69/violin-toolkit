@@ -79,6 +79,101 @@
     while (i < u8.length && (u8[i] === 32 || u8[i] === 9 || u8[i] === 10 || u8[i] === 13)) i++;
     return u8[i] === 0x3c;
   }
+  /* a compressed zip entry: the browser's own DecompressionStream('deflate-raw') when it has one; Android WebViews before
+     Chrome 103 (the app runs from Android 7) have no 'deflate-raw', and every downloaded .mxl tune failed with "The
+     downloaded score could not be read" (a RedNote user, Dec 2026), so they use inflateRaw below */
+  function inflate(data, size) {
+    if (typeof DecompressionStream !== 'undefined') {
+      try {
+        var ds = new DecompressionStream('deflate-raw');   /* throws a TypeError where the format is unknown */
+        return new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer().catch(function () { return inflateRaw(data, size); });
+      } catch (e) {}
+    }
+    return Promise.resolve().then(function () { return inflateRaw(data, size); });
+  }
+  /* raw DEFLATE (RFC 1951), after Mark Adler's puff.c: small and slow, but a score is a few hundred KB at most */
+  var LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258],
+    LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0],
+    DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577],
+    DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13],
+    ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+  function inflateRaw(src, size) {
+    var out = new Uint8Array(Math.max(size || 0, src.length * 3, 1024)), op = 0, pos = 0, bit = 0;
+    function room(n) { if (op + n > out.length) { var o = new Uint8Array(Math.max(out.length * 2, op + n)); o.set(out); out = o; } }
+    function bits(n) {
+      var v = 0;
+      for (var i = 0; i < n; i++) {
+        if (pos >= src.length) throw new Error('inflate: truncated');
+        v |= ((src[pos] >> bit) & 1) << i;
+        if (++bit === 8) { bit = 0; pos++; }
+      }
+      return v;
+    }
+    function table(len, n) {
+      var c = new Uint16Array(16), off = new Uint16Array(16), sym = new Uint16Array(n), i;
+      for (i = 0; i < n; i++) c[len[i]]++;
+      c[0] = 0;
+      for (i = 1; i < 16; i++) off[i] = off[i - 1] + c[i - 1];
+      for (i = 0; i < n; i++) if (len[i]) sym[off[len[i]]++] = i;
+      return { c: c, s: sym };
+    }
+    function decode(h) {
+      var code = 0, first = 0, index = 0;
+      for (var l = 1; l < 16; l++) {
+        code |= bits(1);
+        var n = h.c[l];
+        if (code - n < first) return h.s[index + (code - first)];
+        index += n; first = (first + n) << 1; code <<= 1;
+      }
+      throw new Error('inflate: bad code');
+    }
+    var last, type, i, lc, dc;
+    do {
+      last = bits(1); type = bits(2);
+      if (type === 0) {
+        if (bit) { bit = 0; pos++; }
+        var n = src[pos] | src[pos + 1] << 8; pos += 4;
+        if (pos + n > src.length) throw new Error('inflate: truncated');
+        room(n); out.set(src.subarray(pos, pos + n), op); op += n; pos += n;
+        continue;
+      }
+      var len = new Uint8Array(320);
+      if (type === 1) {
+        for (i = 0; i < 288; i++) len[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
+        lc = table(len, 288);
+        for (i = 0; i < 30; i++) len[i] = 5;
+        dc = table(len, 30);
+      } else if (type === 2) {
+        var nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Uint8Array(19);
+        for (i = 0; i < nc; i++) cl[ORDER[i]] = bits(3);
+        var ch = table(cl, 19);
+        for (i = 0; i < nl + nd;) {
+          var sy = decode(ch);
+          if (sy < 16) { len[i++] = sy; continue; }
+          var rep = 0, k;
+          if (sy === 16) { if (!i) throw new Error('inflate: bad lengths'); rep = len[i - 1]; k = 3 + bits(2); }
+          else if (sy === 17) k = 3 + bits(3);
+          else k = 11 + bits(7);
+          if (i + k > nl + nd) throw new Error('inflate: bad lengths');
+          while (k--) len[i++] = rep;
+        }
+        lc = table(len.subarray(0, nl), nl);
+        dc = table(len.subarray(nl, nl + nd), nd);
+      } else throw new Error('inflate: bad block');
+      for (;;) {
+        var s = decode(lc);
+        if (s < 256) { room(1); out[op++] = s; continue; }
+        if (s === 256) break;
+        s -= 257;
+        if (s >= 29) throw new Error('inflate: bad length');
+        var L = LBASE[s] + bits(LEXT[s]), d = decode(dc), D = DBASE[d] + bits(DEXT[d]);
+        if (D > op) throw new Error('inflate: bad distance');
+        room(L);
+        for (var j = 0; j < L; j++, op++) out[op] = out[op - D];
+      }
+    } while (!last);
+    return out.slice(0, op).buffer;
+  }
   function isZip(u8) { return u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 3 && u8[3] === 4; }
   /* the score inside a .mxl: META-INF/container.xml names it, else the first .musicxml / .xml; resolves to its bytes */
   function unzipScore(buf) {
@@ -88,14 +183,14 @@
     var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), dec = new TextDecoder();
     for (var k = 0; k < n && p + 46 <= u8.length && dv.getUint32(p, true) === 0x02014b50; k++) {
       var nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-      files[dec.decode(u8.subarray(p + 46, p + 46 + nl))] = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+      files[dec.decode(u8.subarray(p + 46, p + 46 + nl))] = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), full: dv.getUint32(p + 24, true), off: dv.getUint32(p + 42, true) };
       p += 46 + nl + xl + cl;
     }
     function read(name) {
       var f = files[name], at = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = u8.subarray(at, at + f.size);
       if (f.method === 0) return Promise.resolve(data.slice().buffer);
-      if (f.method !== 8 || typeof DecompressionStream === 'undefined') return Promise.reject(fail('This browser can’t open compressed MusicXML (.mxl). Export the score as uncompressed MusicXML (.musicxml) instead.'));
-      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      if (f.method !== 8) return Promise.reject(fail('This MusicXML file could not be read.'));
+      return inflate(data, f.full);
     }
     var c = files['META-INF/container.xml'];
     return (c ? read('META-INF/container.xml').then(function (b) { return dec.decode(b); }) : Promise.resolve('')).then(function (cx) {
@@ -2168,7 +2263,7 @@
       /* the website has a newer version of this tune than this app knows (Trix: one version of each piece only):
          ask for the app update rather than offering an old copy */
       var m = e && e.message;
-      s.err = m === 'stale' ? STALE : m === 'offline' ? OFFLINE : m === 'network' ? 'The download failed: no answer from the website. Choose the tune again to retry.'
+      s.err = m === 'stale' ? STALE : m === 'offline' ? OFFLINE : m === 'network' ? 'The download failed: no internet, or no answer from the website. Check the connection and choose the tune again.'
         : /^HTTP \d+$/.test(m || '') ? 'The download failed: the website returned an error. Choose the tune again to retry.'
         : e && e.mine ? e.message : 'The downloaded score could not be read. Choose the tune again to retry.';
       console.error('MIDI tune download', d.f, e);
