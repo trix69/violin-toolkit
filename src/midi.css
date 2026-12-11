@@ -27,7 +27,7 @@
   background: var(--t-bad); color: var(--panel); font: 800 15px/1 var(--font-note); margin-top: 1px;
 }
 /* the sheet: black notes on white paper in light appearance, light notes on the board colour in dark (Trix) */
-.mp-score { --sc-bg: #FFFFFF; --sc-ink: #1A1A1A; --sc-fing: 8%; position: relative; margin-top: 10px; height: var(--sc-h, 128px); overflow: hidden; border-radius: 14px; background: var(--sc-bg); color: var(--sc-ink); box-shadow: inset 0 0 0 1px var(--line, rgba(0,0,0,.12)); }
+.mp-score { --sc-bg: #FFFFFF; --sc-ink: #1A1A1A; --sc-fing: 8%; position: relative; margin-top: 10px; height: 128px; overflow: hidden; border-radius: 14px; background: var(--sc-bg); color: var(--sc-ink); box-shadow: inset 0 0 0 1px var(--line, rgba(0,0,0,.12)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mp-score { --sc-bg: var(--board, #46524C); --sc-ink: #E9E2D2; --sc-fing: 0%; box-shadow: none; } }
 :root[data-theme="dark"] .mp-score { --sc-bg: var(--board, #46524C); --sc-ink: #E9E2D2; --sc-fing: 0%; box-shadow: none; }
 .mp-score .mp-strip { position: absolute; left: 0; top: 4px; will-change: transform; }
@@ -144,7 +144,7 @@
 .shell.mp-fs { max-width: none; padding-top: env(safe-area-inset-top, 0px); }
 .shell.mp-fs .appbar { display: none; }   /* the tune list and Import stay (Trix) */
 .shell.mp-fs #view-midi { padding-top: 10px; }
-.shell.mp-fs .mp-score { height: calc(var(--sc-h, 128px) * 1.4); }   /* the score drawn 1.4 times as large (midi.js scroll) */
+.shell.mp-fs .mp-score { height: calc(128px * 1.4); }   /* the score drawn 1.4 times as large (midi.js scroll) */
 .mp-score .mp-strip, .mp-score .mp-key { transform-origin: 0 0; }
 .shell.mp-fs #mpTop .mp-score { margin-top: 8px; }
 .shell.mp-fs:not(.mp-fs-rot) #view-midi { padding-left: 0; padding-right: 0; }   /* the page's own margin (body: 16 px, or the notch side's safe area) is enough: twice it left a phone on its side ~120 px short each side (Trix) */
@@ -155,7 +155,7 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
    progress and buttons share one row */
 .shell.mp-fs.mp-fs-short #view-midi { padding-top: 6px; }
 .shell.mp-fs.mp-fs-short #mpTop .mp-row { display: none; }
-.shell.mp-fs.mp-fs-short #mpTop .mp-score { margin-top: 0; height: calc(var(--sc-h, 128px) * 0.8); }
+.shell.mp-fs.mp-fs-short #mpTop .mp-score { margin-top: 0; height: calc(128px * 0.8); }
 .shell.mp-fs.mp-fs-short .mp-bar { display: flex; align-items: center; gap: 14px; padding: 4px max(16px, env(safe-area-inset-right, 0px)) max(4px, calc(env(safe-area-inset-bottom, 0px) - 12px)) max(16px, env(safe-area-inset-left, 0px)); }   /* slim, so the board keeps its height (Trix: smaller keys sideways) */
 .shell.mp-fs.mp-fs-short .mp-btn { width: 40px; }
 .shell.mp-fs.mp-fs-short .mp-play { width: 50px; }
@@ -255,4 +255,5 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
   .slide-l, .slide-r { animation: none; }
 }
 
-.mp-nm { font: 600 13px var(--font-note, system-ui), system-ui, sans-serif; text-anchor: middle; }   /* the Names level's row under the staff */
+.mp-nm { font: 600 13px var(--font-note, system-ui), system-ui, sans-serif; text-anchor: middle; }   /* the Names levels' row under the staff */
+.mp-nm-o { font-size: 9px; }   /* the octave number: smaller and lowered (D4) */
