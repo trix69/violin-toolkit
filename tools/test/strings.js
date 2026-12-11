@@ -40,8 +40,9 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[鈥
   const fo = await p.evaluate(() => APP.strings.data().firstOpened), want = await p.evaluate(() => STRF.addDays(STRF.dayKey(new Date()), -40));
   ok(fo === want && /first used the app/.test(await txt('.st-assumed')) && (await p.evaluate(() => APP.strings.data().installs.length)) === 0, 'unchanged: nothing saved, still the assumed set from first use (' + want + ')');
 
-  // 10 h logged; G, D and A rows: the month of 30 days ago, Thomastik-Infeld Dominant
-  const today = await p.evaluate(() => STRF.dayKey(new Date())), m30 = F.addDays(today, -30).slice(0, 7);
+  // 10 h logged; G, D and A rows: this month, Thomastik-Infeld Dominant. Always after first use (40 days ago); the month of
+  // 30 days ago tied with or came before first use from the 11th of a month on, and the checks below expect E (first use) earliest
+  const today = await p.evaluate(() => STRF.dayKey(new Date())), m30 = today.slice(0, 7);
   await p.evaluate(t => { const u = JSON.parse(localStorage.getItem('violin-usage') || '{}'); for (let i = 0; i < 30; i++) u[STRF.addDays(t, -i)] = 1200; localStorage.setItem('violin-usage', JSON.stringify(u)); APP.strings.reload(); }, today);
   for (const st of ['G', 'D', 'A']) {
     await p.click('.st-each li[data-st="' + st + '"]'); await sleep(200); await p.selectOption('#stfWhen', m30);
@@ -76,7 +77,7 @@ const noNames = t => CATN.reduce((x, n) => x.split(n).join(''), t).replace(/D[鈥
   for (const s of ['G', 'D', 'A']) await p.click('.st-pick label.st-s' + s);
   await p.click('#stDlgSave'); await sleep(200);
   const on = await p.evaluate(() => [...document.querySelectorAll('.st-each li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('svg').forEach(x => x.remove()); document.body.appendChild(c); const t = c.innerText.replace(/\s+/g, ' ').trim(); c.remove(); return t; }));
-  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' 路 10 h practised 路 synthetic')) && /^E Strings changed \d{2}\/\d{4} 路 \d+ h practised 路 steel Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
+  ok(on.length === 4 && ['G', 'D', 'A'].every((st, n) => on[n].startsWith(st + ' Thomastik-Infeld Dominant changed ' + mm + ' 路 ' + Math.round(Object.keys(us).filter(k => k >= m30 + '-01').reduce((a, k) => a + us[k] / 3600, 0)) + ' h practised 路 synthetic')) && /^E Strings changed \d{2}\/\d{4} 路 \d+ h practised 路 steel Due around \w+ \d{4} Fresh/.test(on[3]), 'each string on its own: ' + on.join(' / '));
   ok((await p.evaluate(() => APP.strings.data().installs.filter(x => x.productId === 'ti-dominant').length)) === 3, 'catalogue set saved by id');
   ok((await txt('#stSinceT')) === 'Since the strings were changed (' + mm + ')', 'E changed today, G D A earlier: counted from the earliest change: ' + (await txt('#stSinceT')));
   await p.click('.st-card [data-act="strings"]'); await sleep(200);
