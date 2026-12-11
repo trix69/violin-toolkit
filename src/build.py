@@ -1575,7 +1575,7 @@ nav_js = """(function () {
       pending = j; offered = j.build || j.version;
       document.getElementById('updMsg').textContent = STORE ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
       if (STORE) { updNow.textContent = 'Update now'; }   /* App Store and Google Play: short, one line in zh too (Trix) */
-      else if (APK) { updNow.textContent = 'Download'; document.getElementById('updNote').textContent = 'Install it over this app: your settings, practice time and imported pieces are kept.'; }
+      else if (APK) { updNow.textContent = 'Download'; document.getElementById('updNote').textContent = 'Install it over this app: your imported pieces, practice time, string change history and settings are all kept.'; }
       updOpener = document.activeElement;
       upd.hidden = false;
       window.addEventListener('keydown', onUpdKey, true);
@@ -2175,7 +2175,7 @@ markup = f"""
   <div class="sheet-card" id="updCard" tabindex="-1">
     <h2 id="updTitle">New version</h2>
     <p class="upd-msg" id="updMsg"></p>
-    <p class="upd-note" id="updNote">Your settings, practice time and imported pieces are kept.</p>
+    <p class="upd-note" id="updNote">Your imported pieces, practice time, string change history and settings are all kept.</p>
     <div class="upd-prog" id="updProg" hidden><div class="upd-bar" id="updBar" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="updFill"></i></div><span class="upd-pct" id="updPct" translate="no">0%</span></div>
     <div class="upd-row">
       <button type="button" class="upd-later" id="updLater">Later</button>
