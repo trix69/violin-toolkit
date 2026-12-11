@@ -1115,7 +1115,8 @@
      reader nothing new), Minimum (the Suzuki book 1 look: only where a player cannot infer it). A filter on what is
      drawn: the planner's choices do not change, and a fingering written in the score prints at every level. One
      setting for the player's strip, the Fingerings pages and the PDF (they share this renderer). */
-  var FG_LEVELS = ['full', 'medium', 'minimum'], FG_LEVEL = 'full', fgForce = null;   /* fgForce: beats whose first note must show (each page's first note) */
+  /* Names (Trix, 2026-12-12): Full, plus each note's name in a row under the staff, as letters or solfège as Settings has it */
+  var FG_LEVELS = ['names', 'full', 'medium', 'minimum'], FG_LEVEL = 'full', fgForce = null, NM_H = 16;   /* NM_H: the names row's height */   /* fgForce: beats whose first note must show (each page's first note) */
   try { var lv0 = localStorage.getItem('violin-fg-level'); if (FG_LEVELS.indexOf(lv0) >= 0) FG_LEVEL = lv0; } catch (e) {}
   function fgMark(sg) {   /* sets n._fs (shown) on every note for the current level */
     var key = FG_LEVEL + '|' + (fgForce ? fgForce.join(',') : '');
@@ -1123,7 +1124,7 @@
     sg._fgKey = key;
     var ns = sg.notes, beatQ = 4 / sg.sig.den, prev = null, shown = null, first = true;
     ns.forEach(function (n) { n._fs = true; });
-    if (FG_LEVEL === 'full') return;
+    if (FG_LEVEL === 'full' || FG_LEVEL === 'names') return;
     var forced = {}; (fgForce || []).forEach(function (b) { forced[b.toFixed(3)] = 1; });
     function barOf(n) { var bo = sg.barAt ? sg.barAt(n.b + 1e-6) : null; return bo ? bo.beat : Math.floor(n.b / (sg.sig.num * beatQ)); }
     var units = [];   /* onsets in time order: a chord counts as its top note */
@@ -1167,14 +1168,23 @@
       prev = n; first = false;
     });
   }
+  function nmOn() { return FG_LEVEL === 'names'; }
+  function nmH() { return nmOn() ? NM_H : 0; }
+  function fgRedraw() { if (song) { var y = window.scrollY, sl = fgPages ? fgPages.scrollLeft : 0; drawScore(); scroll(); fgDirty = true; if (fgShown) fgRender(); window.scrollTo(0, y); if (fgPages) fgPages.scrollLeft = sl; } }
   APP.fgLevel = function (lv) {   /* the Fingerings control: re-draws the strip and the pages, keeps the scroll */
     if (lv === undefined) return FG_LEVEL;
     if (FG_LEVELS.indexOf(lv) < 0 || lv === FG_LEVEL) return FG_LEVEL;
     FG_LEVEL = lv; try { localStorage.setItem('violin-fg-level', lv); } catch (e) {}
+    SYS_H = BOT + 46 + nmH();
     if (APP.fgLvUi) APP.fgLvUi();
-    if (song) { var y = window.scrollY, sl = fgPages ? fgPages.scrollLeft : 0; drawScore(); scroll(); fgDirty = true; if (fgShown) fgRender(); window.scrollTo(0, y); if (fgPages) fgPages.scrollLeft = sl; }
+    fgRedraw();
     return FG_LEVEL;
   };
+  /* Settings' letters / solfège (and the language) changed: the names row follows */
+  var nmWas = window.I18N ? I18N.names : '';
+  document.addEventListener('i18n', function () { var n = window.I18N ? I18N.names : ''; if (n === nmWas) return; nmWas = n; if (nmOn()) fgRedraw(); });
+  var NM_SOL = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'], NM_ACC = { '-2': '\ud834\udd2b', '-1': '\u266d', '0': '', '1': '\u266f', '2': '\ud834\udd2a' };
+  function nmText(L, acc) { return (window.I18N && I18N.names === 'solfege' ? NM_SOL[L] : 'CDEFGAB'[L]) + (NM_ACC[String(acc)] || ''); }
   function hueOf(nt) { return nt.si >= 0 ? 'var(' + HUE[nt.si] + ')' : 'var(--accent)'; }
   var CLEF = '<g transform="translate(2 ' + (Y0 - 36) + ') scale(0.9)"><path fill="currentColor" transform="translate(-5.000 80.125) scale(0.0750 -0.0750)" d="M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z"/></g>';
   var ACC = { '1': '#', '-1': 'b', '0': 'n' };   /* drawn by APP.accSvg */
@@ -1478,7 +1488,7 @@
       if (nt.wsp && nt.wsp[0] >= 0 && Math.abs(nt.wsp[1]) <= 1) { L = nt.wsp[0]; acc = nt.wsp[1]; oct = nt.wsp[2]; }
       var step = L + 7 * (oct - 4), id = L + '/' + oct, have = id in inBar ? inBar[id] : (keyAcc[L] || 0), sign = null;
       if (acc !== have) { sign = ACC[String(acc)]; inBar[id] = acc; }
-      return { nt: nt, step: step, y: yOf(step), hx: nt.grace ? xAt(nt.b + (nt.gn - nt.gi) / 480) - 12 * (nt.gn - nt.gi) - 2 : xAt(nt.b), len: nt.wl || nt.dl || nt.len, sign: sign, up: step < 6, beam: -1 };
+      return { nt: nt, L: L, acc: acc, step: step, y: yOf(step), hx: nt.grace ? xAt(nt.b + (nt.gn - nt.gi) / 480) - 12 * (nt.gn - nt.gi) - 2 : xAt(nt.b), len: nt.wl || nt.dl || nt.len, sign: sign, up: step < 6, beam: -1 };
     });
     /* beams: quavers and semiquavers that follow on one another within a beat (a dotted crotchet in 6/8, 9/8,
        12/8) share a beam, all stems one way: up when the group sits below the middle line */
@@ -1670,6 +1680,11 @@
         if (chord) g.push('<text class="fing side" x="' + (hx + (up ? -15 : 9)) + '" y="' + f.fy + '">' + fg + '</text>');   /* beside each note of a chord, spaced apart */
         else { var fgy = Math.max(opts.paged ? -16 : 10, (stem && up) || fgBelow ? Math.max(y + 17, BOT + 13, nearN && !above ? ay + 9 : 0) : topY); g.push('<text class="fing" x="' + hx + '" y="' + fgy + '">' + fg + '</text>'); if (fgy > BOT) lowInk.push([hx, fgy]); }
       }
+      /* the note's name under the staff (the Names level): a chord's top note, in its string's colour */
+      if (nmOn() && isHead && !nt.grace) {
+        var nmTop = hd.members.reduce(function (a, j) { return inf[j].y < inf[a].y ? j : a; }, k), nf = inf[nmTop];
+        g.push('<text class="mp-nm" x="' + hx + '" y="' + (BOT + 52) + '" style="fill:' + hueOf(nf.nt) + '">' + nmText(nf.L, nf.acc) + '</text>');
+      }
       var upY = Math.min(stem && up ? (hd.beam >= 0 ? hd.tip : hd.yTop - 3.4 * S) : topY - (fg !== null && !chord && !fgBelow ? 12 : 0), Y0) - 7;
       arts.forEach(function (a) {   /* above the note and its fingering */
         var by = Math.max(opts.paged ? -34 : 8, upY), d = null;   /* the pages have room above a system (Trix: tr sat on the fingering of Winter's high notes) */
@@ -1830,7 +1845,7 @@
     X0 = r.X0; W = r.W; xAt = r.xAt;
     /* the score in sections ~1200 px wide, each its own svg, only those near the playhead shown: one svg as
        wide as a long piece (Winter: 47 000 px, 9 800 shapes) was redrawn on every frame and stalled phones */
-    var CH = 1200, H = BOT + 46, nC = Math.ceil(W / CH), parts = [];
+    var CH = 1200, H = BOT + 46 + nmH(), nC = Math.ceil(W / CH), parts = [];
     for (i = 0; i < nC; i++) parts.push([]);
     items.forEach(function (it) { parts[Math.max(0, Math.min(nC - 1, Math.floor(it[0] / CH)))].push(it[1]); });
     svg.style.width = W + 'px'; svg.style.height = H + 'px';
@@ -1844,8 +1859,9 @@
     /* the clef, key and time signature stay at the left while the notes scroll under them */
     var kw = X0 - 12, kl = '';
     for (i = 0; i < 5; i++) kl += '<path class="sl" d="M0 ' + (Y0 + i * S) + 'H' + kw + '"/>';
-    keySvg.setAttribute('width', kw + 14); keySvg.setAttribute('height', BOT + 46);
-    keySvg.setAttribute('viewBox', '0 0 ' + (kw + 14) + ' ' + (BOT + 46));
+    keySvg.setAttribute('width', kw + 14); keySvg.setAttribute('height', H);
+    keySvg.setAttribute('viewBox', '0 0 ' + (kw + 14) + ' ' + H);
+    scoreEl.style.setProperty('--sc-h', H + 'px');   /* the strip's box grows by the names row (midi.css) */
     keySvg.innerHTML = kl + CLEF + r.head.join('');
     headKl = kl; headAt = r.headAt; headNow = r.head.join('');
     if (typeof placeAB === 'function') setTimeout(placeAB, 0);
@@ -2800,7 +2816,7 @@
      Large draw the score bigger on the same A4 page, so fewer bars fit a line and there are more pages (the PDF too) */
   var PG_SIZES = { small: 0.62, medium: 0.78, large: 0.95 }, PG_SIZE = 'medium', PG_DRAWN = 'medium';   /* auto (the default, Trix): Small, or bigger for a piece shorter than a page; PG_DRAWN: the size drawn */
   try { var sz0 = localStorage.getItem('violin-fg-size'); if (PG_SIZES[sz0]) PG_SIZE = sz0;   /* 'auto' (a test build before 1.57, removed by Trix): Medium */ } catch (e) {}
-  var PG_W = 794, PG_H = 1123, PG_M = 57, PG_K = PG_SIZES[PG_SIZE], SYS_H = BOT + 46, FG_IND = 60;   /* FG_IND: the first system's indent, in score units (~10 mm) */   /* A4 at 96 px per inch, 15 mm margins; score at 64 % (a 5.8 mm staff) */
+  var PG_W = 794, PG_H = 1123, PG_M = 57, PG_K = PG_SIZES[PG_SIZE], SYS_H = BOT + 46 + nmH(), FG_IND = 60;   /* FG_IND: the first system's indent, in score units (~10 mm) */   /* A4 at 96 px per inch, 15 mm margins; score at 64 % (a 5.8 mm staff) */
   var fgBusyEl = null, fgSzPend = false;
   function fgBusy(on) {   /* 'Updating the note size…' over the pages while they are laid out again */
     if (!fgBusyEl) { fgBusyEl = document.createElement('div'); fgBusyEl.className = 'fg-busy'; fgBusyEl.setAttribute('role', 'status'); fgBusyEl.hidden = true; document.body.appendChild(fgBusyEl); }
@@ -2831,7 +2847,7 @@
   /* the fingerings-shown drop-downs (Trix): in the Fingerings page's floating controls and in the MIDI player's bar
      next to A–B; Settings has the same choice. All of them set APP.fgLevel and follow it */
   (function () {
-    var GLYPH = { full: '123', medium: '1·3', minimum: '1' }, uis = [];
+    var GLYPH = { names: '1A', full: '123', medium: '1·3', minimum: '1' }, uis = [];
     function setup(btnId, menuId, glyphId) {
       var btn = $(btnId), menu = $(menuId); if (!btn || !menu) return;
       var all = Array.prototype.slice.call(menu.querySelectorAll('button'));
@@ -2842,7 +2858,7 @@
         all.forEach(function (b) { b.setAttribute('aria-checked', (b.dataset.lv ? b.dataset.lv === lv : b.dataset.sz === sz) ? 'true' : 'false'); });
         var lab;
         $(glyphId).textContent = GLYPH[lv];
-        lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { full: '全部', medium: '中等', minimum: '最少' } : { full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
+        lab = (zh ? '显示的指法：' : 'Fingerings shown: ') + (zh ? { names: '全部＋音名', full: '全部', medium: '中等', minimum: '最少' } : { names: 'Full + note names', full: 'Full', medium: 'Medium', minimum: 'Minimum' })[lv];
         btn.setAttribute('aria-label', lab); btn.title = lab;
       }
       function open(on, focusIt) {

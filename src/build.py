@@ -239,6 +239,8 @@ swatch_html = ''.join('<button type="button" class="swatch" role="radio" aria-ch
 
 settings_css = """
 .segc.two { grid-template-columns: repeat(2, 1fr); }
+.segc.four { grid-template-columns: repeat(4, 1fr); }
+.segc.four button { padding: 0 2px; }
 html[lang="zh-CN"] {
   --font-display: 'Outfit', 'VT Ord', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-note: 'Outfit', 'VT Ord', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
@@ -2061,7 +2063,8 @@ markup = f"""
       <button type="button" role="radio" aria-checked="false" data-temper="pyth">Pythagorean</button>
     </div>
     <h3 id="lblFgLv">Fingerings shown</h3>
-    <div class="segc" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
+    <div class="segc four" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
+      <button type="button" role="radio" aria-checked="false" data-lv="names">Names</button>
       <button type="button" role="radio" aria-checked="true" data-lv="full">Full</button>
       <button type="button" role="radio" aria-checked="false" data-lv="medium">Medium</button>
       <button type="button" role="radio" aria-checked="false" data-lv="minimum">Minimum</button>
