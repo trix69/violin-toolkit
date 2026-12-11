@@ -239,8 +239,9 @@ swatch_html = ''.join('<button type="button" class="swatch" role="radio" aria-ch
 
 settings_css = """
 .segc.two { grid-template-columns: repeat(2, 1fr); }
-.segc.five { grid-template-columns: 1fr 1fr 1.25fr 1.35fr 1.15fr; }   /* Fingerings shown: D4, Full, Medium, Minimum, More (Trix: like A4) */
-.segc.five button { padding: 0 2px; font-size: 14px; }
+.segc.fglv { grid-template-columns: 1.4fr 1.15fr 1.2fr 1fr; }   /* Fingerings shown: Full + A4, Medium, Minimum, More (Trix: like A4) */
+.segc.fglv button { padding: 0 2px; white-space: nowrap; }
+@media (max-width: 360px) { .segc.fglv button { font-size: 14px; } }
 #fgLvPop { z-index: 130; }
 html[lang="zh-CN"] {
   --font-display: 'Outfit', 'VT Ord', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
@@ -1289,10 +1290,10 @@ nav_js = """(function () {
   });
   /* Fingerings shown (Trix): D4, Full, Medium, Minimum in the row and every level under More, as A4 has it; the line
      under the row names the level */
-  var FGL = [['pitch-oct', 'D4', 'Full fingerings + pitch + octave', '全部指法＋音名＋八度', '', ''],
-    ['sol-oct', 'Re4', 'Full fingerings + solfège + octave', '全部指法＋唱名＋八度', '', ''],
-    ['pitch', 'D', 'Full fingerings + pitch', '全部指法＋音名', '', ''],
-    ['sol', 'Re', 'Full fingerings + solfège', '全部指法＋唱名', '', ''],
+  var FGL = [['pitch-oct', 'A4', 'Full fingerings + pitch + octave', '全部指法＋音名＋八度', '', ''],
+    ['sol-oct', 'La4', 'Full fingerings + solfège + octave', '全部指法＋唱名＋八度', '', ''],
+    ['pitch', 'A', 'Full fingerings + pitch', '全部指法＋音名', '', ''],
+    ['sol', 'La', 'Full fingerings + solfège', '全部指法＋唱名', '', ''],
     ['full', '123', 'Full fingerings', '全部指法', '', ''],
     ['medium', '1·3', 'Medium fingerings', '中等指法', 'leaves out repeats', '省略重复的指法'],
     ['minimum', '1', 'Minimum fingerings', '最少指法', 'only where needed', '只标必要的地方']];
@@ -1302,6 +1303,7 @@ nav_js = """(function () {
     var lv = APP.fgLevel ? APP.fgLevel() : 'pitch-oct', zh = window.I18N && I18N.lang === 'zh', row = document.getElementById('segFgLv'), L = fgL(lv);
     var inRow = !!row.querySelector('[data-lv="' + lv + '"]');
     Array.prototype.forEach.call(row.children, function (b) { if (b.dataset.lv) b.setAttribute('aria-checked', b.dataset.lv === lv ? 'true' : 'false'); });
+    document.getElementById('fgLvA4').textContent = zh ? '全部＋A4' : 'Full + A4';   /* translate="no": Settings' solfège would turn A4 into La4 */
     fgLvMore.textContent = inRow ? (zh ? '更多' : 'More') : L[1] + '…';
     fgLvMore.setAttribute('aria-pressed', inRow ? 'false' : 'true');
     fgLvMore.setAttribute('aria-label', (zh ? '更多指法选项' : 'More fingering options') + (inRow ? '' : (zh ? '，当前 ' : ', now ') + L[zh ? 3 : 2]));
@@ -2103,9 +2105,8 @@ markup = f"""
       <button type="button" role="radio" aria-checked="false" data-temper="pyth">Pythagorean</button>
     </div>
     <h3 id="lblFgLv">Fingerings shown</h3>
-    <div class="segc five" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
-      <button type="button" role="radio" aria-checked="false" data-lv="pitch-oct" translate="no">D4</button>
-      <button type="button" role="radio" aria-checked="false" data-lv="full">Full</button>
+    <div class="segc fglv" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
+      <button type="button" role="radio" aria-checked="false" data-lv="pitch-oct" id="fgLvA4" translate="no">Full + A4</button>
       <button type="button" role="radio" aria-checked="false" data-lv="medium">Medium</button>
       <button type="button" role="radio" aria-checked="false" data-lv="minimum">Minimum</button>
       <button type="button" class="a4more" id="fgLvMore" aria-haspopup="dialog" aria-pressed="false" translate="no">More</button>
