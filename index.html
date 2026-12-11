@@ -625,11 +625,18 @@ h1 {
 #view-tuner #gauge .lbl { fill: var(--t-muted); font: 500 11px var(--t-mono); text-anchor: middle; dominant-baseline: middle; }
 #view-tuner #gauge .lbl.big { font: 500 24px var(--t-sans-display); fill: var(--t-muted); }
 #view-tuner #gauge .track { fill: none; stroke: var(--t-line); stroke-width: 6; stroke-linecap: round; }
-#view-tuner #gauge .zone { fill: none; stroke: var(--t-good); stroke-width: 6; stroke-linecap: round; opacity: 0.4; transition: opacity 0.2s; }
+#view-tuner #gauge .zone,
+#view-tuner #gauge .near { fill: none; stroke: var(--t-good); stroke-width: 6; stroke-linecap: round; transition: opacity 0.2s; }
+#view-tuner #gauge .near { opacity: 0.22; }
+#view-tuner #gauge .zone { opacity: 0.5; }
 #view-tuner #gauge .needle { stroke: var(--t-fg); stroke-width: 3; stroke-linecap: round; transition: stroke 0.2s; }
 #view-tuner #gauge .hub { fill: var(--t-fg); transition: fill 0.2s; }
 #view-tuner #gauge #needle { transition: opacity 0.3s; }
+#view-tuner #gauge.near .near,
+#view-tuner #gauge.in-tune .near { opacity: 0.45; }
 #view-tuner #gauge.in-tune .zone { opacity: 1; }
+#view-tuner #gauge.near .needle { stroke: var(--t-good); opacity: 0.6; }
+#view-tuner #gauge.near .hub { fill: var(--t-good); opacity: 0.6; }
 #view-tuner #gauge.in-tune .needle { stroke: var(--t-good); }
 #view-tuner #gauge.in-tune .hub { fill: var(--t-good); }
 #view-tuner #gauge.idle #needle { opacity: 1; }
@@ -641,8 +648,18 @@ h1 {
 #view-tuner .stats div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--t-line); padding-bottom: 6px; }
 #view-tuner .stats dt { font: 500 11px/1 var(--t-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--t-muted); }
 #view-tuner .stats dd { margin: 0; font: 500 17px/1.2 var(--t-mono); font-variant-numeric: tabular-nums; }
+#view-tuner .steps { margin: 0 0 12px; }
+#view-tuner .steps ol { list-style: none; display: flex; gap: 8px; margin: 0 0 8px; padding: 0; }
+#view-tuner .steps li { flex: 1 1 0; position: relative; overflow: hidden; text-align: center; border: 2px solid var(--t-line); border-radius: 10px; padding: 7px 0 9px; font: 600 20px/1 var(--t-sans-display); color: var(--t-muted); }
+#view-tuner .steps li small { font: 500 11px/1 var(--t-mono); margin-right: 4px; vertical-align: middle; }
+#view-tuner .steps li.now { border-color: var(--t-sc); color: var(--t-fg); }
+#view-tuner .steps li.done { background: var(--t-sc); border-color: var(--t-sc); color: var(--t-on-sc); }
+#view-tuner .steps li i { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--t-good); }
+#view-tuner .steps-msg { margin: 0; font-weight: 600; font-size: 17px; min-height: 1.4em; }
+#view-tuner .steps-msg.ok { color: var(--t-good); }
 #view-tuner .hint { margin: 14px 0 0; min-height: 1.5em; font-weight: 500; }
 #view-tuner .hint.ok { color: var(--t-good); }
+#view-tuner .hint.near { color: var(--t-good); opacity: 0.75; }
 #view-tuner .hint.off { color: var(--t-fg); }
 #view-tuner .hint.idle { color: var(--t-muted); font-weight: 400; }
 #view-tuner #wave { display: block; width: 100%; height: 64px; margin-top: 14px; border-top: 1px solid var(--t-line); padding-top: 8px; }
@@ -692,6 +709,7 @@ h1 {
 #view-tuner .str.hit .sf,
 #view-tuner .str[aria-pressed="true"] .sf { color: inherit; opacity: 0.85; }
 #view-tuner .str.hit.ok { box-shadow: 0 0 0 3px var(--t-bg), 0 0 0 6px var(--t-good); }
+#view-tuner .str.hit.near { box-shadow: 0 0 0 3px var(--t-bg), 0 0 0 6px color-mix(in srgb, var(--t-good) 45%, var(--t-bg)); }
 #view-tuner .str[aria-pressed="true"]::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--t-sc); animation: ring 1.4s ease-out infinite; pointer-events: none; }
 @keyframes ring { from { transform: scale(0.92); opacity: 0.9; } to { transform: scale(1.14); opacity: 0; } }
 #view-tuner .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -2631,15 +2649,14 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
         <div class="st-insts" id="stInsts"></div>
         <h3>Practice</h3>
         <dl class="usage st-tot">
-          <div><dt>Today</dt><dd id="stToday">0 min</dd></div>
-          <div><dt>Last 7 days</dt><dd id="stWeek">0 min</dd></div>
           <div class="st-avg"><dt>Average a day (last 28 days)</dt><dd id="stAvg">0 min</dd></div>
+          <div class="st-avg"><dt id="stSinceT" translate="no">Since the strings were changed</dt><dd id="stSince">0 min</dd></div>
         </dl>
         <p class="st-note">Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.</p>
         <h3>How long strings last</h3>
         <ul class="st-guide-list">
           <li><b>Synthetic core</b> (for example Thomastik Dominant, Pirastro Evah Pirazzi): the most popular strings for intermediate and advanced players. The G, D and A have a synthetic core (such as nylon or Perlon) wound with aluminium, silver or hydronalium, for a warm, rich tone. Usually 3–6 months of regular playing before they lose their brilliance.</li>
-          <li><b>Steel core</b> (for example D’Addario Prelude, Pirastro Chromcor): common for beginners and school instruments. Very durable and little affected by humidity, often 6–12 months.</li>
+          <li><b>Steel core</b> (for example D’Addario Prelude, Pirastro Chromcor): common for beginners and school instruments. Very durable and little affected by humidity, often 6–12 months (except the E string).</li>
           <li><b>Gut core</b> (for example Pirastro Eudoxa, Oliv): mostly for Baroque and some classical playing. Sensitive to the weather and the quickest to wear, often every 1–3 months.</li>
           <li><b>The E string:</b> in every set, synthetic and gut ones too, the E is solid steel, sometimes plated with tin, aluminium, gold or platinum to change the tone and stop whistling. A synthetic or gut core is too thick and weak for the high E’s tension. The thin E wears out and starts to whistle sooner: many violinists keep a spare in the case and change it twice as often as the G, D and A strings.</li>
         </ul>
@@ -2647,10 +2664,10 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
         <table class="st-table">
           <thead><tr><th>Practice a week</th><th>About a month</th><th>Change every</th></tr></thead>
           <tbody>
-            <tr><td>1–2 hours (casual)</td><td>4–8 hours</td><td>9–12 months</td></tr>
+            <tr><td>1–2 hours</td><td>4–8 hours</td><td>9–12 months</td></tr>
             <tr><td>3–5 hours</td><td>12–20 hours</td><td>6–9 months</td></tr>
-            <tr><td>7–10 hours (keen student)</td><td>30–40 hours</td><td>3–5 months</td></tr>
-            <tr><td>15+ hours (advanced)</td><td>60+ hours</td><td>1–3 months</td></tr>
+            <tr><td>7–10 hours</td><td>30–40 hours</td><td>3–5 months</td></tr>
+            <tr><td>15+ hours</td><td>60+ hours</td><td>1–3 months</td></tr>
           </tbody>
         </table>
         <p class="st-note">Little playing: age and tension wear the strings out before the hours add up. More playing: the windings flatten under your fingers and the tone dulls sooner.</p>
@@ -2682,6 +2699,12 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
   </section>
 
   <section class="panel" aria-label="Tuner">
+    <div class="steps" id="steps" hidden>
+      <ol id="stepRow" aria-label="Tuning order" translate="no">
+        <li data-s="A"><small>1</small>A<i></i></li><li data-s="D"><small>2</small>D<i></i></li><li data-s="G"><small>3</small>G<i></i></li><li data-s="E"><small>4</small>E<i></i></li>
+      </ol>
+      <p class="steps-msg" id="stepMsg"></p>
+    </div>
     <div class="actions">
       <button id="go" class="primary" type="button" aria-pressed="false">Start tuning</button>
       <button id="turnBtn" class="turn-btn" type="button" aria-label="Turn sideways" title="Turn sideways" aria-controls="turnMsg" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="9" height="17" rx="2"/><path d="M15.5 7.5a6.5 6.5 0 0 1 0 9"/><path d="M15.5 16.5h2.6M15.5 16.5v-2.6"/></svg></button>
@@ -2844,7 +2867,7 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
       </div>
       </div>
     </div>
-    <button type="button" class="ver" id="verBtn" data-version="1.59" data-build="20261207-071817" data-cache="violin-toolkit-"><span>Version 1.59</span> · <span id="verMsg">Check for updates</span></button>
+    <button type="button" class="ver" id="verBtn" data-version="1.60" data-build="20261211-134707" data-cache="violin-toolkit-"><span>Version 1.60</span> · <span id="verMsg">Check for updates</span></button>
     <button type="button" class="sheet-done" id="sheetDone">Done</button>
   </div>
 </div>
@@ -3268,7 +3291,7 @@ function noteGate() {
   }
   var gauge = $('gauge');
   (function build() {
-    var h = '<path class="track" d="' + arc(142, -45, 45) + '"/><path class="zone" d="' + arc(142, -5.4, 5.4) + '"/>';
+    var h = '<path class="track" d="' + arc(142, -45, 45) + '"/><path class="near" d="' + arc(142, -9, 9) + '"/><path class="zone" d="' + arc(142, -5.4, 5.4) + '"/>';
     for (var c = -25; c <= 25; c += 2.5) {
       var deg = c / 25 * 45;
       var major = (c === 0 || Math.abs(c) === 25);
@@ -3312,11 +3335,49 @@ function noteGate() {
       var hit = i === hitIdx, on = hit || (!!tone && tone.i === i);
       strBtns[i].classList.toggle('hit', hit);
       strBtns[i].classList.toggle('ok', hit && hitOk);
+      strBtns[i].classList.toggle('near', hit && hitNear);
       pegEls[i].classList.toggle('on', on);
       strgEls[i].classList.toggle('on', on);
     }
   }
-  function mark(idx, ok) { hitIdx = idx; hitOk = ok; paintStrings(); }
+  function mark(idx, ok, near) { hitIdx = idx; hitOk = ok; hitNear = !!near; paintStrings(); }
+
+  /* ---------- guided order: A, D, G, E (Trix) ----------
+     Start tuning shows the four strings in order. The tuner still reads whichever string is bowed; the current
+     step ticks off once its string has been held in tune (within 5 cents, light or dark green) for 1 s, and the next one lights up. */
+  var ORDER = [2, 1, 0, 3], NEXT = ['Step 1 of 4: tune the A string first.', 'Step 2 of 4: now tune the D string.', 'Step 3 of 4: now tune the G string.', 'Step 4 of 4: now tune the E string.'];
+  var stepsEl = $('steps'), stepLis = $('stepRow').children, stepMsg = $('stepMsg'), step = 0, holdT = 0, passedAt = -1e9, HOLD = 1000;
+  function paintSteps(p) {
+    for (var i = 0; i < 4; i++) {
+      stepLis[i].classList.toggle('done', i < step);
+      stepLis[i].classList.toggle('now', i === step);
+      stepLis[i].lastChild.style.width = i === step ? Math.round((p || 0) * 100) + '%' : '0';
+    }
+  }
+  function stepText(t, ok) { if (stepMsg.textContent !== t) stepMsg.textContent = t; stepMsg.className = 'steps-msg' + (ok ? ' ok' : ''); }
+  function resetSteps() { step = 0; holdT = 0; passedAt = -1e9; paintSteps(0); stepText(NEXT[0]); showSteps(); }
+  function showSteps() { stepsEl.hidden = !(running && mode === 'violin'); }
+  function feedSteps(idx, cents) {
+    if (!running || mode !== 'violin' || step > 3) return;
+    var want = ORDER[step];
+    var praise = performance.now() - passedAt < 2000;   // keep "A is in tune" up for 2 s after a pass
+    if (idx !== want) {
+      holdT = 0; paintSteps(0);
+      // a string not tuned yet, played out of order, gets a nudge; one already ticked off (or still ringing) does not
+      var done = ORDER.indexOf(idx) < step;
+      if (!praise) stepText(idx >= 0 && !done ? "That's the " + STR[idx].n + ' string. Tune the ' + STR[want].n + ' string now.' : NEXT[step]);
+      return;
+    }
+    if (!praise) stepText(NEXT[step]);
+    var now = performance.now();
+    if (Math.abs(cents) > 5) { holdT = 0; paintSteps(0); return; }
+    if (!holdT) holdT = now;
+    var p = (now - holdT) / HOLD;
+    if (p < 1) { paintSteps(p); return; }
+    step++; holdT = 0; paintSteps(0); passedAt = now;
+    stepText(step > 3 ? 'All four strings are in tune.' : 'The ' + STR[want].n + ' string is in tune. ' + NEXT[step], true);
+  }
+  function quietSteps() { holdT = 0; if (step <= 3) { paintSteps(0); if (performance.now() - passedAt >= 2000) stepText(NEXT[step]); } }
 
   /* Violin mode: the octave check can also be fooled by two strings sounding together (G + D repeat
      together at G2), so keep whichever answer is closer to an open string; a tie goes to the octave-checked one. */
@@ -3342,9 +3403,10 @@ function noteGate() {
   function setFreq(fr) {
     last = fr;
     var r = analyse(fr), c = r.cents, a = Math.abs(c);
-    var inTune = a <= 3;
+    var inTune = a <= 3, near = !inTune && a <= 5;
     gauge.classList.remove('idle');
     gauge.classList.toggle('in-tune', inTune);
+    gauge.classList.toggle('near', near);
     nn.textContent = r.name;
     no.textContent = r.oct;
     hzEl.textContent = fr.toFixed(1) + ' Hz';
@@ -3355,12 +3417,16 @@ function noteGate() {
     if (inTune) {
       setHint('In tune.', 'hint ok');
       announce('In tune.');
+    } else if (near) {
+      setHint('In tune (within 5 cents). ' + (c < 0 ? 'A touch higher' : 'A touch lower') + ' for dark green.', 'hint near');
+      announce('In tune.');
     } else {
       setHint((c < 0 ? 'Flat' : 'Sharp') + ' by ' + a.toFixed(1) + ' cents. ' + (c < 0 ? 'Raise' : 'Lower') + ' the pitch' + (a <= 15 ? ' with the fine tuner.' : '.'), 'hint off');
       announce(c < 0 ? 'Flat. Raise the pitch.' : 'Sharp. Lower the pitch.');
     }
     needleT = Math.max(-25, Math.min(25, c)) / 25 * 45;
-    mark(r.idx, inTune);
+    mark(r.idx, inTune, near);
+    feedSteps(r.idx, c);
     kick();
   }
 
@@ -3368,6 +3434,7 @@ function noteGate() {
     last = 0;
     gauge.classList.add('idle');
     gauge.classList.remove('in-tune');
+    gauge.classList.remove('near');
     nn.textContent = '–';
     no.textContent = '';
     hzEl.textContent = '— Hz';
@@ -3378,6 +3445,7 @@ function noteGate() {
     announce(lastHint);
     needleT = 0;
     mark(-1, false);
+    quietSteps();
     kick();
   }
 
@@ -3529,6 +3597,7 @@ function noteGate() {
         lastVoiced = 0;
         running = true;
         setGo(true);
+        resetSteps();
         setIdle('Listening… bow an open string and hold it.');
         if (ctx.state === 'running') {
           setStatus('Listening. Pluck or bow one string at a time.');
@@ -3553,6 +3622,7 @@ function noteGate() {
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
     an = null;
     setGo(false);
+    showSteps();
     drawWave(null);
   }
 
@@ -3601,7 +3671,7 @@ function noteGate() {
   /* ---------- string buttons ---------- */
   var strWrap = $('strings');
   var strBtns = [], pegEls = [], strgEls = [];
-  var hitIdx = -1, hitOk = false;
+  var hitIdx = -1, hitOk = false, hitNear = false;
   // Button centres in the 440 x 360 head drawing: G low left, D high left, A high right, E low right.
   var POS = [{ x: 65, y: 253 }, { x: 65, y: 165 }, { x: 377, y: 132 }, { x: 377, y: 219 }];
   STR.forEach(function (s, i) {
@@ -3632,7 +3702,7 @@ function noteGate() {
   var sel = $('a4');
   sel.textContent = '= ' + a4 + ' Hz';
   function refreshFoot() {
-    $('foot').textContent = 'Open strings at A4 = ' + a4 + ' Hz: G3 ' + shz(55).toFixed(1) + ' · D4 ' + shz(62).toFixed(1) + ' · A4 ' + shz(69).toFixed(1) + ' · E5 ' + shz(76).toFixed(1) + ' Hz. 100 cents make a semitone; within 3 cents counts as in tune.';
+    $('foot').textContent = 'Open strings at A4 = ' + a4 + ' Hz: G3 ' + shz(55).toFixed(1) + ' · D4 ' + shz(62).toFixed(1) + ' · A4 ' + shz(69).toFixed(1) + ' · E5 ' + shz(76).toFixed(1) + ' Hz. 100 cents make a semitone; within 5 cents counts as in tune (light green), within 3 is spot on (dark green).';
   }
   APP.onA4.push(function (v) {
     a4 = v;
@@ -3651,6 +3721,7 @@ function noteGate() {
     mode = m;
     mv.setAttribute('aria-pressed', m === 'violin' ? 'true' : 'false');
     mc.setAttribute('aria-pressed', m === 'chromatic' ? 'true' : 'false');
+    showSteps();
     if (last) setFreq(last); else mark(-1, false);
   }
   mv.addEventListener('click', function () { setMode('violin'); });
@@ -5489,7 +5560,6 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
   function month(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : p[1] + '/' + p[0]; }   /* MM/YYYY; Chinese yyyy年m月 (Trix) */
   function due(k) { var p = k.split('-'); return zh() ? +p[0] + '年' + +p[1] + '月' : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][p[1] - 1] + ' ' + p[0]; }
   function when(x) { return x.when === 'unknown' ? T('Don’t remember') : month(x.installedAt); }
-  function hrs(x) { var v = Math.round(x * 10) / 10; return (v % 1 ? v.toFixed(1) : String(v)) + (zh() ? '\u00a0小时' : '\u00a0h'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function today() { return F.dayKey(new Date()); }
@@ -5582,7 +5652,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
           var x = p.install, nm = x.assumed ? T('Not logged yet') : esc(setName(x)) || T('Strings');
           var since = x.when === 'unknown' ? T('change date not known') : (zh() ? month(x.installedAt) + '换' : 'changed ' + month(x.installedAt));
           html += '<li class="st-tap" data-act="one" data-st="' + st + '" role="button" tabindex="0" aria-label="' + esc(zh() ? '编辑 ' + st + ' 弦' : 'Edit the ' + st + ' string') + '"><b class="st-one st-s' + st + '">' + st + '</b>' + (x.assumed ? '' : picFor(x))
-            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + (zh() ? '已练 ' + hrs(p.hoursUsed) : hrs(p.hoursUsed)) + ' · ' + coreLabel(x, st) + '</span>'
+            + '<span class="st-each-main"><span class="st-each-name">' + nm + '</span><span class="st-each-meta">' + since + ' · ' + '<span style="white-space:nowrap">' + (zh() ? '已练 ' + Math.round(p.hoursUsed) + ' 小时' : Math.round(p.hoursUsed) + ' h practised') + '</span>' + ' · ' + coreLabel(x, st) + '</span>'
             + '<span class="st-each-when">' + (zh() ? '约 ' + due(p.dueDate) + ' 该换' : 'Due around ' + due(p.dueDate)) + '</span></span>'
             + '<span class="st-each-due"><span class="st-badge st-' + p.status + '">' + T(p.status === 'fresh' ? 'Fresh' : p.status === 'wearing' ? 'Wearing' : 'Due') + '</span></span>'
             + '<span class="st-each-bar st-' + p.status + '"><i style="width:' + Math.min(100, Math.round(p.wear * 100)) + '%"></i></span></li>';
@@ -5604,8 +5674,15 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
       html += '</article>';
     });
     $('stInsts').innerHTML = html;
-    var tot = F.totals(practice(violin().id), t);
-    $('stToday').textContent = mins(tot.today); $('stWeek').textContent = mins(tot.week); $('stAvg').textContent = mins(tot.avg28);
+    var vid = violin().id, ps = practice(vid), tot = F.totals(ps, t), cur = F.current(d.installs, vid), first = null;
+    /* practice since the strings were changed (Trix): from the EARLIEST change among the strings now on (one string changed
+       12 months ago and three last month = 12 months), its whole day counted; a string with nothing logged = first use */
+    ALL.forEach(function (st) { var x = cur[st] || { installedAt: d.firstOpened, when: 'unknown' }; if (!first || x.installedAt < first.installedAt) first = x; });
+    var from = first.installedAt, since = 0;
+    ps.forEach(function (s) { var k = F.dayOf(s.startedAt); if (k >= from && k <= t) since += +s.durationMinutes || 0; });
+    var on = first.when === 'unknown' ? (zh() ? '首次使用' : 'first use') : first.when === 'day' ? date(from) : month(from);
+    $('stSinceT').textContent = zh() ? '换弦以来（自' + on + '起）' : 'Since the strings were changed (' + on + ')';
+    $('stSince').textContent = mins(since); $('stAvg').textContent = mins(tot.avg28);
   }
 
   /* ---- the window for adding and editing ---- */
@@ -6312,6 +6389,101 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     while (i < u8.length && (u8[i] === 32 || u8[i] === 9 || u8[i] === 10 || u8[i] === 13)) i++;
     return u8[i] === 0x3c;
   }
+  /* a compressed zip entry: the browser's own DecompressionStream('deflate-raw') when it has one; Android WebViews before
+     Chrome 103 (the app runs from Android 7) have no 'deflate-raw', and every downloaded .mxl tune failed with "The
+     downloaded score could not be read" (a RedNote user, Dec 2026), so they use inflateRaw below */
+  function inflate(data, size) {
+    if (typeof DecompressionStream !== 'undefined') {
+      try {
+        var ds = new DecompressionStream('deflate-raw');   /* throws a TypeError where the format is unknown */
+        return new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer().catch(function () { return inflateRaw(data, size); });
+      } catch (e) {}
+    }
+    return Promise.resolve().then(function () { return inflateRaw(data, size); });
+  }
+  /* raw DEFLATE (RFC 1951), after Mark Adler's puff.c: small and slow, but a score is a few hundred KB at most */
+  var LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258],
+    LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0],
+    DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577],
+    DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13],
+    ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+  function inflateRaw(src, size) {
+    var out = new Uint8Array(Math.max(size || 0, src.length * 3, 1024)), op = 0, pos = 0, bit = 0;
+    function room(n) { if (op + n > out.length) { var o = new Uint8Array(Math.max(out.length * 2, op + n)); o.set(out); out = o; } }
+    function bits(n) {
+      var v = 0;
+      for (var i = 0; i < n; i++) {
+        if (pos >= src.length) throw new Error('inflate: truncated');
+        v |= ((src[pos] >> bit) & 1) << i;
+        if (++bit === 8) { bit = 0; pos++; }
+      }
+      return v;
+    }
+    function table(len, n) {
+      var c = new Uint16Array(16), off = new Uint16Array(16), sym = new Uint16Array(n), i;
+      for (i = 0; i < n; i++) c[len[i]]++;
+      c[0] = 0;
+      for (i = 1; i < 16; i++) off[i] = off[i - 1] + c[i - 1];
+      for (i = 0; i < n; i++) if (len[i]) sym[off[len[i]]++] = i;
+      return { c: c, s: sym };
+    }
+    function decode(h) {
+      var code = 0, first = 0, index = 0;
+      for (var l = 1; l < 16; l++) {
+        code |= bits(1);
+        var n = h.c[l];
+        if (code - n < first) return h.s[index + (code - first)];
+        index += n; first = (first + n) << 1; code <<= 1;
+      }
+      throw new Error('inflate: bad code');
+    }
+    var last, type, i, lc, dc;
+    do {
+      last = bits(1); type = bits(2);
+      if (type === 0) {
+        if (bit) { bit = 0; pos++; }
+        var n = src[pos] | src[pos + 1] << 8; pos += 4;
+        if (pos + n > src.length) throw new Error('inflate: truncated');
+        room(n); out.set(src.subarray(pos, pos + n), op); op += n; pos += n;
+        continue;
+      }
+      var len = new Uint8Array(320);
+      if (type === 1) {
+        for (i = 0; i < 288; i++) len[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
+        lc = table(len, 288);
+        for (i = 0; i < 30; i++) len[i] = 5;
+        dc = table(len, 30);
+      } else if (type === 2) {
+        var nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Uint8Array(19);
+        for (i = 0; i < nc; i++) cl[ORDER[i]] = bits(3);
+        var ch = table(cl, 19);
+        for (i = 0; i < nl + nd;) {
+          var sy = decode(ch);
+          if (sy < 16) { len[i++] = sy; continue; }
+          var rep = 0, k;
+          if (sy === 16) { if (!i) throw new Error('inflate: bad lengths'); rep = len[i - 1]; k = 3 + bits(2); }
+          else if (sy === 17) k = 3 + bits(3);
+          else k = 11 + bits(7);
+          if (i + k > nl + nd) throw new Error('inflate: bad lengths');
+          while (k--) len[i++] = rep;
+        }
+        lc = table(len.subarray(0, nl), nl);
+        dc = table(len.subarray(nl, nl + nd), nd);
+      } else throw new Error('inflate: bad block');
+      for (;;) {
+        var s = decode(lc);
+        if (s < 256) { room(1); out[op++] = s; continue; }
+        if (s === 256) break;
+        s -= 257;
+        if (s >= 29) throw new Error('inflate: bad length');
+        var L = LBASE[s] + bits(LEXT[s]), d = decode(dc), D = DBASE[d] + bits(DEXT[d]);
+        if (D > op) throw new Error('inflate: bad distance');
+        room(L);
+        for (var j = 0; j < L; j++, op++) out[op] = out[op - D];
+      }
+    } while (!last);
+    return out.slice(0, op).buffer;
+  }
   function isZip(u8) { return u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 3 && u8[3] === 4; }
   /* the score inside a .mxl: META-INF/container.xml names it, else the first .musicxml / .xml; resolves to its bytes */
   function unzipScore(buf) {
@@ -6321,14 +6493,14 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), dec = new TextDecoder();
     for (var k = 0; k < n && p + 46 <= u8.length && dv.getUint32(p, true) === 0x02014b50; k++) {
       var nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-      files[dec.decode(u8.subarray(p + 46, p + 46 + nl))] = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+      files[dec.decode(u8.subarray(p + 46, p + 46 + nl))] = { method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), full: dv.getUint32(p + 24, true), off: dv.getUint32(p + 42, true) };
       p += 46 + nl + xl + cl;
     }
     function read(name) {
       var f = files[name], at = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = u8.subarray(at, at + f.size);
       if (f.method === 0) return Promise.resolve(data.slice().buffer);
-      if (f.method !== 8 || typeof DecompressionStream === 'undefined') return Promise.reject(fail('This browser can’t open compressed MusicXML (.mxl). Export the score as uncompressed MusicXML (.musicxml) instead.'));
-      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      if (f.method !== 8) return Promise.reject(fail('This MusicXML file could not be read.'));
+      return inflate(data, f.full);
     }
     var c = files['META-INF/container.xml'];
     return (c ? read('META-INF/container.xml').then(function (b) { return dec.decode(b); }) : Promise.resolve('')).then(function (cx) {
@@ -8401,7 +8573,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
       /* the website has a newer version of this tune than this app knows (Trix: one version of each piece only):
          ask for the app update rather than offering an old copy */
       var m = e && e.message;
-      s.err = m === 'stale' ? STALE : m === 'offline' ? OFFLINE : m === 'network' ? 'The download failed: no answer from the website. Choose the tune again to retry.'
+      s.err = m === 'stale' ? STALE : m === 'offline' ? OFFLINE : m === 'network' ? 'The download failed: no internet, or no answer from the website. Check the connection and choose the tune again.'
         : /^HTTP \d+$/.test(m || '') ? 'The download failed: the website returned an error. Choose the tune again to retry.'
         : e && e.mine ? e.message : 'The downloaded score could not be read. Choose the tune again to retry.';
       console.error('MIDI tune download', d.f, e);
@@ -11194,7 +11366,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
       if (anyBusy() || document.hidden || (tips && !tips.hidden) || (APP.ppOpen && APP.ppOpen())) { setTimeout(function () { ask(j, now); }, tips && !tips.hidden ? 1000 : 5000); return; }   /* keeps 'asked for' across the wait (Hermes F43) */
       pending = j; offered = j.build || j.version;
       document.getElementById('updMsg').textContent = STORE ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
-      if (STORE) { updNow.textContent = PLAY ? 'Update in Google Play' : 'Update on the App Store'; }
+      if (STORE) { updNow.textContent = 'Update now'; }   /* App Store and Google Play: short, one line in zh too (Trix) */
       else if (APK) { updNow.textContent = 'Download'; document.getElementById('updNote').textContent = 'Install it over this app: your settings, practice time and imported pieces are kept.'; }
       updOpener = document.activeElement;
       upd.hidden = false;
@@ -11748,7 +11920,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     'in tune': '音准正确', 'off the board': '超出指板',
     'no sharps or flats': '无升降号', 'no ♯ or ♭': '无升降号',
     /* metronome */
-    'Symbols': '符号', 'MIDI Player': 'MIDI 播放器', 'Play': '播放', 'Pause': '暂停', 'MIDI player': 'MIDI 播放器', 'Play a tune and watch it on the fingerboard': '播放乐曲，在指板上看指法', 'Import': '导入', 'Delete this file': '删除这个文件', 'This file plays now, but there is no room to keep it for next time.': '这个文件现在可以播放，但没有空间留到下次。', 'Tune': '曲目', 'Back to start': '回到开头', 'Loop': '循环', 'Mixer': '混音', 'Violin': '小提琴', 'Accompaniment': '伴奏', 'Violin volume': '小提琴音量', 'Accompaniment volume': '伴奏音量', 'Metronome volume': '节拍器音量', 'This tune has no accompaniment.': '这首曲子没有伴奏。', 'Full screen': '全屏', 'Exit full screen': '退出全屏', 'This is not a MIDI or MusicXML file.': '这不是 MIDI 或 MusicXML 文件。', 'This MusicXML file could not be read.': '无法读取这个 MusicXML 文件。', 'This browser can’t open compressed MusicXML (.mxl). Export the score as uncompressed MusicXML (.musicxml) instead.': '这个浏览器无法打开压缩的 MusicXML（.mxl）。请把乐谱导出为未压缩的 MusicXML（.musicxml）。', 'This file has no score in it.': '这个文件里没有乐谱。', 'This MusicXML file is in the timewise layout, which the player can’t read. Export it again as MusicXML from your notation app.': '这个 MusicXML 文件是按时间排列的格式，播放器无法读取。请在打谱软件中重新导出为 MusicXML。', 'This file could not be read.': '无法读取这个文件。', 'Repeat a passage (A–B)': '反复播放一段（A–B）', 'Repeat bars': '反复小节', 'From bar (A)': '从第几小节（A）', 'To bar (B)': '到第几小节（B）', 'Repeat': '反复', 'Cancel': '取消', 'Imported piece': '导入的曲谱', 'Delete this file?': '删除这个文件？', 'Loop on': '循环：开', 'Loop off': '循环：关', 'A–B on': 'A–B 反复：开', 'A–B off': 'A–B 反复：关', 'More controls': '更多控制', 'Full width': '全宽显示', 'Back to normal size': '恢复正常大小', 'MIDI Player (playing)': 'MIDI 播放器（正在播放）', 'Clear': '清除', 'Clear practice time?': '清除练习时间？', 'This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.': '这会删除这台设备上保存的所有练习日期和时间：图表、练习天数和总练习时间都会归零。删除后无法恢复。', 'Privacy policy': '隐私政策', 'Privacy policy updated': '隐私政策已更新', 'Read the full policy': '阅读完整政策', 'Accept': '同意', 'Decline': '不同意', 'Not accepted': '尚未同意', 'Close': '关闭', 'The app needs your agreement to the privacy policy to run.': '需要你同意隐私政策才能使用本应用。', 'You are offline. The full policy opens when you are online; the summary above covers it.': '现在离线。联网后可以打开完整政策；上面的摘要已涵盖要点。', 'Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.': '小提琴工具箱没有账号，不使用 Cookie。你的设置、练习时间、你记录的琴弦以及下载和导入的曲目都只存在这台设备上。麦克风（调音器、音准检查、跟音练习）的声音只在这台设备上即时分析，从不录音。应用只在两种情况下联网：检查新版本（会发送应用版本、应用类型和在这台设备上生成的一个随机数，我们会统计这些），以及首次播放某首内置曲目时下载它（应用里只自带《小星星》和《欢乐颂》），在手机应用里还会检查已保存的内置曲目是否仍是网站上的版本。通往应用外部的链接（例如“报告问题”）要在你确认后才会打开浏览器。“报告问题”会预先填好应用版本和这个随机数，发布前可以删掉。', 'Delete': '删除', 'This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score\'s licence or copyright allows it.': '这首曲子来自你导入的文件。导出的乐谱仅供个人使用。分享或出售之前，请先确认原乐谱的许可或版权允许这样做。', 'Only the fingerings added by Violin Toolkit are CC0.': '只有小提琴工具箱添加的指法以 CC0 发布。', 'Choose a MIDI or MusicXML file (.mid, .midi, .musicxml, .xml or .mxl).': '请选择 MIDI 或 MusicXML 文件（.mid、.midi、.musicxml、.xml 或 .mxl）。', 'Vibrato on long notes': '长音揉弦', 'Updates come from Google Play': '更新通过 Google Play 进行', 'Choose a built-in tune or one you imported.': '选择内置曲目或你导入的曲目。', 'Play counts in, then each note lights up on the fingerboard as the score scrolls by with its fingering. − and + change the speed; Loop and A–B repeat the tune or a passage.': '播放前先数拍，然后每个音在指板上亮起，乐谱带着指法滚动。− 和 + 调整速度；循环和 A–B 可反复整首或一段。', 'Levels for the violin, accompaniment and metronome, and vibrato on long notes.': '调节小提琴、伴奏和节拍器的音量，以及长音揉弦。', 'A bigger score and the whole fingerboard. On a phone, just turn it sideways.': '更大的乐谱和完整的指板。手机上只要横过来即可。', 'Add a MIDI or MusicXML file. The violin part lights up and the other parts play along.': '添加 MIDI 或 MusicXML 文件。小提琴声部会亮起，其他声部一起伴奏。', 'Play and follow along': '播放并跟着看', 'Import your own': '导入自己的文件', 'Touch a coloured note to hear it.': '按住彩色音符即可听到它。', 'Hold for 3 seconds and it keeps sounding, like a tuning fork. Tap anywhere to stop.': '按住 3 秒后松手也会继续发声，像音叉一样。点任意处停止。', 'Pick a major or minor key; swipe a row for more. Notes outside the key are grey.': '选择大调或小调，左右滑动查看更多。调外的音显示为灰色。', 'Tap here to pick a major or minor key. Notes outside the key are grey.': '点这里选择大调或小调。调外的音显示为灰色。', 'Equal, Just or Pythagorean tuning. The notes on the board move to match.': '平均律、纯律或五度相生律。指板上的音会随之移动。', 'Switch the hand between 1st, 2nd and 3rd position. Each note shows the finger that plays it.': '在一把位、二把位和三把位之间切换。每个音都标有所用的手指。', 'Tap it and play a note: a disc shows where it lands. On the note is in tune, below is sharp, above is flat.': '点它然后演奏一个音：圆盘显示它的位置。在音符上为准，偏下为偏高，偏上为偏低。', '1 Hz lower': '降低 1 Hz', '1 Hz higher': '升高 1 Hz', 'Update in Google Play': '在 Google Play 中更新', 'Update on the App Store': '在 App Store 中更新', 'Fingerings': '指法谱', 'Marks the violin part with fingerings, exports a PDF': '把谱面标上指法，导出 PDF', 'Violin Toolkit has marked the fingerings, strings and positions automatically and can make mistakes.': '小提琴工具箱自动标注了指法、弦和把位，可能会有错误。', 'Fingered violin part': '标有指法的小提琴分谱', 'Fingerings: this tune on pages, as a PDF': '指法谱：把这首曲子排成页面，导出 PDF', 'Automatic fingerings · PDF': '自动指法 · PDF', 'Play in the MIDI player': '在 MIDI 播放器中播放', 'Export': '导出', 'Export as PDF': '导出 PDF', 'Minuet in G': 'G 大调小步舞曲', 'Minuets in G major and G minor, BWV Anh. 114–115': 'G 大调与 G 小调小步舞曲（BWV Anh. 114–115）', 'Minuet in G major, BWV Anh. 116': 'G 大调小步舞曲（BWV Anh. 116）', 'Gavotte': '加沃特舞曲', 'Gavotte by Martini': '马蒂尼：加沃特舞曲', 'Air (BWV 1068)': 'G弦上的咏叹调（原调）', 'Ave Maria': '圣母颂', 'Ständchen (Serenade)': '舒伯特小夜曲', 'The Swan (Le Cygne)': '天鹅', 'Humoresque No. 7': '幽默曲（第七首）', 'Habanera (Carmen)': '哈巴涅拉（卡门）', 'Grande Valse brillante (opening)': '华丽大圆舞曲（开头）', 'Spring (La primavera), 1st movement': '春 · 第一乐章', 'Score credits': '曲谱来源', 'The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.': '内置曲目及其所用的乐谱版本。乐曲本身均属公有领域；各版本按所示许可使用。', 'Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.': '用内置曲目生成的指法谱沿用其来源的许可（见每页页脚）；小提琴工具箱添加的指法和排版以 CC0 发布。', 'Opening the score…': '正在打开乐谱…', 'Downloading this tune…': '正在下载这首曲子…', 'This tune downloads the first time you play it. Connect to the internet and choose it again.': '这首曲子第一次播放时需要下载。请连接网络后再选择一次。', 'Playback position': '播放进度', 'Twinkle, Twinkle, Little Star': '小星星', 'Ode to Joy': '欢乐颂', 'Canon': '卡农', 'Canon in D, P. 37': '卡农（D 大调，P. 37）', 'In the Hall of the Mountain King': '在山魔王的宫殿里', 'Serenade': '小夜曲', 'Serenade (K525), 1st movement': '小夜曲（K525）· 第一乐章', 'Autumn (L\'autunno), 1st movement': '秋 · 第一乐章', 'Por una Cabeza': '一步之遥', 'Winter (L\'inverno), 1st movement': '冬 · 第一乐章', 'Summer (L\'estate), 3rd movement': '夏 · 第三乐章', 'Winter (L\'inverno), 2nd movement': '冬 · 第二乐章', 'Concerto in A minor (RV 356), 1st movement': 'A 小调协奏曲（RV 356）· 第一乐章', 'Romance No. 2 in F major, Op. 50': 'F 大调第二浪漫曲（Op. 50）', 'Romance No. 1 in G major, Op. 40': 'G 大调第一浪漫曲（Op. 40）', 'Ave Maria (Bach–Gounod)': '圣母颂（巴赫–古诺）', 'Élégie': '悲歌（马斯奈）', 'Concerto for Two Violins, BWV 1043, 1st movement': '双小提琴协奏曲（BWV 1043）· 第一乐章', 'Violin Concerto in A minor, BWV 1041, 1st movement': 'A 小调小提琴协奏曲（BWV 1041）· 第一乐章', 'Violin Concerto in E major, BWV 1042, 1st movement': 'E 大调小提琴协奏曲（BWV 1042）· 第一乐章', 'Sonata in A major, HWV 361, 1st movement (Andante)': 'A 大调奏鸣曲（HWV 361）· 第一乐章（行板）', 'Sonata in A major, HWV 361, 2nd movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第二乐章（快板）', 'Sonata in A major, HWV 361, 3rd movement (Adagio)': 'A 大调奏鸣曲（HWV 361）· 第三乐章（柔板）', 'Sonata in A major, HWV 361, 4th movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第四乐章（快板）', 'Sonata in F major, HWV 370, 1st movement (Adagio)': 'F 大调奏鸣曲（HWV 370）· 第一乐章（柔板）', 'Sonata in F major, HWV 370, 2nd movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第二乐章（快板）', 'Sonata in F major, HWV 370, 3rd movement (Largo)': 'F 大调奏鸣曲（HWV 370）· 第三乐章（广板）', 'Sonata in F major, HWV 370, 4th movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第四乐章（快板）', 'Sonata in G minor, 1st movement (Grave)': 'G 小调奏鸣曲 · 第一乐章（庄板）', 'Sonata in G minor, 2nd movement (Courante)': 'G 小调奏鸣曲 · 第二乐章（库朗特舞曲）', 'Sonata in G minor, 3rd movement (Adagio)': 'G 小调奏鸣曲 · 第三乐章（柔板）', 'Sonata in G minor, 4th movement (Vivace)': 'G 小调奏鸣曲 · 第四乐章（活泼的快板）', 'Greensleeves': '绿袖子', "Soldier's Joy": '士兵的欢乐', 'The Holly and the Ivy': '冬青和常春藤', 'Home! Sweet Home!': '甜蜜的家', 'Heidenröslein': '野玫瑰', 'An die Musik': '致音乐', 'Die Forelle (The Trout)': '鳟鱼', 'Der Lindenbaum': '菩提树', 'Caprice No. 24 in A minor, Op. 1': 'A 小调第 24 首随想曲（Op. 1）', 'Concerto in B minor, Op. 35, 1st movement': 'B 小调协奏曲（Op. 35）· 第一乐章', 'Replace this file?': '替换这个文件？', 'Report an issue': '报告问题', 'This tune has been updated. Update the app to play it.': '这首曲子已更新。请更新应用后再播放。', 'Full fingerings': '全部指法', 'Medium fingerings': '中等指法', 'Minimum fingerings': '最少指法', 'Note size': '音符大小', 'Note size on pages': '谱页音符大小', 'Small': '小', 'Large': '大', 'Small notes': '小号音符', 'Medium notes': '中号音符', 'Large notes': '大号音符', 'Full': '全部', 'Medium': '中等', 'Minimum': '最少', 'Fingerings shown': '显示的指法', 'The same tunes as the MIDI player, laid out on pages.': '与 MIDI 播放器相同的曲目，排成页面。', 'Fingers and positions': '指法和把位', 'Each note shows its finger in its string’s colour; Roman numerals mark the position. Tap a note to play from there.': '每个音都用所在弦的颜色标出指法；罗马数字表示把位。点一个音即可从那里开始播放。', 'Plays the tune; a line follows along on the pages.': '播放乐曲，页面上有一条线跟着走。', 'More controls': '更多控制', 'Back to start, speed, Mixer, Loop and A–B.': '回到开头、速度、混音、循环和 A–B。', "Choose the piece to play: the same tunes as the MIDI player and Fingerings.": "选择要演奏的曲子：和 MIDI 播放器、指法谱是同样的曲目。", "Pages or Live": "谱页或实时", "Pages shows the Fingerings pages; Live shows the scrolling score and the fingerboard. You can switch during a take.": "谱页显示指法谱的页面；实时显示滚动的乐谱和指板。演奏中也可以切换。", "Start a take": "开始一次演奏", "Tap Start, choose headphones or no sound, and play along after the count-in. Tap Stop when you are done.": "点“开始”，选择戴耳机或不出声，数拍后跟着演奏。演奏完点“停止”。", "Microphone": "麦克风", "The bar shows the microphone hears you. During a take a needle shows the note you play and how far off it is.": "这条横条表示麦克风听到了你。演奏时会有指针显示你拉的音以及偏差多少。", "Listen first": "先听一听", "Speed, Mixer, A–B and zoom, to listen and practise. A take plays at the speed set here.": "速度、混音、A–B 和缩放，用来试听和练习。正式演奏时按这里设定的速度。", "Your result": "你的结果", "How many notes were in tune and on time. The bar shows the green, amber, red and missed share.": "有多少音音准合格、节奏合格。横条显示合格、接近、偏差和未录到的比例。", "Shadow notes": "影子音符", "Each note you played is drawn as a coloured shadow: higher or lower when sharp or flat, moved left or right when early or late, with a longer or shorter stem when held too long or cut short. Each bar gets a light green, amber or red background.": "你拉的每个音都画成一个彩色的影子：偏高或偏低时画得高一些或低一些，抢拍或拖拍时向左或向右移，拉得太长或太短时符干变长或变短。每个小节会有浅绿、浅黄或浅红的底色。", "Tap a note": "点一个音", "Tap a note for its card: how many cents off, how early or late, and on the fingerboard where your finger landed and how far to move it.": "点一个音可以看它的卡片：偏差多少音分、早了或晚了多少，以及在指板上你的手指落在哪里、该移动多远。", "Pitch, Timing or Both": "音准、节奏或两者", "Show only the pitch marks, only the timing marks, or both.": "只显示音准标记、只显示节奏标记，或两者都显示。", 'Save the pages as a PDF to print or share.': '把页面存成 PDF，用来打印或分享。', 'Open this link?': '打开这个链接？', 'Open': '打开', 'Replace': '替换', 'Hungarian Dance No. 5': '匈牙利舞曲第五号', 'Csárdás': '查尔达什舞曲', 'La Campanella (Violin Concerto No. 2, Rondo)': '钟（第二小提琴协奏曲 · 回旋曲）', 'Gavotte en Rondeau, BWV 1006': '加沃特舞曲（BWV 1006）', 'Andante, BWV 1003': '行板（BWV 1003）', 'Adagio, BWV 1001': '柔板（BWV 1001）', 'Preludio, BWV 1006': '前奏曲（BWV 1006）', 'Orpheus in the Underworld (Can-Can)': '天堂与地狱（康康舞）', 'Swan Lake: Dance of the Little Swans': '天鹅湖 · 四小天鹅舞曲', 'Wiegenlied (Lullaby)': '摇篮曲', 'Après un rêve': '梦后', "String Quartet 'Emperor', 2nd movement (theme)": '皇帝四重奏 · 第二乐章（主题）', 'String Quartet No. 1, 2nd movement (Andante cantabile)': '第一弦乐四重奏 · 如歌的行板', "String Quartet No. 12 'American', 2nd movement": '美国四重奏 · 第二乐章', 'String Quartet No. 2, 3rd movement (Nocturne)': '第二弦乐四重奏 · 夜曲', 'Méditation (Thaïs)': '沉思（泰伊思）', 'Violin Concerto in D major, Op. 61, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 61）· 第一乐章（开头）', 'Violin Concerto in D major, Op. 35, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 35）· 第一乐章（开头）', 'Violin Concerto in E minor, Op. 64, 1st movement (opening)': 'E 小调小提琴协奏曲（Op. 64）· 第一乐章（开头）', 'This is not a MIDI file.': '这不是 MIDI 文件。', 'This MIDI file keeps time in a way the player can’t read.': '播放器无法读取这个 MIDI 文件的计时方式。', 'This file has no notes.': '这个文件里没有音符。', 'This file has only drums or sound effects.': '这个文件只有打击乐或音效。', 'Multiple sound tracks detected. The MIDI player only supports MIDI files with a single violin solo track.': '检测到多个音轨。MIDI 播放器只支持仅含一个小提琴独奏音轨的 MIDI 文件。', 'Every note in this file is below the violin’s G string.': '这个文件的所有音符都低于小提琴的 G 弦。', 'This MIDI file could not be read.': '无法读取这个 MIDI 文件。', 'The tune was added, but it could not be shown. Choose it again from the list.': '乐曲已添加，但无法显示。请在列表中重新选择它。', 'Music symbols': '乐谱符号', 'Tap for the meaning': '点按查看含义', 'Tap ▶ to play.': '点 ▶ 播放。', 'Colour key': '颜色说明', 'This piece is in a newer version of the app. Update the app to open it.': '这首曲子在新版应用里。请更新应用后再打开。', 'Downloading the score…': '正在下载乐谱…', 'This tune needs the internet once. Choose it again when you are online.': '这首曲子需要先联网下载一次，联网后再选它。', 'Saved on this device. It opens offline from now on.': '已保存到本设备，以后可离线打开。', 'This tune plays now but could not be saved for offline use.': '这首曲子可以播放，但无法保存以便离线使用。', 'The download failed: no answer from the website. Choose the tune again to retry.': '下载失败：网站没有响应。请再次选择这首曲子重试。', 'The download failed: the website returned an error. Choose the tune again to retry.': '下载失败：网站返回了错误。请再次选择这首曲子重试。', 'The downloaded score could not be read. Choose the tune again to retry.': '下载的乐谱无法读取。请再次选择这首曲子重试。', 'This score could not be read.': '无法读取这份乐谱。', 'Look up music signs and what they mean': '查找乐谱符号及其含义', 'Search': '搜索', 'Search symbols': '搜索符号', 'No symbols match.': '没有匹配的符号。', 'Notes': '音符', 'Bowing': '弓法', 'Accidentals': '变音记号',
+    'Symbols': '符号', 'MIDI Player': 'MIDI 播放器', 'Play': '播放', 'Pause': '暂停', 'MIDI player': 'MIDI 播放器', 'Play a tune and watch it on the fingerboard': '播放乐曲，在指板上看指法', 'Import': '导入', 'Delete this file': '删除这个文件', 'This file plays now, but there is no room to keep it for next time.': '这个文件现在可以播放，但没有空间留到下次。', 'Tune': '曲目', 'Back to start': '回到开头', 'Loop': '循环', 'Mixer': '混音', 'Violin': '小提琴', 'Accompaniment': '伴奏', 'Violin volume': '小提琴音量', 'Accompaniment volume': '伴奏音量', 'Metronome volume': '节拍器音量', 'This tune has no accompaniment.': '这首曲子没有伴奏。', 'Full screen': '全屏', 'Exit full screen': '退出全屏', 'This is not a MIDI or MusicXML file.': '这不是 MIDI 或 MusicXML 文件。', 'This MusicXML file could not be read.': '无法读取这个 MusicXML 文件。', 'This browser can’t open compressed MusicXML (.mxl). Export the score as uncompressed MusicXML (.musicxml) instead.': '这个浏览器无法打开压缩的 MusicXML（.mxl）。请把乐谱导出为未压缩的 MusicXML（.musicxml）。', 'This file has no score in it.': '这个文件里没有乐谱。', 'This MusicXML file is in the timewise layout, which the player can’t read. Export it again as MusicXML from your notation app.': '这个 MusicXML 文件是按时间排列的格式，播放器无法读取。请在打谱软件中重新导出为 MusicXML。', 'This file could not be read.': '无法读取这个文件。', 'Repeat a passage (A–B)': '反复播放一段（A–B）', 'Repeat bars': '反复小节', 'From bar (A)': '从第几小节（A）', 'To bar (B)': '到第几小节（B）', 'Repeat': '反复', 'Cancel': '取消', 'Imported piece': '导入的曲谱', 'Delete this file?': '删除这个文件？', 'Loop on': '循环：开', 'Loop off': '循环：关', 'A–B on': 'A–B 反复：开', 'A–B off': 'A–B 反复：关', 'More controls': '更多控制', 'Full width': '全宽显示', 'Back to normal size': '恢复正常大小', 'MIDI Player (playing)': 'MIDI 播放器（正在播放）', 'Clear': '清除', 'Clear practice time?': '清除练习时间？', 'This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.': '这会删除这台设备上保存的所有练习日期和时间：图表、练习天数和总练习时间都会归零。删除后无法恢复。', 'Privacy policy': '隐私政策', 'Privacy policy updated': '隐私政策已更新', 'Read the full policy': '阅读完整政策', 'Accept': '同意', 'Decline': '不同意', 'Not accepted': '尚未同意', 'Close': '关闭', 'The app needs your agreement to the privacy policy to run.': '需要你同意隐私政策才能使用本应用。', 'You are offline. The full policy opens when you are online; the summary above covers it.': '现在离线。联网后可以打开完整政策；上面的摘要已涵盖要点。', 'Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.': '小提琴工具箱没有账号，不使用 Cookie。你的设置、练习时间、你记录的琴弦以及下载和导入的曲目都只存在这台设备上。麦克风（调音器、音准检查、跟音练习）的声音只在这台设备上即时分析，从不录音。应用只在两种情况下联网：检查新版本（会发送应用版本、应用类型和在这台设备上生成的一个随机数，我们会统计这些），以及首次播放某首内置曲目时下载它（应用里只自带《小星星》和《欢乐颂》），在手机应用里还会检查已保存的内置曲目是否仍是网站上的版本。通往应用外部的链接（例如“报告问题”）要在你确认后才会打开浏览器。“报告问题”会预先填好应用版本和这个随机数，发布前可以删掉。', 'Delete': '删除', 'This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score\'s licence or copyright allows it.': '这首曲子来自你导入的文件。导出的乐谱仅供个人使用。分享或出售之前，请先确认原乐谱的许可或版权允许这样做。', 'Only the fingerings added by Violin Toolkit are CC0.': '只有小提琴工具箱添加的指法以 CC0 发布。', 'Choose a MIDI or MusicXML file (.mid, .midi, .musicxml, .xml or .mxl).': '请选择 MIDI 或 MusicXML 文件（.mid、.midi、.musicxml、.xml 或 .mxl）。', 'Vibrato on long notes': '长音揉弦', 'Updates come from Google Play': '更新通过 Google Play 进行', 'Choose a built-in tune or one you imported.': '选择内置曲目或你导入的曲目。', 'Play counts in, then each note lights up on the fingerboard as the score scrolls by with its fingering. − and + change the speed; Loop and A–B repeat the tune or a passage.': '播放前先数拍，然后每个音在指板上亮起，乐谱带着指法滚动。− 和 + 调整速度；循环和 A–B 可反复整首或一段。', 'Levels for the violin, accompaniment and metronome, and vibrato on long notes.': '调节小提琴、伴奏和节拍器的音量，以及长音揉弦。', 'A bigger score and the whole fingerboard. On a phone, just turn it sideways.': '更大的乐谱和完整的指板。手机上只要横过来即可。', 'Add a MIDI or MusicXML file. The violin part lights up and the other parts play along.': '添加 MIDI 或 MusicXML 文件。小提琴声部会亮起，其他声部一起伴奏。', 'Play and follow along': '播放并跟着看', 'Import your own': '导入自己的文件', 'Touch a coloured note to hear it.': '按住彩色音符即可听到它。', 'Hold for 3 seconds and it keeps sounding, like a tuning fork. Tap anywhere to stop.': '按住 3 秒后松手也会继续发声，像音叉一样。点任意处停止。', 'Pick a major or minor key; swipe a row for more. Notes outside the key are grey.': '选择大调或小调，左右滑动查看更多。调外的音显示为灰色。', 'Tap here to pick a major or minor key. Notes outside the key are grey.': '点这里选择大调或小调。调外的音显示为灰色。', 'Equal, Just or Pythagorean tuning. The notes on the board move to match.': '平均律、纯律或五度相生律。指板上的音会随之移动。', 'Switch the hand between 1st, 2nd and 3rd position. Each note shows the finger that plays it.': '在一把位、二把位和三把位之间切换。每个音都标有所用的手指。', 'Tap it and play a note: a disc shows where it lands. On the note is in tune, below is sharp, above is flat.': '点它然后演奏一个音：圆盘显示它的位置。在音符上为准，偏下为偏高，偏上为偏低。', '1 Hz lower': '降低 1 Hz', '1 Hz higher': '升高 1 Hz', 'Update in Google Play': '在 Google Play 中更新', 'Update on the App Store': '在 App Store 中更新', 'Update now': '立即更新', 'Fingerings': '指法谱', 'Marks the violin part with fingerings, exports a PDF': '把谱面标上指法，导出 PDF', 'Violin Toolkit has marked the fingerings, strings and positions automatically and can make mistakes.': '小提琴工具箱自动标注了指法、弦和把位，可能会有错误。', 'Fingered violin part': '标有指法的小提琴分谱', 'Fingerings: this tune on pages, as a PDF': '指法谱：把这首曲子排成页面，导出 PDF', 'Automatic fingerings · PDF': '自动指法 · PDF', 'Play in the MIDI player': '在 MIDI 播放器中播放', 'Export': '导出', 'Export as PDF': '导出 PDF', 'Minuet in G': 'G 大调小步舞曲', 'Minuets in G major and G minor, BWV Anh. 114–115': 'G 大调与 G 小调小步舞曲（BWV Anh. 114–115）', 'Minuet in G major, BWV Anh. 116': 'G 大调小步舞曲（BWV Anh. 116）', 'Gavotte': '加沃特舞曲', 'Gavotte by Martini': '马蒂尼：加沃特舞曲', 'Air (BWV 1068)': 'G弦上的咏叹调（原调）', 'Ave Maria': '圣母颂', 'Ständchen (Serenade)': '舒伯特小夜曲', 'The Swan (Le Cygne)': '天鹅', 'Humoresque No. 7': '幽默曲（第七首）', 'Habanera (Carmen)': '哈巴涅拉（卡门）', 'Grande Valse brillante (opening)': '华丽大圆舞曲（开头）', 'Spring (La primavera), 1st movement': '春 · 第一乐章', 'Score credits': '曲谱来源', 'The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.': '内置曲目及其所用的乐谱版本。乐曲本身均属公有领域；各版本按所示许可使用。', 'Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.': '用内置曲目生成的指法谱沿用其来源的许可（见每页页脚）；小提琴工具箱添加的指法和排版以 CC0 发布。', 'Opening the score…': '正在打开乐谱…', 'Downloading this tune…': '正在下载这首曲子…', 'This tune downloads the first time you play it. Connect to the internet and choose it again.': '这首曲子第一次播放时需要下载。请连接网络后再选择一次。', 'Playback position': '播放进度', 'Twinkle, Twinkle, Little Star': '小星星', 'Ode to Joy': '欢乐颂', 'Canon': '卡农', 'Canon in D, P. 37': '卡农（D 大调，P. 37）', 'In the Hall of the Mountain King': '在山魔王的宫殿里', 'Serenade': '小夜曲', 'Serenade (K525), 1st movement': '小夜曲（K525）· 第一乐章', 'Autumn (L\'autunno), 1st movement': '秋 · 第一乐章', 'Por una Cabeza': '一步之遥', 'Winter (L\'inverno), 1st movement': '冬 · 第一乐章', 'Summer (L\'estate), 3rd movement': '夏 · 第三乐章', 'Winter (L\'inverno), 2nd movement': '冬 · 第二乐章', 'Concerto in A minor (RV 356), 1st movement': 'A 小调协奏曲（RV 356）· 第一乐章', 'Romance No. 2 in F major, Op. 50': 'F 大调第二浪漫曲（Op. 50）', 'Romance No. 1 in G major, Op. 40': 'G 大调第一浪漫曲（Op. 40）', 'Ave Maria (Bach–Gounod)': '圣母颂（巴赫–古诺）', 'Élégie': '悲歌（马斯奈）', 'Concerto for Two Violins, BWV 1043, 1st movement': '双小提琴协奏曲（BWV 1043）· 第一乐章', 'Violin Concerto in A minor, BWV 1041, 1st movement': 'A 小调小提琴协奏曲（BWV 1041）· 第一乐章', 'Violin Concerto in E major, BWV 1042, 1st movement': 'E 大调小提琴协奏曲（BWV 1042）· 第一乐章', 'Sonata in A major, HWV 361, 1st movement (Andante)': 'A 大调奏鸣曲（HWV 361）· 第一乐章（行板）', 'Sonata in A major, HWV 361, 2nd movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第二乐章（快板）', 'Sonata in A major, HWV 361, 3rd movement (Adagio)': 'A 大调奏鸣曲（HWV 361）· 第三乐章（柔板）', 'Sonata in A major, HWV 361, 4th movement (Allegro)': 'A 大调奏鸣曲（HWV 361）· 第四乐章（快板）', 'Sonata in F major, HWV 370, 1st movement (Adagio)': 'F 大调奏鸣曲（HWV 370）· 第一乐章（柔板）', 'Sonata in F major, HWV 370, 2nd movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第二乐章（快板）', 'Sonata in F major, HWV 370, 3rd movement (Largo)': 'F 大调奏鸣曲（HWV 370）· 第三乐章（广板）', 'Sonata in F major, HWV 370, 4th movement (Allegro)': 'F 大调奏鸣曲（HWV 370）· 第四乐章（快板）', 'Sonata in G minor, 1st movement (Grave)': 'G 小调奏鸣曲 · 第一乐章（庄板）', 'Sonata in G minor, 2nd movement (Courante)': 'G 小调奏鸣曲 · 第二乐章（库朗特舞曲）', 'Sonata in G minor, 3rd movement (Adagio)': 'G 小调奏鸣曲 · 第三乐章（柔板）', 'Sonata in G minor, 4th movement (Vivace)': 'G 小调奏鸣曲 · 第四乐章（活泼的快板）', 'Greensleeves': '绿袖子', "Soldier's Joy": '士兵的欢乐', 'The Holly and the Ivy': '冬青和常春藤', 'Home! Sweet Home!': '甜蜜的家', 'Heidenröslein': '野玫瑰', 'An die Musik': '致音乐', 'Die Forelle (The Trout)': '鳟鱼', 'Der Lindenbaum': '菩提树', 'Caprice No. 24 in A minor, Op. 1': 'A 小调第 24 首随想曲（Op. 1）', 'Concerto in B minor, Op. 35, 1st movement': 'B 小调协奏曲（Op. 35）· 第一乐章', 'Replace this file?': '替换这个文件？', 'Report an issue': '报告问题', 'This tune has been updated. Update the app to play it.': '这首曲子已更新。请更新应用后再播放。', 'Full fingerings': '全部指法', 'Medium fingerings': '中等指法', 'Minimum fingerings': '最少指法', 'Note size': '音符大小', 'Note size on pages': '谱页音符大小', 'Small': '小', 'Large': '大', 'Small notes': '小号音符', 'Medium notes': '中号音符', 'Large notes': '大号音符', 'Full': '全部', 'Medium': '中等', 'Minimum': '最少', 'Fingerings shown': '显示的指法', 'The same tunes as the MIDI player, laid out on pages.': '与 MIDI 播放器相同的曲目，排成页面。', 'Fingers and positions': '指法和把位', 'Each note shows its finger in its string’s colour; Roman numerals mark the position. Tap a note to play from there.': '每个音都用所在弦的颜色标出指法；罗马数字表示把位。点一个音即可从那里开始播放。', 'Plays the tune; a line follows along on the pages.': '播放乐曲，页面上有一条线跟着走。', 'More controls': '更多控制', 'Back to start, speed, Mixer, Loop and A–B.': '回到开头、速度、混音、循环和 A–B。', "Choose the piece to play: the same tunes as the MIDI player and Fingerings.": "选择要演奏的曲子：和 MIDI 播放器、指法谱是同样的曲目。", "Pages or Live": "谱页或实时", "Pages shows the Fingerings pages; Live shows the scrolling score and the fingerboard. You can switch during a take.": "谱页显示指法谱的页面；实时显示滚动的乐谱和指板。演奏中也可以切换。", "Start a take": "开始一次演奏", "Tap Start, choose headphones or no sound, and play along after the count-in. Tap Stop when you are done.": "点“开始”，选择戴耳机或不出声，数拍后跟着演奏。演奏完点“停止”。", "Microphone": "麦克风", "The bar shows the microphone hears you. During a take a needle shows the note you play and how far off it is.": "这条横条表示麦克风听到了你。演奏时会有指针显示你拉的音以及偏差多少。", "Listen first": "先听一听", "Speed, Mixer, A–B and zoom, to listen and practise. A take plays at the speed set here.": "速度、混音、A–B 和缩放，用来试听和练习。正式演奏时按这里设定的速度。", "Your result": "你的结果", "How many notes were in tune and on time. The bar shows the green, amber, red and missed share.": "有多少音音准合格、节奏合格。横条显示合格、接近、偏差和未录到的比例。", "Shadow notes": "影子音符", "Each note you played is drawn as a coloured shadow: higher or lower when sharp or flat, moved left or right when early or late, with a longer or shorter stem when held too long or cut short. Each bar gets a light green, amber or red background.": "你拉的每个音都画成一个彩色的影子：偏高或偏低时画得高一些或低一些，抢拍或拖拍时向左或向右移，拉得太长或太短时符干变长或变短。每个小节会有浅绿、浅黄或浅红的底色。", "Tap a note": "点一个音", "Tap a note for its card: how many cents off, how early or late, and on the fingerboard where your finger landed and how far to move it.": "点一个音可以看它的卡片：偏差多少音分、早了或晚了多少，以及在指板上你的手指落在哪里、该移动多远。", "Pitch, Timing or Both": "音准、节奏或两者", "Show only the pitch marks, only the timing marks, or both.": "只显示音准标记、只显示节奏标记，或两者都显示。", 'Save the pages as a PDF to print or share.': '把页面存成 PDF，用来打印或分享。', 'Open this link?': '打开这个链接？', 'Open': '打开', 'Replace': '替换', 'Hungarian Dance No. 5': '匈牙利舞曲第五号', 'Csárdás': '查尔达什舞曲', 'La Campanella (Violin Concerto No. 2, Rondo)': '钟（第二小提琴协奏曲 · 回旋曲）', 'Gavotte en Rondeau, BWV 1006': '加沃特舞曲（BWV 1006）', 'Andante, BWV 1003': '行板（BWV 1003）', 'Adagio, BWV 1001': '柔板（BWV 1001）', 'Preludio, BWV 1006': '前奏曲（BWV 1006）', 'Orpheus in the Underworld (Can-Can)': '天堂与地狱（康康舞）', 'Swan Lake: Dance of the Little Swans': '天鹅湖 · 四小天鹅舞曲', 'Wiegenlied (Lullaby)': '摇篮曲', 'Après un rêve': '梦后', "String Quartet 'Emperor', 2nd movement (theme)": '皇帝四重奏 · 第二乐章（主题）', 'String Quartet No. 1, 2nd movement (Andante cantabile)': '第一弦乐四重奏 · 如歌的行板', "String Quartet No. 12 'American', 2nd movement": '美国四重奏 · 第二乐章', 'String Quartet No. 2, 3rd movement (Nocturne)': '第二弦乐四重奏 · 夜曲', 'Méditation (Thaïs)': '沉思（泰伊思）', 'Violin Concerto in D major, Op. 61, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 61）· 第一乐章（开头）', 'Violin Concerto in D major, Op. 35, 1st movement (opening)': 'D 大调小提琴协奏曲（Op. 35）· 第一乐章（开头）', 'Violin Concerto in E minor, Op. 64, 1st movement (opening)': 'E 小调小提琴协奏曲（Op. 64）· 第一乐章（开头）', 'This is not a MIDI file.': '这不是 MIDI 文件。', 'This MIDI file keeps time in a way the player can’t read.': '播放器无法读取这个 MIDI 文件的计时方式。', 'This file has no notes.': '这个文件里没有音符。', 'This file has only drums or sound effects.': '这个文件只有打击乐或音效。', 'Multiple sound tracks detected. The MIDI player only supports MIDI files with a single violin solo track.': '检测到多个音轨。MIDI 播放器只支持仅含一个小提琴独奏音轨的 MIDI 文件。', 'Every note in this file is below the violin’s G string.': '这个文件的所有音符都低于小提琴的 G 弦。', 'This MIDI file could not be read.': '无法读取这个 MIDI 文件。', 'The tune was added, but it could not be shown. Choose it again from the list.': '乐曲已添加，但无法显示。请在列表中重新选择它。', 'Music symbols': '乐谱符号', 'Tap for the meaning': '点按查看含义', 'Tap ▶ to play.': '点 ▶ 播放。', 'Colour key': '颜色说明', 'This piece is in a newer version of the app. Update the app to open it.': '这首曲子在新版应用里。请更新应用后再打开。', 'Downloading the score…': '正在下载乐谱…', 'This tune needs the internet once. Choose it again when you are online.': '这首曲子需要先联网下载一次，联网后再选它。', 'Saved on this device. It opens offline from now on.': '已保存到本设备，以后可离线打开。', 'This tune plays now but could not be saved for offline use.': '这首曲子可以播放，但无法保存以便离线使用。', 'The download failed: no internet, or no answer from the website. Check the connection and choose the tune again.': '下载失败：没有网络，或网站没有响应。请检查网络后再次选择这首曲子。', 'The download failed: the website returned an error. Choose the tune again to retry.': '下载失败：网站返回了错误。请再次选择这首曲子重试。', 'The downloaded score could not be read. Choose the tune again to retry.': '下载的乐谱无法读取。请再次选择这首曲子重试。', 'This score could not be read.': '无法读取这份乐谱。', 'Look up music signs and what they mean': '查找乐谱符号及其含义', 'Search': '搜索', 'Search symbols': '搜索符号', 'No symbols match.': '没有匹配的符号。', 'Notes': '音符', 'Bowing': '弓法', 'Accidentals': '变音记号',
     'Quaver (eighth note)': '八分音符', 'Crotchet (quarter note)': '四分音符', 'Minim (half note)': '二分音符', 'Semibreve (whole note)': '全音符',
     '½ beat in 4/4': '4/4 拍中占半拍', '1 beat in 4/4': '4/4 拍中占 1 拍', '2 beats in 4/4': '4/4 拍中占 2 拍', '4 beats in 4/4': '4/4 拍中占 4 拍',
     'Up bow': '上弓', 'Push, tip to frog': '推弓：弓尖到弓根', 'Down bow': '下弓', 'Pull, frog to tip': '拉弓：弓根到弓尖',
@@ -11965,7 +12137,7 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     'Offline': '离线使用', 'Use offline on your phone or tablet': '在手机或平板上离线使用', 'Use offline': '离线使用',
     'iPhone / iPad': 'iPhone / iPad', 'Android': 'Android',
     'Open this page in Safari.': '用 Safari 打开此页面。',
-    'Install the app from the App Store: it carries the whole toolkit and works offline from the start.': '从 App Store 安装应用：整个工具箱都在应用里，从一开始就能离线使用。', 'Get it on the App Store': '在 App Store 下载', 'Free, for iPhone and iPad with iOS 16 or later.': '免费，适用于 iOS 16 或更高版本的 iPhone 和 iPad。', 'Or add the website to your Home Screen from Safari:': '也可以用 Safari 把网站添加到主屏幕：',
+    'Install the app from the App Store: it carries the whole toolkit and works offline from the start.': '从 App Store 安装应用：整个工具箱都在应用里，从一开始就能离线使用。', 'Get it on the App Store': '在 App Store 下载', 'Free, for iPhone and iPad with iOS 16 or later.': '免费，适用于 iOS 16 或更高版本的 iPhone 和 iPad（中国区 iOS 应用商店还未上线）。', 'Or add the website to your Home Screen from Safari:': '也可以用 Safari 把网站添加到主屏幕：',
     'Tap the Share button.': '点按“分享”按钮。',
     'Scroll down and tap Add to Home Screen.': '向下滑动，点按“添加到主屏幕”。',
     'Keep Open as Web App switched on, then tap Add.': '保持“作为网页 App 打开”开启，然后点按“添加”。',
@@ -11999,19 +12171,22 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     'The microphone started but audio could not be processed.': '麦克风已启动，但无法处理音频。',
     'Microphone paused while a reference tone plays.': '播放参考音时麦克风已暂停。',
     'In tune.': '音准正确。',
+    'Step 1 of 4: tune the A string first.': '第 1 步（共 4 步）：先调 A 弦。',
+    'All four strings are in tune.': '四根弦都调好了。',
+    'Tuning order': '调弦顺序',
     'Flat. Raise the pitch.': '偏低。请升高音高。',
     'Sharp. Lower the pitch.': '偏高。请降低音高。',
     /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
     'Practice time and string wear': '练习时间与琴弦磨损', 'See when your strings are due': '看琴弦何时该换', 'Get the iPhone app': '下载 iPhone 应用', 'Get the iPad app': '下载 iPad 应用',
     'How long strings last': '琴弦能用多久', 'Synthetic core': '合成芯', 'Steel core': '钢芯', 'Gut core': '羊肠芯', 'The E string:': 'E 弦：',
     '(for example Thomastik Dominant, Pirastro Evah Pirazzi): the most popular strings for intermediate and advanced players. The G, D and A have a synthetic core (such as nylon or Perlon) wound with aluminium, silver or hydronalium, for a warm, rich tone. Usually 3–6 months of regular playing before they lose their brilliance.': '（例如 Thomastik Dominant、Pirastro Evah Pirazzi）：中高级演奏者最常用的琴弦。G、D、A 弦为合成纤维芯（如尼龙或 Perlon），外缠铝、银或 hydronalium 合金，音色温暖丰富。经常演奏的话，一般 3–6 个月后就不再明亮。',
-    '(for example D’Addario Prelude, Pirastro Chromcor): common for beginners and school instruments. Very durable and little affected by humidity, often 6–12 months.': '（例如 D’Addario Prelude、Pirastro Chromcor）：初学者和学校用琴常用。非常耐用，不太受湿度影响，通常能用 6–12 个月。',
+    '(for example D’Addario Prelude, Pirastro Chromcor): common for beginners and school instruments. Very durable and little affected by humidity, often 6–12 months (except the E string).': '（例如 D’Addario Prelude、Pirastro Chromcor）：初学者和学校用琴常用。非常耐用，不太受湿度影响，通常能用 6–12 个月（E 弦除外）。',
     '(for example Pirastro Eudoxa, Oliv): mostly for Baroque and some classical playing. Sensitive to the weather and the quickest to wear, often every 1–3 months.': '（例如 Pirastro Eudoxa、Oliv）：多用于巴洛克和部分古典演奏。对天气敏感，磨损最快，通常每 1–3 个月就要更换。',
     'in every set, synthetic and gut ones too, the E is solid steel, sometimes plated with tin, aluminium, gold or platinum to change the tone and stop whistling. A synthetic or gut core is too thick and weak for the high E’s tension. The thin E wears out and starts to whistle sooner: many violinists keep a spare in the case and change it twice as often as the G, D and A strings.': '每一套琴弦（包括合成芯和羊肠芯的）中的 E 弦都是实心钢弦，有时镀锡、铝、金或铂，用来改变音色、防止啸音。合成芯或羊肠芯太粗、强度不够，承受不了高音 E 弦的张力。细的 E 弦磨损更快，也更早出现啸音：很多小提琴手会在琴盒里备一根，更换频率是 G、D、A 弦的两倍。',
     'Strings wear in two ways: from playing (bow friction, finger pressure, sweat) and from age (the metal oxidises and the string tires under tension). Even strings that are rarely played lose their spring in the end. A set lasts roughly 120–300 hours of playing.': '琴弦的磨损来自两方面：演奏（弓的摩擦、手指压力、汗水）和时间（金属氧化、长期受张力而疲劳）。即使很少演奏，琴弦最终也会失去弹性。一套琴弦大约能演奏 120–300 小时。',
     'Practice a week': '每周练习', 'About a month': '每月约', 'Change every': '更换周期',
-    '1–2 hours (casual)': '1–2 小时（休闲）', '4–8 hours': '4–8 小时', '9–12 months': '9–12 个月', '3–5 hours': '3–5 小时', '12–20 hours': '12–20 小时', '6–9 months': '6–9 个月',
-    '7–10 hours (keen student)': '7–10 小时（用功的学生）', '30–40 hours': '30–40 小时', '3–5 months': '3–5 个月', '15+ hours (advanced)': '15 小时以上（高阶）', '60+ hours': '60 小时以上', '1–3 months': '1–3 个月',
+    '1–2 hours': '1–2 小时', '4–8 hours': '4–8 小时', '9–12 months': '9–12 个月', '3–5 hours': '3–5 小时', '12–20 hours': '12–20 小时', '6–9 months': '6–9 个月',
+    '7–10 hours': '7–10 小时', '30–40 hours': '30–40 小时', '3–5 months': '3–5 个月', '15+ hours': '15 小时以上', '60+ hours': '60 小时以上', '1–3 months': '1–3 个月',
     'Little playing: age and tension wear the strings out before the hours add up. More playing: the windings flatten under your fingers and the tone dulls sooner.': '练得少：在累计足够的演奏时长之前，时间和张力就已让琴弦老化。练得多：缠绕层会在手指下被压平，音色更快变闷。',
     'The app combines both: each string’s type sets its shortest and longest time (steel when the type isn’t known), and your practice decides where in between. A dull or harsh tone, strings that won’t stay in tune, or fraying mean it’s time, whatever the date. This is a guide from string shops’ and teachers’ experience; string makers give no fixed rule.': '本应用把两者结合起来：每根弦的类型决定最短和最长使用时间（类型不明时按钢芯计），你的练习量决定落在其中哪里。不论日期，只要音色发闷或刺耳、总是跑音或琴弦起毛，就该换了。这是根据琴弦店和老师经验的参考；琴弦厂商没有固定规定。', 
  'Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.': '练习时间是调音器、节拍器或其他工具运行的时间，与“设置 › 练习时间”相同。练得越多，预计换弦日期就越贴合你自己的练习。', 'String tracker': '琴弦记录',
@@ -12048,6 +12223,9 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     [/^(Start|End): (\d+) ms (late|early)$/, function (m, w, v, d) { return (w === 'Start' ? '起音' : '收音') + '：' + (d === 'late' ? '晚了 ' : '早了 ') + v + ' 毫秒'; }],
     [/^Played (\S+) instead of (\S+) \(([+−])(\d+) ¢\)$/, function (m, p, w, sg, v) { return '拉成了 ' + p + '（应为 ' + w + '，偏' + (sg === '+' ? '高 ' : '低 ') + v + ' 音分）'; }],
     [/^(Pitch|Timing|Rhythm): ([\d%, ]+)$/, function (m, w, v) { return (w === 'Pitch' ? '音准' : '节奏') + '：' + v; }],   /* the result bars' labels (Hermes F88) */
+    [/^The ([GDAE]) string is in tune\. Step (\d) of 4: now tune the ([GDAE]) string\.$/, function (m, a, n, st) { return a + ' 弦调好了。第 ' + n + ' 步（共 4 步）：现在调 ' + st + ' 弦。'; }],
+    [/^Step (\d) of 4: now tune the ([GDAE]) string\.$/, function (m, n, st) { return '第 ' + n + ' 步（共 4 步）：现在调 ' + st + ' 弦。'; }],   /* the tuner's guided order */
+    [/^That's the ([GDAE]) string\. Tune the ([GDAE]) string now\.$/, function (m, h, st) { return '这是 ' + h + ' 弦。现在请调 ' + st + ' 弦。'; }],
     [/^Open string: tune the ([GDAE]) string (up|down) by (\d+) ¢\.$/, function (m, st, d, v) { return '空弦：把 ' + st + ' 弦调' + (d === 'up' ? '高 ' : '低 ') + v + ' 音分。'; }],
     [/^Finger about ([\d.]+) mm too close to the (bridge|scroll)\.$/, function (m, v, w) { return '手指离' + (w === 'bridge' ? '琴马' : '琴头') + '近了约 ' + v + ' 毫米。'; }],
     [/^(\d+)(?:st|nd|rd|th) time$/, function (m, n) { return '第 ' + n + ' 遍'; }],
@@ -12104,7 +12282,8 @@ window.STRCAT = {"brands":[{"brand":"Thomastik-Infeld","word":"THOMASTIK","short
     [/^([GDAE]) string, ([\d.]+ Hz)(, playing)?$/, function (m, s, f, p) { return s + '弦，' + f + (p ? '，正在播放' : ''); }],
     [/^([GDAE]) string · (\d)(?:st|nd|rd|th)$/, function (m, s, n) { return s + '弦 · 第' + n + '弦'; }],
     [/^(Flat|Sharp) by ([\d.]+) cents\. (Raise|Lower) the pitch( with the fine tuner)?\.$/, function (m, d, a, r, f) { return (d === 'Flat' ? '偏低' : '偏高') + ' ' + a + ' 音分。请' + (r === 'Raise' ? '升高' : '降低') + '音高' + (f ? '（可用微调器）' : '') + '。'; }],
-    [/^Open strings at A4 = (\d+) Hz: (.+) Hz\. 100 cents make a semitone; within 3 cents counts as in tune\.$/, function (m, a, b) { return '空弦音高（A4 = ' + a + ' Hz）：' + b + ' Hz。100 音分为一个半音；误差在 3 音分以内视为音准正确。'; }]
+    [/^Open strings at A4 = (\d+) Hz: (.+) Hz\. 100 cents make a semitone; within 5 cents counts as in tune \(light green\), within 3 is spot on \(dark green\)\.$/, function (m, a, b) { return '空弦音高（A4 = ' + a + ' Hz）：' + b + ' Hz。100 音分为一个半音；误差在 5 音分以内视为音准正确（浅绿），3 音分以内为非常准（深绿）。'; }],
+    [/^In tune \(within 5 cents\)\. A touch (higher|lower) for dark green\.$/, function (m, d) { return '音准正确（5 音分以内）。再调' + (d === 'higher' ? '高' : '低') + '一点点就是深绿。'; }]
   ];
 
   var lang = 'en';
