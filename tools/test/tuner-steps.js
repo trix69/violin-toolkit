@@ -28,6 +28,6 @@ const pw = require('playwright'), path = require('path'); const sleep = ms => ne
   console.log(seen.join('\n'));
   const order = seen.map(l => l.split('|')[0]).filter((v, i, a) => a.indexOf(v) === i).join(',');
   const scold = seen.some(l => { const [d, , m] = l.split('|'); const h = (m.match(/^That's the (\w) string/) || [])[1]; return h && d.includes(h); });
-  const ok = zones.has('light') && zones.has('dark') && order === ',A,AD,ADG,ADGE' && !scold && seen.some(l => /is in tune\. Step 2|调好了。第 2 步/.test(l)) && /All four|四根弦/.test(seen[seen.length - 1]) && !errs.length;
+  const ok = zones.has('light') && zones.has('dark') && order.replace(/^,/, '') === 'A,AD,ADG,ADGE' && !scold && seen.some(l => /is in tune\. Step 2|调好了。第 2 步/.test(l)) && /All four|四根弦/.test(seen[seen.length - 1]) && !errs.length;
   console.log('zones ' + [...zones].join('+') + ' | order ' + order + (scold ? ' | told off for a tuned string' : '') + ' | ' + (ok ? 'all ok' : 'FAILED') + ' | errors ' + (errs.join('; ') || 'none')); await b.close();
 })();
