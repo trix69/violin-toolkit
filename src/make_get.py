@@ -21,9 +21,9 @@ URL = SITE + 'get'                     # what the QR holds (GitHub Pages answers
 APP_STORE = 'https://apps.apple.com/app/id6840964711'
 PLAY = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit'
 APK = 'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk'   # the live APK, also from the test site
-# Trix, 2026-12-13: Google Play greyed out until the production release is live (1.62 submitted 2026-12-13).
+# Trix, 2026-12-13: Google Play was greyed out until the production release went live; 1.62 published 2026-12-13 06:57.
 # Set True when Google approves; then Android phones go straight to Play again.
-PLAY_LIVE = False
+PLAY_LIVE = True
 
 _s = importlib.util.spec_from_file_location('vt_qr', SRC + 'qr.py'); qr = importlib.util.module_from_spec(_s); _s.loader.exec_module(qr)
 
