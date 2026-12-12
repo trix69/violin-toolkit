@@ -1398,7 +1398,7 @@ nav_js = """(function () {
     ['full', '123', 'Full fingerings', '全部指法', '', ''],
     ['medium', '1·3', 'Medium fingerings', '中等指法', 'leaves out repeats', '省略重复的指法'],
     ['minimum', '1', 'Minimum fingerings', '最少指法', 'only where needed', '只标必要的地方']];
-  function ocHtml(t) { return String(t).replace(/(\d)$/, '<sub class="oc">$1</sub>'); }   /* A4: the octave number small and lowered (Trix) */
+  function ocHtml(t) { return String(t).replace(/([A-Za-z])(\d)$/, '$1<sub class="oc">$2</sub>'); }   /* A4 / La4: the octave number small and lowered (Trix); 123 and 1·3 are fingers, left alone */
   var fgLvPop = document.getElementById('fgLvPop'), fgLvMore = document.getElementById('fgLvMore');
   function fgL(lv) { return FGL.filter(function (x) { return x[0] === lv; })[0] || FGL[0]; }
   APP.fgLvSetUi = function () {
