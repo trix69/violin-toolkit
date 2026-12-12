@@ -1,0 +1,5 @@
+{
+ "_": "Wording overrides (Trix, 2026-12-13), sent to 1.63+ apps as content.json \"copy\" by src/publish_content.py, no new app version. Key = a copy key from src/content/copy.json; value = the new wording, plain text. Set or remove with tools/wording.py. The build fails on an unknown key, HTML, or a {placeholder} set that differs from the key's own. When the change is also made in copy.json and shipped, remove the override.",
+ "en": {},
+ "zh": {}
+}

@@ -828,9 +828,24 @@ _ct = json.load(open(SP + 'content/text.json', encoding='utf-8'))
 assert re.match(r'^[0-9]+(\.[0-9]+)?$', _ct['app']), 'content app version'
 for _l in ('en', 'zh'):
     assert all(isinstance(k, str) and isinstance(v, str) and '<' not in v for k, v in _ct[_l].items()), 'content text: plain strings only'
+# wording overrides (Trix, 2026-12-13): src/content/copy-overrides.json -> the pack's "copy" (1.63+ apps, src/content.js);
+# only keys copy.json has, plain text, the same {placeholders} as the key's own wording; left out of the pack when empty
+_cpk = json.load(open(SP + 'content/copy.json', encoding='utf-8'))
+_cov = json.load(open(SP + 'content/copy-overrides.json', encoding='utf-8'))
+_cph = lambda x: sorted(re.findall(r'\{([a-z0-9]+)\}', x))
+_cbad = []
+for _l in ('en', 'zh'):
+    for _k, _v in _cov.get(_l, {}).items():
+        if _k not in _cpk: _cbad.append('%s %s: no such key in copy.json' % (_l, _k))
+        elif not isinstance(_v, str) or not _v.strip() or len(_v) > 2000 or '<' in _v: _cbad.append('%s %s: plain text, 1-2000 characters, no <' % (_l, _k))
+        elif _cph(_v) != _cph(_cpk[_k][_l]): _cbad.append('%s %s: placeholders %s, the key has %s' % (_l, _k, _cph(_v), _cph(_cpk[_k][_l])))
+if set(_cov) - {'_', 'en', 'zh'}: _cbad.append('only en and zh: ' + ', '.join(sorted(set(_cov) - {'_', 'en', 'zh'})))
+if _cbad: sys.exit('copy-overrides.json:\n  ' + '\n  '.join(_cbad))
+_ccopy = {_l: dict(sorted(_cov.get(_l, {}).items())) for _l in ('en', 'zh') if _cov.get(_l)}
 _cr = {r[0]: list(r) for r in SCORE_CREDITS}
 _pack = {'app': _ct['app'], 'text': {'en': _ct['en'], 'zh': _ct['zh']},
          'tunes': [dict({k: d[k] for k in ('title', 'c', 's', 'f', 'h')}, cr=_cr[d['title']], q=_tune_qr[d['f']]) for d in _demos]}
+if _ccopy: _pack['copy'] = _ccopy   # no key at all when empty, so the content number stays as it was
 _chash = hashlib.sha1(json.dumps(_pack, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 try: _stamp = json.load(open(SP + 'content/stamp.json'))
 except FileNotFoundError: _stamp = {}
@@ -843,7 +858,7 @@ os.makedirs(SP + '../dist', exist_ok=True)
 open(SP + '../dist/content.json', 'w', encoding='utf-8').write(json.dumps(_pack, ensure_ascii=False, separators=(',', ':')))
 content_js = open(SP + 'content.js').read()
 assert content_js.count("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } }") == 1
-content_js = content_js.replace("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } }", json.dumps({'v': _pack['v'], 'app': _pack['app'], 'text': _pack['text'], 'qr': sorted(q['c'] + ':' + f for f, q in _tune_qr.items())}, ensure_ascii=False).replace('</', '<\\/'))
+content_js = content_js.replace("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } }", json.dumps({'v': _pack['v'], 'app': _pack['app'], 'text': _pack['text'], 'copy': _pack.get('copy', {}), 'qr': sorted(q['c'] + ':' + f for f, q in _tune_qr.items())}, ensure_ascii=False).replace('</', '<\\/'))
 # copy keys (Trix, 2026-12-12): UI strings addressed by stable ids, src/content/copy.json holds both languages; the
 # markup carries data-vt="key" (text) and data-vt-aria / -title / -ph / -label (attributes). copy_page() below checks
 # the page against the file and fills empty keyed text; the table is baked into content.js as COPY

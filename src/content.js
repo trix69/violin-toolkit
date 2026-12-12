@@ -54,10 +54,11 @@
   } catch (e) {}
   var cur = pack || BUILT;
   var fetching = false;
-  /* copy overrides from the pack: only keys this app has (the rest ignored, counted) */
+  /* copy overrides from the current content (a downloaded pack, else the ones built in: src/content/copy-overrides.json at
+     build time, so a build made after an override was published shows it too): only keys this app has (the rest ignored, counted) */
   var OV = { en: {}, zh: {} }, ignored = 0;
-  if (pack && pack.copy) ['en', 'zh'].forEach(function (l) {
-    var o = pack.copy[l] || {};
+  if (cur.copy && typeof cur.copy === 'object') ['en', 'zh'].forEach(function (l) {
+    var o = cur.copy[l] || {};
     Object.keys(o).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(COPY, k)) OV[l][k] = o[k]; else ignored++; });
   });
   function lang() {
