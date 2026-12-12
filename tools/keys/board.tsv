@@ -8,4 +8,4 @@ ok	vt.board.position.aria	aria	board.html:539	26632	Position	把位
 ok	vt.board.position1.button.aria	aria	board.html:540	26704	1st position	一把位	
 ok	vt.board.position2.button.aria	aria	board.html:541	26810	2nd position	二把位	
 ok	vt.board.position3.button.aria	aria	board.html:542	26917	3rd position	三把位	
-ok	vt.board.pitchcheck.button.text	text	board.html:543	27024	Pitch Check	音准检测	
+ok	vt.common.pitchcheck.button.text	text	board.html:543	27024	Pitch Check	音准检测	

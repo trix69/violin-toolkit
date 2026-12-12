@@ -8,7 +8,7 @@ ok	vt.settings.notenames.title.text	text	build.py:2209	184424	Note names	音符�
 ok	vt.settings.pitchnames.button.text	text	build.py:2211	184550	Pitch names	音名	
 ok	vt.settings.solfge.button.text	text	build.py:2212	184653	Solfège	唱名	
 ok	vt.settings.tuningpitch.title.text	text	build.py:2214	184762	Tuning pitch	标准音高	
-ok	vt.settings.fingeringsshown.title.text	text	build.py:2230	186224	Fingerings shown	显示的指法	
+ok	vt.common.fingeringsshown.title.text	text	build.py:2230	186224	Fingerings shown	显示的指法	
 ok	vt.settings.medium.button.text	text	build.py:2233	186482	Medium	中等	
 ok	vt.settings.minimum.button.text	text	build.py:2234	186577	Minimum	最少	
 ok	vt.settings.notesizepages.title.text	text	build.py:2238	186888	Note size on pages	谱页音符大小	
@@ -84,7 +84,7 @@ ok	vt.settings.tuningpitch.title.text	text	build.py:2374	210750	Tuning pitch	标
 ok	vt.settings.hzlower.button.aria	aria	build.py:2375	210860	1 Hz lower	降低 1 Hz	
 ok	vt.settings.hzhigher.button.aria	aria	build.py:2375	210996	1 Hz higher	升高 1 Hz	
 ok	vt.settings.done.button.text	text	build.py:2377	211176	Done	完成	
-ok	vt.settings.fingeringsshown.title.text	text	build.py:2382	211418	Fingerings shown	显示的指法	
+ok	vt.common.fingeringsshown.title.text	text	build.py:2382	211418	Fingerings shown	显示的指法	
 ok	vt.settings.done.button.text	text	build.py:2384	211569	Done	完成	
 ok	vt.settings.newversion.title.text	text	build.py:2389	211833	New version	新版本	
 ok	vt.settings.importedpiecespractice.para.text	text	build.py:2391	211912	Your imported pieces, practice time, string change history and settings are all kept.	导入的曲谱、练习时间、换弦记录和设置都会保留。	

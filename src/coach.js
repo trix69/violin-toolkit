@@ -7,70 +7,70 @@
   var KEY = 'violin-tips-seen';
   var TOURS = {
     tuner: [
-      { sel: '#go', title: 'Start tuning', text: 'Tap here, then bow or pluck an open string. The tuner listens through the microphone.' },
-      { sel: '#turnBtn', title: 'Turn sideways', when: function () { var b = document.getElementById('turnBtn'); return !!(b && b.getClientRects().length); },
-        text: 'The tuner also works with the phone on its side: the gauge and the strings on one screen. Tap here for how.' },
-      { sel: '#gauge', title: 'Read the needle', text: 'In the middle and green means in tune. Left of centre is flat, right is sharp.' },
-      { sel: '#strings', title: 'Hear a string', text: 'Tap a string name on the scroll to play its pitch. Tap it again to stop.' },
-      { sel: '#view-tuner .seg', title: 'Violin or Chromatic', text: 'Violin finds the nearest open string. Chromatic shows any note you play.' }
+      { sel: '#go', title: 'vt.common.starttuning.button.text', text: 'vt.coach.tuner.starttuning.tip' },
+      { sel: '#turnBtn', title: 'vt.coach.tuner.turnsideways.title.text', when: function () { var b = document.getElementById('turnBtn'); return !!(b && b.getClientRects().length); },
+        text: 'vt.coach.tuner.turnsideways.tip' },
+      { sel: '#gauge', title: 'vt.coach.tuner.readneedle.title.text', text: 'vt.coach.tuner.readneedle.tip' },
+      { sel: '#strings', title: 'vt.coach.tuner.hearstring.title.text', text: 'vt.coach.tuner.hearstring.tip' },
+      { sel: '#view-tuner .seg', title: 'vt.coach.tuner.violinchromatic.title.text', text: 'vt.coach.tuner.violinchromatic.tip' }
     ],
     board: [
-      { sel: '#board .note:not(.off)', one: true, title: 'Press and hold a note', text: 'Touch a coloured note to hear it.' },
-      { sel: '#board .note:not(.off)', one: true, title: 'Hold for a steady tone', text: 'Hold for 3 seconds and it keeps sounding, like a tuning fork. Tap anywhere to stop.' },
-      { sel: '#keyrows, #keyFold', title: 'Choose a key', text: 'Pick a major or minor key; swipe a row for more. Notes outside the key are grey.',
-        fold: 'Tap here to pick a major or minor key. Notes outside the key are grey.' },
-      { sel: '.tempsel', title: 'Intonation', when: function () { return !APP.keysAll; },   /* the menu shows only with Key list > Folded */
-        text: 'Equal, Just or Pythagorean tuning. The notes on the board move to match.' },
-      { sel: '#posbar button:not([data-id="pc"])', title: 'Positions', text: 'Switch the hand between 1st, 2nd and 3rd position. Each note shows the finger that plays it.' },
-      { sel: '#posbar [data-id="pc"]', title: 'Pitch Check', text: 'Tap it and play a note: a disc shows where it lands. On the note is in tune, below is sharp, above is flat.',
+      { sel: '#board .note:not(.off)', one: true, title: 'vt.coach.board.pressholdnote.title.text', text: 'vt.coach.board.pressholdnote.tip' },
+      { sel: '#board .note:not(.off)', one: true, title: 'vt.coach.board.holdsteadytone.title.text', text: 'vt.coach.board.holdsteadytone.tip' },
+      { sel: '#keyrows, #keyFold', title: 'vt.coach.board.choosekey.title.text', text: 'vt.coach.board.choosekey.tip',
+        fold: 'vt.coach.board.choosekey.fold.tip' },
+      { sel: '.tempsel', title: 'vt.common.intonation.text', when: function () { return !APP.keysAll; },   /* the menu shows only with Key list > Folded */
+        text: 'vt.coach.board.intonation.tip' },
+      { sel: '#posbar button:not([data-id="pc"])', title: 'vt.coach.board.positions.title.text', text: 'vt.coach.board.positions.tip' },
+      { sel: '#posbar [data-id="pc"]', title: 'vt.common.pitchcheck.button.text', text: 'vt.coach.board.pitchcheck.tip',
         pic: '<div class="coach-pic" aria-hidden="true"><p class="cp-cap">Example: F on the E string, in C major</p><div class="cp-row">' +
         ex('in', 50, 'In tune', '') + ex('sharp', 61, 'Too sharp', '+25¢') + ex('flat', 39, 'Too flat', '−25¢') + '</div></div>' }
     ],
     metronome: [
-      { sel: '#mDial', title: 'Start and set the tempo', text: 'Tap the middle to start or stop. Drag around the dial to change the speed.' },
-      { sel: '#view-metronome .sig', title: 'Time signature', text: 'Tap the top number to change the beats per bar, and the bottom number to change the note value.' },
-      { sel: '#mBeats', title: 'Accents', text: 'Tap a beat to change how loudly it clicks: accent, medium, normal or muted.' },
-      { sel: '#mTap', title: 'Tap tempo', text: 'Tap in time a few times to set the tempo from your own beat.' }
+      { sel: '#mDial', title: 'vt.coach.metronome.startsettempo.title.text', text: 'vt.coach.metronome.startsettempo.tip' },
+      { sel: '#view-metronome .sig', title: 'vt.coach.metronome.timesignature.title.text', text: 'vt.coach.metronome.timesignature.tip' },
+      { sel: '#mBeats', title: 'vt.coach.metronome.accents.title.text', text: 'vt.coach.metronome.accents.tip' },
+      { sel: '#mTap', title: 'vt.coach.metronome.tempo.title.text', text: 'vt.coach.metronome.tempo.tip' }
     ],
     /* Symbols (Trix, 2026-11-17) */
     symbols: [
-      { sel: '#view-symbols .symsearch', title: 'Search', text: 'Type a word such as slur, forte or repeat to find a symbol.' },
-      { sel: '#symbols .sym-grid li', one: true, title: 'Tap a symbol', text: 'Tap or hold any symbol for a card: what it means and how to play it on the violin.' },
-      { sel: '#symbols h3', one: true, title: 'Grouped by kind', text: 'Notes, bowing, accidentals, rests, dynamics, ornaments, repeats and more. Scroll down to browse them all.' }
+      { sel: '#view-symbols .symsearch', title: 'vt.coach.symbols.search.title.text', text: 'vt.coach.symbols.search.tip' },
+      { sel: '#symbols .sym-grid li', one: true, title: 'vt.coach.symbols.symbol.title.text', text: 'vt.coach.symbols.symbol.tip' },
+      { sel: '#symbols h3', one: true, title: 'vt.coach.symbols.groupedbykind.title.text', text: 'vt.coach.symbols.groupedbykind.tip' }
     ],
     midi: [
-      { sel: '#mpSong', title: 'Pick a tune', text: 'Choose a built-in tune or one you imported.' },
-      { sel: '#mpSeek, #mpTime, #mpLoop, #mpAB, #mpStart, #mpSlower, #mpPlay, #mpFaster, .mp-speed', title: 'Play and follow along', text: 'Play counts in, then each note lights up on the fingerboard as the score scrolls by with its fingering. − and + change the speed; Loop and A–B repeat the tune or a passage.' },
-      { sel: '#mpMix', title: 'Mixer', text: 'Levels for the violin, accompaniment and metronome, and vibrato on long notes.' },
-      { sel: '#mpFull', title: 'Full screen', text: 'A bigger score and the whole fingerboard. On a phone, just turn it sideways.' },
-      { sel: '#mpImport', title: 'Import your own', text: 'Add a MIDI or MusicXML file. The violin part lights up and the other parts play along.' }
+      { sel: '#mpSong', title: 'vt.coach.midi.picktune.title.text', text: 'vt.coach.midi.picktune.tip' },
+      { sel: '#mpSeek, #mpTime, #mpLoop, #mpAB, #mpStart, #mpSlower, #mpPlay, #mpFaster, .mp-speed', title: 'vt.coach.midi.playfollowalong.title.text', text: 'vt.coach.midi.playfollowalong.tip' },
+      { sel: '#mpMix', title: 'vt.coach.midi.mixer.title.text', text: 'vt.coach.midi.mixer.tip' },
+      { sel: '#mpFull', title: 'vt.coach.midi.fullscreen.title.text', text: 'vt.coach.midi.fullscreen.tip' },
+      { sel: '#mpImport', title: 'vt.coach.midi.importown.title.text', text: 'vt.coach.midi.importown.tip' }
     ],
     /* Fingerings (Trix, 2026-11-13): shown only when the page opens with nothing playing (see maybe()) */
     fingering: [
-      { sel: '#fgSong', title: 'Pick a tune', text: 'The same tunes as the MIDI player, laid out on pages.' },
-      { sel: '#fgPages .fg-page:first-child', title: 'Fingers and positions', text: 'Each note shows its finger in its string’s colour; Roman numerals mark the position. Tap a note to play from there.' },
-      { sel: '#fgPlay', title: 'Play', text: 'Plays the tune; a line follows along on the pages.' },
-      { sel: '#view-fingering .fg-fitbar', title: 'More controls', text: 'Back to start, speed, Mixer, Loop and A–B.' },   /* the pill (Hermes F99) */
-      { sel: '#fgLvBtn', title: 'Fingerings shown', text: 'Tap here to choose what the pages show: every fingering with each note’s name under it (pitch name or solfège, with or without the octave), every fingering, or fewer. Settings has the same choice.' },   /* the level button (Trix, 2026-12-12) */
-      { sel: '#fgPdf', title: 'Export', text: 'Save the pages as a PDF to print or share.' }
+      { sel: '#fgSong', title: 'vt.coach.midi.picktune.title.text', text: 'vt.coach.fingering.picktune.tip' },
+      { sel: '#fgPages .fg-page:first-child', title: 'vt.coach.fingering.fingerspositions.title.text', text: 'vt.coach.fingering.fingerspositions.tip' },
+      { sel: '#fgPlay', title: 'vt.coach.fingering.play.title.text', text: 'vt.coach.fingering.play.tip' },
+      { sel: '#view-fingering .fg-fitbar', title: 'vt.coach.fingering.morecontrols.title.text', text: 'vt.coach.fingering.morecontrols.tip' },   /* the pill (Hermes F99) */
+      { sel: '#fgLvBtn', title: 'vt.common.fingeringsshown.title.text', text: 'vt.coach.fingering.fingeringsshown.tip' },   /* the level button (Trix, 2026-12-12) */
+      { sel: '#fgPdf', title: 'vt.common.export.button.text', text: 'vt.coach.fingering.export.tip' }
     ],
     /* Play-along (Trix): the first visit, then a second tour after the first result ("view:part" keys run in that view) */
     playalong: [
-      { sel: '#view-playalong #fgSong', title: 'Pick a tune', text: 'Choose the piece to play: the same tunes as the MIDI player and Fingerings.' },
-      { sel: '#paSeg', title: 'Pages or Live', text: 'Pages shows the Fingerings pages; Live shows the scrolling score and the fingerboard. You can switch during a take.' },
-      { sel: '#paRec', title: 'Start a take', text: 'Tap Start, choose headphones or no sound, and play along after the count-in. Tap Stop when you are done.' },
-      { sel: '#pa .pa-mic', title: 'Microphone', text: 'The bar shows the microphone hears you. During a take a needle shows the note you play and how far off it is.' },
-      { sel: '#paFloat', title: 'Listen first', text: 'Speed, Mixer, A–B and zoom, to listen and practise. A take plays at the speed set here.' }
+      { sel: '#view-playalong #fgSong', title: 'vt.coach.midi.picktune.title.text', text: 'vt.coach.playalong.picktune.tip' },
+      { sel: '#paSeg', title: 'vt.coach.playalong.pageslive.title.text', text: 'vt.coach.playalong.pageslive.tip' },
+      { sel: '#paRec', title: 'vt.coach.playalong.starttake.title.text', text: 'vt.coach.playalong.starttake.tip' },
+      { sel: '#pa .pa-mic', title: 'vt.coach.playalong.microphone.title.text', text: 'vt.coach.playalong.microphone.tip' },
+      { sel: '#paFloat', title: 'vt.coach.playalong.listenfirst.title.text', text: 'vt.coach.playalong.listenfirst.tip' }
     ],
     /* the level button for those who saw the Fingerings tour before it had this step: once, on their next visit */
     'fingering:levels': [
-      { sel: '#fgLvBtn', title: 'Fingerings shown', text: 'Tap here to choose what the pages show: every fingering with each note’s name under it (pitch name or solfège, with or without the octave), every fingering, or fewer. Settings has the same choice.' }
+      { sel: '#fgLvBtn', title: 'vt.common.fingeringsshown.title.text', text: 'vt.coach.fingering.fingeringsshown.tip' }
     ],
     'playalong:result': [
-      { sel: '#paStats', title: 'Your result', text: 'How many notes were in tune and on time. The bar shows the green, amber, red and missed share.' },
-      { sel: '#fgPages .pa-sh', one: true, mid: true, when: function () { return APP.paState && APP.paState().view === 'pages'; }, title: 'Shadow notes', text: 'Each note you played is drawn as a coloured shadow: higher or lower when sharp or flat, moved left or right when early or late, with a longer or shorter stem when held too long or cut short. Each bar gets a light green, amber or red background.' },
-      { sel: '#mpSvg .pa-sh', one: true, mid: true, fall: '#mpScore', when: function () { return APP.paState && APP.paState().view === 'live'; }, title: 'Shadow notes', text: 'Each note you played is drawn as a coloured shadow: higher or lower when sharp or flat, moved left or right when early or late, with a longer or shorter stem when held too long or cut short. Each bar gets a light green, amber or red background.' },
-      { sel: '#fgPages .pa-sh, #mpSvg .pa-sh', one: true, mid: true, fall: '#mpScore', title: 'Tap a note', text: 'Tap a note for its card: how many cents off, how early or late, and on the fingerboard where your finger landed and how far to move it.' }
+      { sel: '#paStats', title: 'vt.coach.playalongresult.result.title.text', text: 'vt.coach.playalongresult.result.tip' },
+      { sel: '#fgPages .pa-sh', one: true, mid: true, when: function () { return APP.paState && APP.paState().view === 'pages'; }, title: 'vt.coach.playalongresult.shadownotes.title.text', text: 'vt.coach.playalongresult.shadownotes.tip' },
+      { sel: '#mpSvg .pa-sh', one: true, mid: true, fall: '#mpScore', when: function () { return APP.paState && APP.paState().view === 'live'; }, title: 'vt.coach.playalongresult.shadownotes.title.text', text: 'vt.coach.playalongresult.shadownotes.tip' },
+      { sel: '#fgPages .pa-sh, #mpSvg .pa-sh', one: true, mid: true, fall: '#mpScore', title: 'vt.coach.playalongresult.note.title.text', text: 'vt.coach.playalongresult.note.tip' }
     ]
   };
   /* a small picture of the board for the Pitch Check tip: F on the E string in C major (low 1st finger),
@@ -201,8 +201,8 @@
     scrolled = false;
     target.scrollIntoView({ block: s.mid ? 'center' : 'nearest', inline: 'nearest' });   /* mid: a note under a floating bar is brought to the middle */
     stepEl.textContent = (i + 1) + ' / ' + tour.length;
-    titleEl.textContent = s.title;
-    textEl.textContent = (target.id === 'keyFold' && s.fold) || s.text;
+    I18N.put(titleEl, s.title);   /* tour strings are copy keys (src/content/copy.json) */
+    I18N.put(textEl, (target.id === 'keyFold' && s.fold) || s.text);
     picEl.innerHTML = s.pic || '';
     picEl.hidden = !s.pic;
     I18N.put(nextBtn, i + 1 < tour.length ? 'vt.common.next.button.text' : 'vt.common.gotit.button.text');

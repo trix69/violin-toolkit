@@ -2227,7 +2227,7 @@ markup = f"""
       <button type="button" role="radio" aria-checked="false" data-temper="just" data-vt="vt.common.just.text">Just</button>
       <button type="button" role="radio" aria-checked="false" data-temper="pyth" data-vt="vt.common.pythagorean.text">Pythagorean</button>
     </div>
-    <h3 id="lblFgLv" data-vt="vt.settings.fingeringsshown.title.text">Fingerings shown</h3>
+    <h3 id="lblFgLv" data-vt="vt.common.fingeringsshown.title.text">Fingerings shown</h3>
     <div class="segc fglv" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
       <button type="button" role="radio" aria-checked="false" data-lv="pitch-oct" id="fgLvA4" translate="no">Full + A4</button>
       <button type="button" role="radio" aria-checked="false" data-lv="medium" data-vt="vt.settings.medium.button.text">Medium</button>
@@ -2379,7 +2379,7 @@ markup = f"""
 </div>
 <div class="sheet" id="fgLvPop" role="dialog" aria-modal="true" aria-labelledby="fgLvTitle" hidden>
   <div class="sheet-card" id="fgLvCard" tabindex="-1">
-    <h2 id="fgLvTitle" data-vt="vt.settings.fingeringsshown.title.text">Fingerings shown</h2>
+    <h2 id="fgLvTitle" data-vt="vt.common.fingeringsshown.title.text">Fingerings shown</h2>
     <div class="a4list" id="fgLvList" role="radiogroup" aria-labelledby="fgLvTitle" translate="no"></div>
     <button type="button" class="sheet-done" id="fgLvDone" data-vt="vt.settings.done.button.text">Done</button>
   </div>

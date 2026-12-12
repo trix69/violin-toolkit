@@ -10,7 +10,7 @@ ok	vt.tuner.target.term.text	text	tuner.html:259	13899	Target	目标
 ?	vt.tuner.hz.desc.text	text	tuner.html:259	13914	— Hz	— Hz	no Chinese in i18n.js: zh = en (shown unchanged today)
 ok	vt.tuner.offset.term.text	text	tuner.html:260	13955	Offset	偏差	
 ?	vt.tuner.pressstarttuningbowopen.para.text	text	tuner.html:264	14063	Press Start tuning, then bow an open string and hold it.	点“开始调音”，然后拉一根空弦并保持。	
-ok	vt.tuner.starttuning.button.text	text	tuner.html:268	14306	Start tuning	开始调音	
+ok	vt.common.starttuning.button.text	text	tuner.html:268	14306	Start tuning	开始调音	
 ok	vt.tuner.turnsideways.button.aria	aria	tuner.html:269	14401	Turn sideways	横屏使用	
 ok	vt.tuner.turnsideways.button.title	title	tuner.html:269	14401	Turn sideways	横屏使用	
 ok	vt.tuner.turnphonesidewaysgauge.para.text	text	tuner.html:271	14784	Turn your phone sideways: the gauge and the strings fit on one screen. If it stays upright, switch off rotation lock.	把手机横过来：仪表和琴弦在同一屏上。如果屏幕不转，请关闭竖排方向锁定。	
