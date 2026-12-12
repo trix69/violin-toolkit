@@ -1576,7 +1576,8 @@ nav_js = """(function () {
     var APK = location.hostname === 'appassets.androidplatform.net' && !window.VTiOSApp;   /* the iPhone mark wins (its page is a file, but be sure) */
     var IOSAPP = !!window.VTiOSApp;   /* the iPhone app (iOS/ WKWebView, page from the app bundle): no service worker either; it only says whether a newer version exists (Trix: it reloaded to the start screen) */
     var APK_URL = 'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk';
-    document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('#apkLink'); if (l) l.href = APK_URL + '?v=' + Date.now(); }, true);   /* the website's Download button: never a cached older APK */
+    document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('#apkLink'); if (l) l.href = APK_URL + '?v=' + Date.now(); }, true);
+    document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('#playLink'); if (l) l.href = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit&hl=' + (window.I18N && I18N.lang === 'zh' ? 'zh_CN' : 'en'); }, true);   /* the Play listing in the app's language (Trix) */   /* the website's Download button: never a cached older APK */
     /* the Google Play install (Android/wrapper/build.sh marks the .aab page): Play updates it, so no popup and no APK
        download (Play policy); Check for updates opens the app's Play page (Trix) */
     var PLAY = APK && !!window.VTPlay, PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit';
@@ -1588,7 +1589,7 @@ nav_js = """(function () {
     function openStore() {
       if (PLAY) {   /* the Play app; if nothing opens it (no Play on the phone) the web listing after 1.5 s */
         location.href = 'market://details?id=io.github.trix69.violintoolkit';
-        setTimeout(function () { if (!document.hidden) location.href = PLAY_URL; }, 1500);
+        setTimeout(function () { if (!document.hidden) location.href = PLAY_URL + '&hl=' + (window.I18N && I18N.lang === 'zh' ? 'zh_CN' : 'en'); }, 1500);   /* the public listing, in the app's language */
       } else location.href = APP_STORE_ID ? 'itms-apps://apps.apple.com/app/id' + APP_STORE_ID : 'itms-apps://apps.apple.com/search?term=Violin%20Toolkit';
     }
     function num(v) { var p = String(v).split('.'); return +p[0] * 100 + +((p[1] || '0') + '0').slice(0, 2); }
@@ -2297,8 +2298,11 @@ markup = f"""
       <button type="button" role="radio" aria-checked="false" data-dev="android" data-vt="vt.settings.android.button.text">Android</button>
       <button type="button" role="radio" aria-checked="false" data-dev="desktop" data-vt="vt.settings.macpc.button.text">Mac / PC</button>
     </div>
-    <div id="howtoApk" hidden>   <!-- Android: the app first (Trix), Chrome as the fallback below -->
-      <p class="howto-note" data-vt="vt.settings.installandroidappcarries.para.text">Install the Android app: it carries the whole toolkit and works offline from the start.</p>
+    <div id="howtoApk" hidden>   <!-- Android: Google Play first (public 2026-12-13, Trix), the APK for phones without Play, Chrome as the fallback below -->
+      <p class="howto-note" data-vt="vt.settings.installappgoogleplay.para.text">Install the app from Google Play: it carries the whole toolkit and works offline from the start.</p>
+      <a class="howto-btn apk-btn" id="playLink" href="https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit" target="_blank" rel="noopener noreferrer" data-vt="vt.settings.getgoogleplay.link.text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Get it on Google Play</a>
+      <p class="howto-sub" data-vt="vt.settings.freeandroidlater.para.text">Free, for Android 7 or later.</p>
+      <p class="howto-note" data-vt="vt.settings.nogoogleplaydownload.para.text">No Google Play on your phone? Download the app directly:</p>
       <a class="howto-btn apk-btn" id="apkLink" href="https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk" download data-vt="vt.settings.downloadandroidappapk.link.text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Download the Android app (APK)</a>
       <p class="howto-sub" data-vt="vt.settings.androidwillaskallow.para.text">Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.</p>
     </div>
