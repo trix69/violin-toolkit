@@ -113,7 +113,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnIos: '<b>Not on the China mainland App Store yet</b>Use the web version, it works the same and offline:<ol><li>Open it in Safari (button below)</li><li>Tap Share, then “Add to Home Screen”</li></ol>With an Apple ID from another region you can use the App Store.',
       cnId: '<b>China mainland Apple ID?</b>Violin Toolkit is not on the China mainland App Store yet. Use the web version, it works the same and offline:<ol><li>Open it in Safari (button below)</li><li>Tap Share, then “Add to Home Screen”</li></ol>',
       cnDesk: '<b>Not on the China mainland App Store yet</b>With a China mainland Apple ID, scan the code with your iPhone or iPad, choose “Use in the browser”, then Share → “Add to Home Screen”.',
-      cnIdWeb: 'Use in the browser<small>China Apple ID: then Share → Add to Home Screen</small>',
+      cnIdWeb: 'Use in the browser<small>For China mainland Apple IDs</small>',
       cnIosWeb: 'Open the web version<small>Then Share → Add to Home Screen</small>', cnIosStore: 'App Store<small>Apple ID from another region</small>',
       cnAnd: '<b>Most Android phones in China have no Google Play</b>Download the app directly (APK). It may take a moment to start.',
       cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
@@ -125,7 +125,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnIos: '<b>中国区 App Store 暂未上线</b>请使用网页版，功能相同，可离线使用：<ol><li>用 Safari 打开（点下方按钮）</li><li>点“分享”→“添加到主屏幕”</li></ol>如有其他地区的 Apple ID，可前往 App Store。',
       cnId: '<b>使用中国区 Apple ID？</b>小提琴工具箱暂未在中国区 App Store 上线。请使用网页版，功能相同，可离线使用：<ol><li>用 Safari 打开（点下方“在浏览器中使用”）</li><li>点“分享”→“添加到主屏幕”</li></ol>',
       cnDesk: '<b>中国区 App Store 暂未上线</b>使用中国区 Apple ID 的 iPhone / iPad：请用手机扫码，选择“在浏览器中使用”，再点“分享”→“添加到主屏幕”。',
-      cnIdWeb: '在浏览器中使用<small>中国区 Apple ID：然后 分享 → 添加到主屏幕</small>',
+      cnIdWeb: '在浏览器中使用<small>中国区 Apple ID 用户适用</small>',
       cnIosWeb: '打开网页版<small>然后 分享 → 添加到主屏幕</small>', cnIosStore: 'App Store<small>其他地区 Apple ID</small>',
       cnAnd: '<b>国内安卓手机一般没有 Google Play</b>请直接下载安装包（APK），开始下载可能需要稍等片刻。',
       cnApk: '下载安卓版（APK）<small>可能需要稍等</small>', cnPlay: 'Google Play<small>手机已装 Google Play 时</small>' }
