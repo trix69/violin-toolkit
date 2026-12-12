@@ -1,0 +1,306 @@
+{
+ "vt.common.automaticfingeringspdf.para.text": {
+  "en": "Automatic fingerings · PDF",
+  "zh": "自动指法 · PDF"
+ },
+ "vt.common.backstart.button.aria": {
+  "en": "Back to start",
+  "zh": "回到开头"
+ },
+ "vt.common.cancel.button.text": {
+  "en": "Cancel",
+  "zh": "取消"
+ },
+ "vt.common.deletefile.button.aria": {
+  "en": "Delete this file",
+  "zh": "删除这个文件"
+ },
+ "vt.common.deletefile.button.title": {
+  "en": "Delete this file",
+  "zh": "删除这个文件"
+ },
+ "vt.common.equal.text": {
+  "en": "Equal",
+  "zh": "平均律"
+ },
+ "vt.common.export.button.text": {
+  "en": "Export",
+  "zh": "导出"
+ },
+ "vt.common.faster.button.aria": {
+  "en": "Faster",
+  "zh": "加快"
+ },
+ "vt.common.fingerboard.button.aria": {
+  "en": "Fingerboard",
+  "zh": "指板"
+ },
+ "vt.common.fingerboard.button.title": {
+  "en": "Fingerboard",
+  "zh": "指板"
+ },
+ "vt.common.fingerboard.text": {
+  "en": "Fingerboard",
+  "zh": "指板"
+ },
+ "vt.common.fingerings.aria": {
+  "en": "Fingerings",
+  "zh": "指法谱"
+ },
+ "vt.common.fingerings.button.title": {
+  "en": "Fingerings",
+  "zh": "指法谱"
+ },
+ "vt.common.fingerings.text": {
+  "en": "Fingerings",
+  "zh": "指法谱"
+ },
+ "vt.common.fingeringsshown.aria": {
+  "en": "Fingerings shown",
+  "zh": "显示的指法"
+ },
+ "vt.common.fullfingerings.button.text": {
+  "en": "Full fingerings",
+  "zh": "全部指法"
+ },
+ "vt.common.import.button.text": {
+  "en": "Import",
+  "zh": "导入"
+ },
+ "vt.common.intonation.text": {
+  "en": "Intonation",
+  "zh": "律制"
+ },
+ "vt.common.just.text": {
+  "en": "Just",
+  "zh": "纯律"
+ },
+ "vt.common.loop.button.aria": {
+  "en": "Loop",
+  "zh": "循环"
+ },
+ "vt.common.loop.button.title": {
+  "en": "Loop",
+  "zh": "循环"
+ },
+ "vt.common.mediumfingerings.button.text": {
+  "en": "Medium fingerings",
+  "zh": "中等指法"
+ },
+ "vt.common.metronome.aria": {
+  "en": "Metronome",
+  "zh": "节拍器"
+ },
+ "vt.common.metronome.button.title": {
+  "en": "Metronome",
+  "zh": "节拍器"
+ },
+ "vt.common.metronome.text": {
+  "en": "Metronome",
+  "zh": "节拍器"
+ },
+ "vt.common.midiplayer.aria": {
+  "en": "MIDI player",
+  "zh": "MIDI 播放器"
+ },
+ "vt.common.midiplayer.button.aria": {
+  "en": "MIDI Player",
+  "zh": "MIDI 播放器"
+ },
+ "vt.common.midiplayer.button.title": {
+  "en": "MIDI Player",
+  "zh": "MIDI 播放器"
+ },
+ "vt.common.midiplayer.text": {
+  "en": "MIDI Player",
+  "zh": "MIDI 播放器"
+ },
+ "vt.common.minimumfingerings.button.text": {
+  "en": "Minimum fingerings",
+  "zh": "最少指法"
+ },
+ "vt.common.mixer.aria": {
+  "en": "Mixer",
+  "zh": "混音"
+ },
+ "vt.common.mixer.button.title": {
+  "en": "Mixer",
+  "zh": "混音"
+ },
+ "vt.common.musicsymbols.aria": {
+  "en": "Music symbols",
+  "zh": "乐谱符号"
+ },
+ "vt.common.next.button.text": {
+  "en": "Next",
+  "zh": "下一步"
+ },
+ "vt.common.off.text": {
+  "en": "Off",
+  "zh": "关"
+ },
+ "vt.common.on.text": {
+  "en": "On",
+  "zh": "开"
+ },
+ "vt.common.play.button.aria": {
+  "en": "Play",
+  "zh": "播放"
+ },
+ "vt.common.playalong.aria": {
+  "en": "Play-along",
+  "zh": "跟音练习"
+ },
+ "vt.common.playalong.title.text": {
+  "en": "Play-along",
+  "zh": "跟音练习"
+ },
+ "vt.common.playback.aria": {
+  "en": "Playback",
+  "zh": "Playback"
+ },
+ "vt.common.playpieceseeeachbar.para.text": {
+  "en": "Play the piece · see each bar",
+  "zh": "演奏整首 · 查看每小节"
+ },
+ "vt.common.practicetimestringwear.para.text": {
+  "en": "Practice time and string wear",
+  "zh": "练习时间与琴弦磨损"
+ },
+ "vt.common.pythagorean.text": {
+  "en": "Pythagorean",
+  "zh": "五度相生律"
+ },
+ "vt.common.settings.button.aria": {
+  "en": "Settings",
+  "zh": "设置"
+ },
+ "vt.common.settings.button.title": {
+  "en": "Settings",
+  "zh": "设置"
+ },
+ "vt.common.skip.button.text": {
+  "en": "Skip",
+  "zh": "跳过"
+ },
+ "vt.common.skipcontent.link.text": {
+  "en": "Skip to content",
+  "zh": "跳到内容"
+ },
+ "vt.common.slower.button.aria": {
+  "en": "Slower",
+  "zh": "减慢"
+ },
+ "vt.common.strings.button.aria": {
+  "en": "Strings",
+  "zh": "琴弦"
+ },
+ "vt.common.strings.button.title": {
+  "en": "Strings",
+  "zh": "琴弦"
+ },
+ "vt.common.strings.text": {
+  "en": "Strings",
+  "zh": "琴弦"
+ },
+ "vt.common.stringtracker.aria": {
+  "en": "String tracker",
+  "zh": "琴弦记录"
+ },
+ "vt.common.switchtool.button.aria": {
+  "en": "Switch tool",
+  "zh": "切换工具"
+ },
+ "vt.common.switchtool.button.title": {
+  "en": "Switch tool",
+  "zh": "切换工具"
+ },
+ "vt.common.symbols.button.aria": {
+  "en": "Symbols",
+  "zh": "符号"
+ },
+ "vt.common.symbols.button.title": {
+  "en": "Symbols",
+  "zh": "符号"
+ },
+ "vt.common.symbols.text": {
+  "en": "Symbols",
+  "zh": "符号"
+ },
+ "vt.common.tapmeaning.para.text": {
+  "en": "Tap for the meaning",
+  "zh": "点按查看含义"
+ },
+ "vt.common.tools.aria": {
+  "en": "Tools",
+  "zh": "工具"
+ },
+ "vt.common.tune.text": {
+  "en": "Tune",
+  "zh": "曲目"
+ },
+ "vt.common.tuner.aria": {
+  "en": "Tuner",
+  "zh": "调音器"
+ },
+ "vt.common.tuner.button.title": {
+  "en": "Tuner",
+  "zh": "调音器"
+ },
+ "vt.common.tuner.text": {
+  "en": "Tuner",
+  "zh": "调音器"
+ },
+ "vt.common.violin.text": {
+  "en": "Violin",
+  "zh": "小提琴"
+ },
+ "vt.common.violinfingerboard.aria": {
+  "en": "Violin fingerboard",
+  "zh": "小提琴指板"
+ },
+ "vt.common.violintuner.aria": {
+  "en": "Violin tuner",
+  "zh": "小提琴调音器"
+ },
+ "vt.start.appname.title.text": {
+  "en": "Violin Toolkit",
+  "zh": "小提琴工具箱"
+ },
+ "vt.start.boarddesc.text": {
+  "en": "Find and play notes in each position",
+  "zh": "查找并弹奏各把位的音"
+ },
+ "vt.start.fingeringsdesc.text": {
+  "en": "Marks the violin part with fingerings, exports a PDF",
+  "zh": "把谱面标上指法，导出 PDF"
+ },
+ "vt.start.iphoneapp.link.text": {
+  "en": "Get the iPhone app",
+  "zh": "下载 iPhone 应用"
+ },
+ "vt.start.metronomedesc.text": {
+  "en": "Keep steady time at any tempo",
+  "zh": "以任意速度保持稳定节拍"
+ },
+ "vt.start.midiplayerdesc.text": {
+  "en": "Play a tune and watch it on the fingerboard",
+  "zh": "播放乐曲，在指板上看指法"
+ },
+ "vt.start.question.para.text": {
+  "en": "What would you like to start with?",
+  "zh": "想从哪个工具开始？"
+ },
+ "vt.start.stringsdesc.text": {
+  "en": "See when your strings are due",
+  "zh": "看琴弦何时该换"
+ },
+ "vt.start.symbolsdesc.text": {
+  "en": "Look up music signs and what they mean",
+  "zh": "查找乐谱符号及其含义"
+ },
+ "vt.start.tunerdesc.text": {
+  "en": "Tune G · D · A · E with your microphone",
+  "zh": "用麦克风为 G · D · A · E 调音"
+ }
+}

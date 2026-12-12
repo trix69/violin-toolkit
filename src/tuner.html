@@ -238,13 +238,13 @@ button:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 2px
 
   <section class="controls" aria-label="Tuner settings">
     <div class="seg" role="group" aria-label="Mode">
-      <button id="m-violin" type="button" aria-pressed="true">Violin</button>
+      <button id="m-violin" type="button" aria-pressed="true" data-vt="vt.common.violin.text">Violin</button>
       <button id="m-chrom" type="button" aria-pressed="false">Chromatic</button>
     </div>
     <label class="a4">A4 <select id="a4"></select></label>
   </section>
 
-  <section class="panel" aria-label="Tuner">
+  <section class="panel" aria-label="Tuner" data-vt-aria="vt.common.tuner.aria">
     <div class="steps" id="steps" hidden>
       <ol id="stepRow" aria-label="Tuning order" translate="no">
         <li data-s="A"><small>1</small>A<i></i></li><li data-s="D"><small>2</small>D<i></i></li><li data-s="G"><small>3</small>G<i></i></li><li data-s="E"><small>4</small>E<i></i></li>

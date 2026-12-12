@@ -1,0 +1,122 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+ok	vt.common.violin.text	text	tuner.html:241	12849	Violin	小提琴	
+ok	vt.common.tuner.aria	aria	tuner.html:247	13088	Tuner	调音器	
+ok	vt.common.on.text	text	board.html:497	24721	On	开	
+ok	vt.common.intonation.text	text	board.html:523	25738	Intonation	律制	
+ok	vt.common.equal.text	text	board.html:524	25815	Equal	平均律	
+ok	vt.common.just.text	text	board.html:525	25858	Just	纯律	
+ok	vt.common.pythagorean.text	text	board.html:526	25899	Pythagorean	五度相生律	
+ok	vt.common.slower.button.aria	aria	met.html:33	3409	Slower	减慢	
+ok	vt.common.faster.button.aria	aria	met.html:34	3497	Faster	加快	
+ok	vt.common.symbols.text	text	met.html:37	3617	Symbols	符号	
+ok	vt.common.tune.text	text	midi.html:4	113	Tune	曲目	
+ok	vt.common.deletefile.button.aria	aria	midi.html:5	263	Delete this file	删除这个文件	
+ok	vt.common.deletefile.button.title	title	midi.html:5	263	Delete this file	删除这个文件	
+ok	vt.common.import.button.text	text	midi.html:6	546	Import	导入	
+ok	vt.common.mixer.aria	aria	midi.html:14	2114	Mixer	混音	
+ok	vt.common.violin.text	text	midi.html:15	2219	Violin	小提琴	
+ok	vt.common.metronome.text	text	midi.html:17	2671	Metronome	节拍器	
+ok	vt.common.off.text	text	midi.html:19	3141	Off	关	
+ok	vt.common.off.text	text	midi.html:25	3627	Off	关	
+ok	vt.common.cancel.button.text	text	midi.html:25	3681	Cancel	取消	
+ok	vt.common.loop.button.aria	aria	midi.html:27	3987	Loop	循环	
+ok	vt.common.loop.button.title	title	midi.html:27	3987	Loop	循环	
+ok	vt.common.fingeringsshown.aria	aria	midi.html:27	4754	Fingerings shown	显示的指法	
+ok	vt.common.fullfingerings.button.text	text	midi.html:27	4841	Full fingerings	全部指法	
+ok	vt.common.mediumfingerings.button.text	text	midi.html:27	4943	Medium fingerings	中等指法	
+ok	vt.common.minimumfingerings.button.text	text	midi.html:27	5050	Minimum fingerings	最少指法	
+ok	vt.common.backstart.button.aria	aria	midi.html:29	5731	Back to start	回到开头	
+ok	vt.common.slower.button.aria	aria	midi.html:30	5943	Slower	减慢	
+ok	vt.common.play.button.aria	aria	midi.html:31	6031	Play	播放	
+ok	vt.common.faster.button.aria	aria	midi.html:32	6325	Faster	加快	
+ok	vt.common.mixer.aria	aria	midi.html:33	6413	Mixer	混音	
+ok	vt.common.mixer.button.title	title	midi.html:33	6413	Mixer	混音	
+ok	vt.common.tune.text	text	fing.html:3	82	Tune	曲目	
+ok	vt.common.deletefile.button.aria	aria	fing.html:4	230	Delete this file	删除这个文件	
+ok	vt.common.deletefile.button.title	title	fing.html:4	230	Delete this file	删除这个文件	
+ok	vt.common.import.button.text	text	fing.html:5	511	Import	导入	
+ok	vt.common.export.button.text	text	fing.html:9	950	Export	导出	
+ok	vt.common.playback.aria	aria	fing.html:13	1397	Playback	Playback	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.common.backstart.button.aria	aria	fing.html:13	1851	Back to start	回到开头	
+ok	vt.common.slower.button.aria	aria	fing.html:13	2085	Slower	减慢	
+ok	vt.common.play.button.aria	aria	fing.html:13	2194	Play	播放	
+ok	vt.common.faster.button.aria	aria	fing.html:13	2501	Faster	加快	
+ok	vt.common.mixer.aria	aria	fing.html:13	2604	Mixer	混音	
+ok	vt.common.mixer.button.title	title	fing.html:13	2604	Mixer	混音	
+ok	vt.common.loop.button.aria	aria	fing.html:13	3026	Loop	循环	
+ok	vt.common.loop.button.title	title	fing.html:13	3026	Loop	循环	
+ok	vt.common.fingeringsshown.aria	aria	fing.html:13	3781	Fingerings shown	显示的指法	
+ok	vt.common.fullfingerings.button.text	text	fing.html:13	4341	Full fingerings	全部指法	
+ok	vt.common.mediumfingerings.button.text	text	fing.html:13	4444	Medium fingerings	中等指法	
+ok	vt.common.minimumfingerings.button.text	text	fing.html:13	4551	Minimum fingerings	最少指法	
+ok	vt.common.playback.aria	aria	pa.html:46	4399	Playback	Playback	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.common.cancel.button.text	text	pa.html:60	5747	Cancel	取消	
+ok	vt.common.cancel.button.text	text	strings.html:37	3860	Cancel	取消	
+ok	vt.common.skipcontent.link.text	text	build.py:2084	176620	Skip to content	跳到内容	
+ok	vt.common.fingerboard.text	text	build.py:2087	176736	Fingerboard	指板	
+?	vt.common.gmajorfirstposition.para.text	text	build.py:2088	176804	G major · first position	G major · first position	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.common.tuner.text	text	build.py:2091	176909	Tuner	调音器	
+ok	vt.common.metronome.text	text	build.py:2095	177060	Metronome	节拍器	
+ok	vt.common.symbols.text	text	build.py:2099	177233	Symbols	符号	
+ok	vt.common.tapmeaning.para.text	text	build.py:2100	177295	Tap for the meaning	点按查看含义	
+ok	vt.common.strings.text	text	build.py:2103	177388	Strings	琴弦	CTX
+ok	vt.common.practicetimestringwear.para.text	text	build.py:2104	177450	Practice time and string wear	练习时间与琴弦磨损	
+ok	vt.common.midiplayer.text	text	build.py:2107	177550	MIDI Player	MIDI 播放器	
+ok	vt.common.playalong.title.text	text	build.py:2111	177711	Play-along	跟音练习	
+ok	vt.common.playpieceseeeachbar.para.text	text	build.py:2112	177775	Play the piece · see each bar	演奏整首 · 查看每小节	
+ok	vt.common.fingerings.text	text	build.py:2115	177903	Fingerings	指法谱	
+ok	vt.common.automaticfingeringspdf.para.text	text	build.py:2116	177969	Automatic fingerings · PDF	自动指法 · PDF	
+ok	vt.common.tools.aria	aria	build.py:2118	178033	Tools	工具	
+ok	vt.common.tuner.aria	aria	build.py:2119	178077	Tuner	调音器	
+ok	vt.common.tuner.button.title	title	build.py:2119	178077	Tuner	调音器	
+ok	vt.common.fingerboard.button.aria	aria	build.py:2120	178190	Fingerboard	指板	
+ok	vt.common.fingerboard.button.title	title	build.py:2120	178190	Fingerboard	指板	
+ok	vt.common.metronome.aria	aria	build.py:2121	178335	Metronome	节拍器	
+ok	vt.common.metronome.button.title	title	build.py:2121	178335	Metronome	节拍器	
+ok	vt.common.midiplayer.button.aria	aria	build.py:2122	178458	MIDI Player	MIDI 播放器	
+ok	vt.common.midiplayer.button.title	title	build.py:2122	178458	MIDI Player	MIDI 播放器	
+ok	vt.common.fingerings.aria	aria	build.py:2123	178581	Fingerings	指法谱	
+ok	vt.common.fingerings.button.title	title	build.py:2123	178581	Fingerings	指法谱	
+ok	vt.common.strings.button.aria	aria	build.py:2124	178707	Strings	琴弦	CTX
+ok	vt.common.strings.button.title	title	build.py:2124	178707	Strings	琴弦	CTX
+ok	vt.common.symbols.button.aria	aria	build.py:2125	178824	Symbols	符号	
+ok	vt.common.symbols.button.title	title	build.py:2125	178824	Symbols	符号	
+ok	vt.common.switchtool.button.aria	aria	build.py:2127	178950	Switch tool	切换工具	
+ok	vt.common.switchtool.button.title	title	build.py:2127	178950	Switch tool	切换工具	
+ok	vt.common.settings.button.aria	aria	build.py:2128	179097	Settings	设置	
+ok	vt.common.settings.button.title	title	build.py:2128	179097	Settings	设置	
+ok	vt.common.playalong.aria	aria	build.py:2133	179298	Play-along	跟音练习	
+ok	vt.common.midiplayer.aria	aria	build.py:2137	179385	MIDI player	MIDI 播放器	
+ok	vt.common.fingerings.aria	aria	build.py:2141	179470	Fingerings	指法谱	
+ok	vt.common.violinfingerboard.aria	aria	build.py:2145	179559	Violin fingerboard	小提琴指板	
+ok	vt.common.metronome.aria	aria	build.py:2149	179642	Metronome	节拍器	
+ok	vt.common.musicsymbols.aria	aria	build.py:2153	179729	Music symbols	乐谱符号	
+ok	vt.common.stringtracker.aria	aria	build.py:2157	179818	String tracker	琴弦记录	
+ok	vt.common.violintuner.aria	aria	build.py:2161	179908	Violin tuner	小提琴调音器	
+ok	vt.common.skip.button.text	text	build.py:2179	180564	Skip	跳过	
+ok	vt.common.next.button.text	text	build.py:2179	180633	Next	下一步	
+ok	vt.common.intonation.text	text	build.py:2208	182818	Intonation	律制	
+ok	vt.common.equal.text	text	build.py:2210	182943	Equal	平均律	
+ok	vt.common.just.text	text	build.py:2211	183040	Just	纯律	
+ok	vt.common.pythagorean.text	text	build.py:2212	183135	Pythagorean	五度相生律	
+ok	vt.common.on.text	text	build.py:2230	184452	On	开	
+ok	vt.common.off.text	text	build.py:2231	184542	Off	关	
+ok	vt.common.on.text	text	build.py:2235	184780	On	开	
+ok	vt.common.off.text	text	build.py:2236	184869	Off	关	
+ok	vt.common.on.text	text	build.py:2250	185958	On	开	
+ok	vt.common.off.text	text	build.py:2251	186046	Off	关	
+ok	vt.common.cancel.button.text	text	build.py:2342	206515	Cancel	取消	
+ok	vt.common.cancel.button.text	text	build.py:2404	211283	Cancel	取消	
+ok	vt.common.cancel.button.text	text	build.py:2414	211768	Cancel	取消	
+ok	vt.common.cancel.button.text	text	build.py:2424	212254	Cancel	取消	
+ok	vt.common.cancel.button.text	text	build.py:2435	213005	Cancel	取消	
+ok	vt.common.export.button.text	text	build.py:2436	213085	Export	导出	
+ok	vt.common.tuner.text	text	build.py:2445	213560	Tuner	调音器	
+ok	vt.common.fingerboard.text	text	build.py:2446	213711	Fingerboard	指板	
+ok	vt.common.metronome.text	text	build.py:2447	213867	Metronome	节拍器	
+ok	vt.common.midiplayer.text	text	build.py:2448	214010	MIDI Player	MIDI 播放器	
+ok	vt.common.fingerings.text	text	build.py:2449	214174	Fingerings	指法谱	
+ok	vt.common.strings.text	text	build.py:2451	214353	Strings	琴弦	CTX
+ok	vt.common.symbols.text	text	build.py:2452	214496	Symbols	符号	
+ok	vt.common.settings.button.aria	aria	build.py:2457	215252	Settings	设置	
+ok	vt.common.settings.button.title	title	build.py:2457	215252	Settings	设置	

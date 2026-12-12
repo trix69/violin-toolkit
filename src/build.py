@@ -844,6 +844,82 @@ open(SP + '../dist/content.json', 'w', encoding='utf-8').write(json.dumps(_pack,
 content_js = open(SP + 'content.js').read()
 assert content_js.count("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } }") == 1
 content_js = content_js.replace("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } }", json.dumps({'v': _pack['v'], 'app': _pack['app'], 'text': _pack['text'], 'qr': sorted(q['c'] + ':' + f for f, q in _tune_qr.items())}, ensure_ascii=False).replace('</', '<\\/'))
+# copy keys (Trix, 2026-12-12): UI strings addressed by stable ids, src/content/copy.json holds both languages; the
+# markup carries data-vt="key" (text) and data-vt-aria / -title / -ph / -label (attributes). copy_page() below checks
+# the page against the file and fills empty keyed text; the table is baked into content.js as COPY
+COPY_KEY = re.compile(r'^vt\.(start|tuner|board|metronome|midi|fingering|playalong|symbols|strings|settings|coach|common)(\.[a-z]+[0-9]*){0,3}\.(text|aria|title|ph|label|hint|error|tip|note)$')
+COPY = json.loads(open(SP + 'content/copy.json', encoding='utf-8').read())
+_bad = [k for k in COPY if not COPY_KEY.match(k) or len(k) > 64]
+if _bad: sys.exit('copy.json: keys break the grammar: ' + ', '.join(_bad))
+if list(COPY) != sorted(COPY): sys.exit('copy.json: keys must be sorted (tools/mkkeys.py writes them sorted)')
+for _k, _r in COPY.items():
+    if not isinstance(_r, dict) or set(_r) != {'en', 'zh'} or not all(isinstance(_r[_l], str) and _r[_l].strip() for _l in ('en', 'zh')):
+        sys.exit('copy.json: %s must have both en and zh' % _k)
+_dict = i18n_js[i18n_js.index('var DICT = {'):i18n_js.index('\n  };', i18n_js.index('var DICT = {'))]
+_jsun = lambda s: re.sub(r'\\(u[0-9a-fA-F]{4}|.)', lambda m: chr(int(m.group(1)[1:], 16)) if m.group(1)[0] == 'u' and len(m.group(1)) == 5 else {'n': '\n', 't': '\t'}.get(m.group(1), m.group(1)), s)
+_dict = {_jsun(_m.group(2)): _jsun(_m.group(4)) for _m in re.finditer(r"""(['"])((?:(?!\1)[^\\]|\\.)*)\1\s*:\s*(['"])((?:(?!\3)[^\\]|\\.)*)\3""", _dict)}
+_ctxb = i18n_js[i18n_js.index('var CTX = ['):i18n_js.index('\n  ];', i18n_js.index('var CTX = ['))]
+_ctx = {(_jsun(_m.group(2)), _jsun(_m.group(4))) for _m in re.finditer(r"""(['"])((?:(?!\1)[^\\]|\\.)*)\1\s*:\s*(['"])((?:(?!\3)[^\\]|\\.)*)\3""", _ctxb)}   # a context's own Chinese (Strings = 琴弦 in the String Tracker)
+_clash = ['%s: copy.json %r, i18n.js DICT %r' % (_k, _r['zh'], _dict[_r['en']]) for _k, _r in COPY.items() if _r['en'] in _dict and _dict[_r['en']] != _r['zh'] and (_r['en'], _r['zh']) not in _ctx]
+if _clash: sys.exit('copy.json and DICT disagree on the Chinese:\n  ' + '\n  '.join(_clash))
+_TAG = re.compile(r'<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*(?:="[^"]*")?)*)\s*(/?)>')
+_SLOTATTR = {'aria': 'aria-label', 'title': 'title', 'ph': 'placeholder', 'label': 'data-label'}
+_VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+def _own_text(doc, m):
+    """the first piece of the element's own text with words (what i18n.js keys), or None if it has none"""
+    if m.group(1).lower() in _VOID or m.group(3): return None
+    depth, pos = 0, m.end()
+    for t in re.finditer(r'<(/?)([a-zA-Z][a-zA-Z0-9-]*)(?:\s[^<>]*?)?(/?)>', doc[m.end():]):
+        if depth == 0:
+            piece = doc[pos:m.end() + t.start()]
+            if re.search(r'\S', piece): return piece
+        name = t.group(2).lower()
+        if t.group(1): depth -= 1
+        elif not t.group(3) and name not in _VOID: depth += 1
+        if depth < 0: return None
+        pos = m.end() + t.end()
+    return None
+def copy_page(doc):
+    import html as _h
+    errs, out, pos, used = [], [], 0, set()
+    for m in _TAG.finditer(doc):
+        attrs = m.group(2)
+        if 'data-vt' not in attrs: continue
+        av = dict(re.findall(r'\s([a-zA-Z_:][-a-zA-Z0-9_:.]*)="([^"]*)"', attrs))
+        tag = m.group(0)
+        for slot, a in _SLOTATTR.items():
+            k = av.get('data-vt-' + slot)
+            if not k: continue
+            used.add(k)
+            if k not in COPY: errs.append('missing key %s (data-vt-%s)' % (k, slot)); continue
+            en = COPY[k]['en']
+            if a in av:
+                if 'data-vt-%s-v' % slot not in av and _h.unescape(av[a]) != en: errs.append('%s: %s="%s" but copy.json en is "%s"' % (k, a, av[a], en))
+            else:
+                tag = tag[:-1 - len(m.group(3))] + ' %s="%s"' % (a, _h.escape(en)) + tag[len(tag) - 1 - len(m.group(3)):]
+        k = av.get('data-vt')
+        tail = ''
+        if k:
+            used.add(k)
+            txt = _own_text(doc, m)
+            if k not in COPY: errs.append('missing key %s (data-vt)' % k)
+            elif txt is None:
+                tail = _h.escape(COPY[k]['en'], quote=False) if 'data-vt-v' not in av else ''
+            elif 'data-vt-v' not in av and ' '.join(_h.unescape(txt).split()) != COPY[k]['en']:
+                errs.append('%s: the markup says "%s" but copy.json en is "%s"' % (k, ' '.join(txt.split()), COPY[k]['en']))
+        out.append(doc[pos:m.start()]); out.append(tag); out.append(tail); pos = m.end()
+    out.append(doc[pos:]); doc = ''.join(out)
+    for k in re.findall(r'(?<![\w.])(vt\.(?:start|tuner|board|metronome|midi|fingering|playalong|symbols|strings|settings|coach|common)(?:\.[a-z]+[0-9]*)+)(?![\w.])', doc):
+        used.add(k)
+        if k not in COPY: errs.append('missing key %s (script)' % k)
+    orphans = sorted(set(COPY) - used)
+    if orphans: errs.append('orphan keys (nothing asks for them): ' + ', '.join(orphans))
+    if errs: sys.exit('copy keys:\n  ' + '\n  '.join(sorted(set(errs))))
+    blob = json.dumps({_k: [_r['en'], _r['zh']] for _k, _r in COPY.items()}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    assert doc.count('/*COPY*/{}') == 1
+    doc = doc.replace('/*COPY*/{}', '/*COPY*/' + blob)
+    if os.environ.get('VT_COPYTEST') == '1': doc = doc.replace('/*COPYTEST*/false', '/*COPYTEST*/true')
+    return doc
 coach_js = open(SP + 'coach.js').read()
 coach_css = open(SP + 'coach.css').read()
 app_version = open(SP + 'VERSION').read().strip()   # bumped by release.py, once per commit
@@ -2021,84 +2097,84 @@ PA_TAB = '      <button type="button" class="tab" data-view="playalong" aria-lab
 PA_TILE = '      <button type="button" class="launch-btn" data-view="playalong">' + ICON_PA + '<b>Play-along</b><span>Play a piece to the microphone, see each bar</span></button>' if PA_ON else ''
 markup = f"""
 <div class="shell" id="shell" data-view="board">
-  <a class="skip" href="#main" id="skip">Skip to content</a>
+  <a class="skip" href="#main" id="skip" data-vt="vt.common.skipcontent.link.text">Skip to content</a>
   <header class="appbar">
     <div id="ttl-board">
-      <h1><span class="ttl-ico">{ICON_BOARD}</span>Fingerboard</h1>
+      <h1 data-vt="vt.common.fingerboard.text"><span class="ttl-ico">{ICON_BOARD}</span>Fingerboard</h1>
       <p class="appsub" id="sub">G major · first position</p>
     </div>
     <div id="ttl-tuner" hidden>
-      <h1><span class="ttl-ico">{ICON_TUNER}</span>Tuner</h1>
+      <h1 data-vt="vt.common.tuner.text"><span class="ttl-ico">{ICON_TUNER}</span>Tuner</h1>
       <p class="appsub">G · D · A · E</p>
     </div>
     <div id="ttl-metronome" hidden>
-      <h1><span class="ttl-ico">{ICON_MET}</span>Metronome</h1>
+      <h1 data-vt="vt.common.metronome.text"><span class="ttl-ico">{ICON_MET}</span>Metronome</h1>
       <p class="appsub" id="ttl-metronome-sub">80 BPM · 4/4</p>
     </div>
     <div id="ttl-symbols" hidden>
-      <h1><span class="ttl-ico">{ICON_SYM}</span>Symbols</h1>
-      <p class="appsub">Tap for the meaning</p>
+      <h1 data-vt="vt.common.symbols.text"><span class="ttl-ico">{ICON_SYM}</span>Symbols</h1>
+      <p class="appsub" data-vt="vt.common.tapmeaning.para.text">Tap for the meaning</p>
     </div>
     <div id="ttl-strings" hidden>
-      <h1><span class="ttl-ico">{ICON_STR}</span>Strings</h1>
-      <p class="appsub">Practice time and string wear</p>
+      <h1 data-vt="vt.common.strings.text"><span class="ttl-ico">{ICON_STR}</span>Strings</h1>
+      <p class="appsub" data-vt="vt.common.practicetimestringwear.para.text">Practice time and string wear</p>
     </div>
     <div id="ttl-midi" hidden>
-      <h1><span class="ttl-ico">{ICON_MIDI}</span>MIDI Player</h1>
+      <h1 data-vt="vt.common.midiplayer.text"><span class="ttl-ico">{ICON_MIDI}</span>MIDI Player</h1>
       <p class="appsub" id="ttl-midi-sub"></p>
     </div>
     <div id="ttl-playalong" hidden>
-      <h1><span class="ttl-ico">{ICON_PA}</span>Play-along</h1>
-      <p class="appsub" id="ttl-playalong-sub">Play the piece · see each bar</p>
+      <h1 data-vt="vt.common.playalong.title.text"><span class="ttl-ico">{ICON_PA}</span>Play-along</h1>
+      <p class="appsub" id="ttl-playalong-sub" data-vt="vt.common.playpieceseeeachbar.para.text">Play the piece · see each bar</p>
     </div>
     <div id="ttl-fingering" hidden>
-      <h1><span class="ttl-ico">{ICON_FING}</span>Fingerings</h1>
-      <p class="appsub">Automatic fingerings · PDF</p>
+      <h1 data-vt="vt.common.fingerings.text"><span class="ttl-ico">{ICON_FING}</span>Fingerings</h1>
+      <p class="appsub" data-vt="vt.common.automaticfingeringspdf.para.text">Automatic fingerings · PDF</p>
     </div>
-    <nav class="tabs" aria-label="Tools">
-      <button type="button" class="tab" data-view="tuner" aria-label="Tuner" title="Tuner">{ICON_TUNER}</button>
-      <button type="button" class="tab" data-view="board" aria-current="page" aria-label="Fingerboard" title="Fingerboard">{ICON_BOARD}</button>
-      <button type="button" class="tab" data-view="metronome" aria-label="Metronome" title="Metronome">{ICON_MET}</button>
-      <button type="button" class="tab" data-view="midi" aria-label="MIDI Player" title="MIDI Player">{ICON_MIDI}</button>
-      <button type="button" class="tab" data-view="fingering" aria-label="Fingerings" title="Fingerings">{ICON_FING}</button>
-      <button type="button" class="tab" data-view="strings" aria-label="Strings" title="Strings">{ICON_STR}</button>
-      <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols">{ICON_SYM}</button>
+    <nav class="tabs" aria-label="Tools" data-vt-aria="vt.common.tools.aria">
+      <button type="button" class="tab" data-view="tuner" aria-label="Tuner" title="Tuner" data-vt-title="vt.common.tuner.button.title" data-vt-aria="vt.common.tuner.aria">{ICON_TUNER}</button>
+      <button type="button" class="tab" data-view="board" aria-current="page" aria-label="Fingerboard" title="Fingerboard" data-vt-title="vt.common.fingerboard.button.title" data-vt-aria="vt.common.fingerboard.button.aria">{ICON_BOARD}</button>
+      <button type="button" class="tab" data-view="metronome" aria-label="Metronome" title="Metronome" data-vt-title="vt.common.metronome.button.title" data-vt-aria="vt.common.metronome.aria">{ICON_MET}</button>
+      <button type="button" class="tab" data-view="midi" aria-label="MIDI Player" title="MIDI Player" data-vt-title="vt.common.midiplayer.button.title" data-vt-aria="vt.common.midiplayer.button.aria">{ICON_MIDI}</button>
+      <button type="button" class="tab" data-view="fingering" aria-label="Fingerings" title="Fingerings" data-vt-title="vt.common.fingerings.button.title" data-vt-aria="vt.common.fingerings.aria">{ICON_FING}</button>
+      <button type="button" class="tab" data-view="strings" aria-label="Strings" title="Strings" data-vt-title="vt.common.strings.button.title" data-vt-aria="vt.common.strings.button.aria">{ICON_STR}</button>
+      <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols" data-vt-title="vt.common.symbols.button.title" data-vt-aria="vt.common.symbols.button.aria">{ICON_SYM}</button>
 {PA_TAB}
-      <button type="button" class="tab" id="switchTool" aria-label="Switch tool" title="Switch tool" aria-haspopup="dialog">{ICON_SWITCH}</button>
-      <button type="button" class="tab tab-set" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">{ICON_SET}</button>
+      <button type="button" class="tab" id="switchTool" aria-label="Switch tool" title="Switch tool" aria-haspopup="dialog" data-vt-title="vt.common.switchtool.button.title" data-vt-aria="vt.common.switchtool.button.aria">{ICON_SWITCH}</button>
+      <button type="button" class="tab tab-set" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog" data-vt-title="vt.common.settings.button.title" data-vt-aria="vt.common.settings.button.aria">{ICON_SET}</button>
     </nav>
   </header>
 
   <main id="main" tabindex="-1">
-  <section id="view-playalong" aria-label="Play-along" hidden>
+  <section id="view-playalong" aria-label="Play-along" hidden data-vt-aria="vt.common.playalong.aria">
 {pa_html}
   </section>
 
-  <section id="view-midi" aria-label="MIDI player" hidden>
+  <section id="view-midi" aria-label="MIDI player" hidden data-vt-aria="vt.common.midiplayer.aria">
 {midi_html}
   </section>
 
-  <section id="view-fingering" aria-label="Fingerings" hidden>
+  <section id="view-fingering" aria-label="Fingerings" hidden data-vt-aria="vt.common.fingerings.aria">
 {fing_html}
   </section>
 
-  <section id="view-board" aria-label="Violin fingerboard">
+  <section id="view-board" aria-label="Violin fingerboard" data-vt-aria="vt.common.violinfingerboard.aria">
 {b_main}
   </section>
 
-  <section id="view-metronome" aria-label="Metronome" hidden>
+  <section id="view-metronome" aria-label="Metronome" hidden data-vt-aria="vt.common.metronome.aria">
 {met_html}
   </section>
 
-  <section id="view-symbols" aria-label="Music symbols" hidden>
+  <section id="view-symbols" aria-label="Music symbols" hidden data-vt-aria="vt.common.musicsymbols.aria">
 {sym_html}
   </section>
 
-  <section id="view-strings" aria-label="String tracker" hidden>
+  <section id="view-strings" aria-label="String tracker" hidden data-vt-aria="vt.common.stringtracker.aria">
 {str_html}
   </section>
 
-  <section id="view-tuner" aria-label="Violin tuner" hidden>
+  <section id="view-tuner" aria-label="Violin tuner" hidden data-vt-aria="vt.common.violintuner.aria">
     <div class="wrap">
 {t_body}
     </div>
@@ -2116,7 +2192,7 @@ markup = f"""
     <h2 id="coachTitle"></h2>
     <p id="coachText"></p>
     <div id="coachPic" hidden></div>
-    <div class="coach-btns"><button type="button" class="coach-skip" id="coachSkip">Skip</button><button type="button" class="coach-next" id="coachNext">Next</button></div>
+    <div class="coach-btns"><button type="button" class="coach-skip" id="coachSkip" data-vt="vt.common.skip.button.text">Skip</button><button type="button" class="coach-next" id="coachNext" data-vt="vt.common.next.button.text">Next</button></div>
   </div>
 </div>
 
@@ -2145,11 +2221,11 @@ markup = f"""
       <button type="button" class="a4more" id="a4More" aria-haspopup="dialog" aria-pressed="false" translate="no">More</button>
     </div>
     <p class="a4name" id="a4Name" translate="no" aria-live="polite"></p>
-    <h3 id="lblTemper">Intonation</h3>
+    <h3 id="lblTemper" data-vt="vt.common.intonation.text">Intonation</h3>
     <div class="segc" role="radiogroup" aria-labelledby="lblTemper" id="segTemper">
-      <button type="button" role="radio" aria-checked="false" data-temper="equal">Equal</button>
-      <button type="button" role="radio" aria-checked="false" data-temper="just">Just</button>
-      <button type="button" role="radio" aria-checked="false" data-temper="pyth">Pythagorean</button>
+      <button type="button" role="radio" aria-checked="false" data-temper="equal" data-vt="vt.common.equal.text">Equal</button>
+      <button type="button" role="radio" aria-checked="false" data-temper="just" data-vt="vt.common.just.text">Just</button>
+      <button type="button" role="radio" aria-checked="false" data-temper="pyth" data-vt="vt.common.pythagorean.text">Pythagorean</button>
     </div>
     <h3 id="lblFgLv">Fingerings shown</h3>
     <div class="segc fglv" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
@@ -2167,13 +2243,13 @@ markup = f"""
     </div>
     <h3 id="lblFlash">Beat flash</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblFlash" id="segFlash">
-      <button type="button" role="radio" aria-checked="false" data-flash="on">On</button>
-      <button type="button" role="radio" aria-checked="false" data-flash="off">Off</button>
+      <button type="button" role="radio" aria-checked="false" data-flash="on" data-vt="vt.common.on.text">On</button>
+      <button type="button" role="radio" aria-checked="false" data-flash="off" data-vt="vt.common.off.text">Off</button>
     </div>
     <h3 id="lblDial" hidden>Dial click</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblDial" id="segDial" hidden>
-      <button type="button" role="radio" aria-checked="false" data-dial="on">On</button>
-      <button type="button" role="radio" aria-checked="false" data-dial="off">Off</button>
+      <button type="button" role="radio" aria-checked="false" data-dial="on" data-vt="vt.common.on.text">On</button>
+      <button type="button" role="radio" aria-checked="false" data-dial="off" data-vt="vt.common.off.text">Off</button>
     </div>
     <h3 id="lblUse">Practice time</h3>
     <button type="button" class="howto-btn" id="openUsage" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
@@ -2187,8 +2263,8 @@ markup = f"""
     <div class="swatches" role="radiogroup" aria-labelledby="lblCol" id="swatches">{swatch_html}</div>
     <h3 id="lblUpd">Automatic update check</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblUpd" id="segUpd">
-      <button type="button" role="radio" aria-checked="false" data-upd="on">On</button>
-      <button type="button" role="radio" aria-checked="false" data-upd="off">Off</button>
+      <button type="button" role="radio" aria-checked="false" data-upd="on" data-vt="vt.common.on.text">On</button>
+      <button type="button" role="radio" aria-checked="false" data-upd="off" data-vt="vt.common.off.text">Off</button>
     </div>
     <h3 id="lblHelp">Help</h3>
     <button type="button" class="howto-btn" id="ppShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.9 7.8-7 9-4.1-1.2-7-4.8-7-9V6.1z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
@@ -2279,7 +2355,7 @@ markup = f"""
     <h2 id="useAskTitle">Clear practice time?</h2>
     <p class="upd-msg" id="useAskMsg">This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.</p>
     <div class="upd-row">
-      <button type="button" class="upd-later" id="useAskCancel">Cancel</button>
+      <button type="button" class="upd-later" id="useAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
       <button type="button" class="sheet-done" id="useAskGo">Clear</button>
     </div>
   </div>
@@ -2341,7 +2417,7 @@ markup = f"""
     <h2 id="delAskTitle">Delete this file?</h2>
     <p class="upd-msg" id="delAskMsg" translate="no"></p>
     <div class="upd-row">
-      <button type="button" class="upd-later" id="delAskCancel">Cancel</button>
+      <button type="button" class="upd-later" id="delAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
       <button type="button" class="sheet-done" id="delAskGo">Delete</button>
     </div>
   </div>
@@ -2351,7 +2427,7 @@ markup = f"""
     <h2 id="extAskTitle">Open this link?</h2>
     <p class="upd-msg" id="extAskMsg" translate="no"></p>
     <div class="upd-row">
-      <button type="button" class="upd-later" id="extAskCancel">Cancel</button>
+      <button type="button" class="upd-later" id="extAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
       <button type="button" class="sheet-done" id="extAskGo">Open</button>
     </div>
   </div>
@@ -2361,7 +2437,7 @@ markup = f"""
     <h2 id="repAskTitle">Replace this file?</h2>
     <p class="upd-msg" id="repAskMsg" translate="no"></p>
     <div class="upd-row">
-      <button type="button" class="upd-later" id="repAskCancel">Cancel</button>
+      <button type="button" class="upd-later" id="repAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
       <button type="button" class="sheet-done" id="repAskGo">Replace</button>
     </div>
   </div>
@@ -2372,29 +2448,29 @@ markup = f"""
     <p class="upd-msg" id="fgWarnMsg">This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score's licence or copyright allows it.</p>
     <p class="upd-note">Only the fingerings added by Violin Toolkit are CC0.</p>
     <div class="upd-row">
-      <button type="button" class="upd-later" id="fgWarnCancel">Cancel</button>
-      <button type="button" class="sheet-done" id="fgWarnGo">Export</button>
+      <button type="button" class="upd-later" id="fgWarnCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
+      <button type="button" class="sheet-done" id="fgWarnGo" data-vt="vt.common.export.button.text">Export</button>
     </div>
   </div>
 </div>
 <div class="launch" id="launch" role="dialog" aria-modal="true" aria-labelledby="launchTitle" hidden>
   <div class="launch-card" id="launchCard" tabindex="-1">
-    <h2 id="launchTitle">Violin Toolkit</h2>
-    <p class="launch-sub">What would you like to start with?</p>
+    <h2 id="launchTitle" data-vt="vt.start.appname.title.text">Violin Toolkit</h2>
+    <p class="launch-sub" data-vt="vt.start.question.para.text">What would you like to start with?</p>
     <div class="launch-grid">
-      <button type="button" class="launch-btn" data-view="tuner">{ICON_TUNER}<b>Tuner</b><span>Tune G · D · A · E with your microphone</span></button>
-      <button type="button" class="launch-btn" data-view="board">{ICON_BOARD}<b>Fingerboard</b><span>Find and play notes in each position</span></button>
-      <button type="button" class="launch-btn" data-view="metronome">{ICON_MET}<b>Metronome</b><span>Keep steady time at any tempo</span></button>
-      <button type="button" class="launch-btn" data-view="midi">{ICON_MIDI}<b>MIDI Player</b><span>Play a tune and watch it on the fingerboard</span></button>
-      <button type="button" class="launch-btn" data-view="fingering">{ICON_FING}<b>Fingerings</b><span>Marks the violin part with fingerings, exports a PDF</span></button>
+      <button type="button" class="launch-btn" data-view="tuner">{ICON_TUNER}<b data-vt="vt.common.tuner.text">Tuner</b><span data-vt="vt.start.tunerdesc.text">Tune G · D · A · E with your microphone</span></button>
+      <button type="button" class="launch-btn" data-view="board">{ICON_BOARD}<b data-vt="vt.common.fingerboard.text">Fingerboard</b><span data-vt="vt.start.boarddesc.text">Find and play notes in each position</span></button>
+      <button type="button" class="launch-btn" data-view="metronome">{ICON_MET}<b data-vt="vt.common.metronome.text">Metronome</b><span data-vt="vt.start.metronomedesc.text">Keep steady time at any tempo</span></button>
+      <button type="button" class="launch-btn" data-view="midi">{ICON_MIDI}<b data-vt="vt.common.midiplayer.text">MIDI Player</b><span data-vt="vt.start.midiplayerdesc.text">Play a tune and watch it on the fingerboard</span></button>
+      <button type="button" class="launch-btn" data-view="fingering">{ICON_FING}<b data-vt="vt.common.fingerings.text">Fingerings</b><span data-vt="vt.start.fingeringsdesc.text">Marks the violin part with fingerings, exports a PDF</span></button>
 {PA_TILE}
-      <button type="button" class="launch-btn" data-view="strings">{ICON_STR}<b>Strings</b><span>See when your strings are due</span></button>
-      <button type="button" class="launch-btn" data-view="symbols">{ICON_SYM}<b>Symbols</b><span>Look up music signs and what they mean</span></button>
+      <button type="button" class="launch-btn" data-view="strings">{ICON_STR}<b data-vt="vt.common.strings.text">Strings</b><span data-vt="vt.start.stringsdesc.text">See when your strings are due</span></button>
+      <button type="button" class="launch-btn" data-view="symbols">{ICON_SYM}<b data-vt="vt.common.symbols.text">Symbols</b><span data-vt="vt.start.symbolsdesc.text">Look up music signs and what they mean</span></button>
     </div>
     <button type="button" class="launch-days" id="launchDays" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
-    <a class="launch-days launch-app" id="launchApp" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M12 7v6.5"/><path d="M9.2 10.8 12 13.6l2.8-2.8"/></svg><span id="launchAppTxt">Get the iPhone app</span></a>
+    <a class="launch-days launch-app" id="launchApp" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M12 7v6.5"/><path d="M9.2 10.8 12 13.6l2.8-2.8"/></svg><span id="launchAppTxt" data-vt="vt.start.iphoneapp.link.text">Get the iPhone app</span></a>
   </div>
-  <button type="button" class="tab launch-set" id="launchSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">{ICON_SET}</button>
+  <button type="button" class="tab launch-set" id="launchSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog" data-vt-title="vt.common.settings.button.title" data-vt-aria="vt.common.settings.button.aria">{ICON_SET}</button>
 </div>
 """
 
@@ -2403,6 +2479,7 @@ doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --
        + '\n' + init_js + markup
        + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
 
+doc = copy_page(doc)
 assert doc.count(_DEMOS_LEAN) == 1
 open(DIST + 'violin-fingerboard.html', 'w', encoding='utf-8').write(doc.replace(_DEMOS_LEAN, _DEMOS_FULL))   # the artifact: all tunes inside
 

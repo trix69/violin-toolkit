@@ -69,6 +69,8 @@ if TEST:
     LIVE_MIDI, TEST_MIDI = "'https://trix69.github.io/violin-toolkit/src/midi/'", "'https://trix69.github.io/violin-toolkit-test/src/midi/'"
     if src.count(LIVE_MIDI) != 1 or src.count("'violin-midi-demo:'") != 1:
         raise SystemExit('test build: DEMO_URL or the tune key is no longer in the page as expected')
+    assert src.count('/*COPYTEST*/false') == 1
+    src = src.replace('/*COPYTEST*/false', '/*COPYTEST*/true')   # copy keys: a missing key throws on the test site
     src = src.replace(LIVE_MIDI, TEST_MIDI).replace("'violin-midi-demo:'", "'violin-midi-demo-test:'")
     os.makedirs(OUT + 'src/midi', exist_ok=True)
     for f in os.listdir(OUT + 'src/midi'):

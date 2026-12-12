@@ -494,7 +494,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
     <div class="inl" role="group" aria-labelledby="vibLabel">
       <span class="lbl" id="vibLabel">Auto vibrato</span>
       <button type="button" class="switch" id="vibrato" role="switch" aria-checked="true" aria-labelledby="vibLabel">
-        <span id="vibText">On</span>
+        <span id="vibText" data-vt="vt.common.on.text">On</span>
         <span class="track" aria-hidden="true"></span>
       </button>
     </div>
@@ -520,10 +520,10 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
 
   <div class="keybar" id="keyBar" hidden>
     <button type="button" class="keyfold" id="keyFold" aria-haspopup="dialog"><span id="keyFoldName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-    <label class="tempsel"><span class="visually-hidden">Intonation</span><select id="temperSel">
-      <option value="equal">Equal</option>
-      <option value="just">Just</option>
-      <option value="pyth">Pythagorean</option>
+    <label class="tempsel"><span class="visually-hidden" data-vt="vt.common.intonation.text">Intonation</span><select id="temperSel">
+      <option value="equal" data-vt="vt.common.equal.text">Equal</option>
+      <option value="just" data-vt="vt.common.just.text">Just</option>
+      <option value="pyth" data-vt="vt.common.pythagorean.text">Pythagorean</option>
     </select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></label>
   </div>
   <div class="keypop" id="keyPop" hidden><div class="keypop-card" id="keyCard" role="dialog" aria-modal="true" aria-label="Choose a key" tabindex="-1"></div></div>

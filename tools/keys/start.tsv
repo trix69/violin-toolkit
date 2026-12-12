@@ -1,0 +1,11 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+ok	vt.start.appname.title.text	text	build.py:2458	216730	Violin Toolkit	小提琴工具箱	
+ok	vt.start.question.para.text	text	build.py:2459	216775	What would you like to start with?	想从哪个工具开始？	
+ok	vt.start.tunerdesc.text	text	build.py:2461	216986	Tune G · D · A · E with your microphone	用麦克风为 G · D · A · E 调音	
+ok	vt.start.boarddesc.text	text	build.py:2462	217180	Find and play notes in each position	查找并弹奏各把位的音	
+ok	vt.start.metronomedesc.text	text	build.py:2463	217369	Keep steady time at any tempo	以任意速度保持稳定节拍	
+ok	vt.start.midiplayerdesc.text	text	build.py:2464	217550	Play a tune and watch it on the fingerboard	播放乐曲，在指板上看指法	
+ok	vt.start.fingeringsdesc.text	text	build.py:2465	217749	Marks the violin part with fingerings, exports a PDF	把谱面标上指法，导出 PDF	
+ok	vt.start.stringsdesc.text	text	build.py:2467	217958	See when your strings are due	看琴弦何时该换	
+ok	vt.start.symbolsdesc.text	text	build.py:2468	218134	Look up music signs and what they mean	查找乐谱符号及其含义	
+ok	vt.start.iphoneapp.link.text	text	build.py:2471	218811	Get the iPhone app	下载 iPhone 应用	

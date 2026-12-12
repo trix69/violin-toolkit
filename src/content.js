@@ -4,8 +4,14 @@
    automatic check on, a higher number downloads content.json in the background, with no window and nothing to answer;
    it is kept as the next content and used from the next launch. Data only: plain strings, never HTML or code. A file
    that fails the checks is dropped and the content built into this app stays.
-   Runs first of the page's scripts: midi.js reads the tune list, i18n.js the text. */
+   Runs first of the page's scripts: midi.js reads the tune list, i18n.js the text.
+   Copy keys (Trix, 2026-12-12): the UI copy is addressed by ids (vt.<area>.<slug>.<slot>,
+   src/content/copy.json, both languages, baked below as COPY); content.json "copy" overrides a key's wording per
+   language. An override for a key this app does not have is ignored and counted, never created. */
 (function () {
+  var COPY = /*COPY*/{};   /* key: [English, 中文] (src/content/copy.json) */
+  var COPYTEST = /*COPYTEST*/false;   /* the test build: a missing key throws */
+  var KEYRX = /^vt\.(start|tuner|board|metronome|midi|fingering|playalong|symbols|strings|settings|coach|common)(\.[a-z]+[0-9]*){0,3}\.(text|aria|title|ph|label|hint|error|tip|note)$/;
   var BUILT = /*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } };   /* this build's own content (src/content/); qr: its pieces' QR codes (code:file) */
   var KEY = 'violin-content', NEXT = 'violin-content-next';
   var vb = document.querySelector('[data-version]'), APPV = vb ? vb.getAttribute('data-version') : '0';
@@ -18,6 +24,14 @@
       return Object.keys(o).every(function (k) { return k.length <= 2000 && str(o[k], 2000); });
     });
   }
+  function copies(c) {
+    if (c == null) return true;
+    if (typeof c !== 'object' || Array.isArray(c)) return false;
+    return Object.keys(c).every(function (l) {
+      var o = c[l]; if ((l !== 'en' && l !== 'zh') || !o || typeof o !== 'object' || Array.isArray(o)) return false;
+      return Object.keys(o).every(function (k) { return k.length <= 64 && KEYRX.test(k) && str(o[k], 2000); });
+    });
+  }
   function tune(d) {
     return d && str(d.title, 300) && str(d.c, 300) && (d.s == null || str(d.s, 300))
       && /^[A-Za-z0-9_-]+\.(mxl|mid)$/.test(d.f || '') && /^[0-9a-f]{10}$/.test(d.h || '')
@@ -27,7 +41,7 @@
   /* fit for this app: newer than its own content, meant for this version or older, well formed */
   function ok(p) {
     return !!(p && typeof p === 'object' && typeof p.v === 'number' && p.v > BUILT.v && /^[0-9]+(\.[0-9]+)?$/.test(p.app || '')
-      && num(APPV) >= num(p.app) && texts(p.text)
+      && num(APPV) >= num(p.app) && texts(p.text) && copies(p.copy)
       && (p.tunes == null || (Array.isArray(p.tunes) && p.tunes.length > 0 && p.tunes.length < 500 && p.tunes.every(tune))));
   }
   var pack = null;
@@ -39,6 +53,49 @@
   } catch (e) {}
   var cur = pack || BUILT;
   var fetching = false;
+  /* copy overrides from the pack: only keys this app has (the rest ignored, counted) */
+  var OV = { en: {}, zh: {} }, ignored = 0;
+  if (pack && pack.copy) ['en', 'zh'].forEach(function (l) {
+    var o = pack.copy[l] || {};
+    Object.keys(o).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(COPY, k)) OV[l][k] = o[k]; else ignored++; });
+  });
+  function lang() {
+    if (window.I18N && window.I18N.lang) return window.I18N.lang;
+    try { return window.HASH_LANG || (localStorage.getItem('violin-lang') === 'zh' ? 'zh' : 'en'); } catch (e) { return 'en'; }
+  }
+  /* a key's text in a language (the current one by default): the override, else the app's own copy; {n}-style
+     placeholders filled from vars */
+  function t(key, vars, l) {
+    if (!Object.prototype.hasOwnProperty.call(COPY, key)) {
+      if (COPYTEST) throw new Error('copy: missing ' + key);
+      try { console.log('copy: missing ' + key); } catch (e) {}
+      return '';
+    }
+    l = l || lang();
+    /* the key's override; else a text replacement for its English (content.json "text", the 1.62 form, still honoured);
+       else the app's own copy */
+    var ov = OV[l], tx = (cur.text || {})[l] || {}, en = COPY[key][0];
+    var s = Object.prototype.hasOwnProperty.call(ov, key) ? ov[key] : Object.prototype.hasOwnProperty.call(tx, en) ? tx[en] : COPY[key][l === 'zh' ? 1 : 0];
+    return vars ? s.replace(/\{([a-z0-9]+)\}/g, function (m, v) { return Object.prototype.hasOwnProperty.call(vars, v) ? String(vars[v]) : m; }) : s;
+  }
+  window.VTCopy = {
+    t: t,
+    has: function (k) { return Object.prototype.hasOwnProperty.call(COPY, k); },
+    en: function (k) { return Object.prototype.hasOwnProperty.call(COPY, k) ? COPY[k][0] : null; },   /* the app's own English (the markup's) */
+    test: COPYTEST,
+    ignored: ignored,   /* overrides for keys this app does not have */
+    overridden: Object.keys(OV.en).length + Object.keys(OV.zh).length,
+    /* script-built elements: the key goes on the element, the i18n pass writes its text in the current language and
+       again on every language change. slot: text (default), aria, title, ph, label */
+    put: function (el, key, vars, slot) {
+      var a = slot && slot !== 'text' ? 'data-vt-' + slot : 'data-vt';
+      if (vars) el.setAttribute(a + '-v', JSON.stringify(vars)); else el.removeAttribute(a + '-v');
+      var en = t(key, vars, 'en');
+      if (a === 'data-vt') el.textContent = en; else el.setAttribute({ 'data-vt-aria': 'aria-label', 'data-vt-title': 'title', 'data-vt-ph': 'placeholder', 'data-vt-label': 'data-label' }[a], en);
+      el.setAttribute(a, key);
+      return el;
+    }
+  };
   window.VTContent = {
     v: cur.v,
     text: cur.text || {},
