@@ -1,0 +1,176 @@
+"""The /get page (Trix, 2026-12-13): one address for printed QR codes that sends each phone to its own store.
+
+    python3 src/make_get.py [--test]      (make_pwa.py runs it)
+
+Writes get/index.html and get/qr.svg into the site (the repo root, or dist/test-site/ with --test).
+iPhone / iPad -> App Store, Android -> Google Play, anything else -> a page with both, the web app and a QR.
+China mainland (a zh-CN language and a China time zone): no App Store listing yet (ICP filing) and no Google
+Play, so those phones get a choice instead: the web app (iPhone) or the APK (Android) first, the store second.
+In-app browsers (WeChat, QQ, Weibo, ...) can't open the stores or download an APK: they get the page with a
+hint to open it in the browser. No cookies, no tracking, no outside scripts. ?stay shows the page without
+redirecting; ?cn=1 / ?cn=0 force the China choice on or off (both for testing).
+"""
+import os, sys, json, html, importlib.util
+
+SRC = os.path.dirname(os.path.abspath(__file__)) + '/'
+ROOT = os.path.dirname(SRC.rstrip('/')) + '/'
+TEST = '--test' in sys.argv
+OUT = (ROOT + 'dist/test-site/' if TEST else ROOT) + 'get/'
+SITE = 'https://trix69.github.io/violin-toolkit' + ('-test' if TEST else '') + '/'
+URL = SITE + 'get'                     # what the QR holds (GitHub Pages answers /get with get/index.html)
+APP_STORE = 'https://apps.apple.com/app/id6840964711'
+PLAY = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit'
+APK = 'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk'   # the live APK, also from the test site
+
+_s = importlib.util.spec_from_file_location('vt_qr', SRC + 'qr.py'); qr = importlib.util.module_from_spec(_s); _s.loader.exec_module(qr)
+
+
+def qr_svg(text, px=None):
+    """The QR at level Q with the app icon in the middle (7 modules on a white square 9 across, as on the
+    Fingerings page), a 4-module quiet zone. The icon keeps its own dark colours, like a store icon."""
+    n, d = qr.qr_svg_path(text, 'Q')
+    q, w = 4, n + 8
+    icon = open(SRC + 'icons/icon.svg').read()
+    icon = icon[icon.index('>', icon.index('<svg')) + 1:icon.rindex('</svg>')].replace('id="ink"', 'id="vtget-ink"').replace('#ink"', '#vtget-ink"')
+    assert 'id="ink"' not in icon
+    c = q + n / 2
+    size = ' width="%d" height="%d"' % (px, px) if px else ''
+    return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 %d %d"%s role="img" aria-label="QR code: %s">'
+            '<rect width="%d" height="%d" fill="#fff"/><path fill="#000" transform="translate(%d %d)" d="%s"/>'
+            '<rect x="%g" y="%g" width="9" height="9" fill="#fff"/>'
+            '<svg x="%g" y="%g" width="7" height="7" viewBox="0 0 512 512">%s</svg></svg>'
+            % (w, w, size, html.escape(text), w, w, q, q, d, c - 4.5, c - 4.5, c - 3.5, c - 3.5, icon))
+
+
+PAGE = r'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Violin Toolkit</title>
+<meta name="description" content="Violin Toolkit for iPhone, iPad and Android: tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="Violin Toolkit">
+<meta property="og:description" content="Free violin practice app for iPhone, iPad and Android.">
+<meta property="og:image" content="__SITE__og-image.png">
+__NOINDEX__<style>
+:root { color-scheme: light dark; --bg: #f4f6f4; --card: #fff; --ink: #16201b; --mute: #5b665f; --line: #d9dfda; --acc: #1f6f4a; --acc-ink: #fff; --note: #fff7e0; --note-line: #e8d48a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101512; --card: #1a211d; --ink: #e9efea; --mute: #9aa59e; --line: #2c3530; --acc: #4fbf86; --acc-ink: #0d1410; --note: #2a2614; --note-line: #5c5020; } }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+main { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px 22px 22px; text-align: center; }
+.icon { width: 84px; height: 84px; border-radius: 19px; display: block; margin: 0 auto 12px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; }
+.tag { color: var(--mute); margin: 0 0 18px; }
+.note { text-align: left; background: var(--note); border: 1px solid var(--note-line); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; font-size: .95rem; }
+.note b { display: block; margin-bottom: 4px; }
+.note ol { margin: 6px 0 0; padding-left: 1.3em; }
+.btns { display: flex; flex-direction: column; gap: 10px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
+.btn svg { width: 22px; height: 22px; flex: none; fill: currentColor; }
+.btn.main { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.btn small { display: block; font-weight: 400; font-size: .8rem; opacity: .8; }
+.btn span { text-align: left; }
+.status { color: var(--mute); min-height: 1.5em; margin: 14px 0 0; font-size: .9rem; }
+.qr { margin: 20px auto 0; }
+.qr svg { width: 168px; height: 168px; display: block; margin: 0 auto 6px; border-radius: 8px; }
+.qr p { margin: 0; color: var(--mute); font-size: .85rem; }
+.lang { margin-top: 16px; font-size: .85rem; }
+.lang a { color: var(--mute); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="../icon-192.png" alt="">
+  <h1 id="name">Violin Toolkit</h1>
+  <p class="tag" id="tag">Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.</p>
+  <div class="note" id="note" hidden></div>
+  <div class="btns">
+    <a class="btn" id="ios" href="__APPSTORE__"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span id="iosT">App Store<small>iPhone · iPad</small></span></a>
+    <a class="btn" id="play" href="__PLAY__"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 2.6 13.6 12l-9.4 9.4c-.4-.2-.7-.7-.7-1.3V3.9c0-.6.3-1.1.7-1.3zm10.4 10.4 2.6 2.6-11.1 6.4 8.5-9zm3.9-3.6 2.7 1.6c.8.5.8 1.6 0 2l-2.7 1.6-2.9-2.6 2.9-2.6zM6.1 2 17.2 8.4 14.6 11 6.1 2z"/></svg><span id="playT">Google Play<small>Android</small></span></a>
+    <a class="btn" id="apk" href="__APK__" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM4 18h16v2H4z"/></svg><span id="apkT">Android APK<small>Direct download</small></span></a>
+    <a class="btn" id="web" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3zm.8 2h3a15.7 15.7 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9C8.9 5.3 8.4 6.6 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.6 14.6 0 0 1 0-4h4.6a14.6 14.6 0 0 1 0 4zm.3 5.9c.6-1.2 1-2.5 1.3-3.9h3a8 8 0 0 1-4.3 3.9zm1.7-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4z"/></svg><span id="webT">Use in the browser<small>Same app, works offline</small></span></a>
+  </div>
+  <p class="status" id="status" role="status"></p>
+  <div class="qr" id="qr" hidden>__QR__<p id="qrT">Scan with your phone</p></div>
+  <p class="lang"><a href="#" id="lang">中文</a></p>
+</main>
+<script>
+(function () {
+  var APPSTORE = '__APPSTORE__', PLAY = '__PLAY__';
+  var T = {
+    en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', apk: 'Android APK<small>Direct download</small>',
+      web: 'Use in the browser<small>Same app, works offline</small>', qr: 'Scan with your phone', lang: '中文',
+      goIos: 'Opening the App Store…', goPlay: 'Opening Google Play…',
+      inapp: '<b>Open this page in your browser</b>This app’s browser can’t open the App Store or download apps. Tap ··· or the menu at the top right and choose “Open in browser”.',
+      cnIos: '<b>Not on the China mainland App Store yet</b>Use the web version, it works the same and offline:<ol><li>Open it in Safari (button below)</li><li>Tap Share, then “Add to Home Screen”</li></ol>With an Apple ID from another region you can use the App Store.',
+      cnIosWeb: 'Open the web version<small>Then Share → Add to Home Screen</small>', cnIosStore: 'App Store<small>Apple ID from another region</small>',
+      cnAnd: '<b>Most Android phones in China have no Google Play</b>Download the app directly (APK). It may take a moment to start.',
+      cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
+    zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。免费、离线可用、无广告。',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', apk: '安卓安装包 APK<small>直接下载</small>',
+      web: '在浏览器中使用<small>功能相同，可离线使用</small>', qr: '用手机扫码', lang: 'English',
+      goIos: '正在打开 App Store…', goPlay: '正在打开 Google Play…',
+      inapp: '<b>请在浏览器中打开本页</b>当前应用内的浏览器无法打开应用商店或下载应用。请点右上角“···”，选择“在浏览器打开”。',
+      cnIos: '<b>中国区 App Store 暂未上线</b>请使用网页版，功能相同，可离线使用：<ol><li>用 Safari 打开（点下方按钮）</li><li>点“分享”→“添加到主屏幕”</li></ol>如有其他地区的 Apple ID，可前往 App Store。',
+      cnIosWeb: '打开网页版<small>然后 分享 → 添加到主屏幕</small>', cnIosStore: 'App Store<small>其他地区 Apple ID</small>',
+      cnAnd: '<b>国内安卓手机一般没有 Google Play</b>请直接下载安装包（APK），开始下载可能需要稍等片刻。',
+      cnApk: '下载安卓版（APK）<small>可能需要稍等</small>', cnPlay: 'Google Play<small>手机已装 Google Play 时</small>' }
+  };
+  var q = location.search, nav = navigator, ua = nav.userAgent || '';
+  var langs = (nav.languages && nav.languages.length ? nav.languages : [nav.language || 'en']).map(function (l) { return String(l).toLowerCase(); });
+  var zh = /[?&]lang=zh/.test(q) || (!/[?&]lang=en/.test(q) && /^zh/.test(langs[0]));
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);   /* iPadOS presents itself as a Mac */
+  var android = !ios && /Android/.test(ua);
+  var inapp = /MicroMessenger|WeChat|\bQQ\/|MQQBrowser.*\bQQ|Weibo|DingTalk|AliApp|XiaoHongShu|discover|Douyin|aweme|FBAN|FBAV|Instagram|Line\//i.test(ua);
+  var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var cn = /[?&]cn=1/.test(q) || (!/[?&]cn=0/.test(q) && /^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$/.test(tz)
+    && langs.some(function (l) { return /^zh(-hans)?(-cn)?$|^zh-cn|^zh-hans-cn/.test(l); }));
+  var stay = /[?&]stay\b/.test(q);
+  function $(id) { return document.getElementById(id); }
+  function show(L) {
+    var t = T[L]; document.documentElement.lang = L === 'zh' ? 'zh-CN' : 'en';
+    document.title = (L === 'zh' ? '下载' : 'Get ') + t.name;
+    $('name').textContent = t.name; $('tag').textContent = t.tag; $('qrT').textContent = t.qr; $('lang').textContent = t.lang;
+    $('iosT').innerHTML = t.ios; $('playT').innerHTML = t.play; $('apkT').innerHTML = t.apk; $('webT').innerHTML = t.web;
+    var note = '', order = ['ios', 'play', 'apk', 'web'], main = null;
+    $('apk').hidden = true;
+    if (ios && cn) { note = t.cnIos; order = ['web', 'ios']; main = 'web'; $('webT').innerHTML = t.cnIosWeb; $('iosT').innerHTML = t.cnIosStore; }
+    else if (android && cn) { note = t.cnAnd; order = ['apk', 'play', 'web']; main = 'apk'; $('apkT').innerHTML = t.cnApk; $('playT').innerHTML = t.cnPlay; }
+    else if (ios) { order = ['ios', 'web']; main = 'ios'; }
+    else if (android) { order = ['play', 'apk', 'web']; main = 'play'; }
+    if (inapp && (ios || android)) note = t.inapp + (note ? '<br><br>' + note : '');
+    $('note').innerHTML = note; $('note').hidden = !note;
+    var box = document.querySelector('.btns');
+    ['ios', 'play', 'apk', 'web'].forEach(function (id) { $(id).hidden = order.indexOf(id) < 0; $(id).classList.toggle('main', id === main); });
+    order.forEach(function (id) { box.appendChild($(id)); });
+    $('qr').hidden = ios || android;
+    return t;
+  }
+  var L = zh ? 'zh' : 'en', t = show(L);
+  $('lang').addEventListener('click', function (e) { e.preventDefault(); L = L === 'zh' ? 'en' : 'zh'; t = show(L); });
+  if (stay || cn || inapp) return;
+  if (ios) { $('status').textContent = t.goIos; location.replace(APPSTORE); }
+  else if (android) { $('status').textContent = t.goPlay; location.replace(PLAY); }
+})();
+</script>
+</body>
+</html>
+'''
+
+
+def build():
+    os.makedirs(OUT, exist_ok=True)
+    page = (PAGE.replace('__APPSTORE__', APP_STORE).replace('__PLAY__', PLAY).replace('__APK__', APK).replace('__SITE__', SITE)
+            .replace('__QR__', qr_svg(URL)).replace('__NOINDEX__', '<meta name="robots" content="noindex">\n' if TEST else ''))
+    assert '__' not in page.replace('__proto__', ''), 'unfilled placeholder'
+    open(OUT + 'index.html', 'w', encoding='utf-8').write(page)
+    open(OUT + 'qr.svg', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n' + qr_svg(URL, 1024))
+    print('get page:', URL)
+
+
+if __name__ == '__main__':
+    build()

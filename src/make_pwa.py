@@ -1,4 +1,4 @@
-import re, json, time, shutil, os, sys
+import re, json, time, shutil, os, sys, subprocess
 import version
 SRC = os.path.dirname(os.path.abspath(__file__)) + '/'
 ROOT = os.path.dirname(SRC.rstrip('/')) + '/'   # the repo root is what GitHub Pages serves
@@ -208,3 +208,5 @@ self.addEventListener('fetch', e => {
 });
 ''' % {'prefix': PREFIX, 'ver': ver})
 print('built', ver, len(out))
+# the /get page (Trix, 2026-12-13): one QR address that sends each phone to its store (src/make_get.py)
+subprocess.check_call([sys.executable, SRC + 'make_get.py'] + (['--test'] if TEST else []))
