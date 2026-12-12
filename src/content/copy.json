@@ -319,6 +319,50 @@
   "en": "Violin tuner",
   "zh": "小提琴调音器"
  },
+ "vt.fingering.automarks.para.text": {
+  "en": "Violin Toolkit has marked the note names, fingering, strings, and positions automatically and can make mistakes.",
+  "zh": "小提琴工具箱自动标注了音名、指法、弦和把位，可能会有错误。"
+ },
+ "vt.fingering.backstart.button.title": {
+  "en": "Back to start",
+  "zh": "回到开头"
+ },
+ "vt.fingering.exportpdf.button.title": {
+  "en": "Export as PDF",
+  "zh": "导出 PDF"
+ },
+ "vt.fingering.faster.button.title": {
+  "en": "Faster",
+  "zh": "加快"
+ },
+ "vt.fingering.import.button.title": {
+  "en": "Import",
+  "zh": "导入"
+ },
+ "vt.fingering.levelpitch.button.text": {
+  "en": "Full fingerings + pitch",
+  "zh": "全部指法＋音名"
+ },
+ "vt.fingering.levelpitchoct.button.text": {
+  "en": "Full fingerings + pitch + octave",
+  "zh": "全部指法＋音名＋八度"
+ },
+ "vt.fingering.levelsol.button.text": {
+  "en": "Full fingerings + solfège",
+  "zh": "全部指法＋唱名"
+ },
+ "vt.fingering.levelsoloct.button.text": {
+  "en": "Full fingerings + solfège + octave",
+  "zh": "全部指法＋唱名＋八度"
+ },
+ "vt.fingering.sharepdf.button.text": {
+  "en": "Share PDF",
+  "zh": "分享 PDF"
+ },
+ "vt.fingering.slower.button.title": {
+  "en": "Slower",
+  "zh": "减慢"
+ },
  "vt.metronome.beatsperbar.text": {
   "en": "Beats per bar",
   "zh": "每小节拍数"

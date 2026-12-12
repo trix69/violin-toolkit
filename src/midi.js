@@ -3511,8 +3511,7 @@
     }
     function fgSay(t) { fgMsg.hidden = !t; fgMsg.textContent = t || ''; }
     function fgButton(ready) {
-      var zh = window.I18N && I18N.lang === 'zh', t = fgPdf.lastChild;
-      if (t && t.nodeType === 3) t.textContent = ready ? (zh ? '分享 PDF' : 'Share PDF') : (zh ? '导出' : 'Export');
+      I18N.put(fgPdf, ready ? 'vt.fingering.sharepdf.button.text' : 'vt.common.export.button.text');
       fgPdf.classList.toggle('ready', !!ready);   /* Play-along shows the icon only: the ready step is marked by colour */
     }
     var STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'letter-spacing'];

@@ -1,0 +1,12 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+ok	vt.fingering.import.button.title	title	fing.html:5	639	Import	导入	
+ok	vt.fingering.automarks.para.text	text	fing.html:8	977	Violin Toolkit has marked the note names, fingering, strings, and positions automatically and can make mistakes.	小提琴工具箱自动标注了音名、指法、弦和把位，可能会有错误。	
+ok	vt.fingering.exportpdf.button.title	title	fing.html:9	1117	Export as PDF	导出 PDF	
+ok	vt.fingering.backstart.button.title	title	fing.html:13	2096	Back to start	回到开头	
+ok	vt.fingering.slower.button.title	title	fing.html:13	2377	Slower	减慢	
+ok	vt.common.play.button.title	title	fing.html:13	2530	Play	播放	existing key
+ok	vt.fingering.faster.button.title	title	fing.html:13	2879	Faster	加快	
+ok	vt.fingering.levelpitchoct.button.text	text	fing.html:13	4502	Full fingerings + pitch + octave	全部指法＋音名＋八度	
+ok	vt.fingering.levelsoloct.button.text	text	fing.html:13	4627	Full fingerings + solfège + octave	全部指法＋唱名＋八度	
+ok	vt.fingering.levelpitch.button.text	text	fing.html:13	4752	Full fingerings + pitch	全部指法＋音名	
+ok	vt.fingering.levelsol.button.text	text	fing.html:13	4864	Full fingerings + solfège	全部指法＋唱名	
