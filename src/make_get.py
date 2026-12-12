@@ -21,6 +21,9 @@ URL = SITE + 'get'                     # what the QR holds (GitHub Pages answers
 APP_STORE = 'https://apps.apple.com/app/id6840964711'
 PLAY = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit'
 APK = 'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk'   # the live APK, also from the test site
+# Trix, 2026-12-13: Google Play greyed out until the production release is live (1.62 submitted 2026-12-13).
+# Set True when Google approves; then Android phones go straight to Play again.
+PLAY_LIVE = False
 
 _s = importlib.util.spec_from_file_location('vt_qr', SRC + 'qr.py'); qr = importlib.util.module_from_spec(_s); _s.loader.exec_module(qr)
 
@@ -69,6 +72,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
 .btns { display: flex; flex-direction: column; gap: 10px; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
 .btn svg { width: 22px; height: 22px; flex: none; fill: currentColor; }
+.btn.off { opacity: .45; pointer-events: none; cursor: default; }
 .btn.main { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
 .btn small { display: block; font-weight: 400; font-size: .8rem; opacity: .8; }
 .btn span { text-align: left; }
@@ -99,10 +103,10 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
 </main>
 <script>
 (function () {
-  var APPSTORE = '__APPSTORE__', PLAY = '__PLAY__';
+  var APPSTORE = '__APPSTORE__', PLAY = '__PLAY__', PLAY_LIVE = __PLAYLIVE__;
   var T = {
     en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
-      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', apk: 'Android APK<small>Direct download</small>',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>',
       web: 'Use in the browser<small>Same app, works offline</small>', qr: 'Scan with your phone', lang: '中文',
       goIos: 'Opening the App Store…', goPlay: 'Opening Google Play…',
       inapp: '<b>Open this page in your browser</b>This app’s browser can’t open the App Store or download apps. Tap ··· or the menu at the top right and choose “Open in browser”.',
@@ -111,7 +115,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnAnd: '<b>Most Android phones in China have no Google Play</b>Download the app directly (APK). It may take a moment to start.',
       cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
     zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。免费、离线可用、无广告。',
-      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', apk: '安卓安装包 APK<small>直接下载</small>',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>',
       web: '在浏览器中使用<small>功能相同，可离线使用</small>', qr: '用手机扫码', lang: 'English',
       goIos: '正在打开 App Store…', goPlay: '正在打开 Google Play…',
       inapp: '<b>请在浏览器中打开本页</b>当前应用内的浏览器无法打开应用商店或下载应用。请点右上角“···”，选择“在浏览器打开”。',
@@ -141,12 +145,16 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     if (ios && cn) { note = t.cnIos; order = ['web', 'ios']; main = 'web'; $('webT').innerHTML = t.cnIosWeb; $('iosT').innerHTML = t.cnIosStore; }
     else if (android && cn) { note = t.cnAnd; order = ['apk', 'play', 'web']; main = 'apk'; $('apkT').innerHTML = t.cnApk; $('playT').innerHTML = t.cnPlay; }
     else if (ios) { order = ['ios', 'web']; main = 'ios'; }
-    else if (android) { order = ['play', 'apk', 'web']; main = 'play'; }
+    else if (android) { order = PLAY_LIVE ? ['play', 'apk', 'web'] : ['apk', 'play', 'web']; main = PLAY_LIVE ? 'play' : 'apk'; }
     if (inapp && (ios || android)) note = t.inapp + (note ? '<br><br>' + note : '');
     $('note').innerHTML = note; $('note').hidden = !note;
     var box = document.querySelector('.btns');
     ['ios', 'play', 'apk', 'web'].forEach(function (id) { $(id).hidden = order.indexOf(id) < 0; $(id).classList.toggle('main', id === main); });
     order.forEach(function (id) { box.appendChild($(id)); });
+    if (!PLAY_LIVE) { $('playT').innerHTML = t.playSoon; $('play').classList.remove('main'); }
+    $('play').classList.toggle('off', !PLAY_LIVE);
+    if (PLAY_LIVE) { $('play').setAttribute('href', PLAY); $('play').removeAttribute('aria-disabled'); $('play').removeAttribute('tabindex'); }
+    else { $('play').removeAttribute('href'); $('play').setAttribute('aria-disabled', 'true'); $('play').setAttribute('tabindex', '-1'); }
     $('qr').hidden = ios || android;
     return t;
   }
@@ -154,7 +162,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   $('lang').addEventListener('click', function (e) { e.preventDefault(); L = L === 'zh' ? 'en' : 'zh'; t = show(L); });
   if (stay || cn || inapp) return;
   if (ios) { $('status').textContent = t.goIos; location.replace(APPSTORE); }
-  else if (android) { $('status').textContent = t.goPlay; location.replace(PLAY); }
+  else if (android && PLAY_LIVE) { $('status').textContent = t.goPlay; location.replace(PLAY); }
 })();
 </script>
 </body>
@@ -165,7 +173,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
 def build():
     os.makedirs(OUT, exist_ok=True)
     page = (PAGE.replace('__APPSTORE__', APP_STORE).replace('__PLAY__', PLAY).replace('__APK__', APK).replace('__SITE__', SITE)
-            .replace('__QR__', qr_svg(URL)).replace('__NOINDEX__', '<meta name="robots" content="noindex">\n' if TEST else ''))
+            .replace('__QR__', qr_svg(URL)).replace('__PLAYLIVE__', 'true' if PLAY_LIVE else 'false').replace('__NOINDEX__', '<meta name="robots" content="noindex">\n' if TEST else ''))
     assert '__' not in page.replace('__proto__', ''), 'unfilled placeholder'
     open(OUT + 'index.html', 'w', encoding='utf-8').write(page)
     open(OUT + 'qr.svg', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n' + qr_svg(URL, 1024))
