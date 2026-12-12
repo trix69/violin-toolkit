@@ -153,10 +153,10 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     $('apk').hidden = true;
     if (ios && cn) { note = t.cnIos; order = ['web', 'ios']; main = 'web'; $('webT').innerHTML = t.cnIosWeb; $('iosT').innerHTML = t.cnIosStore; }
     else if (android && cn) { note = t.cnAnd; order = ['apk', 'play', 'web']; main = 'apk'; $('apkT').innerHTML = t.cnApk; $('playT').innerHTML = t.cnPlay; }
-    else if (ios && hans) { note = t.cnId; order = ['ios', 'web']; main = 'ios'; $('webT').innerHTML = t.cnIdWeb; }
+    else if (ios && L === 'zh') { note = t.cnId; order = ['ios', 'web']; main = 'ios'; $('webT').innerHTML = t.cnIdWeb; }
     else if (ios) { order = ['ios', 'web']; main = 'ios'; }
     else if (android) { order = PLAY_LIVE ? ['play', 'apk', 'web'] : ['apk', 'play', 'web']; main = PLAY_LIVE ? 'play' : 'apk'; }
-    if (hans && !ios && !android) note = t.cnDesk;
+    if (L === 'zh' && !ios && !android) note = t.cnDesk;   /* the note follows the language shown (also after the 中文 switch) */
     if (inapp && (ios || android)) note = t.inapp + (note ? '<br><br>' + note : '');
     $('note').innerHTML = note; $('note').hidden = !note;
     var box = document.querySelector('.btns');
