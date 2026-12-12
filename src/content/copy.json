@@ -595,6 +595,394 @@
   "en": "View",
   "zh": "视图"
  },
+ "vt.settings.accept.button.text": {
+  "en": "Accept",
+  "zh": "同意"
+ },
+ "vt.settings.addwebsitehomescreen.para.text": {
+  "en": "Or add the website to your Home Screen from Safari:",
+  "zh": "也可以用 Safari 把网站添加到主屏幕："
+ },
+ "vt.settings.afterfirstvisitalsoworks.para.text": {
+  "en": "After the first visit, it also works offline.",
+  "zh": "第一次访问后，离线也能使用。"
+ },
+ "vt.settings.android.button.text": {
+  "en": "Android",
+  "zh": "Android"
+ },
+ "vt.settings.androidwillaskallow.para.text": {
+  "en": "Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.",
+  "zh": "安卓会请你允许从浏览器安装应用（“安装未知应用”）。然后打开下载的文件，点“安装”。"
+ },
+ "vt.settings.appearance.title.text": {
+  "en": "Appearance",
+  "zh": "外观"
+ },
+ "vt.settings.automatic.button.text": {
+  "en": "Automatic",
+  "zh": "自动"
+ },
+ "vt.settings.automaticupdatecheck.title.text": {
+  "en": "Automatic update check",
+  "zh": "自动检查更新"
+ },
+ "vt.settings.beatflash.title.text": {
+  "en": "Beat flash",
+  "zh": "节拍闪屏"
+ },
+ "vt.settings.builtintuneseditionsthey.para.text": {
+  "en": "The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.",
+  "zh": "内置曲目及其所用的乐谱版本。乐曲本身均属公有领域；各版本按所示许可使用。"
+ },
+ "vt.settings.buymecoffee.text": {
+  "en": "Buy me a coffee",
+  "zh": "请我喝杯咖啡"
+ },
+ "vt.settings.clear.button.text": {
+  "en": "Clear",
+  "zh": "清除"
+ },
+ "vt.settings.clearpracticetime.title.text": {
+  "en": "Clear practice time?",
+  "zh": "清除练习时间？"
+ },
+ "vt.settings.clickinstallconfirm.text": {
+  "en": "Click Install to confirm.",
+  "zh": "点击“安装”确认。"
+ },
+ "vt.settings.clickinstalliconrightend.text": {
+  "en": "Click the install icon at the right end of the address bar.",
+  "zh": "点击地址栏右端的安装图标。"
+ },
+ "vt.settings.close.button.text": {
+  "en": "Close",
+  "zh": "关闭"
+ },
+ "vt.settings.colour.title.text": {
+  "en": "Colour",
+  "zh": "颜色"
+ },
+ "vt.settings.dark.button.text": {
+  "en": "Dark",
+  "zh": "深色"
+ },
+ "vt.settings.dayspractised.term.text": {
+  "en": "Days practised",
+  "zh": "练习天数"
+ },
+ "vt.settings.decline.button.text": {
+  "en": "Decline",
+  "zh": "不同意"
+ },
+ "vt.settings.delete.button.text": {
+  "en": "Delete",
+  "zh": "删除"
+ },
+ "vt.settings.deletefile.title.text": {
+  "en": "Delete this file?",
+  "zh": "删除这个文件？"
+ },
+ "vt.settings.deletesallpracticedates.para.text": {
+  "en": "This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.",
+  "zh": "这会删除这台设备上保存的所有练习日期和时间：图表、练习天数和总练习时间都会归零。删除后无法恢复。"
+ },
+ "vt.settings.dialclick.title.text": {
+  "en": "Dial click",
+  "zh": "转盘提示音"
+ },
+ "vt.settings.done.button.text": {
+  "en": "Done",
+  "zh": "完成"
+ },
+ "vt.settings.download.button.text": {
+  "en": "Download",
+  "zh": "下载"
+ },
+ "vt.settings.downloadandroidappapk.link.text": {
+  "en": "Download the Android app (APK)",
+  "zh": "下载安卓应用（APK）"
+ },
+ "vt.settings.fingeringspagesmade.para.text": {
+  "en": "Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.",
+  "zh": "用内置曲目生成的指法谱沿用其来源的许可（见每页页脚）；小提琴工具箱添加的指法和排版以 CC0 发布。"
+ },
+ "vt.settings.fingeringsshown.title.text": {
+  "en": "Fingerings shown",
+  "zh": "显示的指法"
+ },
+ "vt.settings.freeiphoneipadioslater.para.text": {
+  "en": "Free, for iPhone and iPad with iOS 16 or later.",
+  "zh": "免费，适用于 iOS 16 或更高版本的 iPhone 和 iPad（中国区 iOS 应用商店还未上线）。"
+ },
+ "vt.settings.getappstore.link.text": {
+  "en": "Get it on the App Store",
+  "zh": "在 App Store 下载"
+ },
+ "vt.settings.help.title.text": {
+  "en": "Help",
+  "zh": "帮助"
+ },
+ "vt.settings.hzhigher.button.aria": {
+  "en": "1 Hz higher",
+  "zh": "升高 1 Hz"
+ },
+ "vt.settings.hzlower.button.aria": {
+  "en": "1 Hz lower",
+  "zh": "降低 1 Hz"
+ },
+ "vt.settings.ifappwontinstalladd.para.text": {
+  "en": "If the app won’t install, add the website from Chrome instead:",
+  "zh": "如果应用装不上，可以改用 Chrome 把网站添加到主屏幕："
+ },
+ "vt.settings.importedpiece.title.text": {
+  "en": "Imported piece",
+  "zh": "导入的曲谱"
+ },
+ "vt.settings.importedpiecespractice.para.text": {
+  "en": "Your imported pieces, practice time, string change history and settings are all kept.",
+  "zh": "导入的曲谱、练习时间、换弦记录和设置都会保留。"
+ },
+ "vt.settings.installandroidappcarries.para.text": {
+  "en": "Install the Android app: it carries the whole toolkit and works offline from the start.",
+  "zh": "安装安卓应用：整个工具箱都在应用里，从一开始就能离线使用。"
+ },
+ "vt.settings.installappappstore.para.text": {
+  "en": "Install the app from the App Store: it carries the whole toolkit and works offline from the start.",
+  "zh": "从 App Store 安装应用：整个工具箱都在应用里，从一开始就能离线使用。"
+ },
+ "vt.settings.installoverapp.para.text": {
+  "en": "Install it over this app: your imported pieces, practice time, string change history and settings are all kept.",
+  "zh": "直接覆盖安装即可：导入的曲谱、练习时间、换弦记录和设置都会保留。"
+ },
+ "vt.settings.iphoneipad.button.text": {
+  "en": "iPhone / iPad",
+  "zh": "iPhone / iPad"
+ },
+ "vt.settings.keepopenwebappswitched.text": {
+  "en": "Keep Open as Web App switched on, then tap Add.",
+  "zh": "保持“作为网页 App 打开”开启，然后点按“添加”。"
+ },
+ "vt.settings.language.title.text": {
+  "en": "Language",
+  "zh": "语言"
+ },
+ "vt.settings.large.button.text": {
+  "en": "Large",
+  "zh": "大"
+ },
+ "vt.settings.lastdays.term.text": {
+  "en": "Last 7 days",
+  "zh": "最近 7 天"
+ },
+ "vt.settings.later.button.text": {
+  "en": "Later",
+  "zh": "以后再说"
+ },
+ "vt.settings.light.button.text": {
+  "en": "Light",
+  "zh": "浅色"
+ },
+ "vt.settings.likeapp.title.text": {
+  "en": "Like this app?",
+  "zh": "喜欢这个应用？"
+ },
+ "vt.settings.macpc.button.text": {
+  "en": "Mac / PC",
+  "zh": "Mac / PC"
+ },
+ "vt.settings.medium.button.text": {
+  "en": "Medium",
+  "zh": "中等"
+ },
+ "vt.settings.minimum.button.text": {
+  "en": "Minimum",
+  "zh": "最少"
+ },
+ "vt.settings.newversion.title.text": {
+  "en": "New version",
+  "zh": "新版本"
+ },
+ "vt.settings.noinstalliconopenbrowser.para.text": {
+  "en": "No install icon? Open the browser menu and choose Install Violin Toolkit. In Safari on a Mac, use File, then Add to Dock. Firefox cannot install apps, but the page still opens offline in a browser tab after one visit.",
+  "zh": "没有安装图标？打开浏览器菜单，选择“安装小提琴工具箱”。在 Mac 的 Safari 中，请使用“文件”→“添加到 Dock”。Firefox 无法安装应用，但访问一次后，页面仍可在浏览器标签页中离线打开。"
+ },
+ "vt.settings.notenames.title.text": {
+  "en": "Note names",
+  "zh": "音符名称"
+ },
+ "vt.settings.notesizepages.title.text": {
+  "en": "Note size on pages",
+  "zh": "谱页音符大小"
+ },
+ "vt.settings.offline.title.text": {
+  "en": "Offline",
+  "zh": "离线使用"
+ },
+ "vt.settings.onlyfingeringsadded.para.text": {
+  "en": "Only the fingerings added by Violin Toolkit are CC0.",
+  "zh": "只有小提琴工具箱添加的指法以 CC0 发布。"
+ },
+ "vt.settings.open.button.text": {
+  "en": "Open",
+  "zh": "打开"
+ },
+ "vt.settings.openlink.title.text": {
+  "en": "Open this link?",
+  "zh": "打开这个链接？"
+ },
+ "vt.settings.opennewhomescreenicon.text": {
+  "en": "Open it from the new Home Screen icon once while you have internet.",
+  "zh": "在有网络时，从主屏幕新图标打开一次。"
+ },
+ "vt.settings.opennewicononcewhileha2.text": {
+  "en": "Open it from its new icon once while you have internet.",
+  "zh": "在有网络时，从新图标打开一次。"
+ },
+ "vt.settings.opennewicononcewhilehave.text": {
+  "en": "Open it from the new icon once while you have internet.",
+  "zh": "在有网络时，从新图标打开一次。"
+ },
+ "vt.settings.openpagechrome.text": {
+  "en": "Open this page in Chrome.",
+  "zh": "用 Chrome 打开此页面。"
+ },
+ "vt.settings.openpagechromeedge.text": {
+  "en": "Open this page in Chrome or Edge.",
+  "zh": "用 Chrome 或 Edge 打开此页面。"
+ },
+ "vt.settings.openpagesafari.text": {
+  "en": "Open this page in Safari.",
+  "zh": "用 Safari 打开此页面。"
+ },
+ "vt.settings.piecewasimportedownfile.para.text": {
+  "en": "This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score's licence or copyright allows it.",
+  "zh": "这首曲子来自你导入的文件。导出的乐谱仅供个人使用。分享或出售之前，请先确认原乐谱的许可或版权允许这样做。"
+ },
+ "vt.settings.pitchnames.button.text": {
+  "en": "Pitch names",
+  "zh": "音名"
+ },
+ "vt.settings.practicetime.title.text": {
+  "en": "Practice time",
+  "zh": "练习时间"
+ },
+ "vt.settings.privacypolicy.text": {
+  "en": "Privacy policy",
+  "zh": "隐私政策"
+ },
+ "vt.settings.privacypolicyupdated.title.text": {
+  "en": "Privacy policy updated",
+  "zh": "隐私政策已更新"
+ },
+ "vt.settings.readfullpolicy.link.text": {
+  "en": "Read the full policy",
+  "zh": "阅读完整政策"
+ },
+ "vt.settings.replace.button.text": {
+  "en": "Replace",
+  "zh": "替换"
+ },
+ "vt.settings.replacefile.title.text": {
+  "en": "Replace this file?",
+  "zh": "替换这个文件？"
+ },
+ "vt.settings.reportissue.text": {
+  "en": "Report an issue",
+  "zh": "报告问题"
+ },
+ "vt.settings.scorecredits.text": {
+  "en": "Score credits",
+  "zh": "曲谱来源"
+ },
+ "vt.settings.scrolldowntapaddhome.text": {
+  "en": "Scroll down and tap Add to Home Screen.",
+  "zh": "向下滑动，点按“添加到主屏幕”。"
+ },
+ "vt.settings.settings.title.text": {
+  "en": "Settings",
+  "zh": "设置"
+ },
+ "vt.settings.showtipsagain.text": {
+  "en": "Show tips again",
+  "zh": "再次显示提示"
+ },
+ "vt.settings.small.button.text": {
+  "en": "Small",
+  "zh": "小"
+ },
+ "vt.settings.solfge.button.text": {
+  "en": "Solfège",
+  "zh": "唱名"
+ },
+ "vt.settings.stargithub.text": {
+  "en": "Star on GitHub",
+  "zh": "在 GitHub 上点个星"
+ },
+ "vt.settings.support.title.text": {
+  "en": "Support",
+  "zh": "支持"
+ },
+ "vt.settings.tapinstallappaddhome.text": {
+  "en": "Tap Install app, or Add to Home screen.",
+  "zh": "点按“安装应用”或“添加到主屏幕”。"
+ },
+ "vt.settings.tapinstallconfirm.text": {
+  "en": "Tap Install to confirm.",
+  "zh": "点按“安装”确认。"
+ },
+ "vt.settings.tapmenubutton.text": {
+  "en": "Tap the menu button.",
+  "zh": "点按菜单按钮。"
+ },
+ "vt.settings.tapsharebutton.text": {
+  "en": "Tap the Share button.",
+  "zh": "点按“分享”按钮。"
+ },
+ "vt.settings.today.term.text": {
+  "en": "Today",
+  "zh": "今天"
+ },
+ "vt.settings.totaltime.term.text": {
+  "en": "Total time",
+  "zh": "总练习时间"
+ },
+ "vt.settings.tuningpitch.title.text": {
+  "en": "Tuning pitch",
+  "zh": "标准音高"
+ },
+ "vt.settings.update.button.text": {
+  "en": "Update",
+  "zh": "更新"
+ },
+ "vt.settings.updatenow.button.text": {
+  "en": "Update now",
+  "zh": "立即更新"
+ },
+ "vt.settings.updateprogress.aria": {
+  "en": "Update progress",
+  "zh": "更新进度"
+ },
+ "vt.settings.updaterequired.title.text": {
+  "en": "Update required",
+  "zh": "需要更新"
+ },
+ "vt.settings.updating.title.text": {
+  "en": "Updating…",
+  "zh": "正在更新…"
+ },
+ "vt.settings.useoffline.title.text": {
+  "en": "Use offline",
+  "zh": "离线使用"
+ },
+ "vt.settings.useofflinephonetablet.text": {
+  "en": "Use offline on your phone or tablet",
+  "zh": "在手机或平板上离线使用"
+ },
+ "vt.settings.violintoolkithasno.para.text": {
+  "en": "Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.",
+  "zh": "小提琴工具箱没有账号，不使用 Cookie。你的设置、练习时间、你记录的琴弦以及下载和导入的曲目都只存在这台设备上。麦克风（调音器、音准检查、跟音练习）的声音只在这台设备上即时分析，从不录音。应用只在两种情况下联网：检查新版本（会发送应用版本、应用类型和在这台设备上生成的一个随机数，我们会统计这些），以及首次播放某首内置曲目时下载它（应用里只自带《小星星》和《欢乐颂》），在手机应用里还会检查已保存的内置曲目是否仍是网站上的版本。通往应用外部的链接（例如“报告问题”）要在你确认后才会打开浏览器。“报告问题”会预先填好应用版本和这个随机数，发布前可以删掉。"
+ },
  "vt.start.appname.title.text": {
   "en": "Violin Toolkit",
   "zh": "小提琴工具箱"
@@ -606,6 +994,10 @@
  "vt.start.fingeringsdesc.text": {
   "en": "Marks the violin part with fingerings, exports a PDF",
   "zh": "把谱面标上指法，导出 PDF"
+ },
+ "vt.start.ipadapp.link.text": {
+  "en": "Get the iPad app",
+  "zh": "下载 iPad 应用"
  },
  "vt.start.iphoneapp.link.text": {
   "en": "Get the iPhone app",

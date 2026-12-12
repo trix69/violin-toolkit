@@ -1738,11 +1738,11 @@ nav_js = """(function () {
       if (anyBusy() || document.hidden || (tips && !tips.hidden) || (APP.ppOpen && APP.ppOpen())) { setTimeout(function () { ask(j, now); }, tips && !tips.hidden ? 1000 : 5000); return; }   /* keeps 'asked for' across the wait (Hermes F43) */
       pending = j; offered = j.build || j.version; forced = mustUpdate(j);
       upd.classList.toggle('upd-forced', forced); updLater.hidden = forced;
-      document.getElementById('updTitle').textContent = forced ? 'Update required' : 'New version';
+      I18N.put(document.getElementById('updTitle'), forced ? 'vt.settings.updaterequired.title.text' : 'vt.settings.newversion.title.text');
       if (forced) document.getElementById('updMsg').textContent = APK ? 'You are using version ' + btn.dataset.version + ', which is no longer supported. Download version ' + j.version + ' from the website and install it before using this app.' : 'You are using version ' + btn.dataset.version + ', which is no longer supported. Please update to version ' + j.version + ' before using this app.';
       else document.getElementById('updMsg').textContent = STORE ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
-      if (STORE) { updNow.textContent = 'Update now'; }   /* App Store and Google Play: short, one line in zh too (Trix) */
-      else if (APK) { updNow.textContent = 'Download'; document.getElementById('updNote').textContent = 'Install it over this app: your imported pieces, practice time, string change history and settings are all kept.'; }
+      if (STORE) { I18N.put(updNow, 'vt.settings.updatenow.button.text'); }   /* App Store and Google Play: short, one line in zh too (Trix) */
+      else if (APK) { I18N.put(updNow, 'vt.settings.download.button.text'); I18N.put(document.getElementById('updNote'), 'vt.settings.installoverapp.para.text'); }
       updOpener = document.activeElement;
       upd.hidden = false;
       window.addEventListener('keydown', onUpdKey, true);
@@ -1767,7 +1767,7 @@ nav_js = """(function () {
       if (APK) { location.href = APK_URL + '?v=' + Date.now(); return; }   /* the app opens it in the browser, which downloads the APK; a fresh query each time, or the browser hands back the APK it fetched before (Pages caches 10 min; Trix got 1.59 just after 1.60 shipped) */
       if (pending && !busy) {   /* the window stays, showing the progress (Trix) */
         upd.hidden = false; upd.classList.add('upd-going');
-        document.getElementById('updTitle').textContent = 'Updating…';
+        I18N.put(document.getElementById('updTitle'), 'vt.settings.updating.title.text');
         document.getElementById('updMsg').textContent = 'Version ' + pending.version;
         document.getElementById('updProg').hidden = false;
         /* the bar moves at most 100 % in 1.5 s (Trix: not seen): the new release is usually saved already, so the work itself
@@ -1849,7 +1849,7 @@ nav_js = """(function () {
     var home = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     var a = document.getElementById('launchApp');
     if (!a || !ios || !other || home || window.VTiOSApp) return;
-    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) document.getElementById('launchAppTxt').textContent = 'Get the iPad app';   /* an iPad asks for desktop sites (Macintosh) */
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) I18N.put(document.getElementById('launchAppTxt'), 'vt.start.ipadapp.link.text');   /* an iPad asks for desktop sites (Macintosh) */
     a.hidden = false;
   })();
   function openLaunch(mark, from) {
@@ -1897,7 +1897,7 @@ nav_js = """(function () {
   function ppOpen(date, updated, view) {
     ppDate = date; ppView = !!view; if (!view) ppSeen = true;
     document.getElementById('ppAsk').hidden = ppView; document.getElementById('ppDone').hidden = !ppView;
-    ppTitle.textContent = updated ? 'Privacy policy updated' : 'Privacy policy';
+    I18N.put(ppTitle, updated ? 'vt.settings.privacypolicyupdated.title.text' : 'vt.settings.privacypolicy.text');
     document.getElementById('ppDate').textContent = 'Last updated ' + date;
     ppMsg.hidden = true;
     if (APP.coach) APP.coach.interrupt();
@@ -2198,20 +2198,20 @@ markup = f"""
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
   <div class="sheet-card" id="sheetCard" tabindex="-1">
-    <h2 id="sheetTitle">Settings</h2>
-    <h3 id="lblLang">Language</h3>
+    <h2 id="sheetTitle" data-vt="vt.settings.settings.title.text">Settings</h2>
+    <h3 id="lblLang" data-vt="vt.settings.language.title.text">Language</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblLang" id="segLang">
       <button type="button" role="radio" aria-checked="false" data-lang="en">English</button>
       <button type="button" role="radio" aria-checked="false" data-lang="zh">中文</button>
     </div>
-    <h3 id="lblOff">Offline</h3>
-    <button type="button" class="howto-btn" id="openHowto" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/><path d="M11 18.5h2"/></svg><span>Use offline on your phone or tablet</span></button>
-    <h3 id="lblNames">Note names</h3>
+    <h3 id="lblOff" data-vt="vt.settings.offline.title.text">Offline</h3>
+    <button type="button" class="howto-btn" id="openHowto" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5"/><path d="M11 18.5h2"/></svg><span data-vt="vt.settings.useofflinephonetablet.text">Use offline on your phone or tablet</span></button>
+    <h3 id="lblNames" data-vt="vt.settings.notenames.title.text">Note names</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblNames" id="segNames">
-      <button type="button" role="radio" aria-checked="false" data-names="letter">Pitch names</button>
-      <button type="button" role="radio" aria-checked="false" data-names="solfege">Solfège</button>
+      <button type="button" role="radio" aria-checked="false" data-names="letter" data-vt="vt.settings.pitchnames.button.text">Pitch names</button>
+      <button type="button" role="radio" aria-checked="false" data-names="solfege" data-vt="vt.settings.solfge.button.text">Solfège</button>
     </div>
-    <h3 id="lblA4">Tuning pitch <span class="nc">(A<sub class="oc">4</sub>)</span></h3>
+    <h3 id="lblA4" data-vt="vt.settings.tuningpitch.title.text">Tuning pitch <span class="nc">(A<sub class="oc">4</sub>)</span></h3>
     <div class="segc six" role="radiogroup" aria-labelledby="lblA4" id="segA4">
       <button type="button" role="radio" aria-checked="false" data-a4="415" translate="no">415</button>
       <button type="button" role="radio" aria-checked="false" data-a4="430" translate="no">430</button>
@@ -2227,226 +2227,226 @@ markup = f"""
       <button type="button" role="radio" aria-checked="false" data-temper="just" data-vt="vt.common.just.text">Just</button>
       <button type="button" role="radio" aria-checked="false" data-temper="pyth" data-vt="vt.common.pythagorean.text">Pythagorean</button>
     </div>
-    <h3 id="lblFgLv">Fingerings shown</h3>
+    <h3 id="lblFgLv" data-vt="vt.settings.fingeringsshown.title.text">Fingerings shown</h3>
     <div class="segc fglv" role="radiogroup" aria-labelledby="lblFgLv" id="segFgLv">
       <button type="button" role="radio" aria-checked="false" data-lv="pitch-oct" id="fgLvA4" translate="no">Full + A4</button>
-      <button type="button" role="radio" aria-checked="false" data-lv="medium">Medium</button>
-      <button type="button" role="radio" aria-checked="false" data-lv="minimum">Minimum</button>
+      <button type="button" role="radio" aria-checked="false" data-lv="medium" data-vt="vt.settings.medium.button.text">Medium</button>
+      <button type="button" role="radio" aria-checked="false" data-lv="minimum" data-vt="vt.settings.minimum.button.text">Minimum</button>
       <button type="button" class="a4more" id="fgLvMore" aria-haspopup="dialog" aria-pressed="false" translate="no">More</button>
     </div>
     <p class="a4name" id="fgLvName" translate="no" aria-live="polite"></p>
-    <h3 id="lblFgSz">Note size on pages</h3>
+    <h3 id="lblFgSz" data-vt="vt.settings.notesizepages.title.text">Note size on pages</h3>
     <div class="segc" role="radiogroup" aria-labelledby="lblFgSz" id="segFgSz">
-      <button type="button" role="radio" aria-checked="false" data-sz="small">Small</button>
-      <button type="button" role="radio" aria-checked="true" data-sz="medium">Medium</button>
-      <button type="button" role="radio" aria-checked="false" data-sz="large">Large</button>
+      <button type="button" role="radio" aria-checked="false" data-sz="small" data-vt="vt.settings.small.button.text">Small</button>
+      <button type="button" role="radio" aria-checked="true" data-sz="medium" data-vt="vt.settings.medium.button.text">Medium</button>
+      <button type="button" role="radio" aria-checked="false" data-sz="large" data-vt="vt.settings.large.button.text">Large</button>
     </div>
-    <h3 id="lblFlash">Beat flash</h3>
+    <h3 id="lblFlash" data-vt="vt.settings.beatflash.title.text">Beat flash</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblFlash" id="segFlash">
       <button type="button" role="radio" aria-checked="false" data-flash="on" data-vt="vt.common.on.text">On</button>
       <button type="button" role="radio" aria-checked="false" data-flash="off" data-vt="vt.common.off.text">Off</button>
     </div>
-    <h3 id="lblDial" hidden>Dial click</h3>
+    <h3 id="lblDial" hidden data-vt="vt.settings.dialclick.title.text">Dial click</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblDial" id="segDial" hidden>
       <button type="button" role="radio" aria-checked="false" data-dial="on" data-vt="vt.common.on.text">On</button>
       <button type="button" role="radio" aria-checked="false" data-dial="off" data-vt="vt.common.off.text">Off</button>
     </div>
-    <h3 id="lblUse">Practice time</h3>
+    <h3 id="lblUse" data-vt="vt.settings.practicetime.title.text">Practice time</h3>
     <button type="button" class="howto-btn" id="openUsage" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
-    <h3 id="lblApp">Appearance</h3>
+    <h3 id="lblApp" data-vt="vt.settings.appearance.title.text">Appearance</h3>
     <div class="segc" role="radiogroup" aria-labelledby="lblApp" id="segApp">
-      <button type="button" role="radio" aria-checked="false" data-mode="light">Light</button>
-      <button type="button" role="radio" aria-checked="false" data-mode="dark">Dark</button>
-      <button type="button" role="radio" aria-checked="false" data-mode="auto">Automatic</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="light" data-vt="vt.settings.light.button.text">Light</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="dark" data-vt="vt.settings.dark.button.text">Dark</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="auto" data-vt="vt.settings.automatic.button.text">Automatic</button>
     </div>
-    <h3 id="lblCol">Colour</h3>
+    <h3 id="lblCol" data-vt="vt.settings.colour.title.text">Colour</h3>
     <div class="swatches" role="radiogroup" aria-labelledby="lblCol" id="swatches">{swatch_html}</div>
-    <h3 id="lblUpd">Automatic update check</h3>
+    <h3 id="lblUpd" data-vt="vt.settings.automaticupdatecheck.title.text">Automatic update check</h3>
     <div class="segc two" role="radiogroup" aria-labelledby="lblUpd" id="segUpd">
       <button type="button" role="radio" aria-checked="false" data-upd="on" data-vt="vt.common.on.text">On</button>
       <button type="button" role="radio" aria-checked="false" data-upd="off" data-vt="vt.common.off.text">Off</button>
     </div>
-    <h3 id="lblHelp">Help</h3>
-    <button type="button" class="howto-btn" id="ppShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.9 7.8-7 9-4.1-1.2-7-4.8-7-9V6.1z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
-    <button type="button" class="howto-btn" id="openCredits" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2"/></svg><span>Score credits</span></button>
-    <button type="button" class="howto-btn" id="showTips"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01"/></svg><span>Show tips again</span></button>
-    <a class="howto-btn" id="reportIssue" href="https://github.com/trix69/violin-toolkit/issues/new" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>Report an issue</span></a>
+    <h3 id="lblHelp" data-vt="vt.settings.help.title.text">Help</h3>
+    <button type="button" class="howto-btn" id="ppShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.9 7.8-7 9-4.1-1.2-7-4.8-7-9V6.1z"/><path d="M9 12l2 2 4-4"/></svg><span data-vt="vt.settings.privacypolicy.text">Privacy policy</span></button>
+    <button type="button" class="howto-btn" id="openCredits" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2"/></svg><span data-vt="vt.settings.scorecredits.text">Score credits</span></button>
+    <button type="button" class="howto-btn" id="showTips"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01"/></svg><span data-vt="vt.settings.showtipsagain.text">Show tips again</span></button>
+    <a class="howto-btn" id="reportIssue" href="https://github.com/trix69/violin-toolkit/issues/new" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span data-vt="vt.settings.reportissue.text">Report an issue</span></a>
     <div class="pair" id="linkPair">
       <div>
-      <h3 id="lblStar">Like this app?</h3>
-      <a class="howto-btn" href="https://github.com/trix69/violin-toolkit" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Star on GitHub</span></a>
+      <h3 id="lblStar" data-vt="vt.settings.likeapp.title.text">Like this app?</h3>
+      <a class="howto-btn" href="https://github.com/trix69/violin-toolkit" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span data-vt="vt.settings.stargithub.text">Star on GitHub</span></a>
       </div>
       <div>
-      <h3 id="lblSup">Support</h3>
+      <h3 id="lblSup" data-vt="vt.settings.support.title.text">Support</h3>
       <div class="support">
-        <a class="support-btn" href="https://buymeacoffee.com/trinks" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span><span>Buy me a coffee</span></a>
+        <a class="support-btn" href="https://buymeacoffee.com/trinks" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span><span data-vt="vt.settings.buymecoffee.text">Buy me a coffee</span></a>
         <img class="support-qr" alt="QR code for buymeacoffee.com/trinks" width="128" height="128" src="data:image/png;base64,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">
       </div>
       </div>
     </div>
     <button type="button" class="ver" id="verBtn" data-version="{app_version}"><span>Version {app_version}</span> · <span id="verMsg">Check for updates</span></button>
-    <button type="button" class="sheet-done" id="sheetDone">Done</button>
+    <button type="button" class="sheet-done" id="sheetDone" data-vt="vt.settings.done.button.text">Done</button>
   </div>
 </div>
 
 <div class="sheet" id="howto" role="dialog" aria-modal="true" aria-labelledby="howtoTitle" hidden>
   <div class="sheet-card" id="howtoCard" tabindex="-1">
-    <h2 id="howtoTitle">Use offline</h2>
+    <h2 id="howtoTitle" data-vt="vt.settings.useoffline.title.text">Use offline</h2>
     <div class="segc" role="radiogroup" aria-label="Device" id="segDev">
-      <button type="button" role="radio" aria-checked="false" data-dev="ios">iPhone / iPad</button>
-      <button type="button" role="radio" aria-checked="false" data-dev="android">Android</button>
-      <button type="button" role="radio" aria-checked="false" data-dev="desktop">Mac / PC</button>
+      <button type="button" role="radio" aria-checked="false" data-dev="ios" data-vt="vt.settings.iphoneipad.button.text">iPhone / iPad</button>
+      <button type="button" role="radio" aria-checked="false" data-dev="android" data-vt="vt.settings.android.button.text">Android</button>
+      <button type="button" role="radio" aria-checked="false" data-dev="desktop" data-vt="vt.settings.macpc.button.text">Mac / PC</button>
     </div>
     <div id="howtoApk" hidden>   <!-- Android: the app first (Trix), Chrome as the fallback below -->
-      <p class="howto-note">Install the Android app: it carries the whole toolkit and works offline from the start.</p>
-      <a class="howto-btn apk-btn" id="apkLink" href="https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Download the Android app (APK)</a>
-      <p class="howto-sub">Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.</p>
+      <p class="howto-note" data-vt="vt.settings.installandroidappcarries.para.text">Install the Android app: it carries the whole toolkit and works offline from the start.</p>
+      <a class="howto-btn apk-btn" id="apkLink" href="https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk" download data-vt="vt.settings.downloadandroidappapk.link.text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Download the Android app (APK)</a>
+      <p class="howto-sub" data-vt="vt.settings.androidwillaskallow.para.text">Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.</p>
     </div>
     <div id="howtoIos" hidden>   <!-- iPhone: the App Store app first (live 2026-12-02, Trix), Safari Add to Home Screen as the fallback below -->
-      <p class="howto-note">Install the app from the App Store: it carries the whole toolkit and works offline from the start.</p>
-      <a class="howto-btn apk-btn" id="iosLink" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Get it on the App Store</a>
-      <p class="howto-sub">Free, for iPhone and iPad with iOS 16 or later.</p>
+      <p class="howto-note" data-vt="vt.settings.installappappstore.para.text">Install the app from the App Store: it carries the whole toolkit and works offline from the start.</p>
+      <a class="howto-btn apk-btn" id="iosLink" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener noreferrer" data-vt="vt.settings.getappstore.link.text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Get it on the App Store</a>
+      <p class="howto-sub" data-vt="vt.settings.freeiphoneipadioslater.para.text">Free, for iPhone and iPad with iOS 16 or later.</p>
     </div>
-    <p class="howto-alt" id="howtoAltIos" hidden>Or add the website to your Home Screen from Safari:</p>
-    <p class="howto-alt" id="howtoAlt" hidden>If the app won’t install, add the website from Chrome instead:</p>
+    <p class="howto-alt" id="howtoAltIos" hidden data-vt="vt.settings.addwebsitehomescreen.para.text">Or add the website to your Home Screen from Safari:</p>
+    <p class="howto-alt" id="howtoAlt" hidden data-vt="vt.settings.ifappwontinstalladd.para.text">If the app won’t install, add the website from Chrome instead:</p>
     <ol class="howto-steps" id="stepsIos" hidden>
-      <li><span>Open this page in Safari.</span></li>
-      <li><span>Tap the Share button.</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg></li>
-      <li><span>Scroll down and tap Add to Home Screen.</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg></li>
-      <li><span>Keep Open as Web App switched on, then tap Add.</span></li>
-      <li><span>Open it from the new Home Screen icon once while you have internet.</span></li>
+      <li><span data-vt="vt.settings.openpagesafari.text">Open this page in Safari.</span></li>
+      <li><span data-vt="vt.settings.tapsharebutton.text">Tap the Share button.</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg></li>
+      <li><span data-vt="vt.settings.scrolldowntapaddhome.text">Scroll down and tap Add to Home Screen.</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg></li>
+      <li><span data-vt="vt.settings.keepopenwebappswitched.text">Keep Open as Web App switched on, then tap Add.</span></li>
+      <li><span data-vt="vt.settings.opennewhomescreenicon.text">Open it from the new Home Screen icon once while you have internet.</span></li>
     </ol>
     <ol class="howto-steps" id="stepsAndroid" hidden>
-      <li><span>Open this page in Chrome.</span></li>
-      <li><span>Tap the menu button.</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></li>
-      <li><span>Tap Install app, or Add to Home screen.</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg></li>
-      <li><span>Tap Install to confirm.</span></li>
-      <li><span>Open it from the new icon once while you have internet.</span></li>
+      <li><span data-vt="vt.settings.openpagechrome.text">Open this page in Chrome.</span></li>
+      <li><span data-vt="vt.settings.tapmenubutton.text">Tap the menu button.</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></li>
+      <li><span data-vt="vt.settings.tapinstallappaddhome.text">Tap Install app, or Add to Home screen.</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg></li>
+      <li><span data-vt="vt.settings.tapinstallconfirm.text">Tap Install to confirm.</span></li>
+      <li><span data-vt="vt.settings.opennewicononcewhilehave.text">Open it from the new icon once while you have internet.</span></li>
     </ol>
     <ol class="howto-steps" id="stepsDesktop" hidden>
-      <li><span>Open this page in Chrome or Edge.</span></li>
-      <li><span>Click the install icon at the right end of the address bar.</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7.5v6m0 0l-2.5-2.5M12 13.5l2.5-2.5"/><path d="M8 20.5h8"/></svg></li>
-      <li><span>Click Install to confirm.</span></li>
-      <li><span>Open it from its new icon once while you have internet.</span></li>
+      <li><span data-vt="vt.settings.openpagechromeedge.text">Open this page in Chrome or Edge.</span></li>
+      <li><span data-vt="vt.settings.clickinstalliconrightend.text">Click the install icon at the right end of the address bar.</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7.5v6m0 0l-2.5-2.5M12 13.5l2.5-2.5"/><path d="M8 20.5h8"/></svg></li>
+      <li><span data-vt="vt.settings.clickinstallconfirm.text">Click Install to confirm.</span></li>
+      <li><span data-vt="vt.settings.opennewicononcewhileha2.text">Open it from its new icon once while you have internet.</span></li>
     </ol>
-    <p class="howto-note" id="howtoNote">After the first visit, it also works offline.</p>
-    <p class="howto-note" id="howtoDesk" hidden>No install icon? Open the browser menu and choose Install Violin Toolkit. In Safari on a Mac, use File, then Add to Dock. Firefox cannot install apps, but the page still opens offline in a browser tab after one visit.</p>
-    <button type="button" class="sheet-done" id="howtoDone">Done</button>
+    <p class="howto-note" id="howtoNote" data-vt="vt.settings.afterfirstvisitalsoworks.para.text">After the first visit, it also works offline.</p>
+    <p class="howto-note" id="howtoDesk" hidden data-vt="vt.settings.noinstalliconopenbrowser.para.text">No install icon? Open the browser menu and choose Install Violin Toolkit. In Safari on a Mac, use File, then Add to Dock. Firefox cannot install apps, but the page still opens offline in a browser tab after one visit.</p>
+    <button type="button" class="sheet-done" id="howtoDone" data-vt="vt.settings.done.button.text">Done</button>
   </div>
 </div>
 <div class="sheet" id="usage" role="dialog" aria-modal="true" aria-labelledby="usageTitle" hidden>
   <div class="sheet-card" id="usageCard" tabindex="-1">
-    <h2 id="usageTitle">Practice time</h2>
+    <h2 id="usageTitle" data-vt="vt.settings.practicetime.title.text">Practice time</h2>
     <ol class="ubars" id="ubars" translate="no" aria-label="Last 7 days"></ol>
     <dl class="usage">
-      <div><dt>Today</dt><dd id="useToday">0 min</dd></div>
-      <div><dt>Last 7 days</dt><dd id="useWeek">0 min</dd></div>
-      <div><dt>Days practised</dt><dd id="useDays">0 days</dd></div>
-      <div><dt>Total time</dt><dd id="useTotal">0 min</dd></div>
+      <div><dt data-vt="vt.settings.today.term.text">Today</dt><dd id="useToday">0 min</dd></div>
+      <div><dt data-vt="vt.settings.lastdays.term.text">Last 7 days</dt><dd id="useWeek">0 min</dd></div>
+      <div><dt data-vt="vt.settings.dayspractised.term.text">Days practised</dt><dd id="useDays">0 days</dd></div>
+      <div><dt data-vt="vt.settings.totaltime.term.text">Total time</dt><dd id="useTotal">0 min</dd></div>
     </dl>
     <div class="upd-row">
-      <button type="button" class="upd-later" id="usageClear">Clear</button>
-      <button type="button" class="sheet-done" id="usageDone">Done</button>
+      <button type="button" class="upd-later" id="usageClear" data-vt="vt.settings.clear.button.text">Clear</button>
+      <button type="button" class="sheet-done" id="usageDone" data-vt="vt.settings.done.button.text">Done</button>
     </div>
   </div>
 </div>
 <div class="sheet" id="useAsk" role="dialog" aria-modal="true" aria-labelledby="useAskTitle" aria-describedby="useAskMsg" hidden>
   <div class="sheet-card" id="useAskCard" tabindex="-1">
-    <h2 id="useAskTitle">Clear practice time?</h2>
-    <p class="upd-msg" id="useAskMsg">This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.</p>
+    <h2 id="useAskTitle" data-vt="vt.settings.clearpracticetime.title.text">Clear practice time?</h2>
+    <p class="upd-msg" id="useAskMsg" data-vt="vt.settings.deletesallpracticedates.para.text">This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.</p>
     <div class="upd-row">
       <button type="button" class="upd-later" id="useAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
-      <button type="button" class="sheet-done" id="useAskGo">Clear</button>
+      <button type="button" class="sheet-done" id="useAskGo" data-vt="vt.settings.clear.button.text">Clear</button>
     </div>
   </div>
 </div>
 <div class="sheet" id="credits" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" hidden>
   <div class="sheet-card" id="creditsCard" tabindex="-1">
-    <h2 id="creditsTitle">Score credits</h2>
-    <p class="cr-note">The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.</p>
-    <p class="cr-note">Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.</p>
+    <h2 id="creditsTitle" data-vt="vt.settings.scorecredits.text">Score credits</h2>
+    <p class="cr-note" data-vt="vt.settings.builtintuneseditionsthey.para.text">The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.</p>
+    <p class="cr-note" data-vt="vt.settings.fingeringspagesmade.para.text">Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.</p>
     <ol class="credits">{CREDITS_HTML}</ol>
-    <button type="button" class="sheet-done" id="creditsDone">Done</button>
+    <button type="button" class="sheet-done" id="creditsDone" data-vt="vt.settings.done.button.text">Done</button>
   </div>
 </div>
 <div class="sheet" id="a4pop" role="dialog" aria-modal="true" aria-labelledby="a4Title" hidden>
   <div class="sheet-card" id="a4Card" tabindex="-1">
-    <h2 id="a4Title">Tuning pitch <span class="nc">(A<sub class="oc">4</sub>)</span></h2>
-    <div class="a4step"><button type="button" id="a4Down" aria-label="1 Hz lower">−</button><output id="a4Val" translate="no" aria-live="polite">442 Hz</output><button type="button" id="a4Up" aria-label="1 Hz higher">+</button></div>
+    <h2 id="a4Title" data-vt="vt.settings.tuningpitch.title.text">Tuning pitch <span class="nc">(A<sub class="oc">4</sub>)</span></h2>
+    <div class="a4step"><button type="button" id="a4Down" aria-label="1 Hz lower" data-vt-aria="vt.settings.hzlower.button.aria">−</button><output id="a4Val" translate="no" aria-live="polite">442 Hz</output><button type="button" id="a4Up" aria-label="1 Hz higher" data-vt-aria="vt.settings.hzhigher.button.aria">+</button></div>
     <div class="a4list" id="a4List" role="radiogroup" aria-labelledby="a4Title" translate="no"></div>
-    <button type="button" class="sheet-done" id="a4Done">Done</button>
+    <button type="button" class="sheet-done" id="a4Done" data-vt="vt.settings.done.button.text">Done</button>
   </div>
 </div>
 <div class="sheet" id="fgLvPop" role="dialog" aria-modal="true" aria-labelledby="fgLvTitle" hidden>
   <div class="sheet-card" id="fgLvCard" tabindex="-1">
-    <h2 id="fgLvTitle">Fingerings shown</h2>
+    <h2 id="fgLvTitle" data-vt="vt.settings.fingeringsshown.title.text">Fingerings shown</h2>
     <div class="a4list" id="fgLvList" role="radiogroup" aria-labelledby="fgLvTitle" translate="no"></div>
-    <button type="button" class="sheet-done" id="fgLvDone">Done</button>
+    <button type="button" class="sheet-done" id="fgLvDone" data-vt="vt.settings.done.button.text">Done</button>
   </div>
 </div>
 <div class="sheet" id="upd" role="dialog" aria-modal="true" aria-labelledby="updTitle" aria-describedby="updMsg" hidden>
   <div class="sheet-card" id="updCard" tabindex="-1">
-    <h2 id="updTitle">New version</h2>
+    <h2 id="updTitle" data-vt="vt.settings.newversion.title.text">New version</h2>
     <p class="upd-msg" id="updMsg"></p>
-    <p class="upd-note" id="updNote">Your imported pieces, practice time, string change history and settings are all kept.</p>
-    <div class="upd-prog" id="updProg" hidden><div class="upd-bar" id="updBar" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="updFill"></i></div><span class="upd-pct" id="updPct" translate="no">0%</span></div>
+    <p class="upd-note" id="updNote" data-vt="vt.settings.importedpiecespractice.para.text">Your imported pieces, practice time, string change history and settings are all kept.</p>
+    <div class="upd-prog" id="updProg" hidden><div class="upd-bar" id="updBar" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-vt-aria="vt.settings.updateprogress.aria"><i id="updFill"></i></div><span class="upd-pct" id="updPct" translate="no">0%</span></div>
     <div class="upd-row">
-      <button type="button" class="upd-later" id="updLater">Later</button>
-      <button type="button" class="sheet-done" id="updNow">Update</button>
+      <button type="button" class="upd-later" id="updLater" data-vt="vt.settings.later.button.text">Later</button>
+      <button type="button" class="sheet-done" id="updNow" data-vt="vt.settings.update.button.text">Update</button>
     </div>
   </div>
 </div>
 <div class="sheet pp-sheet" id="pp" role="dialog" aria-modal="true" aria-labelledby="ppTitle" aria-describedby="ppText" hidden>
   <div class="sheet-card pp-card">
-    <h2 id="ppTitle" tabindex="-1">Privacy policy</h2>
+    <h2 id="ppTitle" tabindex="-1" data-vt="vt.settings.privacypolicy.text">Privacy policy</h2>
     <p class="pp-date" id="ppDate"></p>
     <div class="pp-body">
-      <p id="ppText">Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.</p>
-      <p><a id="ppLink" href="https://trix69.github.io/violin-toolkit/docs/privacy.html" target="_blank" rel="noopener">Read the full policy</a></p>
+      <p id="ppText" data-vt="vt.settings.violintoolkithasno.para.text">Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.</p>
+      <p><a id="ppLink" href="https://trix69.github.io/violin-toolkit/docs/privacy.html" target="_blank" rel="noopener" data-vt="vt.settings.readfullpolicy.link.text">Read the full policy</a></p>
       <p class="pp-msg" id="ppMsg" role="status" hidden></p>
     </div>
     <div class="upd-row" id="ppAsk">
-      <button type="button" class="upd-later" id="ppNo">Decline</button>
-      <button type="button" class="sheet-done" id="ppYes">Accept</button>
+      <button type="button" class="upd-later" id="ppNo" data-vt="vt.settings.decline.button.text">Decline</button>
+      <button type="button" class="sheet-done" id="ppYes" data-vt="vt.settings.accept.button.text">Accept</button>
     </div>
-    <button type="button" class="sheet-done pp-close" id="ppDone" hidden>Close</button>
+    <button type="button" class="sheet-done pp-close" id="ppDone" hidden data-vt="vt.settings.close.button.text">Close</button>
   </div>
 </div>
 <div class="sheet" id="delAsk" role="dialog" aria-modal="true" aria-labelledby="delAskTitle" aria-describedby="delAskMsg" hidden>
   <div class="sheet-card" id="delAskCard" tabindex="-1">
-    <h2 id="delAskTitle">Delete this file?</h2>
+    <h2 id="delAskTitle" data-vt="vt.settings.deletefile.title.text">Delete this file?</h2>
     <p class="upd-msg" id="delAskMsg" translate="no"></p>
     <div class="upd-row">
       <button type="button" class="upd-later" id="delAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
-      <button type="button" class="sheet-done" id="delAskGo">Delete</button>
+      <button type="button" class="sheet-done" id="delAskGo" data-vt="vt.settings.delete.button.text">Delete</button>
     </div>
   </div>
 </div>
 <div class="sheet" id="extAsk" role="dialog" aria-modal="true" aria-labelledby="extAskTitle" aria-describedby="extAskMsg" hidden>
   <div class="sheet-card" tabindex="-1">
-    <h2 id="extAskTitle">Open this link?</h2>
+    <h2 id="extAskTitle" data-vt="vt.settings.openlink.title.text">Open this link?</h2>
     <p class="upd-msg" id="extAskMsg" translate="no"></p>
     <div class="upd-row">
       <button type="button" class="upd-later" id="extAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
-      <button type="button" class="sheet-done" id="extAskGo">Open</button>
+      <button type="button" class="sheet-done" id="extAskGo" data-vt="vt.settings.open.button.text">Open</button>
     </div>
   </div>
 </div>
 <div class="sheet" id="repAsk" role="dialog" aria-modal="true" aria-labelledby="repAskTitle" aria-describedby="repAskMsg" hidden>
   <div class="sheet-card" tabindex="-1">
-    <h2 id="repAskTitle">Replace this file?</h2>
+    <h2 id="repAskTitle" data-vt="vt.settings.replacefile.title.text">Replace this file?</h2>
     <p class="upd-msg" id="repAskMsg" translate="no"></p>
     <div class="upd-row">
       <button type="button" class="upd-later" id="repAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
-      <button type="button" class="sheet-done" id="repAskGo">Replace</button>
+      <button type="button" class="sheet-done" id="repAskGo" data-vt="vt.settings.replace.button.text">Replace</button>
     </div>
   </div>
 </div>
 <div class="sheet" id="fgWarn" role="dialog" aria-modal="true" aria-labelledby="fgWarnTitle" aria-describedby="fgWarnMsg" hidden>
   <div class="sheet-card" id="fgWarnCard" tabindex="-1">
-    <h2 id="fgWarnTitle">Imported piece</h2>
-    <p class="upd-msg" id="fgWarnMsg">This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score's licence or copyright allows it.</p>
-    <p class="upd-note">Only the fingerings added by Violin Toolkit are CC0.</p>
+    <h2 id="fgWarnTitle" data-vt="vt.settings.importedpiece.title.text">Imported piece</h2>
+    <p class="upd-msg" id="fgWarnMsg" data-vt="vt.settings.piecewasimportedownfile.para.text">This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score's licence or copyright allows it.</p>
+    <p class="upd-note" data-vt="vt.settings.onlyfingeringsadded.para.text">Only the fingerings added by Violin Toolkit are CC0.</p>
     <div class="upd-row">
       <button type="button" class="upd-later" id="fgWarnCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
       <button type="button" class="sheet-done" id="fgWarnGo" data-vt="vt.common.export.button.text">Export</button>

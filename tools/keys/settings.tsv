@@ -1,0 +1,108 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+ok	vt.settings.settings.title.text	text	build.py:2201	183729	Settings	设置	
+ok	vt.settings.language.title.text	text	build.py:2202	183767	Language	语言	
+?	vt.settings.english.button.text	text	build.py:2204	183888	English	English	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.settings.offline.title.text	text	build.py:2207	184080	Offline	离线使用	
+ok	vt.settings.useofflinephonetablet.text	text	build.py:2208	184362	Use offline on your phone or tablet	在手机或平板上离线使用	
+ok	vt.settings.notenames.title.text	text	build.py:2209	184424	Note names	音符名称	
+ok	vt.settings.pitchnames.button.text	text	build.py:2211	184550	Pitch names	音名	
+ok	vt.settings.solfge.button.text	text	build.py:2212	184653	Solfège	唱名	
+ok	vt.settings.tuningpitch.title.text	text	build.py:2214	184762	Tuning pitch	标准音高	
+ok	vt.settings.fingeringsshown.title.text	text	build.py:2230	186224	Fingerings shown	显示的指法	
+ok	vt.settings.medium.button.text	text	build.py:2233	186482	Medium	中等	
+ok	vt.settings.minimum.button.text	text	build.py:2234	186577	Minimum	最少	
+ok	vt.settings.notesizepages.title.text	text	build.py:2238	186888	Note size on pages	谱页音符大小	
+ok	vt.settings.small.button.text	text	build.py:2240	187015	Small	小	
+ok	vt.settings.medium.button.text	text	build.py:2241	187108	Medium	中等	
+ok	vt.settings.large.button.text	text	build.py:2242	187202	Large	大	
+ok	vt.settings.beatflash.title.text	text	build.py:2244	187304	Beat flash	节拍闪屏	
+ok	vt.settings.dialclick.title.text	text	build.py:2249	187678	Dial click	转盘提示音	
+ok	vt.settings.practicetime.title.text	text	build.py:2254	188061	Practice time	练习时间	
+ok	vt.settings.appearance.title.text	text	build.py:2256	188372	Appearance	外观	
+ok	vt.settings.light.button.text	text	build.py:2258	188488	Light	浅色	
+ok	vt.settings.dark.button.text	text	build.py:2259	188583	Dark	深色	
+ok	vt.settings.automatic.button.text	text	build.py:2260	188676	Automatic	自动	
+ok	vt.settings.colour.title.text	text	build.py:2262	188783	Colour	颜色	
+ok	vt.settings.automaticupdatecheck.title.text	text	build.py:2264	188918	Automatic update check	自动检查更新	
+ok	vt.settings.help.title.text	text	build.py:2269	189294	Help	帮助	
+ok	vt.settings.privacypolicy.text	text	build.py:2270	189545	Privacy policy	隐私政策	
+ok	vt.settings.scorecredits.text	text	build.py:2271	189838	Score credits	曲谱来源	
+ok	vt.settings.showtipsagain.text	text	build.py:2272	190099	Show tips again	再次显示提示	
+ok	vt.settings.reportissue.text	text	build.py:2273	190379	Report an issue	报告问题	
+ok	vt.settings.likeapp.title.text	text	build.py:2276	190467	Like this app?	喜欢这个应用？	
+ok	vt.settings.stargithub.text	text	build.py:2277	190757	Star on GitHub	在 GitHub 上点个星	
+ok	vt.settings.support.title.text	text	build.py:2280	190820	Support	支持	
+ok	vt.settings.buymecoffee.text	text	build.py:2282	191022	Buy me a coffee	请我喝杯咖啡	
+?	vt.settings.version.text	text	build.py:2287	203672	Version	Version	no Chinese in i18n.js: zh = en (shown unchanged today)
+?	vt.settings.checkupdates.text	text	build.py:2287	203709	Check for updates	检查更新	
+ok	vt.settings.done.button.text	text	build.py:2288	203765	Done	完成	
+ok	vt.settings.useoffline.title.text	text	build.py:2294	204011	Use offline	离线使用	
+?	vt.settings.device.aria	aria	build.py:2295	204052	Device	Device	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.settings.iphoneipad.button.text	text	build.py:2296	204127	iPhone / iPad	iPhone / iPad	
+ok	vt.settings.android.button.text	text	build.py:2297	204227	Android	Android	
+ok	vt.settings.macpc.button.text	text	build.py:2298	204325	Mac / PC	Mac / PC	
+ok	vt.settings.installandroidappcarries.para.text	text	build.py:2301	204537	Install the Android app: it carries the whole toolkit and works offline from the start.	安装安卓应用：整个工具箱都在应用里，从一开始就能离线使用。	
+ok	vt.settings.downloadandroidappapk.link.text	text	build.py:2302	204657	Download the Android app (APK)	下载安卓应用（APK）	
+ok	vt.settings.androidwillaskallow.para.text	text	build.py:2303	205005	Android will ask you to allow installs from your browser (Install unknown apps). Then open the downloaded file and tap Install.	安卓会请你允许从浏览器安装应用（“安装未知应用”）。然后打开下载的文件，点“安装”。	
+ok	vt.settings.installappappstore.para.text	text	build.py:2306	205322	Install the app from the App Store: it carries the whole toolkit and works offline from the start.	从 App Store 安装应用：整个工具箱都在应用里，从一开始就能离线使用。	
+ok	vt.settings.getappstore.link.text	text	build.py:2307	205453	Get it on the App Store	在 App Store 下载	
+ok	vt.settings.freeiphoneipadioslater.para.text	text	build.py:2308	205796	Free, for iPhone and iPad with iOS 16 or later.	免费，适用于 iOS 16 或更高版本的 iPhone 和 iPad（中国区 iOS 应用商店还未上线）。	
+ok	vt.settings.addwebsitehomescreen.para.text	text	build.py:2310	205884	Or add the website to your Home Screen from Safari:	也可以用 Safari 把网站添加到主屏幕：	
+ok	vt.settings.ifappwontinstalladd.para.text	text	build.py:2311	205989	If the app won’t install, add the website from Chrome instead:	如果应用装不上，可以改用 Chrome 把网站添加到主屏幕：	
+ok	vt.settings.openpagesafari.text	text	build.py:2313	206158	Open this page in Safari.	用 Safari 打开此页面。	
+ok	vt.settings.tapsharebutton.text	text	build.py:2314	206212	Tap the Share button.	点按“分享”按钮。	
+ok	vt.settings.scrolldowntapaddhome.text	text	build.py:2315	206434	Scroll down and tap Add to Home Screen.	向下滑动，点按“添加到主屏幕”。	
+ok	vt.settings.keepopenwebappswitched.text	text	build.py:2316	206631	Keep Open as Web App switched on, then tap Add.	保持“作为网页 App 打开”开启，然后点按“添加”。	
+ok	vt.settings.opennewhomescreenicon.text	text	build.py:2317	206707	Open it from the new Home Screen icon once while you have internet.	在有网络时，从主屏幕新图标打开一次。	
+ok	vt.settings.openpagechrome.text	text	build.py:2320	206867	Open this page in Chrome.	用 Chrome 打开此页面。	
+ok	vt.settings.tapmenubutton.text	text	build.py:2321	206921	Tap the menu button.	点按菜单按钮。	
+ok	vt.settings.tapinstallappaddhome.text	text	build.py:2322	207118	Tap Install app, or Add to Home screen.	点按“安装应用”或“添加到主屏幕”。	
+ok	vt.settings.tapinstallconfirm.text	text	build.py:2323	207315	Tap Install to confirm.	点按“安装”确认。	
+ok	vt.settings.opennewicononcewhilehave.text	text	build.py:2324	207367	Open it from the new icon once while you have internet.	在有网络时，从新图标打开一次。	
+ok	vt.settings.openpagechromeedge.text	text	build.py:2327	207515	Open this page in Chrome or Edge.	用 Chrome 或 Edge 打开此页面。	
+ok	vt.settings.clickinstalliconrightend.text	text	build.py:2328	207577	Click the install icon at the right end of the address bar.	点击地址栏右端的安装图标。	
+ok	vt.settings.clickinstallconfirm.text	text	build.py:2329	207835	Click Install to confirm.	点击“安装”确认。	
+ok	vt.settings.opennewicononcewhileha2.text	text	build.py:2330	207889	Open it from its new icon once while you have internet.	在有网络时，从新图标打开一次。	
+ok	vt.settings.afterfirstvisitalsoworks.para.text	text	build.py:2332	207977	After the first visit, it also works offline.	第一次访问后，离线也能使用。	
+ok	vt.settings.noinstalliconopenbrowser.para.text	text	build.py:2333	208068	No install icon? Open the browser menu and choose Install Violin Toolkit. In Safari on a Mac, use File, then Add to Dock. Firefox cannot install apps, but the page still opens offline in a browser tab after one visit.	没有安装图标？打开浏览器菜单，选择“安装小提琴工具箱”。在 Mac 的 Safari 中，请使用“文件”→“添加到 Dock”。Firefox 无法安装应用，但访问一次后，页面仍可在浏览器标签页中离线打开。	
+ok	vt.settings.done.button.text	text	build.py:2334	208338	Done	完成	
+ok	vt.settings.practicetime.title.text	text	build.py:2339	208583	Practice time	练习时间	
+ok	vt.settings.today.term.text	text	build.py:2342	208735	Today	今天	
+ok	vt.settings.lastdays.term.text	text	build.py:2343	208795	Last 7 days	最近 7 天	
+ok	vt.settings.dayspractised.term.text	text	build.py:2344	208860	Days practised	练习天数	
+ok	vt.settings.totaltime.term.text	text	build.py:2345	208929	Total time	总练习时间	
+ok	vt.settings.clear.button.text	text	build.py:2348	209025	Clear	清除	
+ok	vt.settings.done.button.text	text	build.py:2349	209102	Done	完成	
+ok	vt.settings.clearpracticetime.title.text	text	build.py:2355	209390	Clear practice time?	清除练习时间？	
+ok	vt.settings.deletesallpracticedates.para.text	text	build.py:2356	209441	This deletes all the practice dates and times stored on this device: the chart, days practised and total time all go back to zero. This can’t be undone.	这会删除这台设备上保存的所有练习日期和时间：图表、练习天数和总练习时间都会归零。删除后无法恢复。	
+ok	vt.settings.clear.button.text	text	build.py:2359	209783	Clear	清除	
+ok	vt.settings.scorecredits.text	text	build.py:2365	210045	Score credits	曲谱来源	
+ok	vt.settings.builtintuneseditionsthey.para.text	text	build.py:2366	210090	The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.	内置曲目及其所用的乐谱版本。乐曲本身均属公有领域；各版本按所示许可使用。	
+ok	vt.settings.fingeringspagesmade.para.text	text	build.py:2367	210251	Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.	用内置曲目生成的指法谱沿用其来源的许可（见每页页脚）；小提琴工具箱添加的指法和排版以 CC0 发布。	
+ok	vt.settings.done.button.text	text	build.py:2369	210509	Done	完成	
+ok	vt.settings.tuningpitch.title.text	text	build.py:2374	210750	Tuning pitch	标准音高	
+ok	vt.settings.hzlower.button.aria	aria	build.py:2375	210860	1 Hz lower	降低 1 Hz	
+ok	vt.settings.hzhigher.button.aria	aria	build.py:2375	210996	1 Hz higher	升高 1 Hz	
+ok	vt.settings.done.button.text	text	build.py:2377	211176	Done	完成	
+ok	vt.settings.fingeringsshown.title.text	text	build.py:2382	211418	Fingerings shown	显示的指法	
+ok	vt.settings.done.button.text	text	build.py:2384	211569	Done	完成	
+ok	vt.settings.newversion.title.text	text	build.py:2389	211833	New version	新版本	
+ok	vt.settings.importedpiecespractice.para.text	text	build.py:2391	211912	Your imported pieces, practice time, string change history and settings are all kept.	导入的曲谱、练习时间、换弦记录和设置都会保留。	
+ok	vt.settings.updateprogress.aria	aria	build.py:2392	212081	Update progress	更新进度	
+ok	vt.settings.later.button.text	text	build.py:2394	212341	Later	以后再说	
+ok	vt.settings.update.button.text	text	build.py:2395	212416	Update	更新	
+ok	vt.settings.privacypolicy.text	text	build.py:2401	212679	Privacy policy	隐私政策	
+ok	vt.settings.violintoolkithasno.para.text	text	build.py:2404	212802	Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log, and downloaded and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The only time the app goes online is to check for a new version (it sends the app version, the kind of app and a random number made on this device, which we count) and to fetch a built-in tune the first time you play it (only Twinkle and Ode come inside the app) and, in the phone apps, to check that a saved one is still the version on the website. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and that random number, which you can delete before posting.	小提琴工具箱没有账号，不使用 Cookie。你的设置、练习时间、你记录的琴弦以及下载和导入的曲目都只存在这台设备上。麦克风（调音器、音准检查、跟音练习）的声音只在这台设备上即时分析，从不录音。应用只在两种情况下联网：检查新版本（会发送应用版本、应用类型和在这台设备上生成的一个随机数，我们会统计这些），以及首次播放某首内置曲目时下载它（应用里只自带《小星星》和《欢乐颂》），在手机应用里还会检查已保存的内置曲目是否仍是网站上的版本。通往应用外部的链接（例如“报告问题”）要在你确认后才会打开浏览器。“报告问题”会预先填好应用版本和这个随机数，发布前可以删掉。	
+ok	vt.settings.readfullpolicy.link.text	text	build.py:2405	213635	Read the full policy	阅读完整政策	
+ok	vt.settings.decline.button.text	text	build.py:2409	213890	Decline	不同意	
+ok	vt.settings.accept.button.text	text	build.py:2410	213963	Accept	同意	
+ok	vt.settings.close.button.text	text	build.py:2412	214046	Close	关闭	
+ok	vt.settings.deletefile.title.text	text	build.py:2417	214337	Delete this file?	删除这个文件？	
+ok	vt.settings.delete.button.text	text	build.py:2421	214590	Delete	删除	
+ok	vt.settings.openlink.title.text	text	build.py:2427	214863	Open this link?	打开这个链接？	
+ok	vt.settings.open.button.text	text	build.py:2431	215114	Open	打开	
+ok	vt.settings.replacefile.title.text	text	build.py:2437	215385	Replace this file?	替换这个文件？	
+ok	vt.settings.replace.button.text	text	build.py:2441	215639	Replace	替换	
+ok	vt.settings.importedpiece.title.text	text	build.py:2447	215929	Imported piece	导入的曲谱	
+ok	vt.settings.piecewasimportedownfile.para.text	text	build.py:2448	215974	This piece was imported from your own file. The exported pages are for your personal use. Before sharing or selling them, make sure the original score's licence or copyright allows it.	这首曲子来自你导入的文件。导出的乐谱仅供个人使用。分享或出售之前，请先确认原乐谱的许可或版权允许这样做。	
+ok	vt.settings.onlyfingeringsadded.para.text	text	build.py:2449	216201	Only the fingerings added by Violin Toolkit are CC0.	只有小提琴工具箱添加的指法以 CC0 发布。	
