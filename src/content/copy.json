@@ -635,6 +635,906 @@
   "en": "Tune G · D · A · E with your microphone",
   "zh": "用麦克风为 G · D · A · E 调音"
  },
+ "vt.symbols.abovenotebelownote.text": {
+  "en": "Above, note, below, note",
+  "zh": "上方音、主音、下方音、主音"
+ },
+ "vt.symbols.accent.text": {
+  "en": "Accent",
+  "zh": "重音"
+ },
+ "vt.symbols.accentsoft.text": {
+  "en": "Accent, then soft",
+  "zh": "突强后弱"
+ },
+ "vt.symbols.acciaccatura.text": {
+  "en": "Acciaccatura",
+  "zh": "短倚音"
+ },
+ "vt.symbols.accidentals.title.text": {
+  "en": "Accidentals",
+  "zh": "变音记号"
+ },
+ "vt.symbols.agitated.text": {
+  "en": "Agitated",
+  "zh": "激动地"
+ },
+ "vt.symbols.alsosffz.text": {
+  "en": "Also sf, fz",
+  "zh": "也写作 sf、fz"
+ },
+ "vt.symbols.alternatefastnoteabove.text": {
+  "en": "Alternate fast with the note above",
+  "zh": "与上方音快速交替"
+ },
+ "vt.symbols.always.text": {
+  "en": "Always",
+  "zh": "始终"
+ },
+ "vt.symbols.appoggiatura.text": {
+  "en": "Appoggiatura",
+  "zh": "倚音"
+ },
+ "vt.symbols.arco.text": {
+  "en": "Arco",
+  "zh": "用弓"
+ },
+ "vt.symbols.articulation.title.text": {
+  "en": "Articulation",
+  "zh": "演奏法"
+ },
+ "vt.symbols.artificialharmonic.text": {
+  "en": "Artificial harmonic",
+  "zh": "人工泛音"
+ },
+ "vt.symbols.backbeginning.text": {
+  "en": "Back to the beginning",
+  "zh": "回到开头"
+ },
+ "vt.symbols.backbow.text": {
+  "en": "Back to the bow",
+  "zh": "恢复用弓拉"
+ },
+ "vt.symbols.backfirsttempo.text": {
+  "en": "Back to the first tempo",
+  "zh": "回到最初速度"
+ },
+ "vt.symbols.backsign.text": {
+  "en": "Back to the sign",
+  "zh": "回到记号处"
+ },
+ "vt.symbols.backtempo.text": {
+  "en": "Back to the tempo",
+  "zh": "回原速"
+ },
+ "vt.symbols.backwrittenpitch.text": {
+  "en": "Back to written pitch",
+  "zh": "回到原音高"
+ },
+ "vt.symbols.barrepeat.text": {
+  "en": "Bar repeat",
+  "zh": "小节反复"
+ },
+ "vt.symbols.beatsminute.text": {
+  "en": "120 beats a minute",
+  "zh": "每分钟 120 拍"
+ },
+ "vt.symbols.belownoteabovenote.text": {
+  "en": "Below, note, above, note",
+  "zh": "下方音、主音、上方音、主音"
+ },
+ "vt.symbols.biterelease.text": {
+  "en": "Bite, then release",
+  "zh": "先压弦再快速放开"
+ },
+ "vt.symbols.bowbouncesoffstring.text": {
+  "en": "Bow bounces off the string",
+  "zh": "弓离弦弹跳"
+ },
+ "vt.symbols.bowing.title.text": {
+  "en": "Bowing",
+  "zh": "弓法"
+ },
+ "vt.symbols.bpmup.text": {
+  "en": "200 BPM and up",
+  "zh": "200 BPM 以上"
+ },
+ "vt.symbols.breathmark.text": {
+  "en": "Breath mark",
+  "zh": "换气记号"
+ },
+ "vt.symbols.broadveryslow.text": {
+  "en": "Broad, very slow",
+  "zh": "广板"
+ },
+ "vt.symbols.caesura.text": {
+  "en": "Caesura",
+  "zh": "中止记号"
+ },
+ "vt.symbols.calmly.text": {
+  "en": "Calmly",
+  "zh": "安静地"
+ },
+ "vt.symbols.cancels.text": {
+  "en": "Cancels ♯ or ♭",
+  "zh": "取消 ♯ 或 ♭"
+ },
+ "vt.symbols.carrysameway.text": {
+  "en": "Carry on the same way",
+  "zh": "同前"
+ },
+ "vt.symbols.cleftime.title.text": {
+  "en": "Clef and time",
+  "zh": "谱号与拍号"
+ },
+ "vt.symbols.coda.text": {
+  "en": "Coda",
+  "zh": "尾声"
+ },
+ "vt.symbols.collegno.text": {
+  "en": "Col legno",
+  "zh": "弓杆奏"
+ },
+ "vt.symbols.commontime.text": {
+  "en": "Common time",
+  "zh": "四四拍"
+ },
+ "vt.symbols.crotchetquarternote.text": {
+  "en": "Crotchet (quarter note)",
+  "zh": "四分音符"
+ },
+ "vt.symbols.crotchetrest.text": {
+  "en": "Crotchet rest",
+  "zh": "四分休止符"
+ },
+ "vt.symbols.crushedveryquick.text": {
+  "en": "Crushed in, very quick",
+  "zh": "极快地带过"
+ },
+ "vt.symbols.cuttime.text": {
+  "en": "Cut time",
+  "zh": "二二拍"
+ },
+ "vt.symbols.dacapo.text": {
+  "en": "Da capo",
+  "zh": "从头反复"
+ },
+ "vt.symbols.dalsegno.text": {
+  "en": "Dal segno",
+  "zh": "从记号处反复"
+ },
+ "vt.symbols.demisemiquaver.text": {
+  "en": "Demisemiquaver (32nd note)",
+  "zh": "三十二分音符"
+ },
+ "vt.symbols.dimdecresc.text": {
+  "en": "dim. or decresc.",
+  "zh": "dim. 或 decresc."
+ },
+ "vt.symbols.divided.text": {
+  "en": "Divided",
+  "zh": "分奏"
+ },
+ "vt.symbols.dottedcrotchet.text": {
+  "en": "Dotted crotchet",
+  "zh": "附点四分音符"
+ },
+ "vt.symbols.dottedminim.text": {
+  "en": "Dotted minim",
+  "zh": "附点二分音符"
+ },
+ "vt.symbols.dottedquaver.text": {
+  "en": "Dotted quaver",
+  "zh": "附点八分音符"
+ },
+ "vt.symbols.dottedsemiquaver.text": {
+  "en": "Dotted semiquaver",
+  "zh": "附点十六分音符"
+ },
+ "vt.symbols.doubleflat.text": {
+  "en": "Double flat",
+  "zh": "重降号"
+ },
+ "vt.symbols.doublesharp.text": {
+  "en": "Double sharp",
+  "zh": "重升号"
+ },
+ "vt.symbols.downbow.text": {
+  "en": "Down bow",
+  "zh": "下弓"
+ },
+ "vt.symbols.dyingaway.text": {
+  "en": "Dying away",
+  "zh": "渐消失"
+ },
+ "vt.symbols.dynamics.title.text": {
+  "en": "Dynamics",
+  "zh": "力度"
+ },
+ "vt.symbols.eighthbeat.text": {
+  "en": "⅛ beat in 4/4",
+  "zh": "4/4 拍中占 1/8 拍"
+ },
+ "vt.symbols.end.text": {
+  "en": "The end",
+  "zh": "结束"
+ },
+ "vt.symbols.endrepeat.text": {
+  "en": "End repeat",
+  "zh": "反复结束"
+ },
+ "vt.symbols.everyone.text": {
+  "en": "Everyone",
+  "zh": "全体"
+ },
+ "vt.symbols.expression.title.text": {
+  "en": "Expression",
+  "zh": "表情"
+ },
+ "vt.symbols.expressively.text": {
+  "en": "Expressively",
+  "zh": "有表情地"
+ },
+ "vt.symbols.fairlybroad.text": {
+  "en": "Fairly broad",
+  "zh": "小广板"
+ },
+ "vt.symbols.fairlyloud.text": {
+  "en": "Fairly loud",
+  "zh": "中强"
+ },
+ "vt.symbols.fairlysoft.text": {
+  "en": "Fairly soft",
+  "zh": "中弱"
+ },
+ "vt.symbols.fastlively.text": {
+  "en": "Fast and lively",
+  "zh": "快板"
+ },
+ "vt.symbols.fastpossible.text": {
+  "en": "As fast as possible",
+  "zh": "最急板"
+ },
+ "vt.symbols.fastshortbowsneartip.text": {
+  "en": "Fast short bows near the tip",
+  "zh": "弓尖快速来回"
+ },
+ "vt.symbols.fermata.text": {
+  "en": "Fermata",
+  "zh": "延长记号"
+ },
+ "vt.symbols.fingering.text": {
+  "en": "Fingering",
+  "zh": "指法"
+ },
+ "vt.symbols.firstsecondendings.text": {
+  "en": "1st and 2nd endings",
+  "zh": "第一、第二结尾"
+ },
+ "vt.symbols.flat.text": {
+  "en": "Flat",
+  "zh": "降号"
+ },
+ "vt.symbols.flexibletempo.text": {
+  "en": "Flexible tempo",
+  "zh": "自由速度"
+ },
+ "vt.symbols.fourbeats.text": {
+  "en": "4 beats in 4/4",
+  "zh": "4/4 拍中占 4 拍"
+ },
+ "vt.symbols.frog.text": {
+  "en": "At the frog",
+  "zh": "弓根"
+ },
+ "vt.symbols.fulllengthleaned.text": {
+  "en": "Full length, leaned on",
+  "zh": "时值拉满，稍加重"
+ },
+ "vt.symbols.fullstopgo.text": {
+  "en": "Full stop, then go on",
+  "zh": "完全停顿后继续"
+ },
+ "vt.symbols.gentlypulseeachnoteone.text": {
+  "en": "Gently pulse each note, one bow",
+  "zh": "同一弓中每音轻轻分开"
+ },
+ "vt.symbols.getlouder.text": {
+  "en": "Get louder",
+  "zh": "渐强"
+ },
+ "vt.symbols.getsofter.text": {
+  "en": "Get softer",
+  "zh": "渐弱"
+ },
+ "vt.symbols.glissando.text": {
+  "en": "Glissando",
+  "zh": "滑音"
+ },
+ "vt.symbols.gobackplayagain.text": {
+  "en": "Go back and play again",
+  "zh": "返回再拉一遍"
+ },
+ "vt.symbols.gostraight.text": {
+  "en": "Go straight on",
+  "zh": "紧接"
+ },
+ "vt.symbols.gracefully.text": {
+  "en": "Gracefully",
+  "zh": "优雅地"
+ },
+ "vt.symbols.graduallyfaster.text": {
+  "en": "Gradually faster",
+  "zh": "渐快"
+ },
+ "vt.symbols.graduallyslower.text": {
+  "en": "Gradually slower",
+  "zh": "渐慢"
+ },
+ "vt.symbols.gstring.text": {
+  "en": "On the G string",
+  "zh": "在 G 弦上拉"
+ },
+ "vt.symbols.halfbeat.text": {
+  "en": "½ beat in 4/4",
+  "zh": "4/4 拍中占半拍"
+ },
+ "vt.symbols.harmonic.text": {
+  "en": "Harmonic",
+  "zh": "自然泛音"
+ },
+ "vt.symbols.holdlonger.text": {
+  "en": "Hold it longer",
+  "zh": "拉长停留"
+ },
+ "vt.symbols.holdonelongernote.text": {
+  "en": "Hold as one longer note",
+  "zh": "两个音连成一个"
+ },
+ "vt.symbols.ieiiiiidivg.text": {
+  "en": "I = E, II = A, III = D, IV = G",
+  "zh": "I 为 E 弦，II 为 A 弦，III 为 D 弦，IV 为 G 弦"
+ },
+ "vt.symbols.invertedturn.text": {
+  "en": "Inverted turn",
+  "zh": "逆回音"
+ },
+ "vt.symbols.jumpending.text": {
+  "en": "Jump to the ending",
+  "zh": "跳到结尾段"
+ },
+ "vt.symbols.leaningnotetakestime.text": {
+  "en": "Leaning note, takes time",
+  "zh": "占用主音的时值"
+ },
+ "vt.symbols.lefthand.title.text": {
+  "en": "Left hand",
+  "zh": "左手"
+ },
+ "vt.symbols.lefthandpizzicato.text": {
+  "en": "Left-hand pizzicato",
+  "zh": "左手拨弦"
+ },
+ "vt.symbols.less.text": {
+  "en": "Less",
+  "zh": "较少"
+ },
+ "vt.symbols.lightly.text": {
+  "en": "Lightly",
+  "zh": "轻巧地"
+ },
+ "vt.symbols.little.text": {
+  "en": "A little",
+  "zh": "稍"
+ },
+ "vt.symbols.littlelittle.text": {
+  "en": "Little by little",
+  "zh": "逐渐地"
+ },
+ "vt.symbols.lively.text": {
+  "en": "Lively",
+  "zh": "活泼的快板"
+ },
+ "vt.symbols.loud.text": {
+  "en": "Loud",
+  "zh": "强"
+ },
+ "vt.symbols.loudest.text": {
+  "en": "Loudest",
+  "zh": "极强"
+ },
+ "vt.symbols.loudsoft.text": {
+  "en": "Loud, then soft",
+  "zh": "强后弱"
+ },
+ "vt.symbols.lowerhalf.text": {
+  "en": "Lower half",
+  "zh": "下半弓"
+ },
+ "vt.symbols.lowermordent.text": {
+  "en": "Lower mordent",
+  "zh": "下波音"
+ },
+ "vt.symbols.majestically.text": {
+  "en": "Majestically",
+  "zh": "庄严地"
+ },
+ "vt.symbols.marcato.text": {
+  "en": "Marcato",
+  "zh": "强重音"
+ },
+ "vt.symbols.marked.text": {
+  "en": "Marked",
+  "zh": "着重地"
+ },
+ "vt.symbols.martel.text": {
+  "en": "Martelé",
+  "zh": "顿弓"
+ },
+ "vt.symbols.metronomemark.text": {
+  "en": "Metronome mark",
+  "zh": "速度记号"
+ },
+ "vt.symbols.minimhalfnote.text": {
+  "en": "Minim (half note)",
+  "zh": "二分音符"
+ },
+ "vt.symbols.minimrest.text": {
+  "en": "Minim rest",
+  "zh": "二分休止符"
+ },
+ "vt.symbols.moderate.text": {
+  "en": "Moderate",
+  "zh": "中板"
+ },
+ "vt.symbols.mordent.text": {
+  "en": "Mordent",
+  "zh": "上波音"
+ },
+ "vt.symbols.more.text": {
+  "en": "More",
+  "zh": "更"
+ },
+ "vt.symbols.mute.text": {
+  "en": "With mute",
+  "zh": "加弱音器"
+ },
+ "vt.symbols.natural.text": {
+  "en": "Natural",
+  "zh": "还原号"
+ },
+ "vt.symbols.nearbridgeglassy.text": {
+  "en": "Near the bridge, glassy",
+  "zh": "靠近琴码，声音发虚"
+ },
+ "vt.symbols.nobreak.text": {
+  "en": "No break",
+  "zh": "不停顿"
+ },
+ "vt.symbols.nosymbolsmatch.para.text": {
+  "en": "No symbols match.",
+  "zh": "没有匹配的符号。"
+ },
+ "vt.symbols.notenoteabovenote.text": {
+  "en": "Note, note above, note",
+  "zh": "主音、上方音、主音"
+ },
+ "vt.symbols.notenotebelownote.text": {
+  "en": "Note, note below, note",
+  "zh": "主音、下方音、主音"
+ },
+ "vt.symbols.notes.title.text": {
+  "en": "Notes",
+  "zh": "音符"
+ },
+ "vt.symbols.octavehigher.text": {
+  "en": "Octave higher",
+  "zh": "高八度"
+ },
+ "vt.symbols.octavelower.text": {
+  "en": "Octave lower",
+  "zh": "低八度"
+ },
+ "vt.symbols.oneandhalfbeats.text": {
+  "en": "1½ beats in 4/4",
+  "zh": "4/4 拍中占 1 拍半"
+ },
+ "vt.symbols.onebeat.text": {
+  "en": "1 beat in 4/4",
+  "zh": "4/4 拍中占 1 拍"
+ },
+ "vt.symbols.oneplayer.text": {
+  "en": "One player",
+  "zh": "独奏"
+ },
+ "vt.symbols.openindexlittle.text": {
+  "en": "0 open, 1–4 index to little",
+  "zh": "0 空弦，1–4 食指到小指"
+ },
+ "vt.symbols.ornaments.title.text": {
+  "en": "Ornaments",
+  "zh": "装饰音"
+ },
+ "vt.symbols.other.title.text": {
+  "en": "Other",
+  "zh": "其他"
+ },
+ "vt.symbols.overfingerboardsoft.text": {
+  "en": "Over the fingerboard, soft",
+  "zh": "在指板上方，声音柔和"
+ },
+ "vt.symbols.pizzicato.text": {
+  "en": "Pizzicato",
+  "zh": "拨弦"
+ },
+ "vt.symbols.playlastbaragain.text": {
+  "en": "Play the last bar again",
+  "zh": "重复上一小节"
+ },
+ "vt.symbols.playstick.text": {
+  "en": "Play with the stick",
+  "zh": "用弓杆击弦"
+ },
+ "vt.symbols.pluckfinger.text": {
+  "en": "Pluck with a finger",
+  "zh": "用手指拨弦"
+ },
+ "vt.symbols.plucklefthand.text": {
+  "en": "Pluck with the left hand",
+  "zh": "用左手手指拨"
+ },
+ "vt.symbols.portatolour.text": {
+  "en": "Portato (louré)",
+  "zh": "连弓保持音"
+ },
+ "vt.symbols.presslowtouchdiamond.text": {
+  "en": "Press low, touch the diamond",
+  "zh": "下指按弦，上指轻触"
+ },
+ "vt.symbols.pullfrogtip.text": {
+  "en": "Pull, frog to tip",
+  "zh": "拉弓：弓根到弓尖"
+ },
+ "vt.symbols.pushtipfrog.text": {
+  "en": "Push, tip to frog",
+  "zh": "推弓：弓尖到弓根"
+ },
+ "vt.symbols.quarterbeat.text": {
+  "en": "¼ beat in 4/4",
+  "zh": "4/4 拍中占 1/4 拍"
+ },
+ "vt.symbols.quavereighthnote.text": {
+  "en": "Quaver (eighth note)",
+  "zh": "八分音符"
+ },
+ "vt.symbols.quaverrest.text": {
+  "en": "Quaver rest",
+  "zh": "八分休止符"
+ },
+ "vt.symbols.repeatsjumps.title.text": {
+  "en": "Repeats and jumps",
+  "zh": "反复与跳转"
+ },
+ "vt.symbols.rests.title.text": {
+  "en": "Rests",
+  "zh": "休止符"
+ },
+ "vt.symbols.same.text": {
+  "en": "Same as 4/4",
+  "zh": "相当于 4/4"
+ },
+ "vt.symbols.same2.text": {
+  "en": "Same as 2/2",
+  "zh": "相当于 2/2"
+ },
+ "vt.symbols.search.ph": {
+  "en": "Search",
+  "zh": "搜索"
+ },
+ "vt.symbols.searchsymbols.aria": {
+  "en": "Search symbols",
+  "zh": "搜索符号"
+ },
+ "vt.symbols.segnosign.text": {
+  "en": "Segno (sign)",
+  "zh": "记号"
+ },
+ "vt.symbols.semibreverest.text": {
+  "en": "Semibreve rest",
+  "zh": "全休止符"
+ },
+ "vt.symbols.semibrevewholenote.text": {
+  "en": "Semibreve (whole note)",
+  "zh": "全音符"
+ },
+ "vt.symbols.semiquaver.text": {
+  "en": "Semiquaver (16th note)",
+  "zh": "十六分音符"
+ },
+ "vt.symbols.semiquaverrest.text": {
+  "en": "Semiquaver rest",
+  "zh": "十六分休止符"
+ },
+ "vt.symbols.semitonehigher.text": {
+  "en": "Semitone higher",
+  "zh": "升高半音"
+ },
+ "vt.symbols.semitonelower.text": {
+  "en": "Semitone lower",
+  "zh": "降低半音"
+ },
+ "vt.symbols.separatebows.text": {
+  "en": "Separate bows",
+  "zh": "分弓"
+ },
+ "vt.symbols.severalnotesonebow.text": {
+  "en": "Several notes in one bow",
+  "zh": "一弓拉几个音"
+ },
+ "vt.symbols.sharp.text": {
+  "en": "Sharp",
+  "zh": "升号"
+ },
+ "vt.symbols.shortlift.text": {
+  "en": "Short lift",
+  "zh": "稍作停顿、提弓"
+ },
+ "vt.symbols.shortseparated.text": {
+  "en": "Short and separated",
+  "zh": "短而分开"
+ },
+ "vt.symbols.singing.text": {
+  "en": "Singing",
+  "zh": "如歌地"
+ },
+ "vt.symbols.skipendingsecondtime.text": {
+  "en": "Skip ending 1 the second time",
+  "zh": "第二遍跳过第一结尾"
+ },
+ "vt.symbols.slidebetweennotes.text": {
+  "en": "Slide between the notes",
+  "zh": "在两音间滑动"
+ },
+ "vt.symbols.slow.text": {
+  "en": "Slow",
+  "zh": "柔板"
+ },
+ "vt.symbols.slowingdown.text": {
+  "en": "Slowing down",
+  "zh": "渐慢（更平缓）"
+ },
+ "vt.symbols.slur.text": {
+  "en": "Slur",
+  "zh": "连弓"
+ },
+ "vt.symbols.slurredstaccato.text": {
+  "en": "Slurred staccato",
+  "zh": "连弓断奏"
+ },
+ "vt.symbols.smootherthanrit.text": {
+  "en": "Smoother than rit.",
+  "zh": "比 rit. 更平缓"
+ },
+ "vt.symbols.smoothly.text": {
+  "en": "Smoothly",
+  "zh": "连贯地"
+ },
+ "vt.symbols.smoothonenotebow.text": {
+  "en": "Smooth, one note a bow",
+  "zh": "一弓一音，连贯"
+ },
+ "vt.symbols.soft.text": {
+  "en": "Soft",
+  "zh": "弱"
+ },
+ "vt.symbols.softest.text": {
+  "en": "Softest",
+  "zh": "极弱"
+ },
+ "vt.symbols.spiccato.text": {
+  "en": "Spiccato",
+  "zh": "跳弓"
+ },
+ "vt.symbols.spirit.text": {
+  "en": "With spirit",
+  "zh": "有活力地"
+ },
+ "vt.symbols.splitpart.text": {
+  "en": "Split the part",
+  "zh": "声部分开拉"
+ },
+ "vt.symbols.staccatissimo.text": {
+  "en": "Staccatissimo",
+  "zh": "顿音"
+ },
+ "vt.symbols.staccato.text": {
+  "en": "Staccato",
+  "zh": "断奏"
+ },
+ "vt.symbols.startrepeat.text": {
+  "en": "Start repeat",
+  "zh": "反复开始"
+ },
+ "vt.symbols.stayonestring.text": {
+  "en": "Stay on one string",
+  "zh": "保持在同一根弦"
+ },
+ "vt.symbols.stopbetweennotesonebow.text": {
+  "en": "Stop between notes, one bow",
+  "zh": "同一弓中音音分开"
+ },
+ "vt.symbols.strings.text": {
+  "en": "Strings",
+  "zh": "弦号"
+ },
+ "vt.symbols.strongaccent.text": {
+  "en": "Strong accent",
+  "zh": "比重音更强"
+ },
+ "vt.symbols.strongerstart.text": {
+  "en": "Stronger start",
+  "zh": "这个音加重"
+ },
+ "vt.symbols.suddenaccent.text": {
+  "en": "Sudden accent",
+  "zh": "突强"
+ },
+ "vt.symbols.suddenlysoft.text": {
+  "en": "Suddenly soft",
+  "zh": "突然变弱"
+ },
+ "vt.symbols.sulponticello.text": {
+  "en": "Sul ponticello",
+  "zh": "近码奏"
+ },
+ "vt.symbols.sultasto.text": {
+  "en": "Sul tasto",
+  "zh": "指板上奏"
+ },
+ "vt.symbols.sustained.text": {
+  "en": "Sustained",
+  "zh": "持续地"
+ },
+ "vt.symbols.sweetly.text": {
+  "en": "Sweetly",
+  "zh": "柔和地"
+ },
+ "vt.symbols.tempo.title.text": {
+  "en": "Tempo",
+  "zh": "速度"
+ },
+ "vt.symbols.tenuto.text": {
+  "en": "Tenuto",
+  "zh": "保持音"
+ },
+ "vt.symbols.threebeats.text": {
+  "en": "3 beats in 4/4",
+  "zh": "4/4 拍中占 3 拍"
+ },
+ "vt.symbols.threeeighthbeat.text": {
+  "en": "⅜ beat in 4/4",
+  "zh": "4/4 拍中占 3/8 拍"
+ },
+ "vt.symbols.threequarterbeat.text": {
+  "en": "¾ beat in 4/4",
+  "zh": "4/4 拍中占 3/4 拍"
+ },
+ "vt.symbols.tie.text": {
+  "en": "Tie",
+  "zh": "连音线"
+ },
+ "vt.symbols.tip.text": {
+  "en": "At the tip",
+  "zh": "弓尖"
+ },
+ "vt.symbols.togetheragain.text": {
+  "en": "Together again",
+  "zh": "齐奏"
+ },
+ "vt.symbols.touchstringlightly.text": {
+  "en": "Touch the string lightly",
+  "zh": "手指轻触弦"
+ },
+ "vt.symbols.trebleclef.text": {
+  "en": "Treble clef",
+  "zh": "高音谱号"
+ },
+ "vt.symbols.tremolo.text": {
+  "en": "Tremolo",
+  "zh": "震音"
+ },
+ "vt.symbols.trill.text": {
+  "en": "Trill",
+  "zh": "颤音"
+ },
+ "vt.symbols.turn.text": {
+  "en": "Turn",
+  "zh": "回音"
+ },
+ "vt.symbols.turnquickly.text": {
+  "en": "Turn quickly",
+  "zh": "快翻页"
+ },
+ "vt.symbols.twobeats.text": {
+  "en": "2 beats in 4/4",
+  "zh": "4/4 拍中占 2 拍"
+ },
+ "vt.symbols.twoquavers.text": {
+  "en": "Two quavers",
+  "zh": "二八节奏"
+ },
+ "vt.symbols.twosemitoneshigher.text": {
+  "en": "Two semitones higher",
+  "zh": "升高两个半音"
+ },
+ "vt.symbols.twosemitoneslower.text": {
+  "en": "Two semitones lower",
+  "zh": "降低两个半音"
+ },
+ "vt.symbols.upbow.text": {
+  "en": "Up bow",
+  "zh": "上弓"
+ },
+ "vt.symbols.upperhalf.text": {
+  "en": "Upper half",
+  "zh": "上半弓"
+ },
+ "vt.symbols.very.text": {
+  "en": "Very",
+  "zh": "很"
+ },
+ "vt.symbols.veryfast.text": {
+  "en": "Very fast",
+  "zh": "急板"
+ },
+ "vt.symbols.veryloud.text": {
+  "en": "Very loud",
+  "zh": "很强"
+ },
+ "vt.symbols.veryshort.text": {
+  "en": "Very short",
+  "zh": "非常短促"
+ },
+ "vt.symbols.verysoft.text": {
+  "en": "Very soft",
+  "zh": "很弱"
+ },
+ "vt.symbols.vibrato.text": {
+  "en": "Vibrato",
+  "zh": "揉弦"
+ },
+ "vt.symbols.violinclef.text": {
+  "en": "The violin clef",
+  "zh": "小提琴用的谱号"
+ },
+ "vt.symbols.walkingpace.text": {
+  "en": "Walking pace",
+  "zh": "行板"
+ },
+ "vt.symbols.wheredalsegnojumpsback.text": {
+  "en": "Where dal segno jumps back to",
+  "zh": "从记号处反复时跳回这里"
+ },
+ "vt.symbols.wheremusicendsafterjump.text": {
+  "en": "Where the music ends after a jump back",
+  "zh": "跳回后在此结束"
+ },
+ "vt.symbols.wholebarsilence.text": {
+  "en": "A whole bar of silence",
+  "zh": "整小节休止"
+ },
+ "vt.symbols.wholebow.text": {
+  "en": "Whole bow",
+  "zh": "全弓"
+ },
+ "vt.symbols.withoutmute.text": {
+  "en": "Without mute",
+  "zh": "去掉弱音器"
+ },
+ "vt.symbols.withoutvibrato.text": {
+  "en": "Without vibrato",
+  "zh": "不揉弦"
+ },
  "vt.tuner.chromatic.button.text": {
   "en": "Chromatic",
   "zh": "半音阶"

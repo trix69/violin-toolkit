@@ -1,0 +1,232 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+ok	vt.symbols.searchsymbols.aria	aria	sym.html:2	181	Search symbols	搜索符号	
+ok	vt.symbols.search.ph	ph	sym.html:2	181	Search	搜索	
+ok	vt.symbols.nosymbolsmatch.para.text	text	sym.html:3	375	No symbols match.	没有匹配的符号。	
+ok	vt.symbols.notes.title.text	text	sym.html:4	458	Notes	音符	
+ok	vt.symbols.quavereighthnote.text	text	sym.html:6	969	Quaver (eighth note)	八分音符	
+ok	vt.symbols.halfbeat.text	text	sym.html:6	996	½ beat in 4/4	4/4 拍中占半拍	
+ok	vt.symbols.dottedquaver.text	text	sym.html:7	1533	Dotted quaver	附点八分音符	
+ok	vt.symbols.threequarterbeat.text	text	sym.html:7	1553	¾ beat in 4/4	4/4 拍中占 3/4 拍	
+ok	vt.symbols.crotchetquarternote.text	text	sym.html:8	1929	Crotchet (quarter note)	四分音符	
+ok	vt.symbols.onebeat.text	text	sym.html:8	1959	1 beat in 4/4	4/4 拍中占 1 拍	
+ok	vt.symbols.minimhalfnote.text	text	sym.html:9	2417	Minim (half note)	二分音符	
+ok	vt.symbols.twobeats.text	text	sym.html:9	2441	2 beats in 4/4	4/4 拍中占 2 拍	
+ok	vt.symbols.semibrevewholenote.text	text	sym.html:10	2844	Semibreve (whole note)	全音符	
+ok	vt.symbols.fourbeats.text	text	sym.html:10	2873	4 beats in 4/4	4/4 拍中占 4 拍	
+ok	vt.symbols.semiquaver.text	text	sym.html:11	3469	Semiquaver (16th note)	十六分音符	
+ok	vt.symbols.quarterbeat.text	text	sym.html:11	3498	¼ beat in 4/4	4/4 拍中占 1/4 拍	
+ok	vt.symbols.dottedsemiquaver.text	text	sym.html:12	4105	Dotted semiquaver	附点十六分音符	
+ok	vt.symbols.threeeighthbeat.text	text	sym.html:12	4129	⅜ beat in 4/4	4/4 拍中占 3/8 拍	
+ok	vt.symbols.demisemiquaver.text	text	sym.html:13	4829	Demisemiquaver (32nd note)	三十二分音符	
+ok	vt.symbols.eighthbeat.text	text	sym.html:13	4862	⅛ beat in 4/4	4/4 拍中占 1/8 拍	
+ok	vt.symbols.dottedcrotchet.text	text	sym.html:14	5318	Dotted crotchet	附点四分音符	
+ok	vt.symbols.oneandhalfbeats.text	text	sym.html:14	5340	1½ beats in 4/4	4/4 拍中占 1 拍半	
+ok	vt.symbols.dottedminim.text	text	sym.html:15	5807	Dotted minim	附点二分音符	
+ok	vt.symbols.threebeats.text	text	sym.html:15	5826	3 beats in 4/4	4/4 拍中占 3 拍	
+ok	vt.symbols.twoquavers.text	text	sym.html:16	6456	Two quavers	二八节奏	
+ok	vt.symbols.onebeat.text	text	sym.html:16	6474	1 beat in 4/4	4/4 拍中占 1 拍	
+ok	vt.symbols.bowing.title.text	text	sym.html:18	6530	Bowing	弓法	
+ok	vt.symbols.upbow.text	text	sym.html:20	6952	Up bow	上弓	
+ok	vt.symbols.pushtipfrog.text	text	sym.html:20	6965	Push, tip to frog	推弓：弓尖到弓根	
+ok	vt.symbols.downbow.text	text	sym.html:21	7283	Down bow	下弓	
+ok	vt.symbols.pullfrogtip.text	text	sym.html:21	7298	Pull, frog to tip	拉弓：弓根到弓尖	
+ok	vt.symbols.slur.text	text	sym.html:22	8045	Slur	连弓	
+ok	vt.symbols.severalnotesonebow.text	text	sym.html:22	8056	Several notes in one bow	一弓拉几个音	
+ok	vt.symbols.tie.text	text	sym.html:23	8808	Tie	连音线	
+ok	vt.symbols.holdonelongernote.text	text	sym.html:23	8818	Hold as one longer note	两个音连成一个	
+ok	vt.symbols.slurredstaccato.text	text	sym.html:24	9631	Slurred staccato	连弓断奏	
+ok	vt.symbols.stopbetweennotesonebow.text	text	sym.html:24	9654	Stop between notes, one bow	同一弓中音音分开	
+ok	vt.symbols.portatolour.text	text	sym.html:25	10509	Portato (louré)	连弓保持音	
+ok	vt.symbols.gentlypulseeachnoteone.text	text	sym.html:25	10531	Gently pulse each note, one bow	同一弓中每音轻轻分开	
+ok	vt.symbols.tremolo.text	text	sym.html:26	11229	Tremolo	震音	
+ok	vt.symbols.fastshortbowsneartip.text	text	sym.html:26	11243	Fast short bows near the tip	弓尖快速来回	
+ok	vt.symbols.pizzicato.text	text	sym.html:27	11534	Pizzicato	拨弦	
+ok	vt.symbols.pluckfinger.text	text	sym.html:27	11550	Pluck with a finger	用手指拨弦	
+ok	vt.symbols.arco.text	text	sym.html:28	11764	Arco	用弓	
+ok	vt.symbols.backbow.text	text	sym.html:28	11775	Back to the bow	恢复用弓拉	
+ok	vt.symbols.lefthandpizzicato.text	text	sym.html:29	12338	Left-hand pizzicato	左手拨弦	
+ok	vt.symbols.plucklefthand.text	text	sym.html:29	12364	Pluck with the left hand	用左手手指拨	
+ok	vt.symbols.collegno.text	text	sym.html:30	12642	Col legno	弓杆奏	
+ok	vt.symbols.playstick.text	text	sym.html:30	12658	Play with the stick	用弓杆击弦	
+ok	vt.symbols.sulponticello.text	text	sym.html:31	12909	Sul ponticello	近码奏	
+ok	vt.symbols.nearbridgeglassy.text	text	sym.html:31	12930	Near the bridge, glassy	靠近琴码，声音发虚	
+ok	vt.symbols.sultasto.text	text	sym.html:32	13185	Sul tasto	指板上奏	
+ok	vt.symbols.overfingerboardsoft.text	text	sym.html:32	13201	Over the fingerboard, soft	在指板上方，声音柔和	
+ok	vt.symbols.separatebows.text	text	sym.html:33	13468	Separate bows	分弓	
+ok	vt.symbols.smoothonenotebow.text	text	sym.html:33	13488	Smooth, one note a bow	一弓一音，连贯	
+ok	vt.symbols.martel.text	text	sym.html:34	13787	Martelé	顿弓	
+ok	vt.symbols.biterelease.text	text	sym.html:34	13801	Bite, then release	先压弦再快速放开	
+ok	vt.symbols.spiccato.text	text	sym.html:35	14081	Spiccato	跳弓	
+ok	vt.symbols.bowbouncesoffstring.text	text	sym.html:35	14096	Bow bounces off the string	弓离弦弹跳	
+ok	vt.symbols.wholebow.text	text	sym.html:36	14326	Whole bow	全弓	
+ok	vt.symbols.upperhalf.text	text	sym.html:37	14540	Upper half	上半弓	
+ok	vt.symbols.lowerhalf.text	text	sym.html:38	14767	Lower half	下半弓	
+ok	vt.symbols.frog.text	text	sym.html:39	14980	At the frog	弓根	
+ok	vt.symbols.tip.text	text	sym.html:40	15189	At the tip	弓尖	
+ok	vt.symbols.accidentals.title.text	text	sym.html:42	15234	Accidentals	变音记号	
+ok	vt.symbols.flat.text	text	sym.html:44	15663	Flat	降号	
+ok	vt.symbols.semitonelower.text	text	sym.html:44	15674	Semitone lower	降低半音	
+ok	vt.symbols.natural.text	text	sym.html:45	16082	Natural	还原号	
+ok	vt.symbols.cancels.text	text	sym.html:45	16096	Cancels ♯ or ♭	取消 ♯ 或 ♭	
+ok	vt.symbols.sharp.text	text	sym.html:46	16501	Sharp	升号	
+ok	vt.symbols.semitonehigher.text	text	sym.html:46	16513	Semitone higher	升高半音	
+ok	vt.symbols.doublesharp.text	text	sym.html:47	17047	Double sharp	重升号	
+ok	vt.symbols.twosemitoneshigher.text	text	sym.html:47	17066	Two semitones higher	升高两个半音	
+ok	vt.symbols.doubleflat.text	text	sym.html:48	17626	Double flat	重降号	
+ok	vt.symbols.twosemitoneslower.text	text	sym.html:48	17644	Two semitones lower	降低两个半音	
+ok	vt.symbols.rests.title.text	text	sym.html:50	17706	Rests	休止符	
+ok	vt.symbols.semibreverest.text	text	sym.html:52	18111	Semibreve rest	全休止符	
+ok	vt.symbols.wholebarsilence.text	text	sym.html:52	18132	A whole bar of silence	整小节休止	
+ok	vt.symbols.minimrest.text	text	sym.html:53	18486	Minim rest	二分休止符	
+ok	vt.symbols.twobeats.text	text	sym.html:53	18503	2 beats in 4/4	4/4 拍中占 2 拍	
+ok	vt.symbols.crotchetrest.text	text	sym.html:54	19050	Crotchet rest	四分休止符	
+ok	vt.symbols.onebeat.text	text	sym.html:54	19070	1 beat in 4/4	4/4 拍中占 1 拍	
+ok	vt.symbols.quaverrest.text	text	sym.html:55	19406	Quaver rest	八分休止符	
+ok	vt.symbols.halfbeat.text	text	sym.html:55	19424	½ beat in 4/4	4/4 拍中占半拍	
+ok	vt.symbols.semiquaverrest.text	text	sym.html:56	19833	Semiquaver rest	十六分休止符	
+ok	vt.symbols.quarterbeat.text	text	sym.html:56	19855	¼ beat in 4/4	4/4 拍中占 1/4 拍	
+ok	vt.symbols.articulation.title.text	text	sym.html:58	19911	Articulation	演奏法	
+ok	vt.symbols.staccato.text	text	sym.html:60	20444	Staccato	断奏	
+ok	vt.symbols.shortseparated.text	text	sym.html:60	20459	Short and separated	短而分开	
+ok	vt.symbols.staccatissimo.text	text	sym.html:61	20920	Staccatissimo	顿音	
+ok	vt.symbols.veryshort.text	text	sym.html:61	20940	Very short	非常短促	
+ok	vt.symbols.tenuto.text	text	sym.html:62	21425	Tenuto	保持音	
+ok	vt.symbols.fulllengthleaned.text	text	sym.html:62	21438	Full length, leaned on	时值拉满，稍加重	
+ok	vt.symbols.accent.text	text	sym.html:63	21975	Accent	重音	
+ok	vt.symbols.strongerstart.text	text	sym.html:63	21988	Stronger start	这个音加重	
+ok	vt.symbols.marcato.text	text	sym.html:64	22530	Marcato	强重音	
+ok	vt.symbols.strongaccent.text	text	sym.html:64	22544	Strong accent	比重音更强	
+ok	vt.symbols.fermata.text	text	sym.html:65	22900	Fermata	延长记号	
+ok	vt.symbols.holdlonger.text	text	sym.html:65	22914	Hold it longer	拉长停留	
+ok	vt.symbols.breathmark.text	text	sym.html:66	23296	Breath mark	换气记号	
+ok	vt.symbols.shortlift.text	text	sym.html:66	23314	Short lift	稍作停顿、提弓	
+ok	vt.symbols.caesura.text	text	sym.html:67	23674	Caesura	中止记号	
+ok	vt.symbols.fullstopgo.text	text	sym.html:67	23688	Full stop, then go on	完全停顿后继续	
+ok	vt.symbols.lefthand.title.text	text	sym.html:69	23752	Left hand	左手	
+ok	vt.symbols.fingering.text	text	sym.html:71	24057	Fingering	指法	
+ok	vt.symbols.openindexlittle.text	text	sym.html:71	24073	0 open, 1–4 index to little	0 空弦，1–4 食指到小指	
+ok	vt.symbols.strings.text	text	sym.html:72	24336	Strings	弦号	
+ok	vt.symbols.ieiiiiidivg.text	text	sym.html:72	24350	I = E, II = A, III = D, IV = G	I 为 E 弦，II 为 A 弦，III 为 D 弦，IV 为 G 弦	
+ok	vt.symbols.gstring.text	text	sym.html:73	24646	On the G string	在 G 弦上拉	
+ok	vt.symbols.stayonestring.text	text	sym.html:73	24668	Stay on one string	保持在同一根弦	
+ok	vt.symbols.harmonic.text	text	sym.html:74	25235	Harmonic	自然泛音	
+ok	vt.symbols.touchstringlightly.text	text	sym.html:74	25250	Touch the string lightly	手指轻触弦	
+ok	vt.symbols.artificialharmonic.text	text	sym.html:75	25798	Artificial harmonic	人工泛音	
+ok	vt.symbols.presslowtouchdiamond.text	text	sym.html:75	25824	Press low, touch the diamond	下指按弦，上指轻触	
+ok	vt.symbols.glissando.text	text	sym.html:76	26404	Glissando	滑音	
+ok	vt.symbols.slidebetweennotes.text	text	sym.html:76	26420	Slide between the notes	在两音间滑动	
+ok	vt.symbols.vibrato.text	text	sym.html:77	26670	Vibrato	揉弦	
+ok	vt.symbols.withoutvibrato.text	text	sym.html:78	26872	Without vibrato	不揉弦	
+ok	vt.symbols.dynamics.title.text	text	sym.html:80	26922	Dynamics	力度	
+ok	vt.symbols.softest.text	text	sym.html:82	27192	Softest	极弱	
+ok	vt.symbols.verysoft.text	text	sym.html:83	27428	Very soft	很弱	
+ok	vt.symbols.soft.text	text	sym.html:84	27661	Soft	弱	
+ok	vt.symbols.fairlysoft.text	text	sym.html:85	27877	Fairly soft	中弱	
+ok	vt.symbols.fairlyloud.text	text	sym.html:86	28121	Fairly loud	中强	
+ok	vt.symbols.loud.text	text	sym.html:87	28349	Loud	强	
+ok	vt.symbols.veryloud.text	text	sym.html:88	28611	Very loud	很强	
+ok	vt.symbols.loudest.text	text	sym.html:89	28837	Loudest	极强	
+ok	vt.symbols.suddenaccent.text	text	sym.html:92	29130	Sudden accent	突强	
+ok	vt.symbols.alsosffz.text	text	sym.html:92	29150	Also sf, fz	也写作 sf、fz	
+ok	vt.symbols.loudsoft.text	text	sym.html:93	29382	Loud, then soft	强后弱	
+ok	vt.symbols.accentsoft.text	text	sym.html:94	29607	Accent, then soft	突强后弱	
+ok	vt.symbols.suddenlysoft.text	text	sym.html:95	29839	Suddenly soft	突然变弱	
+ok	vt.symbols.getlouder.text	text	sym.html:96	30154	Get louder	渐强	
+?	vt.symbols.cresc.text	text	sym.html:96	30171	cresc.	cresc.	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.symbols.getsofter.text	text	sym.html:97	30487	Get softer	渐弱	
+ok	vt.symbols.dimdecresc.text	text	sym.html:97	30504	dim. or decresc.	dim. 或 decresc.	
+ok	vt.symbols.dyingaway.text	text	sym.html:98	30743	Dying away	渐消失	
+ok	vt.symbols.tempo.title.text	text	sym.html:100	30788	Tempo	速度	
+ok	vt.symbols.metronomemark.text	text	sym.html:102	31067	Metronome mark	速度记号	
+ok	vt.symbols.beatsminute.text	text	sym.html:102	31088	120 beats a minute	每分钟 120 拍	
+ok	vt.symbols.broadveryslow.text	text	sym.html:103	31321	Broad, very slow	广板	
+ok	vt.symbols.fairlybroad.text	text	sym.html:104	31565	Fairly broad	小广板	
+ok	vt.symbols.slow.text	text	sym.html:105	31789	Slow	柔板	
+ok	vt.symbols.walkingpace.text	text	sym.html:106	32011	Walking pace	行板	
+ok	vt.symbols.moderate.text	text	sym.html:107	32240	Moderate	中板	
+ok	vt.symbols.fastlively.text	text	sym.html:108	32465	Fast and lively	快板	
+ok	vt.symbols.lively.text	text	sym.html:109	32696	Lively	活泼的快板	
+ok	vt.symbols.veryfast.text	text	sym.html:110	32911	Very fast	急板	
+ok	vt.symbols.fastpossible.text	text	sym.html:111	33164	As fast as possible	最急板	
+ok	vt.symbols.bpmup.text	text	sym.html:111	33190	200 BPM and up	200 BPM 以上	
+ok	vt.symbols.graduallyslower.text	text	sym.html:112	33398	Gradually slower	渐慢	
+ok	vt.symbols.slowingdown.text	text	sym.html:113	33633	Slowing down	渐慢（更平缓）	
+ok	vt.symbols.smootherthanrit.text	text	sym.html:113	33652	Smoother than rit.	比 rit. 更平缓	
+ok	vt.symbols.graduallyfaster.text	text	sym.html:114	33866	Gradually faster	渐快	
+ok	vt.symbols.backtempo.text	text	sym.html:115	34093	Back to the tempo	回原速	
+ok	vt.symbols.backfirsttempo.text	text	sym.html:116	34326	Back to the first tempo	回到最初速度	
+ok	vt.symbols.flexibletempo.text	text	sym.html:117	34581	Flexible tempo	自由速度	
+ok	vt.symbols.expression.title.text	text	sym.html:119	34630	Expression	表情	
+ok	vt.symbols.sweetly.text	text	sym.html:121	34873	Sweetly	柔和地	
+ok	vt.symbols.singing.text	text	sym.html:122	35087	Singing	如歌地	
+ok	vt.symbols.expressively.text	text	sym.html:123	35311	Expressively	有表情地	
+ok	vt.symbols.smoothly.text	text	sym.html:124	35529	Smoothly	连贯地	
+ok	vt.symbols.lightly.text	text	sym.html:125	35722	Lightly	轻巧地	
+ok	vt.symbols.marked.text	text	sym.html:126	35933	Marked	着重地	
+ok	vt.symbols.majestically.text	text	sym.html:127	36142	Majestically	庄严地	
+ok	vt.symbols.spirit.text	text	sym.html:128	36345	With spirit	有活力地	
+ok	vt.symbols.sustained.text	text	sym.html:129	36560	Sustained	持续地	
+ok	vt.symbols.calmly.text	text	sym.html:130	36759	Calmly	安静地	
+ok	vt.symbols.agitated.text	text	sym.html:131	36952	Agitated	激动地	
+ok	vt.symbols.gracefully.text	text	sym.html:132	37149	Gracefully	优雅地	
+ok	vt.symbols.very.text	text	sym.html:133	37362	Very	很	
+ok	vt.symbols.little.text	text	sym.html:134	37551	A little	稍	
+ok	vt.symbols.littlelittle.text	text	sym.html:135	37768	Little by little	逐渐地	
+ok	vt.symbols.more.text	text	sym.html:136	37988	More	更	
+ok	vt.symbols.less.text	text	sym.html:137	38199	Less	较少	
+ok	vt.symbols.always.text	text	sym.html:138	38395	Always	始终	
+ok	vt.symbols.ornaments.title.text	text	sym.html:140	38436	Ornaments	装饰音	
+ok	vt.symbols.trill.text	text	sym.html:142	38757	Trill	颤音	
+ok	vt.symbols.alternatefastnoteabove.text	text	sym.html:142	38769	Alternate fast with the note above	与上方音快速交替	
+ok	vt.symbols.mordent.text	text	sym.html:143	39171	Mordent	上波音	
+ok	vt.symbols.notenoteabovenote.text	text	sym.html:143	39185	Note, note above, note	主音、上方音、主音	
+ok	vt.symbols.lowermordent.text	text	sym.html:144	39628	Lower mordent	下波音	
+ok	vt.symbols.notenotebelownote.text	text	sym.html:144	39648	Note, note below, note	主音、下方音、主音	
+ok	vt.symbols.turn.text	text	sym.html:145	40076	Turn	回音	
+ok	vt.symbols.abovenotebelownote.text	text	sym.html:145	40087	Above, note, below, note	上方音、主音、下方音、主音	
+ok	vt.symbols.invertedturn.text	text	sym.html:146	40571	Inverted turn	逆回音	
+ok	vt.symbols.belownoteabovenote.text	text	sym.html:146	40591	Below, note, above, note	下方音、主音、上方音、主音	
+ok	vt.symbols.appoggiatura.text	text	sym.html:147	41298	Appoggiatura	倚音	
+ok	vt.symbols.leaningnotetakestime.text	text	sym.html:147	41317	Leaning note, takes time	占用主音的时值	
+ok	vt.symbols.acciaccatura.text	text	sym.html:148	42096	Acciaccatura	短倚音	
+ok	vt.symbols.crushedveryquick.text	text	sym.html:148	42115	Crushed in, very quick	极快地带过	
+ok	vt.symbols.repeatsjumps.title.text	text	sym.html:150	42180	Repeats and jumps	反复与跳转	
+ok	vt.symbols.startrepeat.text	text	sym.html:152	42657	Start repeat	反复开始	
+ok	vt.symbols.endrepeat.text	text	sym.html:153	43072	End repeat	反复结束	
+ok	vt.symbols.gobackplayagain.text	text	sym.html:153	43089	Go back and play again	返回再拉一遍	
+ok	vt.symbols.firstsecondendings.text	text	sym.html:154	43581	1st and 2nd endings	第一、第二结尾	
+ok	vt.symbols.skipendingsecondtime.text	text	sym.html:154	43607	Skip ending 1 the second time	第二遍跳过第一结尾	
+ok	vt.symbols.dacapo.text	text	sym.html:155	43869	Da capo	从头反复	
+ok	vt.symbols.backbeginning.text	text	sym.html:155	43883	Back to the beginning	回到开头	
+ok	vt.symbols.dalsegno.text	text	sym.html:156	44115	Dal segno	从记号处反复	
+ok	vt.symbols.backsign.text	text	sym.html:156	44131	Back to the sign	回到记号处	
+ok	vt.symbols.end.text	text	sym.html:157	44380	The end	结束	
+ok	vt.symbols.wheremusicendsafterjump.text	text	sym.html:157	44394	Where the music ends after a jump back	跳回后在此结束	
+ok	vt.symbols.segnosign.text	text	sym.html:158	44940	Segno (sign)	记号	
+ok	vt.symbols.wheredalsegnojumpsback.text	text	sym.html:158	44959	Where dal segno jumps back to	从记号处反复时跳回这里	
+ok	vt.symbols.coda.text	text	sym.html:159	45418	Coda	尾声	
+ok	vt.symbols.jumpending.text	text	sym.html:159	45429	Jump to the ending	跳到结尾段	
+ok	vt.symbols.barrepeat.text	text	sym.html:160	45792	Bar repeat	小节反复	
+ok	vt.symbols.playlastbaragain.text	text	sym.html:160	45809	Play the last bar again	重复上一小节	
+ok	vt.symbols.cleftime.title.text	text	sym.html:162	45875	Clef and time	谱号与拍号	
+ok	vt.symbols.trebleclef.text	text	sym.html:164	47433	Treble clef	高音谱号	
+ok	vt.symbols.violinclef.text	text	sym.html:164	47451	The violin clef	小提琴用的谱号	
+ok	vt.symbols.commontime.text	text	sym.html:165	47675	Common time	四四拍	
+ok	vt.symbols.same.text	text	sym.html:165	47693	Same as 4/4	相当于 4/4	
+ok	vt.symbols.cuttime.text	text	sym.html:166	47917	Cut time	二二拍	
+ok	vt.symbols.same2.text	text	sym.html:166	47932	Same as 2/2	相当于 2/2	
+ok	vt.symbols.octavehigher.text	text	sym.html:167	48176	Octave higher	高八度	
+ok	vt.symbols.octavelower.text	text	sym.html:168	48381	Octave lower	低八度	
+ok	vt.symbols.backwrittenpitch.text	text	sym.html:169	48590	Back to written pitch	回到原音高	
+ok	vt.symbols.other.title.text	text	sym.html:171	48646	Other	其他	
+ok	vt.symbols.mute.text	text	sym.html:173	48934	With mute	加弱音器	
+ok	vt.symbols.withoutmute.text	text	sym.html:174	49137	Without mute	去掉弱音器	
+ok	vt.symbols.divided.text	text	sym.html:175	49408	Divided	分奏	
+ok	vt.symbols.splitpart.text	text	sym.html:175	49422	Split the part	声部分开拉	
+ok	vt.symbols.togetheragain.text	text	sym.html:176	49657	Together again	齐奏	
+ok	vt.symbols.oneplayer.text	text	sym.html:177	49866	One player	独奏	
+ok	vt.symbols.everyone.text	text	sym.html:178	50072	Everyone	全体	
+ok	vt.symbols.carrysameway.text	text	sym.html:179	50291	Carry on the same way	同前	
+ok	vt.symbols.gostraight.text	text	sym.html:180	50518	Go straight on	紧接	
+ok	vt.symbols.nobreak.text	text	sym.html:180	50539	No break	不停顿	
+ok	vt.symbols.turnquickly.text	text	sym.html:181	50776	Turn quickly	快翻页	
