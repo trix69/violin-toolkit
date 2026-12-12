@@ -27,7 +27,6 @@
     'Dotted minim': '附点二分音符', 'Two quavers': '二八节奏', 'Slur': '连弓',
     'Tremolo': '震音',
     'Pizzicato': '拨弦', 
-    
     'Double sharp': '重升号',
     'Double flat': '重降号', 'Semibreve rest': '全休止符',
     'Minim rest': '二分休止符', 'Crotchet rest': '四分休止符', 'Quaver rest': '八分休止符', 'Semiquaver rest': '十六分休止符',
@@ -41,14 +40,11 @@
     'Get softer': '渐弱', 
     'Slow': '柔板', 
     
-    
     'Very': '很', 'More': '更', 'Trill': '颤音',
     'Mordent': '上波音', 'Lower mordent': '下波音',
     'Turn': '回音', 'Inverted turn': '逆回音',
     'Appoggiatura': '倚音', 'Acciaccatura': '短倚音',
     'Da capo': '从头反复', 
-    
-    
     
     /* symbol explanations (hold a symbol) */
     'Half a crotchet. Two quavers fill one beat in 4/4; count them “1-and”.': '四分音符的一半。在 4/4 拍中两个八分音符为一拍，数作“1-和”。',
@@ -250,21 +246,16 @@
     'Sharp. Lower the pitch.': '偏高。请降低音高。',
     /* String Tracker (2026-12-05); text built in strings.js has its own two-language table there */
       'Get the iPhone app': '下载 iPhone 应用', 'Get the iPad app': '下载 iPad 应用',
-    'How long strings last': '琴弦能用多久', 'Synthetic core': '合成芯', 'Steel core': '钢芯', 'Gut core': '羊肠芯', 'The E string:': 'E 弦：',
     '(for example Thomastik Dominant, Pirastro Evah Pirazzi): the most popular strings for intermediate and advanced players. The G, D and A have a synthetic core (such as nylon or Perlon) wound with aluminium, silver or hydronalium, for a warm, rich tone. Usually 3–6 months of regular playing before they lose their brilliance.': '（例如 Thomastik Dominant、Pirastro Evah Pirazzi）：中高级演奏者最常用的琴弦。G、D、A 弦为合成纤维芯（如尼龙或 Perlon），外缠铝、银或 hydronalium 合金，音色温暖丰富。经常演奏的话，一般 3–6 个月后就不再明亮。',
     '(for example D’Addario Prelude, Pirastro Chromcor): common for beginners and school instruments. Very durable and little affected by humidity, often 6–12 months (except the E string).': '（例如 D’Addario Prelude、Pirastro Chromcor）：初学者和学校用琴常用。非常耐用，不太受湿度影响，通常能用 6–12 个月（E 弦除外）。',
     '(for example Pirastro Eudoxa, Oliv): mostly for Baroque and some classical playing. Sensitive to the weather and the quickest to wear, often every 1–3 months.': '（例如 Pirastro Eudoxa、Oliv）：多用于巴洛克和部分古典演奏。对天气敏感，磨损最快，通常每 1–3 个月就要更换。',
     'in every set, synthetic and gut ones too, the E is solid steel, sometimes plated with tin, aluminium, gold or platinum to change the tone and stop whistling. A synthetic or gut core is too thick and weak for the high E’s tension. The thin E wears out and starts to whistle sooner: many violinists keep a spare in the case and change it twice as often as the G, D and A strings.': '每一套琴弦（包括合成芯和羊肠芯的）中的 E 弦都是实心钢弦，有时镀锡、铝、金或铂，用来改变音色、防止啸音。合成芯或羊肠芯太粗、强度不够，承受不了高音 E 弦的张力。细的 E 弦磨损更快，也更早出现啸音：很多小提琴手会在琴盒里备一根，更换频率是 G、D、A 弦的两倍。',
-    'Strings wear in two ways: from playing (bow friction, finger pressure, sweat) and from age (the metal oxidises and the string tires under tension). Even strings that are rarely played lose their spring in the end. A set lasts roughly 120–300 hours of playing.': '琴弦的磨损来自两方面：演奏（弓的摩擦、手指压力、汗水）和时间（金属氧化、长期受张力而疲劳）。即使很少演奏，琴弦最终也会失去弹性。一套琴弦大约能演奏 120–300 小时。',
-    'Practice a week': '每周练习', 'About a month': '每月约', 'Change every': '更换周期',
-    '1–2 hours': '1–2 小时', '4–8 hours': '4–8 小时', '9–12 months': '9–12 个月', '3–5 hours': '3–5 小时', '12–20 hours': '12–20 小时', '6–9 months': '6–9 个月',
-    '7–10 hours': '7–10 小时', '30–40 hours': '30–40 小时', '3–5 months': '3–5 个月', '15+ hours': '15 小时以上', '60+ hours': '60 小时以上', '1–3 months': '1–3 个月',
-    'Little playing: age and tension wear the strings out before the hours add up. More playing: the windings flatten under your fingers and the tone dulls sooner.': '练得少：在累计足够的演奏时长之前，时间和张力就已让琴弦老化。练得多：缠绕层会在手指下被压平，音色更快变闷。',
-    'The app combines both: each string’s type sets its shortest and longest time (steel when the type isn’t known), and your practice decides where in between. A dull or harsh tone, strings that won’t stay in tune, or fraying mean it’s time, whatever the date. This is a guide from string shops’ and teachers’ experience; string makers give no fixed rule.': '本应用把两者结合起来：每根弦的类型决定最短和最长使用时间（类型不明时按钢芯计），你的练习量决定落在其中哪里。不论日期，只要音色发闷或刺耳、总是跑音或琴弦起毛，就该换了。这是根据琴弦店和老师经验的参考；琴弦厂商没有固定规定。', 
- 'Practice time is the time the tuner, metronome or another tool is running, the same as Settings › Practice time. The more you practise, the more the due date follows your own playing.': '练习时间是调音器、节拍器或其他工具运行的时间，与“设置 › 练习时间”相同。练得越多，预计换弦日期就越贴合你自己的练习。', 
-    'A guide only: your ear and your teacher come first.': '仅供参考：请以你的耳朵和老师的意见为准。', 'Practice': '练习',
-    'Average a day (last 28 days)': '日均（最近 28 天）', 'Show more': '显示更多',
-    'Everything here stays on this device.': '这里的所有数据只保存在本设备上。', 'Save': '保存'
+    
+    '1–3 months': '1–3 个月',
+    
+    'Practice': '练习',
+    'Show more': '显示更多',
+    'Save': '保存'
   };
   /* the same English word means different things in different places */
   var CTX = [

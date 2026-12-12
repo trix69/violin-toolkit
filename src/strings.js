@@ -168,7 +168,7 @@
     $('stDlgTitle').textContent = T(title);
     $('stDlgBody').innerHTML = body + '<p class="st-err" id="stErr" role="alert"></p>';
     I18N.put($('stDlgCancel'), 'vt.common.cancel.button.text');
-    $('stDlgSave').textContent = zh() ? '保存' : 'Save';
+    I18N.put($('stDlgSave'), 'vt.strings.save.button.text');
     var db = $('stDlgDel'); db.hidden = !del; armed = false; db.textContent = T(delLabel || 'Delete this entry'); db.classList.remove('armed');
     onSave = save; onDel = del;
     dlg.hidden = false;
