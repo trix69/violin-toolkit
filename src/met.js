@@ -87,7 +87,7 @@
     glyph.setAttribute('d', playing
       ? 'M132 132h36v36h-36z'
       : 'M138 128L174 150L138 172Z');
-    playEl.setAttribute('aria-label', playing ? 'Stop' : 'Start');
+    I18N.put(playEl, playing ? 'vt.metronome.stop.aria' : 'vt.metronome.start.aria', null, 'aria');
   }
   function setBpm(v) {
     v = Math.max(MIN, Math.min(MAX, Math.round(v)));

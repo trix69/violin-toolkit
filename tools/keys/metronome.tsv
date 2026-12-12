@@ -1,0 +1,9 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+?	vt.metronome.andante.text	text	met.html:8	323	Andante	行板	
+ok	vt.metronome.beatstapbeatchangeaccent.aria	aria	met.html:10	386	Beats. Tap a beat to change its accent.	节拍。点按某一拍可更改其重音。	
+ok	vt.metronome.timesignature.aria	aria	met.html:13	549	Time signature	拍号	
+ok	vt.metronome.beatsperbar.text	text	met.html:16	2013	Beats per bar	每小节拍数	
+ok	vt.metronome.notevalue.text	text	met.html:17	2203	Note value	音符时值	
+ok	vt.metronome.tempo.aria	aria	met.html:25	2919	Tempo	速度	
+ok	vt.metronome.start.aria	aria	met.html:29	3194	Start	开始	
+ok	vt.metronome.tap.button.text	text	met.html:38	3861	Tap	点拍	

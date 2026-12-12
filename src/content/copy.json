@@ -319,6 +319,38 @@
   "en": "Violin tuner",
   "zh": "小提琴调音器"
  },
+ "vt.metronome.beatsperbar.text": {
+  "en": "Beats per bar",
+  "zh": "每小节拍数"
+ },
+ "vt.metronome.beatstapbeatchangeaccent.aria": {
+  "en": "Beats. Tap a beat to change its accent.",
+  "zh": "节拍。点按某一拍可更改其重音。"
+ },
+ "vt.metronome.notevalue.text": {
+  "en": "Note value",
+  "zh": "音符时值"
+ },
+ "vt.metronome.start.aria": {
+  "en": "Start",
+  "zh": "开始"
+ },
+ "vt.metronome.stop.aria": {
+  "en": "Stop",
+  "zh": "停止"
+ },
+ "vt.metronome.tap.button.text": {
+  "en": "Tap",
+  "zh": "点拍"
+ },
+ "vt.metronome.tempo.aria": {
+  "en": "Tempo",
+  "zh": "速度"
+ },
+ "vt.metronome.timesignature.aria": {
+  "en": "Time signature",
+  "zh": "拍号"
+ },
  "vt.start.appname.title.text": {
   "en": "Violin Toolkit",
   "zh": "小提琴工具箱"
