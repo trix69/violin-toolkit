@@ -253,11 +253,10 @@ def prune(write):
     for en in gone: print('  ' + en)
     if write and gone:
         d0 = js.index('var DICT = {'); d1 = js.index('\n  };', d0); body = js[d0:d1]
-        for en in gone:
-            lit = re.escape(en.replace('\\', '\\\\'))
-            n0 = len(body)
-            body = re.sub(r"""(?<=[{,\s])(['"])""" + lit.replace("'", "\\\\'?") + r"""\1\s*:\s*(['"])(?:(?!\2)[^\\]|\\.)*\2\s*,?""", '', body, count=1)
-            assert len(body) < n0, en
+        lit = r"""(['"])((?:(?!\1)[^\\]|\\.)*)\1\s*:\s*(['"])((?:(?!\3)[^\\]|\\.)*)\3\s*,?[ \t]*"""
+        cut = [(m.start(), m.end()) for m in re.finditer(lit, body) if jsun(m.group(2)) in set(gone)]
+        assert len(cut) == len(gone), (len(cut), len(gone))
+        for a, b in reversed(cut): body = body[:a] + body[b:]
         body = re.sub(r'\n[ \t]+\n', '\n', body)
         open(SRC + 'i18n.js', 'w', encoding='utf-8').write(js[:d0] + body + js[d1:])
 

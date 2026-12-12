@@ -1,0 +1,29 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+ok	vt.playalong.view.aria	aria	pa.html:4	366	View	视图	
+ok	vt.playalong.pages.button.text	text	pa.html:5	440	Pages	谱页	
+ok	vt.playalong.live.button.text	text	pa.html:6	531	Live	实时	
+ok	vt.playalong.start.text	text	pa.html:8	725	Start	开始	
+ok	vt.playalong.microphonelevel.aria	aria	pa.html:12	1204	Microphone level	麦克风音量	
+ok	vt.playalong.headphonesonlymicrophone.text	text	pa.html:13	1650	Headphones only: the microphone is on.	请用耳机：麦克风已打开。	
+?	vt.playalong.microphonecannothear.para.text	text	pa.html:14	1721	The microphone can not hear the violin.	麦克风听不到琴声。	
+ok	vt.playalong.colourkey.text	text	pa.html:19	2346	Colour key	颜色说明	
+ok	vt.playalong.show.aria	aria	pa.html:21	2509	Show	显示	
+ok	vt.playalong.pitch.button.text	text	pa.html:22	2599	Pitch	音准	
+ok	vt.playalong.rhythm.button.text	text	pa.html:23	2691	Rhythm	节奏	
+ok	vt.playalong.both.button.text	text	pa.html:24	2783	Both	两者	
+ok	vt.playalong.shadownoteheadpitch.text	text	pa.html:28	2972	Shadow note head, pitch (higher = sharp, lower = flat):	影子音符的符头（音准，偏高在上、偏低在下）：	
+ok	vt.playalong.pitchwithin.text	text	pa.html:29	3112	within 10 ¢	偏差 10 音分以内	
+ok	vt.playalong.pitchoff.text	text	pa.html:30	3204	10–25 ¢ off	偏差 10–25 音分	
+ok	vt.playalong.pitchfar.text	text	pa.html:31	3294	more than 25 ¢ off	偏差超过 25 音分	
+ok	vt.playalong.greynotemissednot.text	text	pa.html:32	3390	grey note: missed or not assessed	灰色音符：漏掉或未评估	
+ok	vt.playalong.redheadbesidenoteplayed.text	text	pa.html:33	3504	red head beside it: the note you played instead	旁边的红色音符：实际拉出的音	
+ok	vt.playalong.shadownotestemtiming.text	text	pa.html:36	3630	Shadow note stem, timing (moved left = early, right = late; longer stem = held too long, shorter = cut short):	影子音符的符干（节奏：左移偏早、右移偏晚；符干变长＝拉得太长，变短＝太短）：	
+ok	vt.playalong.timingwithin.text	text	pa.html:37	3826	within 1/10 of a beat (40–120 ms)	误差在 1/10 拍以内（40–120 毫秒）	
+ok	vt.playalong.timingoff.text	text	pa.html:38	3941	1/10–1/5 of a beat off (90–240 ms)	误差 1/10–1/5 拍（90–240 毫秒）	
+ok	vt.playalong.timingfar.text	text	pa.html:39	4055	more than 1/5 of a beat off (past 240 ms)	误差超过 1/5 拍（240 毫秒以上）	
+ok	vt.playalong.barbackgroundpitchrhythm.text	text	pa.html:40	4125	Bar background, pitch and rhythm together:	小节底色（音准与节奏合计）：	
+ok	vt.playalong.greenertakesbetterbars.text	text	pa.html:41	4254	greener for this take's better bars, redder for its weaker ones, by how good each is	本次演奏中较好的小节偏绿，较弱的偏红，并按各小节本身的好坏调整	
+ok	vt.playalong.useheadphones.title.text	text	pa.html:55	5333	Use headphones	请使用耳机	
+ok	vt.playalong.microphonewholetakephone.para.text	text	pa.html:56	5374	The microphone is on for the whole take. With the phone on speaker, any reference or click the app plays reaches it and is scored as your own playing. Put on headphones, or start without sound.	整段录音期间麦克风一直开着。如果用外放，应用发出的参考音或节拍都会被录进去，并当成你拉的内容评分。请戴上耳机，或选择静音开始。	
+ok	vt.playalong.imusingheadphonesstart.button.text	text	pa.html:58	5625	I'm using headphones — start	已戴耳机，开始	
+ok	vt.playalong.startwithoutsound.button.text	text	pa.html:59	5717	Start without sound	静音开始	

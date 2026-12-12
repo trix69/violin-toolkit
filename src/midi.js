@@ -3701,11 +3701,13 @@
   function paUi() {
     var rec = !!paTake, busy = paTake && paTake.state === 'analysing';
     paRec.classList.toggle('rec', rec && !busy);
-    paRecTxt.textContent = busy ? 'Analysing…' : rec ? 'Stop' : paRes ? 'Start again' : 'Start';
+    var rk = busy ? ['vt.playalong.analysing.text', 'vt.playalong.analysing.aria'] : rec ? ['vt.playalong.stop.text', 'vt.playalong.stop.aria']
+      : paRes ? ['vt.playalong.startagain.text', 'vt.playalong.startagain.aria'] : ['vt.playalong.start.text', 'vt.playalong.start.aria'];
+    I18N.put(paRecTxt, rk[0]);
     paRec.disabled = !!busy || !song;
-    paRec.setAttribute('aria-label', paRecTxt.textContent);
+    I18N.put(paRec, rk[1], null, 'aria');
     paHp.hidden = !rec || busy;
-    var hpTxt = $('paHpTxt'); if (hpTxt && paTake) hpTxt.textContent = paTake.sound ? 'Headphones only: the microphone is on.' : 'No sound: the microphone is on.';
+    var hpTxt = $('paHpTxt'); if (hpTxt && paTake) I18N.put(hpTxt, paTake.sound ? 'vt.playalong.headphonesonlymicrophone.text' : 'vt.playalong.nosoundmicrophone.text');
     paNeedle.hidden = !(rec && !busy);   /* the pitch needle during a take, in both views (Trix); Live has no page / bar line */
     var live = paView === 'live', mic = document.querySelector('#pa .pa-mic');
     $('pa').classList.toggle('live', live); $('view-playalong').classList.toggle('pa-live', live); paFloatEl.classList.toggle('live', live); paFloatEl.hidden = !!(rec || busy) || full;   /* not during a take: the speed must stay put */

@@ -1,44 +1,44 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="paHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(214,48,39,.14)"/><rect width="4" height="8" fill="rgba(214,48,39,.42)"/></pattern></defs></svg>
 <div class="pa" id="pa">
   <div class="pa-bar">
-    <div class="pa-seg" id="paSeg" role="radiogroup" aria-label="View">
-      <button type="button" role="radio" data-v="pages" aria-checked="true">Pages</button>
-      <button type="button" role="radio" data-v="live" aria-checked="false">Live</button>
+    <div class="pa-seg" id="paSeg" role="radiogroup" aria-label="View" data-vt-aria="vt.playalong.view.aria">
+      <button type="button" role="radio" data-v="pages" aria-checked="true" data-vt="vt.playalong.pages.button.text">Pages</button>
+      <button type="button" role="radio" data-v="live" aria-checked="false" data-vt="vt.playalong.live.button.text">Live</button>
     </div>
-    <button type="button" class="pa-rec" id="paRec"><span class="pa-sym" aria-hidden="true"></span><span id="paRecTxt">Start</span></button>
+    <button type="button" class="pa-rec" id="paRec"><span class="pa-sym" aria-hidden="true"></span><span id="paRecTxt" data-vt="vt.playalong.start.text">Start</span></button>
     <span class="pa-time" id="paTime" translate="no">0:00 / 0:00</span>
   </div>
   <div class="pa-prog" id="paProg" aria-hidden="true"><div class="pa-fill" id="paFill"></div><div class="pa-ticks" id="paTicks"></div></div>
-  <div class="pa-info"><span id="paPage"></span><span class="pa-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3"/></svg><span class="pa-meter" id="paMeter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="pa-lvl" id="paLvl"></span></span></span><span id="paBarNow"></span></div>
-  <p class="pa-hp" id="paHp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span id="paHpTxt">Headphones only: the microphone is on.</span></p>
+  <div class="pa-info"><span id="paPage"></span><span class="pa-mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3"/></svg><span class="pa-meter" id="paMeter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-vt-aria="vt.playalong.microphonelevel.aria"><span class="pa-lvl" id="paLvl"></span></span></span><span id="paBarNow"></span></div>
+  <p class="pa-hp" id="paHp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span id="paHpTxt" data-vt="vt.playalong.headphonesonlymicrophone.text">Headphones only: the microphone is on.</span></p>
   <p class="pa-warn" id="paWarn" role="status" hidden>The microphone can not hear the violin.</p>
   <div class="pa-needle" id="paNeedle" aria-hidden="true" hidden><span class="pa-nname" id="paNName" translate="no"></span><span class="pa-gauge"><span class="pa-zero"></span><span class="pa-pin" id="paPin"></span></span><span class="pa-ncents" id="paNCents" translate="no"></span></div>
   <div class="pa-res" id="paRes" hidden>
     <p class="pa-partial" id="paPartial" hidden></p>
     <div class="pa-bars" id="paStats"></div>
-    <button type="button" class="pa-lgbtn" id="paLgBtn" aria-expanded="false" aria-controls="paStats"><span>Colour key</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button type="button" class="pa-lgbtn" id="paLgBtn" aria-expanded="false" aria-controls="paStats"><span data-vt="vt.playalong.colourkey.text">Colour key</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
     <p class="pa-temper" id="paTemper" hidden></p>
-    <div class="pa-seg pa-show" id="paShow" role="radiogroup" aria-label="Show" hidden>
-      <button type="button" role="radio" data-s="pitch" aria-checked="false">Pitch</button>
-      <button type="button" role="radio" data-s="time" aria-checked="false">Rhythm</button>
-      <button type="button" role="radio" data-s="both" aria-checked="true">Both</button>
+    <div class="pa-seg pa-show" id="paShow" role="radiogroup" aria-label="Show" hidden data-vt-aria="vt.playalong.show.aria">
+      <button type="button" role="radio" data-s="pitch" aria-checked="false" data-vt="vt.playalong.pitch.button.text">Pitch</button>
+      <button type="button" role="radio" data-s="time" aria-checked="false" data-vt="vt.playalong.rhythm.button.text">Rhythm</button>
+      <button type="button" role="radio" data-s="both" aria-checked="true" data-vt="vt.playalong.both.button.text">Both</button>
     </div>
     <div class="pa-legend" id="paLegend" hidden>
       <div class="pa-lg pa-lg-pitch">
-        <span class="pa-lh">Shadow note head, pitch (higher = sharp, lower = flat):</span>
-        <span><i class="sw sw-ok" aria-hidden="true"></i><span>within 10 ¢</span></span>
-        <span><i class="sw sw-amber" aria-hidden="true"></i><span>10–25 ¢ off</span></span>
-        <span><i class="sw sw-red" aria-hidden="true"></i><span>more than 25 ¢ off</span></span>
-        <span><i class="sw sw-na" aria-hidden="true"></i><span>grey note: missed or not assessed</span></span>
-        <span><i class="sw sw-wrong" aria-hidden="true"></i><span>red head beside it: the note you played instead</span></span>
+        <span class="pa-lh" data-vt="vt.playalong.shadownoteheadpitch.text">Shadow note head, pitch (higher = sharp, lower = flat):</span>
+        <span><i class="sw sw-ok" aria-hidden="true"></i><span data-vt="vt.playalong.pitchwithin.text">within 10 ¢</span></span>
+        <span><i class="sw sw-amber" aria-hidden="true"></i><span data-vt="vt.playalong.pitchoff.text">10–25 ¢ off</span></span>
+        <span><i class="sw sw-red" aria-hidden="true"></i><span data-vt="vt.playalong.pitchfar.text">more than 25 ¢ off</span></span>
+        <span><i class="sw sw-na" aria-hidden="true"></i><span data-vt="vt.playalong.greynotemissednot.text">grey note: missed or not assessed</span></span>
+        <span><i class="sw sw-wrong" aria-hidden="true"></i><span data-vt="vt.playalong.redheadbesidenoteplayed.text">red head beside it: the note you played instead</span></span>
       </div>
       <div class="pa-lg pa-lg-time">
-        <span class="pa-lh">Shadow note stem, timing (moved left = early, right = late; longer stem = held too long, shorter = cut short):</span>
-        <span><i class="sw sw-tok" aria-hidden="true"></i><span>within 1/10 of a beat (40–120 ms)</span></span>
-        <span><i class="sw sw-tamber" aria-hidden="true"></i><span>1/10–1/5 of a beat off (90–240 ms)</span></span>
-        <span><i class="sw sw-tred" aria-hidden="true"></i><span>more than 1/5 of a beat off (past 240 ms)</span></span>
-        <span class="pa-lh">Bar background, pitch and rhythm together:</span>
-        <span><i class="sw sw-heat" aria-hidden="true"></i><span>greener for this take's better bars, redder for its weaker ones, by how good each is</span></span>
+        <span class="pa-lh" data-vt="vt.playalong.shadownotestemtiming.text">Shadow note stem, timing (moved left = early, right = late; longer stem = held too long, shorter = cut short):</span>
+        <span><i class="sw sw-tok" aria-hidden="true"></i><span data-vt="vt.playalong.timingwithin.text">within 1/10 of a beat (40–120 ms)</span></span>
+        <span><i class="sw sw-tamber" aria-hidden="true"></i><span data-vt="vt.playalong.timingoff.text">1/10–1/5 of a beat off (90–240 ms)</span></span>
+        <span><i class="sw sw-tred" aria-hidden="true"></i><span data-vt="vt.playalong.timingfar.text">more than 1/5 of a beat off (past 240 ms)</span></span>
+        <span class="pa-lh" data-vt="vt.playalong.barbackgroundpitchrhythm.text">Bar background, pitch and rhythm together:</span>
+        <span><i class="sw sw-heat" aria-hidden="true"></i><span data-vt="vt.playalong.greenertakesbetterbars.text">greener for this take's better bars, redder for its weaker ones, by how good each is</span></span>
       </div>
     </div>
   </div>
@@ -52,11 +52,11 @@
 </div>
 <div class="pa-gate" id="paGate" role="dialog" aria-modal="true" aria-labelledby="paGateT" aria-describedby="paGateB" hidden>
   <div class="pa-gate-card" tabindex="-1">
-    <h2 id="paGateT">Use headphones</h2>
-    <p id="paGateB">The microphone is on for the whole take. With the phone on speaker, any reference or click the app plays reaches it and is scored as your own playing. Put on headphones, or start without sound.</p>
+    <h2 id="paGateT" data-vt="vt.playalong.useheadphones.title.text">Use headphones</h2>
+    <p id="paGateB" data-vt="vt.playalong.microphonewholetakephone.para.text">The microphone is on for the whole take. With the phone on speaker, any reference or click the app plays reaches it and is scored as your own playing. Put on headphones, or start without sound.</p>
     <div class="pa-gate-btns">
-      <button type="button" class="primary" id="paGo">I'm using headphones — start</button>
-      <button type="button" id="paMute">Start without sound</button>
+      <button type="button" class="primary" id="paGo" data-vt="vt.playalong.imusingheadphonesstart.button.text">I'm using headphones — start</button>
+      <button type="button" id="paMute" data-vt="vt.playalong.startwithoutsound.button.text">Start without sound</button>
       <button type="button" id="paCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
     </div>
   </div>

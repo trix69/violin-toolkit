@@ -455,6 +455,146 @@
   "en": "Violin volume",
   "zh": "小提琴音量"
  },
+ "vt.playalong.analysing.aria": {
+  "en": "Analysing…",
+  "zh": "正在分析…"
+ },
+ "vt.playalong.analysing.text": {
+  "en": "Analysing…",
+  "zh": "正在分析…"
+ },
+ "vt.playalong.barbackgroundpitchrhythm.text": {
+  "en": "Bar background, pitch and rhythm together:",
+  "zh": "小节底色（音准与节奏合计）："
+ },
+ "vt.playalong.both.button.text": {
+  "en": "Both",
+  "zh": "两者"
+ },
+ "vt.playalong.colourkey.text": {
+  "en": "Colour key",
+  "zh": "颜色说明"
+ },
+ "vt.playalong.greenertakesbetterbars.text": {
+  "en": "greener for this take's better bars, redder for its weaker ones, by how good each is",
+  "zh": "本次演奏中较好的小节偏绿，较弱的偏红，并按各小节本身的好坏调整"
+ },
+ "vt.playalong.greynotemissednot.text": {
+  "en": "grey note: missed or not assessed",
+  "zh": "灰色音符：漏掉或未评估"
+ },
+ "vt.playalong.headphonesonlymicrophone.text": {
+  "en": "Headphones only: the microphone is on.",
+  "zh": "请用耳机：麦克风已打开。"
+ },
+ "vt.playalong.imusingheadphonesstart.button.text": {
+  "en": "I'm using headphones — start",
+  "zh": "已戴耳机，开始"
+ },
+ "vt.playalong.live.button.text": {
+  "en": "Live",
+  "zh": "实时"
+ },
+ "vt.playalong.microphonelevel.aria": {
+  "en": "Microphone level",
+  "zh": "麦克风音量"
+ },
+ "vt.playalong.microphonewholetakephone.para.text": {
+  "en": "The microphone is on for the whole take. With the phone on speaker, any reference or click the app plays reaches it and is scored as your own playing. Put on headphones, or start without sound.",
+  "zh": "整段录音期间麦克风一直开着。如果用外放，应用发出的参考音或节拍都会被录进去，并当成你拉的内容评分。请戴上耳机，或选择静音开始。"
+ },
+ "vt.playalong.nosoundmicrophone.text": {
+  "en": "No sound: the microphone is on.",
+  "zh": "静音：麦克风已打开。"
+ },
+ "vt.playalong.pages.button.text": {
+  "en": "Pages",
+  "zh": "谱页"
+ },
+ "vt.playalong.pitch.button.text": {
+  "en": "Pitch",
+  "zh": "音准"
+ },
+ "vt.playalong.pitchfar.text": {
+  "en": "more than 25 ¢ off",
+  "zh": "偏差超过 25 音分"
+ },
+ "vt.playalong.pitchoff.text": {
+  "en": "10–25 ¢ off",
+  "zh": "偏差 10–25 音分"
+ },
+ "vt.playalong.pitchwithin.text": {
+  "en": "within 10 ¢",
+  "zh": "偏差 10 音分以内"
+ },
+ "vt.playalong.redheadbesidenoteplayed.text": {
+  "en": "red head beside it: the note you played instead",
+  "zh": "旁边的红色音符：实际拉出的音"
+ },
+ "vt.playalong.rhythm.button.text": {
+  "en": "Rhythm",
+  "zh": "节奏"
+ },
+ "vt.playalong.shadownoteheadpitch.text": {
+  "en": "Shadow note head, pitch (higher = sharp, lower = flat):",
+  "zh": "影子音符的符头（音准，偏高在上、偏低在下）："
+ },
+ "vt.playalong.shadownotestemtiming.text": {
+  "en": "Shadow note stem, timing (moved left = early, right = late; longer stem = held too long, shorter = cut short):",
+  "zh": "影子音符的符干（节奏：左移偏早、右移偏晚；符干变长＝拉得太长，变短＝太短）："
+ },
+ "vt.playalong.show.aria": {
+  "en": "Show",
+  "zh": "显示"
+ },
+ "vt.playalong.start.aria": {
+  "en": "Start",
+  "zh": "开始"
+ },
+ "vt.playalong.start.text": {
+  "en": "Start",
+  "zh": "开始"
+ },
+ "vt.playalong.startagain.aria": {
+  "en": "Start again",
+  "zh": "重新开始"
+ },
+ "vt.playalong.startagain.text": {
+  "en": "Start again",
+  "zh": "重新开始"
+ },
+ "vt.playalong.startwithoutsound.button.text": {
+  "en": "Start without sound",
+  "zh": "静音开始"
+ },
+ "vt.playalong.stop.aria": {
+  "en": "Stop",
+  "zh": "停止"
+ },
+ "vt.playalong.stop.text": {
+  "en": "Stop",
+  "zh": "停止"
+ },
+ "vt.playalong.timingfar.text": {
+  "en": "more than 1/5 of a beat off (past 240 ms)",
+  "zh": "误差超过 1/5 拍（240 毫秒以上）"
+ },
+ "vt.playalong.timingoff.text": {
+  "en": "1/10–1/5 of a beat off (90–240 ms)",
+  "zh": "误差 1/10–1/5 拍（90–240 毫秒）"
+ },
+ "vt.playalong.timingwithin.text": {
+  "en": "within 1/10 of a beat (40–120 ms)",
+  "zh": "误差在 1/10 拍以内（40–120 毫秒）"
+ },
+ "vt.playalong.useheadphones.title.text": {
+  "en": "Use headphones",
+  "zh": "请使用耳机"
+ },
+ "vt.playalong.view.aria": {
+  "en": "View",
+  "zh": "视图"
+ },
  "vt.start.appname.title.text": {
   "en": "Violin Toolkit",
   "zh": "小提琴工具箱"
