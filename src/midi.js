@@ -3286,8 +3286,8 @@
       var was = fgMap.filter(function (e) { return e.si === fgSys; })[0];
       fgSys = m.si;
       if (jump || !(playing || counting)) {
-        var rc = L.getBoundingClientRect(), vh = window.innerHeight, top = rc.top - 30;
-        if (top < E[0] || rc.bottom > vh - 20) fgGo(top - vh * 0.25, jump || rm, m.si, 'place');
+        var rc = L.getBoundingClientRect(), vh = window.innerHeight, top = rc.top - 30, bd = fgBand(m), bot = Math.max(rc.bottom, bd ? bd.b : 0);
+        if (top < E[0] || bot > vh - 20) fgGo(top - vh * 0.25, jump || rm, m.si, 'place');
       } else {
         var cur = fgBand(m), dy = cur ? fgNeed(cur, E) : 0;
         if (cur && dy >= 0) {   /* going on down the music */
@@ -3301,10 +3301,12 @@
       }
     }
   }
-  /* the music's band of a line on screen (px): staff with room for fingerings and marks above, dynamics below */
+  /* the music's band of a line on screen (px): staff with room for fingerings and marks above, dynamics below,
+     and the note names row under it when the level shows names (Trix: auto-scroll keeps the names on screen) */
   function fgBand(e) {
     var c = e.svg.getScreenCTM(); if (!c) return null;
-    return { t: c.f + c.d * (e.oy + (Y0 - 34) * PG_K), b: c.f + c.d * (e.oy + (Y0 + 4 * S + 30) * PG_K) };
+    var lo = nmOn() ? Math.max(30, 40 + nmH()) : 30;
+    return { t: c.f + c.d * (e.oy + (Y0 - 34) * PG_K), b: c.f + c.d * (e.oy + (BOT + lo) * PG_K) };
   }
   /* the part of the window the music can use: below the floating player bar (sticky 8 px from the top) */
   function fgEdges() {

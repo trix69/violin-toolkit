@@ -33,7 +33,11 @@ const MD = path.join(__dirname, '../../src/midi/'), view = process.env.VIEW || '
     const edge = () => { const fb = document.querySelector('#view-fingering .fg-fitbar'); return fb && fb.getClientRects().length ? (parseFloat(getComputedStyle(fb).top) || 0) + fb.getBoundingClientRect().height + 6 : 8; };   // as midi.js fgEdges: Play-along has no floating bar
     (function f() { const L = [...document.querySelectorAll('#fgPages line.fg-head')].find(l => l.style.display === '');
       if (L) { const r = L.getBoundingClientRect(), pg = [...document.querySelectorAll('#fgPages svg.fg-page')].indexOf(L.ownerSVGElement);
-        window.__f.push({ t: performance.now(), si: window.__fgSi, k: pg * 1e4 + Math.round(+L.getAttribute('y1')), top: r.top, bot: r.bottom, e0: edge(), e1: innerHeight - 8, y: scrollY }); }
+        // the names row under the line being played (Trix 2026-12-12: auto-scroll keeps it on screen): names in the same page
+        // starting below the playhead, within a staff height of it
+        const h = r.bottom - r.top; let nb = -1e9;
+        L.ownerSVGElement.querySelectorAll('text.mp-nm').forEach(t => { const q = t.getBoundingClientRect(); if (q.top > r.bottom && q.top < r.bottom + h * 1.3) nb = Math.max(nb, q.bottom); });
+        window.__f.push({ t: performance.now(), si: window.__fgSi, k: pg * 1e4 + Math.round(+L.getAttribute('y1')), top: r.top, bot: r.bottom, nb, e0: edge(), e1: innerHeight - 8, y: scrollY }); }
       window.__raf = requestAnimationFrame(f); })(); });
   await p.evaluate(() => document.getElementById('mpPlay').click());
   await sleep(secs * 1000);
@@ -55,11 +59,13 @@ const MD = path.join(__dirname, '../../src/midi/'), view = process.env.VIEW || '
   const grace = atCh.map(a => [ch[a.j].t, ch[a.j].t + 700]);
   const off = fr.filter((x, i) => i > 0 && !inside(x) && !grace.some(g => x.t >= g[0] && x.t <= g[1]));
   const whole = ch.filter(c => inside(fr[c.i])).length;
+  const namesOff = fr.filter((x, i) => i > 0 && x.nb > x.e1 + 1 && !grace.some(g => x.t >= g[0] && x.t <= g[1]));
+  const namesN = fr.filter(x => x.nb > -1e9).length;
   const earlyOk = early.filter(e => { const s = e.s, after = fr.find(x => x.t >= s.t + 700); return after && inside(after); }).length;
   // Trix (later the same day): scrolling only when a new line starts; an early one fails. A scroll belongs to its line
   // change when it comes within 300 ms after the change.
   const before = lg.filter(g => { const c = ch.find(c => c.si === g.si && c.t >= g.t - 300); return c && c.t - g.t > 50; }).length;
-  const bad = multi + off.length + (errs.length ? 1 : 0) + (early.length - earlyOk) + before;
+  const bad = multi + off.length + namesOff.length + (errs.length ? 1 : 0) + (early.length - earlyOk) + before;
   console.log('scrolls made before their line started: ' + before);
   if (process.env.VERBOSE) lg.forEach(g => { const c = ch.find(c => c.si === g.si && c.t >= g.t - 300); if (c && c.t - g.t > 50) console.log('  before its line: ' + g.kind + ' for line ' + g.si + ' at ' + (g.t / 1000).toFixed(2) + 's, that line started at ' + (c.t / 1000).toFixed(2) + 's; playhead line then ' + (fr.filter(x => x.t <= g.t).slice(-1)[0] || {}).si); });
   const smooth = sc.filter(s => s.beh === 'smooth').length; if (process.env.REDUCE && smooth) console.log('FAIL reduced motion: ' + smooth + ' smooth scrolls');
@@ -67,6 +73,7 @@ const MD = path.join(__dirname, '../../src/midi/'), view = process.env.VIEW || '
     + ch.length + ' line changes, ' + sc.length + ' scrolls (' + early.length + ' early, ' + atCh.length + ' at a change), more than one per change: ' + multi
     + ' | early scrolls with the playing line whole after: ' + earlyOk + '/' + early.length
     + ' | frames with the playing line not whole: ' + off.length + '/' + fr.length
+    + ' | frames with its names row cut off: ' + namesOff.length + '/' + namesN
     + ' | new line whole at its first frame: ' + whole + '/' + ch.length + ' | behaviour ' + [...new Set(sc.map(s => s.beh))].join('/') + ' | errors ' + (errs.join('; ') || 'none'));
   if (process.env.VERBOSE && off.length) { const g = {}; off.forEach(x => { const k = x.k; g[k] = g[k] || { n: 0, t0: x.t, top: 1e9, bot: -1e9, e0: x.e0, e1: x.e1, y: x.y }; g[k].n++; g[k].top = Math.min(g[k].top, x.top); g[k].bot = Math.max(g[k].bot, x.bot); });
     Object.keys(g).forEach(k => console.log('  not whole: line ' + k + ' ' + g[k].n + ' frames from ' + (g[k].t0 / 1000).toFixed(2) + 's, top ' + Math.round(g[k].top) + ' bottom ' + Math.round(g[k].bot) + ' area ' + Math.round(g[k].e0) + '..' + Math.round(g[k].e1) + ' scrollY ' + Math.round(g[k].y))); }
