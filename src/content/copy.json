@@ -1,4 +1,40 @@
 {
+ "vt.board.autovibrato.text": {
+  "en": "Auto vibrato",
+  "zh": "自动揉弦"
+ },
+ "vt.board.choosekey.aria": {
+  "en": "Choose a key",
+  "zh": "选择调"
+ },
+ "vt.board.major.text": {
+  "en": "Major",
+  "zh": "大调"
+ },
+ "vt.board.minor.text": {
+  "en": "Minor",
+  "zh": "小调"
+ },
+ "vt.board.pitchcheck.button.text": {
+  "en": "Pitch Check",
+  "zh": "音准检测"
+ },
+ "vt.board.position.aria": {
+  "en": "Position",
+  "zh": "把位"
+ },
+ "vt.board.position1.button.aria": {
+  "en": "1st position",
+  "zh": "一把位"
+ },
+ "vt.board.position2.button.aria": {
+  "en": "2nd position",
+  "zh": "二把位"
+ },
+ "vt.board.position3.button.aria": {
+  "en": "3rd position",
+  "zh": "三把位"
+ },
  "vt.common.automaticfingeringspdf.para.text": {
   "en": "Automatic fingerings · PDF",
   "zh": "自动指法 · PDF"
@@ -63,6 +99,10 @@
   "en": "Full fingerings",
   "zh": "全部指法"
  },
+ "vt.common.gotit.button.text": {
+  "en": "Got it",
+  "zh": "知道了"
+ },
  "vt.common.import.button.text": {
   "en": "Import",
   "zh": "导入"
@@ -115,6 +155,10 @@
   "en": "MIDI Player",
   "zh": "MIDI 播放器"
  },
+ "vt.common.midiplayerplaying.button.aria": {
+  "en": "MIDI Player (playing)",
+  "zh": "MIDI 播放器（正在播放）"
+ },
  "vt.common.minimumfingerings.button.text": {
   "en": "Minimum fingerings",
   "zh": "最少指法"
@@ -143,7 +187,19 @@
   "en": "On",
   "zh": "开"
  },
+ "vt.common.pause.button.aria": {
+  "en": "Pause",
+  "zh": "暂停"
+ },
+ "vt.common.pause.button.title": {
+  "en": "Pause",
+  "zh": "暂停"
+ },
  "vt.common.play.button.aria": {
+  "en": "Play",
+  "zh": "播放"
+ },
+ "vt.common.play.button.title": {
   "en": "Play",
   "zh": "播放"
  },

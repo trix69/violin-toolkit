@@ -93,7 +93,11 @@
       var a = slot && slot !== 'text' ? 'data-vt-' + slot : 'data-vt';
       if (vars) el.setAttribute(a + '-v', JSON.stringify(vars)); else el.removeAttribute(a + '-v');
       var en = t(key, vars, 'en');
-      if (a === 'data-vt') el.textContent = en; else el.setAttribute({ 'data-vt-aria': 'aria-label', 'data-vt-title': 'title', 'data-vt-ph': 'placeholder', 'data-vt-label': 'data-label' }[a], en);
+      if (a === 'data-vt') {   /* the element's own text: its first text node with words (icons and other children stay) */
+        var tn = null;
+        for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && /\S/.test(c.nodeValue)) { tn = c; break; }
+        if (tn) tn.nodeValue = en; else if (el.children.length) el.appendChild(document.createTextNode(en)); else el.textContent = en;
+      } else el.setAttribute({ 'data-vt-aria': 'aria-label', 'data-vt-title': 'title', 'data-vt-ph': 'placeholder', 'data-vt-label': 'data-label' }[a], en);
       el.setAttribute(a, key);
       return el;
     }

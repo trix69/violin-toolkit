@@ -492,7 +492,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
 
   <div class="controls">
     <div class="inl" role="group" aria-labelledby="vibLabel">
-      <span class="lbl" id="vibLabel">Auto vibrato</span>
+      <span class="lbl" id="vibLabel" data-vt="vt.board.autovibrato.text">Auto vibrato</span>
       <button type="button" class="switch" id="vibrato" role="switch" aria-checked="true" aria-labelledby="vibLabel">
         <span id="vibText" data-vt="vt.common.on.text">On</span>
         <span class="track" aria-hidden="true"></span>
@@ -509,11 +509,11 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
 
   <div class="keyrows" id="keyrows">
     <div class="majorrow" role="group" aria-labelledby="keyLabel">
-      <span class="lbl" id="keyLabel">Major</span>
+      <span class="lbl" id="keyLabel" data-vt="vt.board.major.text">Major</span>
       <div class="keys" id="keys"></div>
     </div>
     <div class="majorrow" role="group" aria-labelledby="minLabel">
-      <span class="lbl" id="minLabel">Minor</span>
+      <span class="lbl" id="minLabel" data-vt="vt.board.minor.text">Minor</span>
       <div class="keys" id="keysMin"></div>
     </div>
   </div>
@@ -526,7 +526,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
       <option value="pyth" data-vt="vt.common.pythagorean.text">Pythagorean</option>
     </select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></label>
   </div>
-  <div class="keypop" id="keyPop" hidden><div class="keypop-card" id="keyCard" role="dialog" aria-modal="true" aria-label="Choose a key" tabindex="-1"></div></div>
+  <div class="keypop" id="keyPop" hidden><div class="keypop-card" id="keyCard" role="dialog" aria-modal="true" aria-label="Choose a key" tabindex="-1" data-vt-aria="vt.board.choosekey.aria"></div></div>
 
   <div class="stage">
     <div class="board" id="board"></div>
@@ -536,11 +536,11 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
   <div class="ksig" id="ksig" aria-hidden="true"></div>
   <div class="visually-hidden" id="ksigSr" role="status" aria-live="polite"></div>
 
-  <div class="posbar" id="posbar" role="group" aria-label="Position">
-    <button type="button" class="rn" data-id="1" aria-pressed="true" aria-label="1st position">Ⅰ</button>
-    <button type="button" class="rn" data-id="2" aria-pressed="false" aria-label="2nd position">Ⅱ</button>
-    <button type="button" class="rn" data-id="3" aria-pressed="false" aria-label="3rd position">Ⅲ</button>
-    <button type="button" data-id="pc" aria-pressed="false">Pitch Check</button>
+  <div class="posbar" id="posbar" role="group" aria-label="Position" data-vt-aria="vt.board.position.aria">
+    <button type="button" class="rn" data-id="1" aria-pressed="true" aria-label="1st position" data-vt-aria="vt.board.position1.button.aria">Ⅰ</button>
+    <button type="button" class="rn" data-id="2" aria-pressed="false" aria-label="2nd position" data-vt-aria="vt.board.position2.button.aria">Ⅱ</button>
+    <button type="button" class="rn" data-id="3" aria-pressed="false" aria-label="3rd position" data-vt-aria="vt.board.position3.button.aria">Ⅲ</button>
+    <button type="button" data-id="pc" aria-pressed="false" data-vt="vt.board.pitchcheck.button.text">Pitch Check</button>
   </div>
 </main>
 
@@ -620,7 +620,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); o
 
   function showVib() {
     vibBtn.setAttribute('aria-checked', state.vibrato ? 'true' : 'false');
-    vibText.textContent = state.vibrato ? 'On' : 'Off';
+    I18N.put(vibText, state.vibrato ? 'vt.common.on.text' : 'vt.common.off.text');
   }
 
   function keyObj() { return KEYS.filter(function (k) { return k.id === state.key; })[0]; }

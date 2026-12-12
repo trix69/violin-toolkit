@@ -167,7 +167,7 @@
     opener = document.activeElement;
     $('stDlgTitle').textContent = T(title);
     $('stDlgBody').innerHTML = body + '<p class="st-err" id="stErr" role="alert"></p>';
-    $('stDlgCancel').textContent = zh() ? '取消' : 'Cancel';
+    I18N.put($('stDlgCancel'), 'vt.common.cancel.button.text');
     $('stDlgSave').textContent = zh() ? '保存' : 'Save';
     var db = $('stDlgDel'); db.hidden = !del; armed = false; db.textContent = T(delLabel || 'Delete this entry'); db.classList.remove('armed');
     onSave = save; onDel = del;

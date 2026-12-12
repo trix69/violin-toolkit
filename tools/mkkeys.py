@@ -261,10 +261,26 @@ def prune(write):
         body = re.sub(r'\n[ \t]+\n', '\n', body)
         open(SRC + 'i18n.js', 'w', encoding='utf-8').write(js[:d0] + body + js[d1:])
 
+def writers(area):
+    """script lines that quote the English of an area's keys: candidates to ask by key instead"""
+    copy = json.load(open(SRC + 'content/copy.json', encoding='utf-8'))
+    ens = {}
+    for k, v in copy.items():
+        if k.split('.')[1] in (area, 'common'): ens.setdefault(v['en'], []).append(k)
+    for f in sorted(os.listdir(SRC)):
+        if not f.endswith(('.js', '.html', '.py')) or f == 'i18n.js': continue
+        s = open(SRC + f, encoding='utf-8').read()
+        for en, ks in ens.items():
+            for m in re.finditer(r"""(?<![=\w])(['"])""" + re.escape(en.replace("'", "\\'")) + r'\1', s):
+                ln = s.count('\n', 0, m.start()) + 1; line = s.split('\n')[ln - 1]
+                if re.search(r'(aria-label|title|placeholder|data-label)="' + re.escape(en), line) and 'data-vt' in line: continue
+                print('%s:%d  %s  |  %s' % (f, ln, ','.join(ks), line.strip()[:140]))
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     if cmd == 'propose' and len(sys.argv) > 2 and sys.argv[2] in AREAS: propose(sys.argv[2])
     elif cmd == 'apply' and len(sys.argv) > 2 and sys.argv[2] in AREAS: apply(sys.argv[2])
     elif cmd == 'left': report_left()
     elif cmd == 'prune': prune('--write' in sys.argv)
+    elif cmd == 'writers' and len(sys.argv) > 2: writers(sys.argv[2])
     else: sys.exit(__doc__)

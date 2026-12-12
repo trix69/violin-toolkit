@@ -1934,11 +1934,11 @@
     if (!seekDrag) seek.value = end ? Math.round(pos / end * 1000) : 0;   /* not while a finger or the mouse holds it (Trix: after a drag it kept focus and stopped moving) */
     speedEl.textContent = Math.round(speed * 100) + '%';
     bpmEl.textContent = song ? tempoLbl(curBpm() * speed) : '';
-    playBtn.setAttribute('aria-label', playing || counting ? 'Pause' : 'Play');
+    I18N.put(playBtn, playing || counting ? 'vt.common.pause.button.aria' : 'vt.common.play.button.aria', null, 'aria');
     playBtn.classList.toggle('on', playing || counting);
     var mpTab = document.querySelector('.tab[data-view="midi"]');
-    if (mpTab) { mpTab.classList.toggle('live', playing || counting); mpTab.classList.toggle('blink', playing || counting); mpTab.setAttribute('aria-label', playing || counting ? 'MIDI Player (playing)' : 'MIDI Player'); }
-    var fpb = $('fgPlay'); if (fpb) { fpb.classList.toggle('on', playing || counting); fpb.setAttribute('aria-label', playing || counting ? 'Pause' : 'Play'); fpb.title = playing || counting ? 'Pause' : 'Play'; }
+    if (mpTab) { mpTab.classList.toggle('live', playing || counting); mpTab.classList.toggle('blink', playing || counting); I18N.put(mpTab, playing || counting ? 'vt.common.midiplayerplaying.button.aria' : 'vt.common.midiplayer.button.aria', null, 'aria'); }
+    var fpb = $('fgPlay'); if (fpb) { fpb.classList.toggle('on', playing || counting); I18N.put(fpb, playing || counting ? 'vt.common.pause.button.aria' : 'vt.common.play.button.aria', null, 'aria'); I18N.put(fpb, playing || counting ? 'vt.common.pause.button.title' : 'vt.common.play.button.title', null, 'title'); }
     scoreEl.classList.toggle('playing', playing || counting);   /* tap-a-note only while paused */
     loopBtn.setAttribute('aria-pressed', loop ? 'true' : 'false');
     if (APP.fgxSync) APP.fgxSync();
@@ -2488,7 +2488,7 @@
   /* vibrato on the player's long notes (Trix): off by default; a note gets it once it has sounded ~0.3 s */
   var vibBtn2 = $('mpVib'), pvib = false;
   try { pvib = localStorage.getItem('violin-midi-vib') === 'on'; } catch (e) {}
-  function vibUi() { vibBtn2.setAttribute('aria-checked', pvib ? 'true' : 'false'); $('mpVibTxt').textContent = pvib ? 'On' : 'Off'; if (APP.board.playerVib) APP.board.playerVib(pvib); }
+  function vibUi() { vibBtn2.setAttribute('aria-checked', pvib ? 'true' : 'false'); I18N.put($('mpVibTxt'), pvib ? 'vt.common.on.text' : 'vt.common.off.text'); if (APP.board.playerVib) APP.board.playerVib(pvib); }
   vibBtn2.addEventListener('click', function () { pvib = !pvib; try { localStorage.setItem('violin-midi-vib', pvib ? 'on' : 'off'); } catch (e) {} vibUi(); });
   vibUi();
   function saveMix() { try { localStorage.setItem('violin-midi-mix', JSON.stringify(mix)); } catch (e) {} }

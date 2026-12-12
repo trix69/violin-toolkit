@@ -205,7 +205,7 @@
     textEl.textContent = (target.id === 'keyFold' && s.fold) || s.text;
     picEl.innerHTML = s.pic || '';
     picEl.hidden = !s.pic;
-    nextBtn.textContent = i + 1 < tour.length ? 'Next' : 'Got it';
+    I18N.put(nextBtn, i + 1 < tour.length ? 'vt.common.next.button.text' : 'vt.common.gotit.button.text');
     /* place now as well as on the next frame: a browser that skips the frame (a hidden or covered
        window) must not leave the bubble unplaced at the top left */
     place();
