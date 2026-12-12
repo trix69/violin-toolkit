@@ -1,0 +1,14 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+ok	vt.midi.violinvolume.aria	aria	midi.html:15	2496	Violin volume	小提琴音量	
+ok	vt.midi.accompaniment.text	text	midi.html:16	2673	Accompaniment	伴奏	
+ok	vt.midi.accompanimentvolume.aria	aria	midi.html:16	2722	Accompaniment volume	伴奏音量	
+ok	vt.midi.metronomevolume.aria	aria	midi.html:17	2986	Metronome volume	节拍器音量	
+ok	vt.midi.tunehasnoaccompaniment.para.text	text	midi.html:18	3144	This tune has no accompaniment.	这首曲子没有伴奏。	
+ok	vt.midi.vibratolongnotes.text	text	midi.html:19	3253	Vibrato on long notes	长音揉弦	
+ok	vt.midi.repeatbars.para.text	text	midi.html:22	3636	Repeat bars	反复小节	
+ok	vt.midi.frombar.text	text	midi.html:23	3719	From bar (A)	从第几小节（A）	
+ok	vt.midi.tobar.text	text	midi.html:24	3824	To bar (B)	到第几小节（B）	
+ok	vt.midi.repeat.button.text	text	midi.html:25	4101	Repeat	反复	
+ok	vt.midi.playbackposition.aria	aria	midi.html:27	4210	Playback position	播放进度	
+ok	vt.midi.fullscreen.button.aria	aria	midi.html:27	5818	Full screen	全屏	
+ok	vt.midi.fullscreen.button.title	title	midi.html:27	5818	Full screen	全屏	

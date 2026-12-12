@@ -351,6 +351,66 @@
   "en": "Time signature",
   "zh": "拍号"
  },
+ "vt.midi.accompaniment.text": {
+  "en": "Accompaniment",
+  "zh": "伴奏"
+ },
+ "vt.midi.accompanimentvolume.aria": {
+  "en": "Accompaniment volume",
+  "zh": "伴奏音量"
+ },
+ "vt.midi.exitfullscreen.button.aria": {
+  "en": "Exit full screen",
+  "zh": "退出全屏"
+ },
+ "vt.midi.exitfullscreen.button.title": {
+  "en": "Exit full screen",
+  "zh": "退出全屏"
+ },
+ "vt.midi.frombar.text": {
+  "en": "From bar (A)",
+  "zh": "从第几小节（A）"
+ },
+ "vt.midi.fullscreen.button.aria": {
+  "en": "Full screen",
+  "zh": "全屏"
+ },
+ "vt.midi.fullscreen.button.title": {
+  "en": "Full screen",
+  "zh": "全屏"
+ },
+ "vt.midi.metronomevolume.aria": {
+  "en": "Metronome volume",
+  "zh": "节拍器音量"
+ },
+ "vt.midi.playbackposition.aria": {
+  "en": "Playback position",
+  "zh": "播放进度"
+ },
+ "vt.midi.repeat.button.text": {
+  "en": "Repeat",
+  "zh": "反复"
+ },
+ "vt.midi.repeatbars.para.text": {
+  "en": "Repeat bars",
+  "zh": "反复小节"
+ },
+ "vt.midi.tobar.text": {
+  "en": "To bar (B)",
+  "zh": "到第几小节（B）"
+ },
+ "vt.midi.tunehasnoaccompaniment.para.text": {
+  "en": "This tune has no accompaniment.",
+  "zh": "这首曲子没有伴奏。"
+ },
+ "vt.midi.vibratolongnotes.text": {
+  "en": "Vibrato on long notes",
+  "zh": "长音揉弦"
+ },
+ "vt.midi.violinvolume.aria": {
+  "en": "Violin volume",
+  "zh": "小提琴音量"
+ },
  "vt.start.appname.title.text": {
   "en": "Violin Toolkit",
   "zh": "小提琴工具箱"

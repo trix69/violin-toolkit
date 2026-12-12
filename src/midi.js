@@ -2778,7 +2778,7 @@
     full = on; fsAuto = !!(on && auto);
     shellEl.classList.toggle('mp-fs', on); document.documentElement.classList.toggle('mp-fs-on', on);
     fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    fullBtn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); fullBtn.title = fullBtn.getAttribute('aria-label');
+    I18N.put(fullBtn, on ? 'vt.midi.exitfullscreen.button.aria' : 'vt.midi.fullscreen.button.aria', null, 'aria'); I18N.put(fullBtn, on ? 'vt.midi.exitfullscreen.button.title' : 'vt.midi.fullscreen.button.title', null, 'title');
     var de = document.documentElement;
     try {
       if (on && !fsEl()) {
