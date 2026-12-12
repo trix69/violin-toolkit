@@ -78,6 +78,8 @@
     var s = Object.prototype.hasOwnProperty.call(ov, key) ? ov[key] : Object.prototype.hasOwnProperty.call(tx, en) ? tx[en] : COPY[key][l === 'zh' ? 1 : 0];
     return vars ? s.replace(/\{([a-z0-9]+)\}/g, function (m, v) { return Object.prototype.hasOwnProperty.call(vars, v) ? String(vars[v]) : m; }) : s;
   }
+  /* until i18n.js (the last script) replaces it with the full object: scripts can ask by key from the start */
+  if (!window.I18N) window.I18N = { t: function (k, v) { return t(k, v); }, put: function (el, k, v, sl) { return window.VTCopy.put(el, k, v, sl); } };
   window.VTCopy = {
     t: t,
     has: function (k) { return Object.prototype.hasOwnProperty.call(COPY, k); },

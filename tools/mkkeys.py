@@ -129,6 +129,7 @@ def done(el, stack, area, f, s, D, C, rows, leave):
     if 'data-vt' in el['av']: return
     if any(x['av'].get('translate') == 'no' for x in stack) or el['av'].get('translate') == 'no':
         leave('translate="no" (shown as written)', en, f, line); return
+    if el['name'] in ('style', 'script', 'title', 'head') or '<' in en: return   # not page copy
     if el['name'] in ('svg', 'text', 'tspan', 'g'): leave('inside a drawing (SVG)', en, f, line); return
     if len(words) > 1 or len([1 for o, t in el['texts'] if t.strip()]) > 1:
         leave('mixed markup (several text pieces in one element)', ' / '.join(norm(t) for o, t in el['texts'] if t.strip()), f, line); return

@@ -236,10 +236,10 @@ button:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 2px
     <h1>Violin Tuner</h1>
   </header>
 
-  <section class="controls" aria-label="Tuner settings">
-    <div class="seg" role="group" aria-label="Mode">
+  <section class="controls" aria-label="Tuner settings" data-vt-aria="vt.tuner.tunersettings.aria">
+    <div class="seg" role="group" aria-label="Mode" data-vt-aria="vt.tuner.mode.aria">
       <button id="m-violin" type="button" aria-pressed="true" data-vt="vt.common.violin.text">Violin</button>
-      <button id="m-chrom" type="button" aria-pressed="false">Chromatic</button>
+      <button id="m-chrom" type="button" aria-pressed="false" data-vt="vt.tuner.chromatic.button.text">Chromatic</button>
     </div>
     <label class="a4">A4 <select id="a4"></select></label>
   </section>
@@ -251,13 +251,13 @@ button:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 2px
       </ol>
       <p class="steps-msg" id="stepMsg"></p>
     </div>
-    <svg id="gauge" class="idle" viewBox="40 0 320 235" role="img" aria-label="Pitch gauge from minus 50 to plus 50 cents"></svg>
+    <svg id="gauge" class="idle" viewBox="40 0 320 235" role="img" aria-label="Pitch gauge from minus 50 to plus 50 cents" data-vt-aria="vt.tuner.pitchgaugeminuspluscents.aria"></svg>
     <div class="readout">
       <div class="note" aria-hidden="true"><span id="nn">–</span><sup id="no"></sup></div>
       <dl class="stats">
-        <div><dt>Heard</dt><dd id="hz">— Hz</dd></div>
-        <div><dt>Target</dt><dd id="tg">— Hz</dd></div>
-        <div><dt>Offset</dt><dd id="ct">— ¢</dd></div>
+        <div><dt data-vt="vt.tuner.heard.term.text">Heard</dt><dd id="hz">— Hz</dd></div>
+        <div><dt data-vt="vt.tuner.target.term.text">Target</dt><dd id="tg">— Hz</dd></div>
+        <div><dt data-vt="vt.tuner.offset.term.text">Offset</dt><dd id="ct">— ¢</dd></div>
       </dl>
       <p class="which" id="which"></p>
     </div>
@@ -265,16 +265,16 @@ button:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 2px
     <p class="vh" id="hintSr" role="status" aria-live="polite"></p>
     <canvas id="wave" aria-hidden="true"></canvas>
     <div class="actions">
-      <button id="go" class="primary" type="button" aria-pressed="false">Start tuning</button>
-      <button id="turnBtn" class="turn-btn" type="button" aria-label="Turn sideways" title="Turn sideways" aria-controls="turnMsg" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="9" height="17" rx="2"/><path d="M15.5 7.5a6.5 6.5 0 0 1 0 9"/><path d="M15.5 16.5h2.6M15.5 16.5v-2.6"/></svg></button>
+      <button id="go" class="primary" type="button" aria-pressed="false" data-vt="vt.tuner.starttuning.button.text">Start tuning</button>
+      <button id="turnBtn" class="turn-btn" type="button" aria-label="Turn sideways" title="Turn sideways" aria-controls="turnMsg" aria-expanded="false" data-vt-title="vt.tuner.turnsideways.button.title" data-vt-aria="vt.tuner.turnsideways.button.aria"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="9" height="17" rx="2"/><path d="M15.5 7.5a6.5 6.5 0 0 1 0 9"/><path d="M15.5 16.5h2.6M15.5 16.5v-2.6"/></svg></button>
       <p id="status" role="status"></p>
-      <p id="turnMsg" class="turn-msg" hidden>Turn your phone sideways: the gauge and the strings fit on one screen. If it stays upright, switch off rotation lock.</p>
+      <p id="turnMsg" class="turn-msg" hidden data-vt="vt.tuner.turnphonesidewaysgauge.para.text">Turn your phone sideways: the gauge and the strings fit on one screen. If it stays upright, switch off rotation lock.</p>
     </div>
   </section>
 
-  <section aria-label="Reference tones">
-    <h2>Reference tones</h2>
-    <p class="sub">Tap a string to hear its pitch. Tap again to stop. Match it by ear, or tune against the gauge.</p>
+  <section aria-label="Reference tones" data-vt-aria="vt.tuner.referencetones.aria">
+    <h2 data-vt="vt.tuner.referencetones.title.text">Reference tones</h2>
+    <p class="sub" data-vt="vt.tuner.tapstringhearpitchtap.para.text">Tap a string to hear its pitch. Tap again to stop. Match it by ear, or tune against the gauge.</p>
     <div class="head" id="strings">
       <svg viewBox="0 0 440 360" aria-hidden="true" focusable="false">
         <path class="wood" d="M198 8 L242 8 Q248 28 251 44 L282 50 Q287 53 286 62 L284 76 Q281 91 268 94 L268 273 L172 273 L172 94 Q159 91 156 76 L154 62 Q153 53 158 50 L189 44 Q192 28 198 8 Z"/>
@@ -303,13 +303,13 @@ button:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 2px
     <label class="filebtn">Choose audio file<input id="file" class="vh" type="file" accept="audio/*"></label>
   </section>
 
-  <section aria-label="Tuning notes">
-    <h2>Tuning notes</h2>
+  <section aria-label="Tuning notes" data-vt-aria="vt.tuner.tuningnotes.aria">
+    <h2 data-vt="vt.tuner.tuningnotes.title.text">Tuning notes</h2>
     <dl class="tips">
-      <div><dt>Go A, D, G, E</dt><dd>Set the A first from the reference tone or a fork, then work through D, G and E. Each step leaves the earlier strings closer to where they were.</dd></div>
-      <div><dt>Fine tuners or pegs</dt><dd>Fine tuners handle moves of a few cents. Pegs do the big changes, and they should turn slowly.</dd></div>
-      <div><dt>Pluck, then bow</dt><dd>A plucked string gives a cleaner first reading. Bow it once you are close to check that the pitch holds.</dd></div>
-      <div><dt>Mind the room</dt><dd>Temperature moves pitch. Re-check after bringing the violin in from the cold. New strings keep stretching, so retune a few times.</dd></div>
+      <div><dt data-vt="vt.tuner.godge.term.text">Go A, D, G, E</dt><dd data-vt="vt.tuner.setfirstreferencetone.desc.text">Set the A first from the reference tone or a fork, then work through D, G and E. Each step leaves the earlier strings closer to where they were.</dd></div>
+      <div><dt data-vt="vt.tuner.finetunerspegs.term.text">Fine tuners or pegs</dt><dd data-vt="vt.tuner.finetunershandlemovesfew.desc.text">Fine tuners handle moves of a few cents. Pegs do the big changes, and they should turn slowly.</dd></div>
+      <div><dt data-vt="vt.tuner.pluckbow.term.text">Pluck, then bow</dt><dd data-vt="vt.tuner.pluckedstringgives.desc.text">A plucked string gives a cleaner first reading. Bow it once you are close to check that the pitch holds.</dd></div>
+      <div><dt data-vt="vt.tuner.mindroom.term.text">Mind the room</dt><dd data-vt="vt.tuner.temperaturemovespitch.desc.text">Temperature moves pitch. Re-check after bringing the violin in from the cold. New strings keep stretching, so retune a few times.</dd></div>
     </dl>
   </section>
 
@@ -687,7 +687,7 @@ function noteGate() {
   }
 
   function setGo(on) {
-    goBtn.textContent = on ? 'Stop' : 'Start tuning';
+    I18N.put(goBtn, on ? 'vt.tuner.stop.button.text' : 'vt.tuner.starttuning.button.text');
     goBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 

@@ -1,0 +1,33 @@
+# status	key	slot	file:line	offset	English	中文	note   (change ? to ok to keep a row; edit the key freely)
+?	vt.tuner.violintuner.title.text	text	tuner.html:236	12698	Violin Tuner	Violin Tuner	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.tuner.tunersettings.aria	aria	tuner.html:239	12735	Tuner settings	调音器设置	
+ok	vt.tuner.mode.aria	aria	tuner.html:240	12794	Mode	模式	
+ok	vt.tuner.chromatic.button.text	text	tuner.html:242	12959	Chromatic	半音阶	
+ok	vt.tuner.pitchgaugeminuspluscents.aria	aria	tuner.html:254	13563	Pitch gauge from minus 50 to plus 50 cents	音准表盘，从 −50 到 +50 音分	
+ok	vt.tuner.heard.term.text	text	tuner.html:258	13844	Heard	检测	
+?	vt.tuner.hz.desc.text	text	tuner.html:258	13858	— Hz	— Hz	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.tuner.target.term.text	text	tuner.html:259	13899	Target	目标	
+?	vt.tuner.hz.desc.text	text	tuner.html:259	13914	— Hz	— Hz	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.tuner.offset.term.text	text	tuner.html:260	13955	Offset	偏差	
+?	vt.tuner.pressstarttuningbowopen.para.text	text	tuner.html:264	14063	Press Start tuning, then bow an open string and hold it.	点“开始调音”，然后拉一根空弦并保持。	
+ok	vt.tuner.starttuning.button.text	text	tuner.html:268	14306	Start tuning	开始调音	
+ok	vt.tuner.turnsideways.button.aria	aria	tuner.html:269	14401	Turn sideways	横屏使用	
+ok	vt.tuner.turnsideways.button.title	title	tuner.html:269	14401	Turn sideways	横屏使用	
+ok	vt.tuner.turnphonesidewaysgauge.para.text	text	tuner.html:271	14784	Turn your phone sideways: the gauge and the strings fit on one screen. If it stays upright, switch off rotation lock.	把手机横过来：仪表和琴弦在同一屏上。如果屏幕不转，请关闭竖排方向锁定。	
+ok	vt.tuner.referencetones.aria	aria	tuner.html:275	14973	Reference tones	参考音	
+ok	vt.tuner.referencetones.title.text	text	tuner.html:276	15016	Reference tones	参考音	
+ok	vt.tuner.tapstringhearpitchtap.para.text	text	tuner.html:277	15045	Tap a string to hear its pitch. Tap again to stop. Match it by ear, or tune against the gauge.	点击琴弦听其音高，再点一次停止。可凭耳朵对音，也可对照表盘调音。	
+?	vt.tuner.analyserecording.aria	aria	tuner.html:300	16481	Analyse a recording	Analyse a recording	no Chinese in i18n.js: zh = en (shown unchanged today)
+?	vt.tuner.nomicrophoneanalyse.title.text	text	tuner.html:301	16549	No microphone? Analyse a recording	No microphone? Analyse a recording	no Chinese in i18n.js: zh = en (shown unchanged today)
+?	vt.tuner.recordoneopenstring.para.text	text	tuner.html:302	16597	Record one open string with your phone's voice recorder, then load the file here. The tuner reads its pitch and shows how far off it is.	Record one open string with your phone's voice recorder, then load the file here. The tuner reads its pitch and shows how far off it is.	no Chinese in i18n.js: zh = en (shown unchanged today)
+?	vt.tuner.chooseaudiofile.label.text	text	tuner.html:303	16745	Choose audio file	Choose audio file	no Chinese in i18n.js: zh = en (shown unchanged today)
+ok	vt.tuner.tuningnotes.aria	aria	tuner.html:306	16867	Tuning notes	调音要点	
+ok	vt.tuner.tuningnotes.title.text	text	tuner.html:307	16907	Tuning notes	调音要点	
+ok	vt.tuner.godge.term.text	text	tuner.html:309	16962	Go A, D, G, E	按 A、D、G、E 的顺序	
+ok	vt.tuner.setfirstreferencetone.desc.text	text	tuner.html:309	16984	Set the A first from the reference tone or a fork, then work through D, G and E. Each step leaves the earlier strings closer to where they were.	先用参考音或音叉定好 A 弦，再依次调 D、G、E 弦。每一步都会让先前的琴弦更接近原来的位置。	
+ok	vt.tuner.finetunerspegs.term.text	text	tuner.html:310	17155	Fine tuners or pegs	微调器还是弦轴	
+ok	vt.tuner.finetunershandlemovesfew.desc.text	text	tuner.html:310	17183	Fine tuners handle moves of a few cents. Pegs do the big changes, and they should turn slowly.	微调器用于调整几个音分的小幅偏差；大幅调整要用弦轴，并且要慢慢转动。	
+ok	vt.tuner.pluckbow.term.text	text	tuner.html:311	17304	Pluck, then bow	先拨弦，再拉弓	
+ok	vt.tuner.pluckedstringgives.desc.text	text	tuner.html:311	17328	A plucked string gives a cleaner first reading. Bow it once you are close to check that the pitch holds.	拨弦能让第一次读数更清晰。接近目标音高后再拉弓，检查音高是否稳定。	
+ok	vt.tuner.mindroom.term.text	text	tuner.html:312	17459	Mind the room	留意环境	
+ok	vt.tuner.temperaturemovespitch.desc.text	text	tuner.html:312	17481	Temperature moves pitch. Re-check after bringing the violin in from the cold. New strings keep stretching, so retune a few times.	温度会影响音高。把琴从寒冷环境带进室内后请重新检查。新弦会持续拉伸，需要多调几次。	

@@ -302,5 +302,105 @@
  "vt.start.tunerdesc.text": {
   "en": "Tune G · D · A · E with your microphone",
   "zh": "用麦克风为 G · D · A · E 调音"
+ },
+ "vt.tuner.chromatic.button.text": {
+  "en": "Chromatic",
+  "zh": "半音阶"
+ },
+ "vt.tuner.finetunershandlemovesfew.desc.text": {
+  "en": "Fine tuners handle moves of a few cents. Pegs do the big changes, and they should turn slowly.",
+  "zh": "微调器用于调整几个音分的小幅偏差；大幅调整要用弦轴，并且要慢慢转动。"
+ },
+ "vt.tuner.finetunerspegs.term.text": {
+  "en": "Fine tuners or pegs",
+  "zh": "微调器还是弦轴"
+ },
+ "vt.tuner.godge.term.text": {
+  "en": "Go A, D, G, E",
+  "zh": "按 A、D、G、E 的顺序"
+ },
+ "vt.tuner.heard.term.text": {
+  "en": "Heard",
+  "zh": "检测"
+ },
+ "vt.tuner.mindroom.term.text": {
+  "en": "Mind the room",
+  "zh": "留意环境"
+ },
+ "vt.tuner.mode.aria": {
+  "en": "Mode",
+  "zh": "模式"
+ },
+ "vt.tuner.offset.term.text": {
+  "en": "Offset",
+  "zh": "偏差"
+ },
+ "vt.tuner.pitchgaugeminuspluscents.aria": {
+  "en": "Pitch gauge from minus 50 to plus 50 cents",
+  "zh": "音准表盘，从 −50 到 +50 音分"
+ },
+ "vt.tuner.pluckbow.term.text": {
+  "en": "Pluck, then bow",
+  "zh": "先拨弦，再拉弓"
+ },
+ "vt.tuner.pluckedstringgives.desc.text": {
+  "en": "A plucked string gives a cleaner first reading. Bow it once you are close to check that the pitch holds.",
+  "zh": "拨弦能让第一次读数更清晰。接近目标音高后再拉弓，检查音高是否稳定。"
+ },
+ "vt.tuner.referencetones.aria": {
+  "en": "Reference tones",
+  "zh": "参考音"
+ },
+ "vt.tuner.referencetones.title.text": {
+  "en": "Reference tones",
+  "zh": "参考音"
+ },
+ "vt.tuner.setfirstreferencetone.desc.text": {
+  "en": "Set the A first from the reference tone or a fork, then work through D, G and E. Each step leaves the earlier strings closer to where they were.",
+  "zh": "先用参考音或音叉定好 A 弦，再依次调 D、G、E 弦。每一步都会让先前的琴弦更接近原来的位置。"
+ },
+ "vt.tuner.starttuning.button.text": {
+  "en": "Start tuning",
+  "zh": "开始调音"
+ },
+ "vt.tuner.stop.button.text": {
+  "en": "Stop",
+  "zh": "停止"
+ },
+ "vt.tuner.tapstringhearpitchtap.para.text": {
+  "en": "Tap a string to hear its pitch. Tap again to stop. Match it by ear, or tune against the gauge.",
+  "zh": "点击琴弦听其音高，再点一次停止。可凭耳朵对音，也可对照表盘调音。"
+ },
+ "vt.tuner.target.term.text": {
+  "en": "Target",
+  "zh": "目标"
+ },
+ "vt.tuner.temperaturemovespitch.desc.text": {
+  "en": "Temperature moves pitch. Re-check after bringing the violin in from the cold. New strings keep stretching, so retune a few times.",
+  "zh": "温度会影响音高。把琴从寒冷环境带进室内后请重新检查。新弦会持续拉伸，需要多调几次。"
+ },
+ "vt.tuner.tunersettings.aria": {
+  "en": "Tuner settings",
+  "zh": "调音器设置"
+ },
+ "vt.tuner.tuningnotes.aria": {
+  "en": "Tuning notes",
+  "zh": "调音要点"
+ },
+ "vt.tuner.tuningnotes.title.text": {
+  "en": "Tuning notes",
+  "zh": "调音要点"
+ },
+ "vt.tuner.turnphonesidewaysgauge.para.text": {
+  "en": "Turn your phone sideways: the gauge and the strings fit on one screen. If it stays upright, switch off rotation lock.",
+  "zh": "把手机横过来：仪表和琴弦在同一屏上。如果屏幕不转，请关闭竖排方向锁定。"
+ },
+ "vt.tuner.turnsideways.button.aria": {
+  "en": "Turn sideways",
+  "zh": "横屏使用"
+ },
+ "vt.tuner.turnsideways.button.title": {
+  "en": "Turn sideways",
+  "zh": "横屏使用"
  }
 }
