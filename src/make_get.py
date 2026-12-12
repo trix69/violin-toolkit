@@ -104,6 +104,8 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
 <script>
 (function () {
   var APPSTORE = '__APPSTORE__', PLAY = '__PLAY__', PLAY_LIVE = __PLAYLIVE__;
+  /* the Play listing in the page's language (Trix, 2026-12-13): Chinese -> the zh-CN listing text */
+  function playUrl(L) { return PLAY + (L === 'zh' ? '&hl=zh_CN' : '&hl=en'); }
   var T = {
     en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
       ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>',
@@ -164,7 +166,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     order.forEach(function (id) { box.appendChild($(id)); });
     if (!PLAY_LIVE) { $('playT').innerHTML = t.playSoon; $('play').classList.remove('main'); }
     $('play').classList.toggle('off', !PLAY_LIVE);
-    if (PLAY_LIVE) { $('play').setAttribute('href', PLAY); $('play').removeAttribute('aria-disabled'); $('play').removeAttribute('tabindex'); }
+    if (PLAY_LIVE) { $('play').setAttribute('href', playUrl(L)); $('play').removeAttribute('aria-disabled'); $('play').removeAttribute('tabindex'); }
     else { $('play').removeAttribute('href'); $('play').setAttribute('aria-disabled', 'true'); $('play').setAttribute('tabindex', '-1'); }
     $('qr').hidden = ios || android;
     return t;
@@ -173,7 +175,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   $('lang').addEventListener('click', function (e) { e.preventDefault(); L = L === 'zh' ? 'en' : 'zh'; t = show(L); });
   if (stay || cn || inapp || (ios && hans)) return;
   if (ios) { $('status').textContent = t.goIos; location.replace(APPSTORE); }
-  else if (android && PLAY_LIVE) { $('status').textContent = t.goPlay; location.replace(PLAY); }
+  else if (android && PLAY_LIVE) { $('status').textContent = t.goPlay; location.replace(playUrl(L)); }
 })();
 </script>
 </body>
