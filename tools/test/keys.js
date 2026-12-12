@@ -12,6 +12,8 @@ if (process.argv[2] === '--diff') {
   console.log('lines ' + a.length + ' / ' + b.length + ' | differing ' + n); process.exit(n ? 1 : 0);
 }
 const pw = require('playwright'), path = require('path'); const sleep = ms => new Promise(r => setTimeout(r, ms));
+// VT_LS=<file.json> {key: value}: localStorage items set before each load (e.g. a promoted content pack, tools/test/copy-override.js)
+const LS = process.env.VT_LS ? JSON.parse(fs.readFileSync(process.env.VT_LS, 'utf8')) : null;
 const STATES = ['start', 'settings', 'tuner', 'board', 'metronome', 'symbols', 'midi', 'fingering', 'playalong', 'strings'];
 (async () => {
   const b = await pw.chromium.launch(), out = [], errs = []; let nodes = 0, attrs = 0, keyedEl = 0, keyedAt = 0, stray = 0; const distinct = new Set();
@@ -19,6 +21,7 @@ const STATES = ['start', 'settings', 'tuner', 'board', 'metronome', 'symbols', '
     const c = await b.newContext({ viewport: { width: 402, height: 874 } }); const p = await c.newPage();
     p.on('pageerror', e => errs.push(st + ' ' + lang + ': ' + e.message));
     await c.route(/version|workers\.dev|github\.io/, rt => rt.abort());
+    if (LS) await p.addInitScript(ls => { for (const k in ls) localStorage.setItem(k, ls[k]); }, LS);
     await p.addInitScript(l => { localStorage.setItem('violin-tips-seen', '["*"]'); localStorage.setItem('violin-pp', '9999-12-31'); localStorage.setItem('violin-lang', l); localStorage.setItem('violin-first', '2026-01-01'); }, lang);
     const hash = st === 'start' ? '' : st === 'settings' ? '#tuner' : st === 'playalong' ? '#fingering' : '#' + st;
     await p.goto('file://' + path.resolve(process.argv[2]) + hash); await sleep(1200);

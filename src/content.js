@@ -18,7 +18,8 @@
   function num(v) { var p = String(v).split('.'); return +p[0] * 100 + +((p[1] || '0') + '0').slice(0, 2); }
   function str(x, max) { return typeof x === 'string' && x.length <= max; }
   function texts(t) {
-    if (!t || typeof t !== 'object') return false;
+    if (t == null) return true;   /* a pack may carry only copy overrides or only tunes */
+    if (typeof t !== 'object') return false;
     return ['en', 'zh'].every(function (l) {
       var o = t[l]; if (o == null) return true; if (typeof o !== 'object' || Array.isArray(o)) return false;
       return Object.keys(o).every(function (k) { return k.length <= 2000 && str(o[k], 2000); });

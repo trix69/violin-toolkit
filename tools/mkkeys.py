@@ -221,6 +221,21 @@ def report_left():
         for f, line, en in xs[:6]: print('        %s:%d  %s' % (f, line, en[:70]))
     print('%4d  unkeyed markup strings the tool can key (run propose)' % len(rows))
     print('%4d  left in the markup by reason' % tot)
+    # rule 10: outside the key set by design (they stay on English->DICT or in their own tables)
+    sym = open(SRC + 'sym.html', encoding='utf-8').read(); bp = open(SRC + 'build.py', encoding='utf-8').read()
+    js = open(SRC + 'i18n.js', encoding='utf-8').read(); D, C = i18n()
+    tips = len(re.findall(r'<li\b[^>]*\sdata-tip="', sym))
+    demos = bp[bp.index('MIDI_DEMOS = ['):]; demos = len(re.findall(r"\('[\w-]+\.(?:mxl|mid)',", demos[:demos.index(')]') + 2]))
+    cred = bp[bp.index('SCORE_CREDITS = ['):]; cred = len(re.findall(r"^    \('", cred[:cred.index('\n]')], re.M))
+    rx = js[js.index('var RX = ['):]; rx = len(re.findall(r'^\s*\[\s*/', rx[:rx.index('\n  ];')], re.M))
+    print('rule 10, outside the key set:')
+    print('%4d  symbol explanations (data-tip, sym.html)' % tips)
+    print('%4d  built-in tunes: title, composer, source (MIDI_DEMOS, build.py; content.json "tunes" overrides them)' % demos)
+    print('%4d  score credits (SCORE_CREDITS, build.py)' % cred)
+    print('%4d  text with runtime values: RX patterns in i18n.js' % rx)
+    print('   -  privacy policy: docs/privacy.html, not in the page (the in-app prompt\'s summary line is keyed)')
+    print('   -  solfège: a conversion applied at render to keyed and unkeyed text alike, no strings')
+    print('%4d  DICT entries left for not-yet-keyed strings (scripts, messages, unkeyed markup), %d CTX rules' % (len(D), len(C)))
 
 def prune(write):
     """DICT entries whose English is now only in keyed markup (rule 3): every other use keeps its entry. Conservative:

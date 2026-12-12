@@ -272,7 +272,7 @@ html[lang="zh-CN"] {
 @media (max-width: 480px) { .tab { width: 42px; height: 42px; } .tabs { gap: 6px; } .tab svg { width: 22px; height: 22px; } .appbar h1 { font-size: 26px; letter-spacing: -0.02em; } }
 @media (max-width: 350px) { .appbar { gap: 6px; } .tabs { gap: 4px; } .tab { width: 40px; height: 40px; } .appbar h1 { font-size: 22px; } }   /* "Fingerboard" clear of the three buttons at 320 px */
 /* the tool's icon before each page title (Trix), in the accent colour, sized with the title */
-.appbar h1 { white-space: nowrap; }
+.appbar h1 { text-wrap: balance; }   /* one line as long as it fits; a longer title (a copy override) wraps instead of running under the buttons */
 .appbar h1 .ttl-ico { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.28em; vertical-align: -0.06em; color: var(--accent); }
 .appbar h1 .ttl-ico svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* ---- settings sheet ---- */
