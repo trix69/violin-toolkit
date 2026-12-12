@@ -1,0 +1,28 @@
+"""Publish a content update (text replacements, the built-in tune list) without a new app version (Trix, 2026-12-12).
+
+    python3 src/publish_content.py
+
+On main, after editing src/content/text.json and/or the built-in tunes (MIDI_DEMOS, SCORE_CREDITS, src/midi/ in build.py):
+builds (which gives the content its new number in src/content/stamp.json), then writes content.json into the repo root and
+sets only "content" in the root version.json. index.html, sw.js, the app version and build stamp stay as they are, so no
+one is offered an app update; apps with the automatic check on fetch the new content and use it from their next launch.
+src/midi/ is served from the repo itself, so new tune files only need committing. Then commit and push main yourself.
+Nothing is pushed here.
+"""
+import json, os, shutil, subprocess, sys
+
+SRC = os.path.dirname(os.path.abspath(__file__)) + '/'
+ROOT = os.path.dirname(SRC.rstrip('/')) + '/'
+
+subprocess.check_call([sys.executable, SRC + 'build.py'])
+pack = json.load(open(ROOT + 'dist/content.json', encoding='utf-8'))
+vj = json.load(open(ROOT + 'version.json'))
+if vj.get('content') == pack['v']:
+    print('content unchanged:', pack['v'])
+    sys.exit(0)
+shutil.copy(ROOT + 'dist/content.json', ROOT + 'content.json')
+vj['content'] = pack['v']
+json.dump(vj, open(ROOT + 'version.json', 'w'))
+print('content', pack['v'], 'for apps', pack['app'], 'and later:', len(pack['tunes']), 'tunes,',
+      len(pack['text']['en']), 'English and', len(pack['text']['zh']), 'Chinese replacements')
+print('next: git add content.json version.json src/content src/midi && commit && push main')

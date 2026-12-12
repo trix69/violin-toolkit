@@ -57,7 +57,7 @@ if TEST:
     # user between them; once-only records must not, or trying them on the test site uses them up
     # on the live one. Rename those in the test page, in any quote style, and fail the build if
     # one is missed. (SystemExit, not assert, so python -O can't skip the checks.)
-    for k in ('violin-tips-seen', 'violin-usage', 'violin-midi-files', 'violin-strings'):   # String Tracker data: the test site keeps its own   # imported MIDI files: the test site keeps its own
+    for k in ('violin-tips-seen', 'violin-usage', 'violin-midi-files', 'violin-strings', 'violin-content', 'violin-content-next'):   # content updates: each site its own   # String Tracker data: the test site keeps its own   # imported MIDI files: the test site keeps its own
         pat = re.compile(r"""(['"`])%s\1""" % re.escape(k))
         if not pat.search(src):
             raise SystemExit('test build: key %s is no longer in the page' % k)
@@ -119,8 +119,9 @@ for f in ('fingerboard.png', 'tuner.png', 'metronome.png'):
 for f in ('icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'og-image.png'):
     shutil.copy(SRC + 'icons/' + f, OUT + f)
 open(OUT + 'index.html', 'w', encoding='utf-8').write(out)
+shutil.copy(ROOT + 'dist/content.json', OUT + 'content.json')   # content updates (src/content.js): text and the tune list, number in version.json "content"
 # read by the Settings version button to see whether a newer release is online
-json.dump({'version': app_version, 'build': ver, 'pp': open(SRC + 'PP_VERSION').read().strip(), 'play': open(SRC + 'PLAY_VERSION').read().strip(), 'appstore': open(SRC + 'APPSTORE_VERSION').read().strip(), 'min': open(SRC + 'MIN_VERSION').read().strip()}, open(OUT + 'version.json', 'w'))   # min: the oldest version still supported (src/MIN_VERSION); older apps with the automatic check on must update (Trix, 2026-12-12)   # play: the version Google Play offers (src/PLAY_VERSION, raised when Trix says Play approved a release); the Play app compares with it, not with the website's   # pp: the privacy policy's date (the app re-asks when it is newer)
+json.dump({'version': app_version, 'build': ver, 'pp': open(SRC + 'PP_VERSION').read().strip(), 'play': open(SRC + 'PLAY_VERSION').read().strip(), 'appstore': open(SRC + 'APPSTORE_VERSION').read().strip(), 'min': open(SRC + 'MIN_VERSION').read().strip(), 'content': json.load(open(ROOT + 'dist/content.json'))['v']}, open(OUT + 'version.json', 'w'))   # min: the oldest version still supported (src/MIN_VERSION); older apps with the automatic check on must update (Trix, 2026-12-12)   # play: the version Google Play offers (src/PLAY_VERSION, raised when Trix says Play approved a release); the Play app compares with it, not with the website's   # pp: the privacy policy's date (the app re-asks when it is newer)
 json.dump({
   "name": NAME, "short_name": "VT Test" if TEST else "Violin Toolkit", "description": "Violin tuner, fingerboard, metronome, symbols, MIDI player, fingered sheet music and play-along.",
   "id": "/violin-toolkit-test/" if TEST else "/violin-toolkit/", "lang": "en", "dir": "ltr", "categories": ["music", "education", "utilities"],

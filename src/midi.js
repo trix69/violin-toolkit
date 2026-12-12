@@ -2202,6 +2202,13 @@
   /* a tune may be MIDI or MusicXML (.mxl, unzipped in the background: Trix's built-ins since 1.38); built in (b64),
      kept on the phone (violin-midi-demo:<file>, the phone apps) or downloaded the first time it is chosen */
   function scoreBytes(buf) { return isZip(new Uint8Array(buf)) ? unzipScore(buf) : Promise.resolve(buf); }
+  /* a content update's tune list (src/content.js, Trix 2026-12-12): added, removed or changed pieces without a new app
+     version. A piece built into this app with the same fingerprint keeps its bytes; any other is downloaded when chosen */
+  if (window.VTContent && VTContent.tunes) DEMOS = VTContent.tunes.map(function (t) {
+    var b = DEMOS.filter(function (d) { return d.f === t.f; })[0], d = { title: t.title, c: t.c, s: t.s || '', f: t.f, h: t.h };
+    if (b && b.h === t.h && b.b64) d.b64 = b.b64;
+    return d;
+  });
   DEMOS.forEach(function (d) {
     var s = { title: d.title, song: null, kept: null, demo: d, have: d.b64 || null };
     if (!s.have) {
@@ -3069,6 +3076,8 @@
   }
   /* the QR on page 1 (Trix): the app's address, drawn from src/qr.py at build time as vector squares */
   var QR = /*QR*/null;
+  /* a content update's pieces carry their own QR (the code printed on paper for each piece never changes) */
+  if (QR && QR.tunes && window.VTContent && VTContent.tunes) VTContent.tunes.forEach(function (t) { if (t.q) QR.tunes[t.f] = t.q; });
   /* the QR on page 1 (Trix): a built-in piece's own (its Fingerings page, the piece chosen); an imported one, the app's */
   function fgQrCode() { var s0 = songs[+songSel.value], f = s0 && s0.demo && s0.demo.f; return QR && QR.tunes && f && QR.tunes[f] ? QR.tunes[f].c : null; }
   function fgQrPath() { var c = fgQrCode(), s0 = songs[+songSel.value]; return c ? QR.tunes[s0.demo.f].d : QR.d; }

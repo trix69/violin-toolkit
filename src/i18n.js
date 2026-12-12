@@ -434,7 +434,7 @@
   function tr(s, el, isAttr) {
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
     if (!m[2]) return null;
-    var out = lang === 'zh' ? lookup(m[2], el) : null;
+    var ov = CT[lang], out = ov && Object.prototype.hasOwnProperty.call(ov, m[2]) ? ov[m[2]] : lang === 'zh' ? lookup(m[2], el) : null;   /* content updates first (src/content.js) */
     if (out == null) out = m[2];
     if (names === 'solfege') out = sol(out);
     if (lang === 'en' && !isAttr) out = ord(out);
@@ -442,6 +442,7 @@
     return (/^[（，。：；、！？]/.test(out) ? '' : m[1]) + out + (/[（）。，：；！？]$/.test(out) ? '' : m[3]);   /* no space next to full-width punctuation (zh) */
   }
   function active() { return true; }
+  var CT = (window.VTContent && window.VTContent.text) || {};   /* text replacements from content updates: { en: {English: new}, zh: {English: 中文} } */
 
   var textRec = new WeakMap(), attrRec = new WeakMap();
   function doText(n) {

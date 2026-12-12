@@ -1,0 +1,6 @@
+{
+  "_": "Content updates (Trix, 2026-12-12). Text replacements keyed by the English text on screen, plain text only. en: new English wording; zh: Chinese, used before i18n.js. app: the oldest app version this content is for. Changing this file or the built-in tune list (MIDI_DEMOS, SCORE_CREDITS, src/midi/) gives a new content number (src/content/stamp.json) at the next build.",
+  "app": "1.62",
+  "en": {},
+  "zh": {}
+}

@@ -821,6 +821,29 @@ _icon = _icon[_icon.index('>', _icon.index('<svg')) + 1:_icon.rindex('</svg>')].
 assert 'id="ink"' not in _icon and midi_js.count('/*QR*/null') == 1
 midi_js = midi_js.replace('/*QR*/null', json.dumps({'n': _qn, 'd': _qd, 'icon': _icon, 'tunes': _tune_qr}))
 i18n_js = open(SP + 'i18n.js').read()
+# content updates (Trix, 2026-12-12; src/content.js): text replacements (src/content/text.json) and the built-in tune list,
+# published as content.json with a number in version.json "content". The number changes by itself when the content does:
+# src/content/stamp.json keeps the content's hash and its number (UTC yyyymmddhhmm of the change), committed with it
+_ct = json.load(open(SP + 'content/text.json', encoding='utf-8'))
+assert re.match(r'^[0-9]+(\.[0-9]+)?$', _ct['app']), 'content app version'
+for _l in ('en', 'zh'):
+    assert all(isinstance(k, str) and isinstance(v, str) and '<' not in v for k, v in _ct[_l].items()), 'content text: plain strings only'
+_cr = {r[0]: list(r) for r in SCORE_CREDITS}
+_pack = {'app': _ct['app'], 'text': {'en': _ct['en'], 'zh': _ct['zh']},
+         'tunes': [dict({k: d[k] for k in ('title', 'c', 's', 'f', 'h')}, cr=_cr[d['title']], q=_tune_qr[d['f']]) for d in _demos]}
+_chash = hashlib.sha1(json.dumps(_pack, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+try: _stamp = json.load(open(SP + 'content/stamp.json'))
+except FileNotFoundError: _stamp = {}
+if _stamp.get('hash') != _chash:
+    import datetime as _dt
+    _stamp = {'hash': _chash, 'v': max(int(_dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d%H%M')), _stamp.get('v', 0) + 1)}
+    open(SP + 'content/stamp.json', 'w').write(json.dumps(_stamp) + '\n')
+_pack['v'] = _stamp['v']
+os.makedirs(SP + '../dist', exist_ok=True)
+open(SP + '../dist/content.json', 'w', encoding='utf-8').write(json.dumps(_pack, ensure_ascii=False, separators=(',', ':')))
+content_js = open(SP + 'content.js').read()
+assert content_js.count("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } }") == 1
+content_js = content_js.replace("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh: {} } }", json.dumps({'v': _pack['v'], 'app': _pack['app'], 'text': _pack['text'], 'qr': sorted(q['c'] + ':' + f for f, q in _tune_qr.items())}, ensure_ascii=False).replace('</', '<\\/'))
 coach_js = open(SP + 'coach.js').read()
 coach_css = open(SP + 'coach.css').read()
 app_version = open(SP + 'VERSION').read().strip()   # bumped by release.py, once per commit
@@ -1332,6 +1355,17 @@ nav_js = """(function () {
   fgLvPop.addEventListener('click', function (e) { if (e.target === fgLvPop) closeFgLv(); });
   document.addEventListener('i18n', function () { APP.fgLvSetUi(); });
   var credits = document.getElementById('credits'), credOpener = null;
+  /* a content update's tune list carries each piece's credit (src/content.js): the list follows it, as plain text */
+  (function () {
+    var T = window.VTContent && VTContent.tunes, ol = credits.querySelector('ol.credits');
+    if (!T || !ol || !T.every(function (t) { return t.cr; })) return;
+    ol.textContent = '';
+    T.forEach(function (t) {
+      var li = document.createElement('li');
+      t.cr.forEach(function (x, i) { var e = document.createElement(i ? 'span' : 'b'); e.textContent = x; if (i) e.setAttribute('translate', 'no'); if (i === 3) e.className = 'cr-lic'; li.appendChild(e); });
+      ol.appendChild(li);
+    });
+  })();
   function onCredKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeCred(); } else if (e.key === 'Tab') { e.stopPropagation(); e.preventDefault(); document.getElementById('creditsDone').focus(); } }
   function closeCred() { credits.hidden = true; window.removeEventListener('keydown', onCredKey, true); try { credOpener.focus(); } catch (e) {} }
   document.getElementById('openCredits').addEventListener('click', function () { credOpener = this; credits.hidden = false; window.addEventListener('keydown', onCredKey, true); document.getElementById('creditsCard').focus(); });
@@ -1520,9 +1554,13 @@ nav_js = """(function () {
     APP.installId = installId;   /* Report an issue makes it too when no check has yet (the test site's checks never do) */
     function getJson(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
     function versionJson() {
-      if (TESTSITE) return getJson(SITE);
       var id = installId(), q = '?c=' + clientTag() + '&v=' + encodeURIComponent(btn.dataset.version || '') + (id ? '&id=' + id : '');
-      return getJson(SERVICE + q).catch(function () { return getJson(SITE); });
+      return (TESTSITE ? getJson(SITE) : getJson(SERVICE + q).catch(function () { return getJson(SITE); })).then(function (j) {
+        /* content updates (src/content.js, Trix 2026-12-12): with the automatic check on, newer content downloads in the
+           background, no window, used from the next launch */
+        if (APP.autoUpd && window.VTContent) VTContent.check(j, SITE.replace(/version\.json$/, 'content.json'));
+        return j;
+      });
     }
     /* the iPhone app asks the App Store itself (Trix): the wrapper looks the app up (itunes.apple.com/lookup, which a
        page cannot read: no CORS) and answers VTStoreVersion('1.56'), or '' when it could not; then version.json's
@@ -2363,7 +2401,7 @@ markup = f"""
 doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --t- so they never clash with the fingerboard */\n' + t_tokens.strip() + '\n'
        + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
        + '\n' + init_js + markup
-       + '\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
+       + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
 
 assert doc.count(_DEMOS_LEAN) == 1
 open(DIST + 'violin-fingerboard.html', 'w', encoding='utf-8').write(doc.replace(_DEMOS_LEAN, _DEMOS_FULL))   # the artifact: all tunes inside
