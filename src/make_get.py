@@ -139,9 +139,9 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   var cn = /[?&]cn=1/.test(q) || (!/[?&]cn=0/.test(q) && /^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$/.test(tz)
     && langs.some(function (l) { return /^zh(-hans)?(-cn)?$|^zh-cn|^zh-hans-cn/.test(l); }));
-  /* Simplified Chinese (Trix, 2026-12-13): the visitor may have a China mainland Apple ID wherever they are (the page
+  /* Simplified Chinese = any zh except Traditional (iOS may say zh-AU or zh-Hans-AU) (Trix, 2026-12-13): the visitor may have a China mainland Apple ID wherever they are (the page
      can't see the Apple ID region), so iPhones get the page with the China note instead of a jump to the store */
-  var hans = /[?&]lang=zh/.test(q) || (!/[?&]lang=en/.test(q) && /^zh(-hans)?(-(cn|sg))?$|^zh-cn|^zh-hans/.test(langs[0]));
+  var hans = /[?&]lang=zh/.test(q) || (!/[?&]lang=en/.test(q) && /^zh(-|$)/.test(langs[0]) && !/^zh-(hant|tw|hk|mo)/.test(langs[0]));
   var stay = /[?&]stay\b/.test(q);
   function $(id) { return document.getElementById(id); }
   function show(L) {
