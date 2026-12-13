@@ -89,7 +89,7 @@ export default {
 
 /* ---- /stats?k=<STATS_KEY>: a private page of totals (Trix). Reads Analytics Engine through the SQL API with a
    read-only token kept as a Worker secret; shows counts only, never an install id. Wrong or missing key: 404. ---- */
-const CLIENT_NAMES = { web: 'Browser', pwa: 'Installed web app', apk: 'Android (website)', play: 'Google Play', ios: 'iPhone', unknown: 'Unknown' };
+const CLIENT_NAMES = { web: 'Browser', pwa: 'Installed web app', apk: 'Android (website)', play: 'Google Play', ios: 'iOS', unknown: 'Unknown' };
 const SHORT = { web: 'Web', pwa: 'PWA', apk: 'APK', play: 'Play', ios: 'iOS', unknown: '?' };
 const COLOURS = { web: '#4C7EA8', pwa: '#3F8F7A', apk: '#C9873A', play: '#7B6BB5', ios: '#B5566B', unknown: '#8A8F8C' };
 
@@ -192,6 +192,6 @@ function render(daily, inst7, inst30, versions, day1 = []) {
   const recent = dayList.slice(-14).reverse();
   const daysT = `<h2>Daily (last 14 days)</h2><div class="wrap"><table><tr><th>Day</th><th>Devices</th><th>Visits</th>` + cs.map((c) => `<th>${esc(SHORT[c])}</th>`).join('') + `</tr>` +
     recent.map((d) => `<tr><td>${esc(d.slice(5))}</td><td><b>${dayTot(d, 'installs')}</b></td><td>${dayTot(d, 'checks')}</td>` + cs.map((c) => `<td>${(days[d][c] || {}).installs || 0}</td>`).join('') + `</tr>`).join('') +
-    '</table></div><p class="note">Visit = one launch while online (each launch checks for updates; "Check for updates" taps count too). Device = one random install id, however often it opens the app; reinstalling the app or clearing site data gives a device a new id, so one device can look like two. A launch that cannot store an id (private browsing, blocked storage) is a visit without an id: counted as a visit, never as a device. App columns show devices. Web = browser, PWA = installed web app, APK = Android app from the website, Play = Google Play, iOS = iPhone app. Days are UTC.</p>';
+    '</table></div><p class="note">Visit = one launch while online (each launch checks for updates; "Check for updates" taps count too). Device = one random install id, however often it opens the app; reinstalling the app or clearing site data gives a device a new id, so one device can look like two. A launch that cannot store an id (private browsing, blocked storage) is a visit without an id: counted as a visit, never as a device. App columns show devices. Web = browser, PWA = installed web app, APK = Android app from the website, Play = Google Play, iOS = iPhone and iPad app. Days are UTC.</p>';
   return cards + chart + table + daysT + vers;
 }
