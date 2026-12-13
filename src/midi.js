@@ -4527,11 +4527,22 @@
   /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
   var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
     [262, 62, 1], [278, 56, 1], [298, 55, 1], [318, 58, 1], [332, 66, 1], [338, 78, 1], [352, 90, 1], [380, 101, 1], [410, 104, 1], [440, 98, 1], [466, 80, 1], [480, 52, 1], [486, 0, 0]];
+  var pvReachOf = null, pvReachT = 0;
+  function pvReach() {   /* 0: the tune stays in 1st position (4th finger, 7 semitones up); 1: it reaches the octave and beyond */
+    if (pvReachOf === song) return pvReachT;
+    var top = 0;
+    if (song) song.notes.forEach(function (n) { if (n.si >= 0) top = Math.max(top, n.m - OPEN[n.si]); });
+    pvReachOf = song; pvReachT = Math.max(0, Math.min(1, (top - 7) / 7));
+    return pvReachT;
+  }
   function pvCam(W, H) {
     /* the eye above the chin rest, looking up the neck, as in Trix's photos (the board's end and the top round it in view,
        the bridge just out of it); the picture turned so the neck leans to the right as it goes */
-    var E = [25, 170, 470], T = [0, -10, 150], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
-    var foc = Math.min(W * 2.3, H * 1.6), ang = 0.32, ca = Math.cos(ang), sa = Math.sin(ang), ox = W * 0.52, oy = H * 0.5;
+    /* the frame follows the tune (Trix): one that stays in 1st position is seen close, the top of the neck large, no bridge
+       or board end; one that climbs is seen from further back, far enough for its highest note, up to the whole board */
+    var t = pvReach(), L = function (p, q) { return p + (q - p) * t; };
+    var E = [L(22, 25), L(150, 170), L(360, 470)], T = [0, L(0, -10), L(62, 150)], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+    var foc = Math.min(W * L(3.3, 2.3), H * L(2.25, 1.6)), ang = L(0.55, 0.32), ca = Math.cos(ang), sa = Math.sin(ang), ox = W * L(0.54, 0.52), oy = H * L(0.4, 0.5);
     return function (x, y, z) {
       var d = sub([x, y, z], E), dz = dot(d, f); if (dz < 25) dz = 25;
       var px = foc * dot(d, r) / dz, py = -foc * dot(d, u) / dz;
@@ -4614,16 +4625,20 @@
   function pvKey(ctx, P, si, n, name, solid, alpha) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
        note's name, lying on the board where the finger presses the string down (an open string's on the nut), at the same
        height as the string there and the key dots; not solid: the next note, a dashed circle */
-    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? PV_MARK : 3.2, RX = n > 0 ? 4.2 : 3.6, RZ = n > 0 ? 7 : 6, pts = [], a;   /* open: on top of the nut */
+    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? PV_MARK : 3.2, RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;   /* open: on top of the nut */
     for (a = 0; a < 6.3; a += 0.2) pts.push(P(x + Math.cos(a) * RX, y, z + Math.sin(a) * RZ));
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     if (solid) {
       ctx.fillStyle = pvCol[si]; pvPoly(ctx, pts); ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; ctx.stroke();
-      /* the name, upright so it reads even where the neck runs away from the eye, sized to the disc */
-      var c = P(x, y, z), u = P(x + RX, y, z), fs = Math.max(10, Math.min(17, Math.hypot(u[0] - c[0], u[1] - c[1]) * 1.5));
-      ctx.fillStyle = '#15110F'; ctx.font = '800 ' + Math.round(name.length > 1 ? fs * 0.85 : fs) + 'px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif');
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, c[0], c[1] + 0.5);
+      /* the name, upright, as large as fits inside the disc as drawn there: smaller near the nut where the disc is small,
+         larger up the neck (Trix: it spilled out of small discs) */
+      var c = P(x, y, z), ea = P(x + RX, y, z), eb = P(x, y, z + RZ);
+      var r = Math.min(Math.hypot(ea[0] - c[0], ea[1] - c[1]), Math.hypot(eb[0] - c[0], eb[1] - c[1]));   /* the disc's narrower half-axis */
+      ctx.font = '800 100px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif');
+      var w1 = ctx.measureText(name).width / 100, fs = Math.max(5, 2 * r * 0.9 / Math.sqrt(w1 * w1 + 0.72 * 0.72));   /* the text box's diagonal within the disc */
+      ctx.fillStyle = '#15110F'; ctx.font = '800 ' + fs.toFixed(1) + 'px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif');
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, c[0], c[1] + fs * 0.04);
     } else {
       ctx.strokeStyle = pvCol[si]; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]);
     }
