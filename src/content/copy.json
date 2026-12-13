@@ -711,6 +711,38 @@
   "en": "Playback position",
   "zh": "播放进度"
  },
+ "vt.midi.playerview.button.aria": {
+  "en": "Player's view",
+  "zh": "演奏者视角"
+ },
+ "vt.midi.playerview.button.title": {
+  "en": "Player's view",
+  "zh": "演奏者视角"
+ },
+ "vt.midi.pv.bar.text": {
+  "en": "Bar {n}",
+  "zh": "第 {n} 小节"
+ },
+ "vt.midi.pv.finger.text": {
+  "en": "finger {n}",
+  "zh": "{n} 指"
+ },
+ "vt.midi.pv.halfposition.text": {
+  "en": "Half position",
+  "zh": "半把位"
+ },
+ "vt.midi.pv.open.text": {
+  "en": "open",
+  "zh": "空弦"
+ },
+ "vt.midi.pv.position.text": {
+  "en": "{n} position",
+  "zh": "{n}把位"
+ },
+ "vt.midi.pv.string.text": {
+  "en": "{s} string",
+  "zh": "{s} 弦"
+ },
  "vt.midi.repeat.button.text": {
   "en": "Repeat",
   "zh": "反复"

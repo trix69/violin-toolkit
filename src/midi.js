@@ -1924,6 +1924,8 @@
       shownFrom = c0 + ':' + c1;
       chunks.forEach(function (el, c) { el.style.display = c >= c0 && c <= c1 ? '' : 'none'; });
     }
+
+    if (pvOn) pvDraw();
   }
 
   /* ---------- playing ---------- */
@@ -2688,7 +2690,7 @@
     song.notes.forEach(function (n) { if (n.si >= 0) set.top = Math.max(set.top, n.m - OPEN[n.si]); });
     return set;
   }
-  function fit() { var kn = keyNow(); boardKey = kn.sf + (kn.minor ? 'm' : ''); APP.board.player(true, topH, reach(), keySet(), kn.sf < 0, full ? fsBox : null); scroll(); placeFull(); }
+  function fit() { var kn = keyNow(); boardKey = kn.sf + (kn.minor ? 'm' : ''); APP.board.player(true, topH, reach(), keySet(), kn.sf < 0, full ? fsBox : null); scroll(); placeFull(); pvPlace(); }
   /* the Full screen button sits in the fingerboard's bottom-right corner (Trix): next to the board (not inside it,
      which scrolls and, in full screen, is turned), placed from the board's box */
   var stageEl = document.querySelector('#view-board .stage');
@@ -4507,11 +4509,222 @@
       }
     }, { passive: true });
   })();
+  /* ---------- Player's view (Trix, 2026-12-14) ----------
+     the fingerboard as the player sees it from the chin rest: the neck running away up the screen to the scroll, the
+     strings G D A E left to right, the note sounding ringed where the finger stops it, its string lit from the finger to
+     the bridge (the part that sounds), the next note a faint ring. A canvas over the flat board (which still plays the
+     notes); bar, string, finger, position and name in the corner. Not in full screen (the flat board there). */
+  var pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
+  try { pvOn = localStorage.getItem('violin-midi-pv') === 'on'; } catch (e) {}
+  var PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 330, PV_END = 330;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
+  function pvZ(n) { return PV_LEN * (1 - Math.pow(2, -n / 12)); }   /* distance from the nut of n semitones up */
+  function pvSX(si, z) { var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
+  function pvSY(z) { return 1 + z * (z < PV_FB ? 0.014 : 0.06); }   /* the strings rise from the board towards the bridge */
+  function pvCam(W, H) {
+    /* the eye above the chin rest, looking up the neck; the picture turned so the neck leans to the right as it goes */
+    var E = [22, 180, 380], T = [0, 0, 70], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+    var foc = Math.min(W * 3.4, H * 2.3), ang = 0.6, ca = Math.cos(ang), sa = Math.sin(ang), ox = W * 0.54, oy = H * 0.44;
+    return function (x, y, z) {
+      var d = sub([x, y, z], E), dz = dot(d, f); if (dz < 25) dz = 25;
+      var px = foc * dot(d, r) / dz, py = -foc * dot(d, u) / dz;
+      return [ox + px * ca - py * sa, oy + px * sa + py * ca, foc / dz];   /* screen x, y and the scale there (px per mm) */
+    };
+  }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function norm(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function pvColours() {
+    var cs = getComputedStyle(document.documentElement);
+    return HUE.map(function (h) { return (cs.getPropertyValue(h) || '').trim() || '#E3A24C'; });
+  }
+  function pvMake() {
+    if (pvBox) return;
+    pvBox = document.createElement('div'); pvBox.className = 'mp-pv'; pvBox.id = 'mpPv'; pvBox.setAttribute('aria-hidden', 'true');
+    pvCv = document.createElement('canvas'); pvHud = document.createElement('div'); pvHud.className = 'mp-pv-hud';
+    pvBox.appendChild(pvCv); pvBox.appendChild(pvHud);
+    stageEl.parentNode.insertBefore(pvBox, stageEl.nextSibling);
+  }
+  function pvLive() { return pvOn && shown && !full && !paOn; }
+  function pvUi() {
+    pvBtn.setAttribute('aria-pressed', pvOn ? 'true' : 'false');
+    shellEl.classList.toggle('mp-pv-on', pvLive());
+    if (pvBox) pvBox.hidden = !pvLive();
+  }
+  function pvPlace() {
+    pvUi();
+    var b = pvBtn.style;
+    if (full) { b.display = 'none'; return; }
+    b.display = '';
+    b.left = (stageEl.offsetLeft + stageEl.offsetWidth - 46) + 'px'; b.top = (stageEl.offsetTop + stageEl.offsetHeight - 96) + 'px';
+    if (!pvLive()) return;
+    pvMake();
+    var W = stageEl.offsetWidth, H = Math.max(220, stageEl.offsetHeight), dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    pvBox.style.left = stageEl.offsetLeft + 'px'; pvBox.style.top = stageEl.offsetTop + 'px'; pvBox.style.width = W + 'px'; pvBox.style.height = H + 'px';
+    if (pvCv.width !== Math.round(W * dpr) || pvCv.height !== Math.round(H * dpr)) { pvCv.width = Math.round(W * dpr); pvCv.height = Math.round(H * dpr); }
+    pvCv.style.width = W + 'px'; pvCv.style.height = H + 'px'; pvBox.classList.toggle('short', H < 400);
+    pvCol = pvColours(); pvHudKey = '';
+    pvDraw();
+  }
+  function pvSet(on) {
+    pvOn = on; try { localStorage.setItem('violin-midi-pv', on ? 'on' : 'off'); } catch (e) {}
+    pvPlace();
+  }
+  pvBtn.addEventListener('click', function () { pvSet(!pvOn); });
+  stageEl.parentNode.insertBefore(pvBtn, stageEl.nextSibling);
+  window.addEventListener('resize', function () { if (shown) pvPlace(); });
+  /* the theme's string colours */
+  document.addEventListener('i18n', function () { pvHudKey = ''; if (pvLive()) pvDraw(); });
+  if (window.matchMedia) { var pvMq = matchMedia('(prefers-color-scheme: dark)'); if (pvMq.addEventListener) pvMq.addEventListener('change', function () { pvCol = null; if (pvLive()) pvDraw(); }); }
+
+  /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
+  function pvNotes() {
+    var ns = song.notes, now = active.filter(function (k) { return ns[k] && ns[k].si >= 0; }), nx = null;
+    for (var k = ni; k < ns.length; k++) if (ns[k].si >= 0 && ns[k].t > pos + 1e-6) { nx = k; break; }
+    return { now: now, next: nx };
+  }
+  function pvPoly(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
+  function pvRing(ctx, P, si, n, rad, col, alpha, lw) {   /* a ring lying on the board at the finger's place */
+    var z = n > 0 ? pvZ(n) : 4, x = pvSX(si, z), y = pvSY(z), pts = [];
+    for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rad, y, z + Math.sin(a) * rad));
+    ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; pvPoly(ctx, pts); ctx.stroke(); ctx.globalAlpha = 1;
+    return P(x, y, z);
+  }
+  function pvDraw() {
+    if (!pvLive() || !pvCv || !song) return;
+    if (!pvCol) pvCol = pvColours();
+    var dpr = pvCv.width / (parseFloat(pvCv.style.width) || 1), W = pvCv.width / dpr, H = pvCv.height / dpr, ctx = pvCv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var P = pvCam(W, H), i, si;
+    /* the room: dark, a warm light from above */
+    var bg = ctx.createRadialGradient(W * 0.6, H * 0.05, 10, W * 0.5, H * 0.5, Math.max(W, H));
+    bg.addColorStop(0, '#2b2620'); bg.addColorStop(0.55, '#14120f'); bg.addColorStop(1, '#0a0908');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    /* the violin's top: the upper bouts either side of the neck, near the eye */
+    var outline = [];
+    /* the shoulder line: from the left bout round the neck's heel to the right bout (an outline in the plane of the top) */
+    for (i = 0; i <= 48; i++) {
+      var tt = i / 48, xx = -84 + tt * 168, k2 = Math.abs(xx) / 84;
+      outline.push(P(xx, -14, 132 + 70 * Math.pow(k2, 2.4) - 8 * Math.max(0, 1 - Math.abs(xx) / 20)));
+    }
+    outline.push(P(84, -14, 330)); outline.push(P(-84, -14, 330));
+    var wood = ctx.createLinearGradient(0, H * 0.4, W * 0.3, H);
+    wood.addColorStop(0, '#7a3a12'); wood.addColorStop(0.5, '#a5541c'); wood.addColorStop(1, '#5e2a0c');
+    ctx.fillStyle = wood; pvPoly(ctx, outline); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,8,2,.7)'; ctx.lineWidth = 2; ctx.beginPath(); outline.slice(0, 49).forEach(function (p, j) { if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,220,170,.18)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (i = 0; i <= 48; i++) { var tx = -80 + i / 48 * 160, q = P(tx, -14, 138 + 70 * Math.pow(Math.abs(tx) / 84, 2.4) - 8 * Math.max(0, 1 - Math.abs(tx) / 20)); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+    ctx.stroke();
+    /* the pegbox and scroll beyond the nut */
+    var pb = [P(-11, -2, 0), P(11, -2, 0), P(9, 2, -70), P(-9, 2, -70)];
+    ctx.fillStyle = '#4a230c'; pvPoly(ctx, pb); ctx.fill();
+    var sc = P(0, 8, -84), scr = 12 * sc[2];
+    var sg = ctx.createRadialGradient(sc[0] - scr * 0.3, sc[1] - scr * 0.3, 1, sc[0], sc[1], scr);
+    sg.addColorStop(0, '#8a4a1c'); sg.addColorStop(1, '#4a230c');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,210,160,.22)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * 0.62, 0.4, 5.6); ctx.stroke();
+    ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * 0.28, 1, 6); ctx.stroke();
+    [[-1, -16], [1, -30], [-1, -44], [1, -58]].forEach(function (pg) {   /* the pegs: G and D on the left, A and E on the right */
+      var a = P(pg[0] * 9, 3, pg[1]), b = P(pg[0] * 26, 5, pg[1]), h = P(pg[0] * 33, 6, pg[1]);
+      ctx.strokeStyle = '#1d1612'; ctx.lineWidth = Math.max(2, 4 * a[2]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.fillStyle = '#2a201a'; ctx.beginPath(); ctx.ellipse(h[0], h[1], 7 * h[2], 4.5 * h[2], Math.atan2(h[1] - a[1], h[0] - a[0]), 0, 6.3); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,230,200,.12)'; ctx.lineWidth = 1; ctx.stroke();
+    });
+    ctx.lineCap = 'butt';
+    /* the fingerboard: ebony, 24 mm wide at the nut, 42 at its end */
+    var fb = [P(-12, 0, 0), P(12, 0, 0), P(21, 0, PV_FB), P(-21, 0, PV_FB)];
+    var eb = ctx.createLinearGradient(fb[0][0], fb[0][1], (fb[2][0] + fb[3][0]) / 2, (fb[2][1] + fb[3][1]) / 2);
+    eb.addColorStop(0, '#16181a'); eb.addColorStop(1, '#2a2d30');
+    ctx.fillStyle = eb; pvPoly(ctx, fb); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.stroke();
+    /* the hand's place: a pale band across the board over the notes this position reaches */
+    var sn = pvNotes();
+    var lead = sn.now.length ? sn.now[sn.now.length - 1] : sn.next, ln = lead !== null && lead !== undefined ? song.notes[lead] : null;
+    if (ln && (ln.hand >= 0 || ln.half)) {
+      var hs = ln.half ? 1 : POS_S[ln.hand], lo = Math.max(0, hs - 1.5), hi = hs + 5.5;
+      ctx.fillStyle = 'rgba(255,255,255,.06)';
+      var hw = function (z) { return 12 + 9 * z / PV_FB; }, z0 = pvZ(lo), z1 = pvZ(hi);
+      pvPoly(ctx, [P(-hw(z0), 0.2, z0), P(hw(z0), 0.2, z0), P(hw(z1), 0.2, z1), P(-hw(z1), 0.2, z1)]); ctx.fill();
+    }
+    /* the nut */
+    var nt = [P(-12.5, 0, -1), P(12.5, 0, -1), P(12.5, 3, -4), P(-12.5, 3, -4)];
+    ctx.fillStyle = '#e9e0cc'; pvPoly(ctx, nt); ctx.fill();
+    /* the key's notes: faint dots on each string, as on the flat board */
+    var ks = keySet();
+    if (ks) for (si = 0; si < 4; si++) for (var n = 1; n <= Math.min(ks.top, 24); n++) {
+      if (!ks[(OPEN[si] + n) % 12]) continue;
+      var zz = pvZ(n), d = P(pvSX(si, zz), pvSY(zz), zz);
+      ctx.globalAlpha = (OPEN[si] + n) % 12 === ks.tonic ? 0.5 : 0.28; ctx.fillStyle = pvCol[si];
+      ctx.beginPath(); ctx.arc(d[0], d[1], Math.max(1.2, 1.5 * d[2]), 0, 6.3); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    /* the strings, nut to bridge; the sounding part of a lit string glows in its colour */
+    var lit = {};
+    sn.now.forEach(function (k) { var m = song.notes[k]; lit[m.si] = Math.max(lit[m.si] === undefined ? -1 : lit[m.si], m.m - OPEN[m.si]); });
+    for (si = 0; si < 4; si++) {
+      var gauge = [0.78, 0.7, 0.62, 0.5][si], a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END);
+      var sw = function (p) { return Math.min(6, Math.max(0.8, gauge * p[2])); };
+      var perp = function (p0, p1) { var dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.sqrt(dx * dx + dy * dy) || 1; return [-dy / l, dx / l]; };
+      var pp = perp(a0, a1);
+      var seg = function (p0, p1, col, glow) {
+        ctx.fillStyle = col;
+        if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
+        pvPoly(ctx, [[p0[0] + pp[0] * sw(p0) / 2, p0[1] + pp[1] * sw(p0) / 2], [p1[0] + pp[0] * sw(p1) / 2, p1[1] + pp[1] * sw(p1) / 2], [p1[0] - pp[0] * sw(p1) / 2, p1[1] - pp[1] * sw(p1) / 2], [p0[0] - pp[0] * sw(p0) / 2, p0[1] - pp[1] * sw(p0) / 2]]);
+        ctx.fill(); ctx.shadowBlur = 0;
+      };
+      seg(a0, a1, si === 0 ? '#c9b48e' : '#cfcac0');
+      if (lit[si] !== undefined) {
+        var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = P(pvSX(si, zf), pvSY(zf), zf);
+        seg(f0, a1, pvCol[si], 14);
+        seg(f0, a1, pvCol[si]);
+      }
+    }
+    /* the next note: a faint ring */
+    var tnow = performance.now();
+    if (sn.next !== null) {
+      var nn = song.notes[sn.next];
+      if (!sn.now.some(function (k) { var m = song.notes[k]; return m.si === nn.si && m.m === nn.m; })) pvRing(ctx, P, nn.si, nn.m - OPEN[nn.si], 6, pvCol[nn.si], 0.45, 1.5);
+    }
+    /* the notes sounding: a bright ring, and rings spreading out from it while it plays */
+    sn.now.forEach(function (k) {
+      var m = song.notes[k], n0 = m.m - OPEN[m.si], age = playing ? Math.max(0, (pos - m.t) / Math.max(speed, 0.1)) : 0;
+      ctx.shadowColor = pvCol[m.si]; ctx.shadowBlur = 12;
+      var c0 = pvRing(ctx, P, m.si, n0, 5, pvCol[m.si], 1, 2.6);
+      ctx.shadowBlur = 0;
+      if (playing) for (var w = 0; w < 2; w++) { var ph = ((age + w * 0.45) % 0.9) / 0.9; pvRing(ctx, P, m.si, n0, 5 + ph * 9, pvCol[m.si], 0.7 * (1 - ph), 1.6); }
+      if (m.fg !== null && m.fg !== undefined) {   /* the finger's number beside it */
+        var fx = c0[0] - 20, fy = c0[1] - 16;
+        ctx.fillStyle = 'rgba(10,10,10,.72)'; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, 6.3); ctx.fill();
+        ctx.fillStyle = pvCol[m.si]; ctx.font = '700 13px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(m.fg), fx, fy + 0.5);
+      }
+    });
+    pvText(sn);
+  }
+  var PV_SN = ['G', 'D', 'A', 'E'];
+  function pvOrd(n, zh) { return zh ? ['一', '二', '三', '四', '五', '六', '七', '八', '九'][n - 1] || String(n) : n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+  function pvText(sn) {
+    var ns = song.notes, k = sn.now.length ? sn.now.reduce(function (a, b) { return ns[b].m > ns[a].m ? b : a; }) : sn.next;
+    var key = k === null || k === undefined ? '' : k + ':' + (sn.now.length ? 1 : 0) + ':' + (window.I18N ? I18N.lang : '');
+    if (key === pvHudKey) return;
+    pvHudKey = key;
+    if (!key) { pvHud.innerHTML = ''; return; }
+    var m = ns[k], zh = window.I18N && I18N.lang === 'zh', bo = song.barAt ? song.barAt(m.b) : null;
+    var fg = m.fg === 0 ? I18N.t('vt.midi.pv.open.text') : m.fg ? I18N.t('vt.midi.pv.finger.text', { n: m.fg }) : '';
+    var ps = m.half ? I18N.t('vt.midi.pv.halfposition.text') : m.hand >= 0 ? I18N.t('vt.midi.pv.position.text', { n: pvOrd(m.hand + 1, zh) }) : '';
+    var nm = APP.board.name ? APP.board.name(m.m) : '';
+    pvHud.classList.toggle('next', !sn.now.length);
+    pvHud.style.setProperty('--hue', 'var(' + HUE[m.si] + ')');
+    pvHud.innerHTML = (bo ? '<p class="b">' + esc(I18N.t('vt.midi.pv.bar.text', { n: bo.num })) + '</p>' : '') +
+      '<p class="s">' + esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })) + (fg ? ' · ' + esc(fg) : '') + '</p>' +
+      '<p class="p">' + [ps, nm].filter(Boolean).map(esc).join(' · ') + '</p>';
+  }
   APP.views.midi = {
     show: function () { bg = false; appCall('rotate', true); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
     hide: function () {
       partsOff();   /* the Violin/Accompaniment note leaves with its tool (Hermes F122: it lay over the Tuner) */
       setFull(false); appCall('rotate', false); shown = false; setMixOpen(false); setABOpen(false);   /* A–B too (Hermes F47) */
+      pvUi();
       if (APP.nextView === 'fingering') { bg = true; return; }   /* the music goes on into Fingerings, playing or paused where it is (Trix) */
       pause(); APP.board.player(false);
     }
