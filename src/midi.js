@@ -4599,7 +4599,8 @@
        still to come) rather than pressed onto the board */
     var z = n > 0 ? pvZ(n) : 4, x = pvSX(si, z), y = n > 0 && !up ? 0.25 : pvSY(z), rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
     for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rx, y, z + Math.sin(a) * rad));
-    ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; pvPoly(ctx, pts); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; if (up) ctx.setLineDash([3, 2.5]);   /* the next note: dashed (Trix) */
+    pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     return P(x, y, z);
   }
   function pvDraw() {
@@ -4711,17 +4712,6 @@
       ctx.lineTo(p1[0] - nx * w1 / 2, p1[1] - ny * w1 / 2); ctx.quadraticCurveTo(mx - nx * wm / 2, my - ny * wm / 2, p0[0] - nx * w0 / 2, p0[1] - ny * w0 / 2);
       ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
     };
-    /* the strings' shadows on the board (light from the upper left): a pressed string meets its shadow at the finger */
-    for (si = 0; si < 4; si++) {
-      var spts = [], zz2, zfs = lit[si] > 0 ? pvZ(lit[si]) : -1;
-      [0, zfs > 0 ? zfs : null, PV_FB].forEach(function (z) {
-        if (z === null) return;
-        var yy = z === zfs ? 0 : pvSY(z) - (zfs > 0 ? Math.max(0, 1 - Math.abs(z - zfs) / 400) * 0 : 0);
-        spts.push(P(pvSX(si, z) + yy * 0.7, 0.05, z));
-      });
-      ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = Math.max(1, 1.2 * spts[spts.length - 1][2]); ctx.lineJoin = 'round';
-      ctx.beginPath(); spts.forEach(function (p, j) { if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke();
-    }
     for (si = 0; si < 4; si++) {
       var gauge = [0.78, 0.7, 0.62, 0.5][si], sw = function (p) { return Math.min(6, Math.max(0.8, gauge * p[2])); };
       var a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END), plain = si === 0 ? '#c9b48e' : '#cfcac0';
@@ -4738,7 +4728,7 @@
     /* the next note: a faint ring */
     if (sn.next !== null) {
       var nn = song.notes[sn.next];
-      if (!sn.now.some(function (k) { var m = song.notes[k]; return m.si === nn.si && m.m === nn.m; })) pvRing(ctx, P, nn.si, nn.m - OPEN[nn.si], 6.5, pvCol[nn.si], 0.55, 1.6, true);
+      if (!sn.now.some(function (k) { var m = song.notes[k]; return m.si === nn.si && m.m === nn.m; })) pvRing(ctx, P, nn.si, nn.m - OPEN[nn.si], 6.5, pvCol[nn.si], 0.85, 1.6, true);
     }
     /* the notes sounding: a bright ring, and rings spreading out from it while it plays */
     sn.now.forEach(function (k) {
