@@ -4517,6 +4517,10 @@
   var pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
   try { pvOn = localStorage.getItem('violin-midi-pv') === 'on'; } catch (e) {}
   var PV_MARK = 0.2, PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
+  function pvN(si, midi) {   /* semitones above the open string with Settings > Intonation, as the flat board places it (Trix) */
+    var n = midi - OPEN[si];
+    return n > 0 && APP.board.tempN ? n + APP.board.tempN(midi, OPEN[si]) : n;
+  }
   function pvZ(n) { return PV_LEN * (1 - Math.pow(2, -n / 12)); }   /* distance from the nut of n semitones up */
   function pvSX(si, z) { var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
   function pvSY(z) { return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
@@ -4575,6 +4579,7 @@
     pvPlace();
   }
   pvBtn.addEventListener('click', function () { pvSet(!pvOn); });
+  if (APP.onTemper) APP.onTemper.push(function () { if (pvLive()) pvDraw(); });   /* Equal / Just moves the notes, as on the flat board */
   stageEl.parentNode.insertBefore(pvBtn, stageEl.nextSibling);
   window.addEventListener('resize', function () { if (shown) pvPlace(); });
   /* the theme's string colours */
@@ -4715,7 +4720,7 @@
     var ks = keySet();
     if (ks) for (si = 0; si < 4; si++) for (var n = 1; n <= Math.min(ks.top, 24); n++) {
       if (!ks[(OPEN[si] + n) % 12]) continue;
-      var zz = pvZ(n), d = P(pvSX(si, zz), PV_MARK, zz);
+      var zz = pvZ(pvN(si, OPEN[si] + n)), d = P(pvSX(si, zz), PV_MARK, zz);
       ctx.globalAlpha = (OPEN[si] + n) % 12 === ks.tonic ? 0.5 : 0.28; ctx.fillStyle = pvCol[si];
       ctx.beginPath(); ctx.arc(d[0], d[1], Math.max(1.2, 1.5 * d[2]), 0, 6.3); ctx.fill();
     }
@@ -4723,7 +4728,7 @@
     /* the strings, nut to bridge. A stopped string is pressed down onto the board at the finger (Trix): two straight
        runs meeting there, and only the run from the finger to the bridge sounds: it glows and shimmers while it plays */
     var lit = {}, tnow = performance.now();
-    sn.now.forEach(function (k) { var m = song.notes[k]; lit[m.si] = Math.max(lit[m.si] === undefined ? -1 : lit[m.si], m.m - OPEN[m.si]); });
+    sn.now.forEach(function (k) { var m = song.notes[k]; lit[m.si] = Math.max(lit[m.si] === undefined ? -1 : lit[m.si], pvN(m.si, m.m)); });
     var tube = function (p0, p1, w0, w1, col, glow, off) {   /* a tapering strand from p0 to p1; off: its middle pushed sideways (px) */
       var dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l, ny = dx / l, o = off || 0;
       var mx = (p0[0] + p1[0]) / 2 + nx * o * 2, my = (p0[1] + p1[1]) / 2 + ny * o * 2, wm = (w0 + w1) / 2;
@@ -4748,10 +4753,10 @@
       tube(f0, a1, sw(f0), sw(a1), pvCol[si]);
     }
     /* the next note: a dashed circle where it will be played */
-    if (sn.next !== null) { var nn = song.notes[sn.next]; pvKey(ctx, P, nn.si, nn.m - OPEN[nn.si], '', false, 0.9); }
+    if (sn.next !== null) { var nn = song.notes[sn.next]; pvKey(ctx, P, nn.si, pvN(nn.si, nn.m), '', false, 0.9); }
     /* the notes sounding: rings spreading out on the board while they play, and the key with its name on top */
     sn.now.forEach(function (k) {
-      var m = song.notes[k], n0 = m.m - OPEN[m.si], age = playing ? Math.max(0, (pos - m.t) / Math.max(speed, 0.1)) : 0;
+      var m = song.notes[k], n0 = pvN(m.si, m.m), age = playing ? Math.max(0, (pos - m.t) / Math.max(speed, 0.1)) : 0;
       if (playing) for (var w = 0; w < 2; w++) { var ph = ((age + w * 0.45) % 0.9) / 0.9; pvRing(ctx, P, m.si, n0, 6.5 + ph * 10, pvCol[m.si], 0.6 * (1 - ph), 1.6); }
       pvKey(ctx, P, m.si, n0, pvName(m.m), true);
     });
