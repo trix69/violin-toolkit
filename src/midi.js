@@ -4606,25 +4606,24 @@
     pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     return P(x, y, z);
   }
-  function pvKey(ctx, c, si, name, solid, alpha) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
-       note's name in it, flat to the screen so the name reads anywhere on the neck; not solid: the next note, a dashed circle */
-    var r = Math.max(10, Math.min(19, 3.6 * c[2]));
+  function pvKey(ctx, P, si, n, name, solid, alpha) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
+       note's name, lying on the board where the finger presses the string down (an open string's on the nut), at the same
+       height as the string there and the key dots; not solid: the next note, a dashed circle */
+    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? PV_MARK : 3.2, RX = n > 0 ? 4.2 : 3.6, RZ = n > 0 ? 7 : 6, pts = [], a;   /* open: on top of the nut */
+    for (a = 0; a < 6.3; a += 0.2) pts.push(P(x + Math.cos(a) * RX, y, z + Math.sin(a) * RZ));
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     if (solid) {
-      var g = ctx.createRadialGradient(c[0] - r * 0.3, c[1] - r * 0.4, r * 0.1, c[0], c[1], r);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.08, pvCol[si]); g.addColorStop(1, pvCol[si]);
-      ctx.shadowColor = pvCol[si]; ctx.shadowBlur = 14;
-      ctx.fillStyle = pvCol[si]; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 6.3); ctx.fill(); ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.arc(c[0] - r * 0.25, c[1] - r * 0.3, r * 0.45, 0, 6.3); ctx.fill();
-      ctx.fillStyle = '#15110F'; ctx.font = '700 ' + Math.round(r * (name.length > 1 ? 0.9 : 1.05)) + 'px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif');
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, c[0], c[1] + r * 0.05);
+      ctx.fillStyle = pvCol[si]; pvPoly(ctx, pts); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      /* the name, upright so it reads even where the neck runs away from the eye, sized to the disc */
+      var c = P(x, y, z), u = P(x + RX, y, z), fs = Math.max(10, Math.min(17, Math.hypot(u[0] - c[0], u[1] - c[1]) * 1.5));
+      ctx.fillStyle = '#15110F'; ctx.font = '800 ' + Math.round(name.length > 1 ? fs * 0.85 : fs) + 'px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif');
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, c[0], c[1] + 0.5);
     } else {
-      ctx.strokeStyle = pvCol[si]; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 6.3); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = pvCol[si]; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.globalAlpha = 1;
   }
-  function pvAt(P, si, n) { var z = n > 0 ? pvZ(n) : -2.5; return P(pvSX(si, Math.max(0, z)), n > 0 ? PV_MARK : 1.5, z); }   /* a key's place: on the board, an open string's on the nut */
   function pvName(midi) { return String(APP.board.name ? APP.board.name(midi) : '').replace(/-?\d+$/, ''); }   /* the name without its octave, as on the keys */
   function pvDraw() {
     if (!pvLive() || !pvCv || !song) return;
@@ -4749,12 +4748,12 @@
       tube(f0, a1, sw(f0), sw(a1), pvCol[si]);
     }
     /* the next note: a dashed circle where it will be played */
-    if (sn.next !== null) { var nn = song.notes[sn.next]; pvKey(ctx, pvAt(P, nn.si, nn.m - OPEN[nn.si]), nn.si, '', false, 0.9); }
+    if (sn.next !== null) { var nn = song.notes[sn.next]; pvKey(ctx, P, nn.si, nn.m - OPEN[nn.si], '', false, 0.9); }
     /* the notes sounding: rings spreading out on the board while they play, and the key with its name on top */
     sn.now.forEach(function (k) {
       var m = song.notes[k], n0 = m.m - OPEN[m.si], age = playing ? Math.max(0, (pos - m.t) / Math.max(speed, 0.1)) : 0;
       if (playing) for (var w = 0; w < 2; w++) { var ph = ((age + w * 0.45) % 0.9) / 0.9; pvRing(ctx, P, m.si, n0, 6.5 + ph * 10, pvCol[m.si], 0.6 * (1 - ph), 1.6); }
-      pvKey(ctx, pvAt(P, m.si, n0), m.si, pvName(m.m), true);
+      pvKey(ctx, P, m.si, n0, pvName(m.m), true);
     });
     pvText(sn);
   }
