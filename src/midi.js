@@ -4648,7 +4648,7 @@
     ctx.restore();
     ctx.lineCap = 'butt';
     /* the neck under the fingerboard, from the body up to the pegbox */
-    ctx.fillStyle = '#7a3612'; pvPoly(ctx, [P(-13, -4, 0), P(13, -4, 0), P(16, TOP, 130), P(-16, TOP, 130)]); ctx.fill();
+    ctx.fillStyle = '#3a1a08'; pvPoly(ctx, [P(-10.5, -6, 0), P(10.5, -6, 0), P(14, TOP, 130), P(-14, TOP, 130)]); ctx.fill();   /* narrower than the board, so it never shows along its edge (Trix) */
     /* the pegbox and scroll beyond the nut */
     var pb = [P(-11, -2, 0), P(11, -2, 0), P(9, 2, -70), P(-9, 2, -70)];
     ctx.fillStyle = '#4a230c'; pvPoly(ctx, pb); ctx.fill();
@@ -4762,7 +4762,7 @@
     pvHud.style.setProperty('--hue', 'var(' + HUE[m.si] + ')');
     var kn = song.keyAt ? song.keyAt(Math.max(0, m.b)) : { sf: song.sf, minor: song.minor };
     pvHud.innerHTML = '<p class="b">' + esc(fgKey(kn, zh)) + '</p><p class="s">' + esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })) + (fg ? ' · ' + esc(fg) : '') + '</p>' +
-      '<p class="p">' + [ps, nm].filter(Boolean).map(esc).join(' · ') + '</p>';
+      '<p class="p">' + [ps ? esc(ps) : '', nm ? esc(nm).replace(/(\d+)$/, '<sub class="oc">$1</sub>') : ''].filter(Boolean).join(' · ') + '</p>';   /* the octave number small and lowered, as elsewhere (Trix) */
   }
   APP.views.midi = {
     show: function () { bg = false; appCall('rotate', true); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
