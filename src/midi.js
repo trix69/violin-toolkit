@@ -4519,7 +4519,7 @@
   var PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
   function pvZ(n) { return PV_LEN * (1 - Math.pow(2, -n / 12)); }   /* distance from the nut of n semitones up */
   function pvSX(si, z) { var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
-  function pvSY(z) { return z < PV_FB ? 0.6 + z * 0.016 : 4.9 + (z - PV_FB) * 0.14; }   /* the strings: just above the board at the nut, 5 mm at its end, 13 at the bridge */
+  function pvSY(z) { return z < PV_FB ? 1 + z * 0.022 : 6.9 + (z - PV_FB) * 0.1; }   /* the strings: just above the board at the nut, 7 mm at its end (a little higher than life, so a pressed string's bend shows), 13 at the bridge */
   /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
   var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
     [262, 62, 1], [278, 56, 1], [298, 55, 1], [318, 58, 1], [332, 66, 1], [338, 78, 1], [352, 90, 1], [380, 101, 1], [410, 104, 1], [440, 98, 1], [466, 80, 1], [480, 52, 1], [486, 0, 0]];
@@ -4595,7 +4595,7 @@
   }
   function pvPoly(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
   function pvRing(ctx, P, si, n, rad, col, alpha, lw) {   /* a ring lying on the board at the finger's place */
-    var z = n > 0 ? pvZ(n) : 4, x = pvSX(si, z), y = pvSY(z), pts = [];
+    var z = n > 0 ? pvZ(n) : 4, x = pvSX(si, z), y = n > 0 ? 0.25 : pvSY(z), pts = [];
     for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rad, y, z + Math.sin(a) * rad));
     ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; pvPoly(ctx, pts); ctx.stroke(); ctx.globalAlpha = 1;
     return P(x, y, z);
@@ -4627,13 +4627,22 @@
     ctx.fillStyle = sheen; pvSmooth(ctx, outl); ctx.fill();
     ctx.strokeStyle = 'rgba(30,10,2,.75)'; ctx.lineWidth = 1;
     [3.5, 5].forEach(function (k) { pvSmooth(ctx, side(k).map(function (p) { return P(p[0], TOP, p[1]); })); ctx.stroke(); });
-    [-1, 1].forEach(function (sd) {   /* the f-holes: a slim S each side of the bridge */
-      var pts = [];
-      for (var t = 0; t <= 1.0001; t += 0.05) pts.push(P(sd * (38 + 7 * Math.sin(t * Math.PI * 2) * (sd < 0 ? 1 : -1)), TOP, 290 + t * 72));
-      ctx.strokeStyle = '#1a0a03'; ctx.lineWidth = Math.max(1.5, 3.2 * pts[10][2]); ctx.lineCap = 'round';
-      ctx.beginPath(); pts.forEach(function (p, j) { if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke();
-      [0, pts.length - 1].forEach(function (j) { ctx.fillStyle = '#1a0a03'; ctx.beginPath(); ctx.arc(pts[j][0], pts[j][1], Math.max(1.5, 3.4 * pts[j][2]), 0, 6.3); ctx.fill(); });
+    [-1, 1].forEach(function (sd) {   /* the f-holes, as on a classic violin: a small upper eye near the strings, a larger lower
+                                          eye further out, the stem an S between them, its notches level with the bridge */
+      var c = function (t) {   /* the stem's centre line, t 0 (upper eye) to 1 (lower eye) */
+        var x = 23 + 24 * t + 7 * Math.sin(t * Math.PI * 2) * -1, z = 290 + 74 * t; return [sd * x, z];
+      };
+      var L = [], R = [], t, w;
+      for (t = 0; t <= 1.0001; t += 0.05) { var q = c(t); w = 1.1 + 1.6 * Math.sin(t * Math.PI); L.push(P(q[0] - sd * w, TOP, q[1])); R.unshift(P(q[0] + sd * w, TOP, q[1])); }
+      ctx.fillStyle = '#1a0a03'; pvPoly(ctx, L.concat(R)); ctx.fill();
+      [[0, 3], [1, 4.6]].forEach(function (e) { var q = c(e[0]), pts = []; for (var a = 0; a < 6.3; a += 0.4) pts.push(P(q[0] + Math.cos(a) * e[1], TOP, q[1] + Math.sin(a) * e[1])); pvPoly(ctx, pts); ctx.fill(); });
+      var nq = c(0.5); ctx.strokeStyle = '#1a0a03'; ctx.lineWidth = 1.2; var n0 = P(nq[0] - sd * 2, TOP, nq[1]), n1 = P(nq[0] - sd * 7, TOP, nq[1] - 0.5), n2 = P(nq[0] + sd * 2, TOP, nq[1]), n3 = P(nq[0] + sd * 7, TOP, nq[1] + 0.5);
+      ctx.beginPath(); ctx.moveTo(n0[0], n0[1]); ctx.lineTo(n1[0], n1[1]); ctx.moveTo(n2[0], n2[1]); ctx.lineTo(n3[0], n3[1]); ctx.stroke();   /* the notches */
     });
+    /* the spruce's grain: fine lines along the top */
+    ctx.save(); pvSmooth(ctx, outl); ctx.clip(); ctx.strokeStyle = 'rgba(60,20,4,.16)'; ctx.lineWidth = 0.8;
+    for (var gx = -100; gx <= 100; gx += 4.5) { var g0 = P(gx, TOP, 130), g1 = P(gx, TOP, 486); ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.stroke(); }
+    ctx.restore();
     ctx.lineCap = 'butt';
     /* the neck under the fingerboard, from the body up to the pegbox */
     ctx.fillStyle = '#7a3612'; pvPoly(ctx, [P(-13, -4, 0), P(13, -4, 0), P(16, TOP, 130), P(-16, TOP, 130)]); ctx.fill();
@@ -4670,7 +4679,7 @@
     /* the hand's place: a pale band across the board over the notes this position reaches */
     var sn = pvNotes(), lead = sn.now.length ? sn.now[sn.now.length - 1] : sn.next, ln = lead !== null && lead !== undefined ? song.notes[lead] : null;
     if (ln && (ln.hand >= 0 || ln.half)) {
-      var hs = ln.half ? 1 : POS_S[ln.hand], lo = Math.max(0, hs - 1.5), hi = hs + 5.5, z0 = pvZ(lo), z1 = pvZ(hi);
+      var hs = ln.half ? 1 : POS_S[ln.hand], lo = hs - 1.5, hi = hs + 5.5, z0 = ln.half || ln.hand === 0 ? -3 : pvZ(lo), z1 = pvZ(hi);   /* 1st and half position: from the nut, the open strings too (Trix) */
       ctx.fillStyle = 'rgba(255,255,255,.07)';
       pvPoly(ctx, [P(-hw(z0), 0.2, z0), P(hw(z0), 0.2, z0), P(hw(z1), 0.2, z1), P(-hw(z1), 0.2, z1)]); ctx.fill();
     }
@@ -4691,29 +4700,45 @@
       ctx.beginPath(); ctx.arc(d[0], d[1], Math.max(1.2, 1.5 * d[2]), 0, 6.3); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    /* the strings, nut to bridge; the sounding part of a lit string glows in its colour */
-    var lit = {};
+    /* the strings, nut to bridge. A stopped string is pressed down onto the board at the finger (Trix): two straight
+       runs meeting there, and only the run from the finger to the bridge sounds: it glows and shimmers while it plays */
+    var lit = {}, tnow = performance.now();
     sn.now.forEach(function (k) { var m = song.notes[k]; lit[m.si] = Math.max(lit[m.si] === undefined ? -1 : lit[m.si], m.m - OPEN[m.si]); });
+    var tube = function (p0, p1, w0, w1, col, glow, off) {   /* a tapering strand from p0 to p1; off: its middle pushed sideways (px) */
+      var dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l, ny = dx / l, o = off || 0;
+      var mx = (p0[0] + p1[0]) / 2 + nx * o * 2, my = (p0[1] + p1[1]) / 2 + ny * o * 2, wm = (w0 + w1) / 2;
+      ctx.fillStyle = col;
+      if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
+      ctx.beginPath();
+      ctx.moveTo(p0[0] + nx * w0 / 2, p0[1] + ny * w0 / 2); ctx.quadraticCurveTo(mx + nx * wm / 2, my + ny * wm / 2, p1[0] + nx * w1 / 2, p1[1] + ny * w1 / 2);
+      ctx.lineTo(p1[0] - nx * w1 / 2, p1[1] - ny * w1 / 2); ctx.quadraticCurveTo(mx - nx * wm / 2, my - ny * wm / 2, p0[0] - nx * w0 / 2, p0[1] - ny * w0 / 2);
+      ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+    };
+    /* the strings' shadows on the board (light from the upper left): a pressed string meets its shadow at the finger */
     for (si = 0; si < 4; si++) {
-      var gauge = [0.78, 0.7, 0.62, 0.5][si], a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END);
-      var sw = function (p) { return Math.min(6, Math.max(0.8, gauge * p[2])); };
-      var perp = function (p0, p1) { var dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.sqrt(dx * dx + dy * dy) || 1; return [-dy / l, dx / l]; };
-      var pp = perp(a0, a1);
-      var seg = function (p0, p1, col, glow) {
-        ctx.fillStyle = col;
-        if (glow) { ctx.shadowColor = col; ctx.shadowBlur = glow; }
-        pvPoly(ctx, [[p0[0] + pp[0] * sw(p0) / 2, p0[1] + pp[1] * sw(p0) / 2], [p1[0] + pp[0] * sw(p1) / 2, p1[1] + pp[1] * sw(p1) / 2], [p1[0] - pp[0] * sw(p1) / 2, p1[1] - pp[1] * sw(p1) / 2], [p0[0] - pp[0] * sw(p0) / 2, p0[1] - pp[1] * sw(p0) / 2]]);
-        ctx.fill(); ctx.shadowBlur = 0;
-      };
-      seg(a0, a1, si === 0 ? '#c9b48e' : '#cfcac0');
-      if (lit[si] !== undefined) {
-        var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = P(pvSX(si, zf), pvSY(zf), zf);
-        seg(f0, a1, pvCol[si], 14);
-        seg(f0, a1, pvCol[si]);
-      }
+      var spts = [], zz2, zfs = lit[si] > 0 ? pvZ(lit[si]) : -1;
+      [0, zfs > 0 ? zfs : null, PV_FB].forEach(function (z) {
+        if (z === null) return;
+        var yy = z === zfs ? 0 : pvSY(z) - (zfs > 0 ? Math.max(0, 1 - Math.abs(z - zfs) / 400) * 0 : 0);
+        spts.push(P(pvSX(si, z) + yy * 0.7, 0.05, z));
+      });
+      ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = Math.max(1, 1.2 * spts[spts.length - 1][2]); ctx.lineJoin = 'round';
+      ctx.beginPath(); spts.forEach(function (p, j) { if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+    }
+    for (si = 0; si < 4; si++) {
+      var gauge = [0.78, 0.7, 0.62, 0.5][si], sw = function (p) { return Math.min(6, Math.max(0.8, gauge * p[2])); };
+      var a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END), plain = si === 0 ? '#c9b48e' : '#cfcac0';
+      if (lit[si] === undefined) { tube(a0, a1, sw(a0), sw(a1), plain); continue; }
+      var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), 0.25, zf) : a0;   /* pressed down to the board */
+      if (lit[si] > 0) tube(a0, f0, sw(a0), sw(f0), plain);   /* nut to finger: still */
+      var amp = playing ? Math.min(3, 0.9 * sw(a1)) : 0;
+      if (amp) [-1, 1].forEach(function (sd) {   /* the shimmer: the string's blur either side, widest midway */
+        ctx.globalAlpha = 0.35; tube(f0, a1, sw(f0), sw(a1), pvCol[si], 0, sd * amp * (0.75 + 0.25 * Math.sin(tnow / 23 + si))); ctx.globalAlpha = 1;
+      });
+      tube(f0, a1, sw(f0), sw(a1), pvCol[si], 14);
+      tube(f0, a1, sw(f0), sw(a1), pvCol[si]);
     }
     /* the next note: a faint ring */
-    var tnow = performance.now();
     if (sn.next !== null) {
       var nn = song.notes[sn.next];
       if (!sn.now.some(function (k) { var m = song.notes[k]; return m.si === nn.si && m.m === nn.m; })) pvRing(ctx, P, nn.si, nn.m - OPEN[nn.si], 6.5, pvCol[nn.si], 0.5, 1.6);
@@ -4742,14 +4767,13 @@
     if (key === pvHudKey) return;
     pvHudKey = key;
     if (!key) { pvHud.innerHTML = ''; return; }
-    var m = ns[k], zh = window.I18N && I18N.lang === 'zh', bo = song.barAt ? song.barAt(m.b) : null;
+    var m = ns[k], zh = window.I18N && I18N.lang === 'zh';
     var fg = m.fg === 0 ? I18N.t('vt.midi.pv.open.text') : m.fg ? I18N.t('vt.midi.pv.finger.text', { n: m.fg }) : '';
     var ps = m.half ? I18N.t('vt.midi.pv.halfposition.text') : m.hand >= 0 ? I18N.t('vt.midi.pv.position.text', { n: pvOrd(m.hand + 1, zh) }) : '';
     var nm = APP.board.name ? APP.board.name(m.m) : '';
     pvHud.classList.toggle('next', !sn.now.length);
     pvHud.style.setProperty('--hue', 'var(' + HUE[m.si] + ')');
-    pvHud.innerHTML = (bo ? '<p class="b">' + esc(I18N.t('vt.midi.pv.bar.text', { n: bo.num })) + '</p>' : '') +
-      '<p class="s">' + esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })) + (fg ? ' · ' + esc(fg) : '') + '</p>' +
+    pvHud.innerHTML = '<p class="s">' + esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })) + (fg ? ' · ' + esc(fg) : '') + '</p>' +
       '<p class="p">' + [ps, nm].filter(Boolean).map(esc).join(' · ') + '</p>';
   }
   APP.views.midi = {

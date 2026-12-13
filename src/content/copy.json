@@ -719,10 +719,6 @@
   "en": "Player's view",
   "zh": "演奏者视角"
  },
- "vt.midi.pv.bar.text": {
-  "en": "Bar {n}",
-  "zh": "第 {n} 小节"
- },
  "vt.midi.pv.finger.text": {
   "en": "finger {n}",
   "zh": "{n} 指"
