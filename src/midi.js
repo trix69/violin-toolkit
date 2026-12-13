@@ -4594,9 +4594,11 @@
     ctx.closePath();
   }
   function pvPoly(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
-  function pvRing(ctx, P, si, n, rad, col, alpha, lw) {   /* a ring lying on the board at the finger's place */
-    var z = n > 0 ? pvZ(n) : 4, x = pvSX(si, z), y = n > 0 ? 0.25 : pvSY(z), pts = [];
-    for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rad, y, z + Math.sin(a) * rad));
+  function pvRing(ctx, P, si, n, rad, col, alpha, lw, up) {   /* a ring round the string at the finger's place: long along the
+       string, narrow across it, so it never reaches the next string (5.5 mm away at the nut; Trix); up: on the string (a note
+       still to come) rather than pressed onto the board */
+    var z = n > 0 ? pvZ(n) : 4, x = pvSX(si, z), y = n > 0 && !up ? 0.25 : pvSY(z), rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
+    for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rx, y, z + Math.sin(a) * rad));
     ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; pvPoly(ctx, pts); ctx.stroke(); ctx.globalAlpha = 1;
     return P(x, y, z);
   }
@@ -4671,11 +4673,6 @@
     eb.addColorStop(0, '#141618'); eb.addColorStop(1, '#25282b');
     ctx.fillStyle = eb; pvPoly(ctx, fb); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1; ctx.stroke();
-    /* finger tapes, as learners stick on: 1st finger, high 2nd, 3rd, 4th in 1st position */
-    [2, 4, 5, 7].forEach(function (n) {
-      var z0 = pvZ(n) - 1.6, z1 = pvZ(n) + 1.6;
-      ctx.fillStyle = 'rgba(232,190,40,.85)'; pvPoly(ctx, [P(-hw(z0), 0.15, z0), P(hw(z0), 0.15, z0), P(hw(z1), 0.15, z1), P(-hw(z1), 0.15, z1)]); ctx.fill();
-    });
     /* the hand's place: a pale band across the board over the notes this position reaches */
     var sn = pvNotes(), lead = sn.now.length ? sn.now[sn.now.length - 1] : sn.next, ln = lead !== null && lead !== undefined ? song.notes[lead] : null;
     if (ln && (ln.hand >= 0 || ln.half)) {
@@ -4741,7 +4738,7 @@
     /* the next note: a faint ring */
     if (sn.next !== null) {
       var nn = song.notes[sn.next];
-      if (!sn.now.some(function (k) { var m = song.notes[k]; return m.si === nn.si && m.m === nn.m; })) pvRing(ctx, P, nn.si, nn.m - OPEN[nn.si], 6.5, pvCol[nn.si], 0.5, 1.6);
+      if (!sn.now.some(function (k) { var m = song.notes[k]; return m.si === nn.si && m.m === nn.m; })) pvRing(ctx, P, nn.si, nn.m - OPEN[nn.si], 6.5, pvCol[nn.si], 0.55, 1.6, true);
     }
     /* the notes sounding: a bright ring, and rings spreading out from it while it plays */
     sn.now.forEach(function (k) {
@@ -4773,7 +4770,8 @@
     var nm = APP.board.name ? APP.board.name(m.m) : '';
     pvHud.classList.toggle('next', !sn.now.length);
     pvHud.style.setProperty('--hue', 'var(' + HUE[m.si] + ')');
-    pvHud.innerHTML = '<p class="s">' + esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })) + (fg ? ' · ' + esc(fg) : '') + '</p>' +
+    var kn = song.keyAt ? song.keyAt(Math.max(0, m.b)) : { sf: song.sf, minor: song.minor };
+    pvHud.innerHTML = '<p class="b">' + esc(fgKey(kn, zh)) + '</p><p class="s">' + esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })) + (fg ? ' · ' + esc(fg) : '') + '</p>' +
       '<p class="p">' + [ps, nm].filter(Boolean).map(esc).join(' · ') + '</p>';
   }
   APP.views.midi = {

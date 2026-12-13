@@ -273,3 +273,4 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-pv-hud.next { opacity: .55; }
 .mp-pv.short .mp-pv-hud .s { font-size: 20px; }
 .mp-pv.short .mp-pv-hud .p { font-size: 12px; }
+.mp-pv-hud .b { font: 600 14px var(--font-note); opacity: .8; }   /* the key at this point (Trix: G major, not the bar) */
