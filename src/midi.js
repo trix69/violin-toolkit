@@ -4582,9 +4582,11 @@
   if (window.matchMedia) { var pvMq = matchMedia('(prefers-color-scheme: dark)'); if (pvMq.addEventListener) pvMq.addEventListener('change', function () { pvCol = null; if (pvLive()) pvDraw(); }); }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
-  function pvNotes() {
+  function pvNotes() {   /* the next note: the first one ahead that differs from what sounds now (Trix: D D D G shows the G
+                            from the first D); with nothing sounding, the first one ahead */
     var ns = song.notes, now = active.filter(function (k) { return ns[k] && ns[k].si >= 0; }), nx = null;
-    for (var k = ni; k < ns.length; k++) if (ns[k].si >= 0 && ns[k].t > pos + 1e-6) { nx = k; break; }
+    var same = function (n) { return now.some(function (k) { return ns[k].m === n.m && ns[k].si === n.si; }); };
+    for (var k = ni; k < ns.length; k++) if (ns[k].si >= 0 && ns[k].t > pos + 1e-6 && !same(ns[k])) { nx = k; break; }
     return { now: now, next: nx };
   }
   function pvSmooth(ctx, pts) {   /* a closed curve through the midpoints */
@@ -4604,6 +4606,26 @@
     pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     return P(x, y, z);
   }
+  function pvKey(ctx, c, si, name, solid, alpha) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
+       note's name in it, flat to the screen so the name reads anywhere on the neck; not solid: the next note, a dashed circle */
+    var r = Math.max(10, Math.min(19, 3.6 * c[2]));
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    if (solid) {
+      var g = ctx.createRadialGradient(c[0] - r * 0.3, c[1] - r * 0.4, r * 0.1, c[0], c[1], r);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.08, pvCol[si]); g.addColorStop(1, pvCol[si]);
+      ctx.shadowColor = pvCol[si]; ctx.shadowBlur = 14;
+      ctx.fillStyle = pvCol[si]; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 6.3); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.arc(c[0] - r * 0.25, c[1] - r * 0.3, r * 0.45, 0, 6.3); ctx.fill();
+      ctx.fillStyle = '#15110F'; ctx.font = '700 ' + Math.round(r * (name.length > 1 ? 0.9 : 1.05)) + 'px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif');
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, c[0], c[1] + r * 0.05);
+    } else {
+      ctx.strokeStyle = pvCol[si]; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, 6.3); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function pvAt(P, si, n) { var z = n > 0 ? pvZ(n) : -2.5; return P(pvSX(si, Math.max(0, z)), n > 0 ? PV_MARK : 1.5, z); }   /* a key's place: on the board, an open string's on the nut */
+  function pvName(midi) { return String(APP.board.name ? APP.board.name(midi) : '').replace(/-?\d+$/, ''); }   /* the name without its octave, as on the keys */
   function pvDraw() {
     if (!pvLive() || !pvCv || !song) return;
     if (!pvCol) pvCol = pvColours();
@@ -4726,24 +4748,13 @@
       tube(f0, a1, sw(f0), sw(a1), pvCol[si], 14);
       tube(f0, a1, sw(f0), sw(a1), pvCol[si]);
     }
-    /* the next note: a faint ring */
-    if (sn.next !== null) {
-      var nn = song.notes[sn.next];
-      if (!sn.now.some(function (k) { var m = song.notes[k]; return m.si === nn.si && m.m === nn.m; })) pvRing(ctx, P, nn.si, nn.m - OPEN[nn.si], 6.5, pvCol[nn.si], 0.85, 1.6, true);
-    }
-    /* the notes sounding: a bright ring, and rings spreading out from it while it plays */
+    /* the next note: a dashed circle where it will be played */
+    if (sn.next !== null) { var nn = song.notes[sn.next]; pvKey(ctx, pvAt(P, nn.si, nn.m - OPEN[nn.si]), nn.si, '', false, 0.9); }
+    /* the notes sounding: rings spreading out on the board while they play, and the key with its name on top */
     sn.now.forEach(function (k) {
       var m = song.notes[k], n0 = m.m - OPEN[m.si], age = playing ? Math.max(0, (pos - m.t) / Math.max(speed, 0.1)) : 0;
-      ctx.shadowColor = pvCol[m.si]; ctx.shadowBlur = 12;
-      var c0 = pvRing(ctx, P, m.si, n0, 6.5, pvCol[m.si], 1, 2.8);
-      ctx.shadowBlur = 0;
-      if (playing) for (var w = 0; w < 2; w++) { var ph = ((age + w * 0.45) % 0.9) / 0.9; pvRing(ctx, P, m.si, n0, 6.5 + ph * 10, pvCol[m.si], 0.7 * (1 - ph), 1.6); }
-      if (m.fg !== null && m.fg !== undefined) {   /* the finger's number beside it */
-        var fx = c0[0] - 20, fy = c0[1] - 16;
-        ctx.fillStyle = 'rgba(10,10,10,.72)'; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, 6.3); ctx.fill();
-        ctx.fillStyle = pvCol[m.si]; ctx.font = '700 13px ' + (getComputedStyle(document.body).getPropertyValue('--font-note') || 'sans-serif'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(m.fg), fx, fy + 0.5);
-      }
+      if (playing) for (var w = 0; w < 2; w++) { var ph = ((age + w * 0.45) % 0.9) / 0.9; pvRing(ctx, P, m.si, n0, 6.5 + ph * 10, pvCol[m.si], 0.6 * (1 - ph), 1.6); }
+      pvKey(ctx, pvAt(P, m.si, n0), m.si, pvName(m.m), true);
     });
     pvText(sn);
   }
