@@ -4543,10 +4543,18 @@
     var t = pvReach(), L = function (p, q) { return p + (q - p) * t; };
     var E = [L(22, 25), L(150, 170), L(360, 470)], T = [0, L(0, -10), L(62, 150)], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
     var foc = Math.min(W * L(3.3, 2.3), H * L(2.25, 1.6)), ang = L(0.55, 0.32), ca = Math.cos(ang), sa = Math.sin(ang), ox = W * L(0.54, 0.52), oy = H * L(0.4, 0.5);
-    return function (x, y, z) {
+    var raw = function (x, y, z) {   /* the picture at focal length 1, about (ox, oy) */
       var d = sub([x, y, z], E), dz = dot(d, f); if (dz < 25) dz = 25;
-      var px = foc * dot(d, r) / dz, py = -foc * dot(d, u) / dz;
-      return [ox + px * ca - py * sa, oy + px * sa + py * ca, foc / dz];   /* screen x, y and the scale there (px per mm) */
+      var px = dot(d, r) / dz, py = -dot(d, u) / dz;
+      return [px * ca - py * sa, px * sa + py * ca, dz];
+    };
+    /* the bridge stays out of the picture (Trix: the board's end is enough): on a wide screen, closer in until the strings
+       run off the bottom edge, as long as the nut stays in view */
+    var br = raw(0, 13, PV_BRIDGE), nu = raw(0, 3, -4);
+    if (br[1] > 0 && oy + foc * br[1] < H + 12) foc = Math.max(foc, Math.min((H + 12 - oy) / br[1], nu[1] < 0 ? (oy - H * 0.08) / -nu[1] : Infinity));
+    return function (x, y, z) {
+      var q = raw(x, y, z);
+      return [ox + foc * q[0], oy + foc * q[1], foc / q[2]];   /* screen x, y and the scale there (px per mm) */
     };
   }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -4726,11 +4734,6 @@
     /* the nut */
     var nt = [P(-12.5, 0, -1), P(12.5, 0, -1), P(12.5, 3, -4), P(-12.5, 3, -4)];
     ctx.fillStyle = '#e9e0cc'; pvPoly(ctx, nt); ctx.fill();
-    /* the bridge (in view on wide screens): maple, its top arched under the strings, narrowing to its feet */
-    var bt = [], bz = PV_BRIDGE, bx;
-    for (bx = -20; bx <= 20.01; bx += 4) bt.push(P(bx, 13.4 - bx * bx * 0.006, bz));
-    var bp = bt.concat([P(16, 2, bz), P(21, TOP, bz + 1), P(9, TOP, bz + 1), P(6, -10, bz), P(-6, -10, bz), P(-9, TOP, bz + 1), P(-21, TOP, bz + 1), P(-16, 2, bz)]);
-    ctx.fillStyle = '#d6b483'; pvPoly(ctx, bp); ctx.fill(); ctx.strokeStyle = 'rgba(60,30,8,.55)'; ctx.lineWidth = 1; ctx.stroke();
     /* the key's notes: faint dots on each string, as on the flat board */
     var ks = keySet();
     if (ks) for (si = 0; si < 4; si++) for (var n = 1; n <= Math.min(ks.top, 24); n++) {
