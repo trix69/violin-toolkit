@@ -4516,10 +4516,10 @@
      notes); bar, string, finger, position and name in the corner. Not in full screen (the flat board there). */
   var pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
   try { pvOn = localStorage.getItem('violin-midi-pv') === 'on'; } catch (e) {}
-  var PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
+  var PV_MARK = 0.2, PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
   function pvZ(n) { return PV_LEN * (1 - Math.pow(2, -n / 12)); }   /* distance from the nut of n semitones up */
   function pvSX(si, z) { var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
-  function pvSY(z) { return z < PV_FB ? 1 + z * 0.022 : 6.9 + (z - PV_FB) * 0.1; }   /* the strings: just above the board at the nut, 7 mm at its end (a little higher than life, so a pressed string's bend shows), 13 at the bridge */
+  function pvSY(z) { return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
   /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
   var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
     [262, 62, 1], [278, 56, 1], [298, 55, 1], [318, 58, 1], [332, 66, 1], [338, 78, 1], [352, 90, 1], [380, 101, 1], [410, 104, 1], [440, 98, 1], [466, 80, 1], [480, 52, 1], [486, 0, 0]];
@@ -4594,11 +4594,12 @@
     ctx.closePath();
   }
   function pvPoly(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
-  function pvRing(ctx, P, si, n, rad, col, alpha, lw, up) {   /* a ring round the string at the finger's place: long along the
-       string, narrow across it, so it never reaches the next string (5.5 mm away at the nut; Trix); up: on the string (a note
-       still to come) rather than pressed onto the board */
-    var z = n > 0 ? pvZ(n) : 4, x = pvSX(si, z), y = n > 0 && !up ? 0.25 : pvSY(z), rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
-    for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rx, y, z + Math.sin(a) * rad));
+  function pvRing(ctx, P, si, n, rad, col, alpha, lw, up) {   /* a ring round the string at the finger's place, on the board's
+       surface like the key dots so the two line up (Trix): long along the string, narrow across it, so it never reaches the
+       next string (5.5 mm away at the nut); an open string's sits on the middle of the nut; up: the next note (dashed) */
+    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? PV_MARK : 1.5, rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
+    var rz = n > 0 ? rad : rad * 0.5;
+    for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rx, y, z + Math.sin(a) * rz));
     ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; if (up) ctx.setLineDash([3, 2.5]);   /* the next note: dashed (Trix) */
     pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     return P(x, y, z);
@@ -4693,7 +4694,7 @@
     var ks = keySet();
     if (ks) for (si = 0; si < 4; si++) for (var n = 1; n <= Math.min(ks.top, 24); n++) {
       if (!ks[(OPEN[si] + n) % 12]) continue;
-      var zz = pvZ(n), d = P(pvSX(si, zz), pvSY(zz), zz);
+      var zz = pvZ(n), d = P(pvSX(si, zz), PV_MARK, zz);
       ctx.globalAlpha = (OPEN[si] + n) % 12 === ks.tonic ? 0.5 : 0.28; ctx.fillStyle = pvCol[si];
       ctx.beginPath(); ctx.arc(d[0], d[1], Math.max(1.2, 1.5 * d[2]), 0, 6.3); ctx.fill();
     }
@@ -4716,7 +4717,7 @@
       var gauge = [0.78, 0.7, 0.62, 0.5][si], sw = function (p) { return Math.min(6, Math.max(0.8, gauge * p[2])); };
       var a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END), plain = si === 0 ? '#c9b48e' : '#cfcac0';
       if (lit[si] === undefined) { tube(a0, a1, sw(a0), sw(a1), plain); continue; }
-      var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), 0.25, zf) : a0;   /* pressed down to the board */
+      var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), PV_MARK, zf) : a0;   /* pressed down to the board */
       if (lit[si] > 0) tube(a0, f0, sw(a0), sw(f0), plain);   /* nut to finger: still */
       var amp = playing ? Math.min(3, 0.9 * sw(a1)) : 0;
       if (amp) [-1, 1].forEach(function (sd) {   /* the shimmer: the string's blur either side, widest midway */
