@@ -5012,20 +5012,10 @@
     ctx.closePath();
   }
   function pvPoly(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
-  function pvRing(ctx, P, si, n, rad, col, alpha, lw, up) {   /* a ring round the string at the finger's place, on the board's
-       surface like the key dots so the two line up (Trix): long along the string, narrow across it, so it never reaches the
-       next string (5.5 mm away at the nut); an open string's sits on the nut's lower edge; up: the next note (dashed) */
-    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY() - 1.7, rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
-    var rz = n > 0 ? rad : rad * 0.5;
-    for (var a = 0; a < 6.3; a += 0.26) { var px = x + Math.cos(a) * rx; pts.push(P(px, n > 0 ? pvArch(px) + 0.05 : y, z + Math.sin(a) * rz)); }
-    ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; if (up) ctx.setLineDash([3, 2.5]);   /* the next note: dashed (Trix) */
-    pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    return P(x, y, z);
-  }
   function pvKey(ctx, P, si, n, name, solid, alpha, grow) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
        note's name, lying on the board where the finger presses the string down (an open string's on the nut), at the same
        height as the string there and the key dots; not solid: the next note, a dashed circle */
-    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;   /* open: on the nut's lower edge */
+    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 6 : 5, RZ = RX, pts = [], a;   /* round on the board (Trix) */   /* open: on the nut's lower edge */
     /* the same size on screen all along the neck (Trix: nearer the bridge the notes lie closer together, so a disc growing
        with the perspective would crowd them): sized as at 2 semitones up, scaled back by the perspective here */
     var zr = pvZ(2), k = P(pvSX(si, zr), PV_MARK, zr)[2] / P(x, y, z)[2];
@@ -5049,7 +5039,7 @@
     ctx.globalAlpha = 1;
   }
   function pvDisc(P, si, n, f) {   /* a key's disc outline on the board, f times its size (the same on screen all along the neck) */
-    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;
+    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 6 : 5, RZ = RX, pts = [], a;   /* round on the board (Trix) */
     var zr = pvZ(2), k = P(pvSX(si, zr), PV_MARK, zr)[2] / P(x, y, z)[2] * f;
     for (a = 0; a < 6.3; a += 0.16) { var px = x + Math.cos(a) * RX * k; pts.push(P(px, n > 0 ? pvArch(px) + 0.05 : y, z + Math.sin(a) * RZ * k)); }
     return pts;
