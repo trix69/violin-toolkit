@@ -4514,7 +4514,7 @@
      strings G D A E left to right, the note sounding ringed where the finger stops it, its string lit from the finger to
      the bridge (the part that sounds), the next note a faint ring. A canvas over the flat board (which still plays the
      notes); bar, string, finger, position and name in the corner. Not in full screen (the flat board there). */
-  var pvUser = { yaw: 0, pitch: 0, zoom: 1 }, pvReset = null;   /* the 3D violin turned and zoomed by the player (Trix) */
+  var pvUser = { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 }, pvReset = null;   /* the 3D violin turned and zoomed by the player (Trix) */
   var pvCredit = null, pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
   pvOn = true; try { pvOn = localStorage.getItem('violin-midi-pv') !== 'off'; } catch (e) {}   /* the player's view is the default (Trix) */
   var PV_MARK = 0.2, PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
@@ -4570,10 +4570,10 @@
     var br = raw(0, 13, PV_BRIDGE), nu = raw(0, 3, -4);
     if (br[1] > 0 && oy + foc * br[1] < H + 12) foc = Math.max(foc, Math.min((H + 12 - oy) / br[1], nu[1] < 0 ? (oy - H * 0.08) / -nu[1] : Infinity));
     var us = pv3On() ? pvUser : null;
-    if (us && (us.yaw || us.pitch || us.zoom !== 1)) {   /* turned or zoomed by the player (3D only): round the same middle */
+    if (us && (us.yaw || us.pitch || us.zoom !== 1 || us.px || us.py)) {   /* turned or zoomed by the player (3D only): round the same middle */
       var v = sub(E, T), dd = Math.sqrt(dot(v, v)), az = Math.atan2(v[0], v[2]) + us.yaw, el = Math.max(-1.4, Math.min(1.53, Math.asin(v[1] / dd) + us.pitch));
       E = [T[0] + dd * Math.cos(el) * Math.sin(az), T[1] + dd * Math.sin(el), T[2] + dd * Math.cos(el) * Math.cos(az)];
-      f = norm(sub(T, E)); r = norm(cross(f, [0, 1, 0])); u = cross(r, f); foc *= us.zoom;
+      f = norm(sub(T, E)); r = norm(cross(f, [0, 1, 0])); u = cross(r, f); foc *= us.zoom; ox += us.px; oy += us.py;   /* moved with two fingers */
     } else us = null;
     var Pf = function (x, y, z) {
       var q = raw(x, y, z);
@@ -4779,24 +4779,27 @@
     pvTurnSetup();
     stageEl.parentNode.insertBefore(pvBox, stageEl.nextSibling);
   }
-  function pvTurn(dyaw, dpitch, kz, reset) {   /* turn / zoom the 3D violin, or back to the usual view */
-    if (reset) pvUser = { yaw: 0, pitch: 0, zoom: 1 };
-    else { pvUser.yaw += dyaw; pvUser.pitch = Math.max(-1.6, Math.min(1.6, pvUser.pitch + dpitch)); pvUser.zoom = Math.max(0.5, Math.min(4, pvUser.zoom * kz)); }
+  function pvTurn(dyaw, dpitch, kz, reset, mx, my) {   /* turn / zoom / move the 3D violin, or back to the usual view */
+    if (reset) pvUser = { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 };
+    else { pvUser.px += mx || 0; pvUser.py += my || 0; pvUser.yaw += dyaw; pvUser.pitch = Math.max(-1.6, Math.min(1.6, pvUser.pitch + dpitch)); pvUser.zoom = Math.max(0.5, Math.min(4, pvUser.zoom * kz)); }
     pvTurnUi();
     if (!pvTurn.raf) pvTurn.raf = requestAnimationFrame(function () { pvTurn.raf = 0; pvDraw(); });
   }
   function pvTurnUi() {
     if (!pvBox) return;
-    var on = pv3On(), moved = pvUser.yaw || pvUser.pitch || pvUser.zoom !== 1;
+    var on = pv3On(), moved = pvUser.yaw || pvUser.pitch || pvUser.zoom !== 1 || pvUser.px || pvUser.py;
     pvBox.classList.toggle('turn', on);
     if (pvReset) { pvReset.hidden = !(on && moved); var tip = I18N.t('vt.midi.pv.resetview.button.title'); pvReset.title = tip; pvReset.setAttribute('aria-label', tip); }
   }
-  function pvTurnSetup() {   /* drag to turn, pinch or wheel to zoom, double tap / double click for the usual view */
-    var pts = {}, pinch = 0, lastTap = 0;
+  function pvTurnSetup() {   /* drag to turn, two fingers to move and pinch to zoom (Trix), the wheel zooms, shift-drag or the
+                               right button moves; double tap / double click for the usual view */
+    var pts = {}, pinch = 0, lastTap = 0, mid = null, panBtn = false;
     var dist = function () { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    var centre = function () { var k = Object.keys(pts); if (k.length < 2) return null; var a = pts[k[0]], b = pts[k[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    pvBox.addEventListener('contextmenu', function (e) { if (pv3On()) e.preventDefault(); });
     pvBox.addEventListener('pointerdown', function (e) {
       if (!pv3On() || e.target === pvReset || pvReset.contains(e.target)) return;
-      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; pinch = dist();
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; pinch = dist(); mid = centre(); panBtn = e.button === 2 || e.shiftKey;
       try { pvBox.setPointerCapture(e.pointerId); } catch (er) {}
       var now = performance.now(); if (Object.keys(pts).length === 1 && now - lastTap < 300) pvTurn(0, 0, 1, true); lastTap = now;
       e.preventDefault();
@@ -4804,10 +4807,14 @@
     pvBox.addEventListener('pointermove', function (e) {
       var p = pts[e.pointerId]; if (!p) return;
       var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-      if (Object.keys(pts).length > 1) { var d = dist(); if (pinch && d) pvTurn(0, 0, d / pinch); pinch = d; }
+      if (Object.keys(pts).length > 1) {
+        var d = dist(), c = centre(), kz = pinch && d ? d / pinch : 1;
+        pvTurn(0, 0, kz, false, mid ? c.x - mid.x : 0, mid ? c.y - mid.y : 0);   /* the violin follows the point between the fingers */
+        pinch = d; mid = c;
+      } else if (panBtn) pvTurn(0, 0, 1, false, dx, dy);
       else pvTurn(-dx * 0.006, dy * 0.005, 1);
     });
-    var up = function (e) { delete pts[e.pointerId]; pinch = dist(); };
+    var up = function (e) { delete pts[e.pointerId]; pinch = dist(); mid = centre(); };
     pvBox.addEventListener('pointerup', up); pvBox.addEventListener('pointercancel', up);
     pvBox.addEventListener('wheel', function (e) { if (!pv3On()) return; e.preventDefault(); pvTurn(0, 0, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   }
@@ -5039,6 +5046,18 @@
     }
     ctx.globalAlpha = 1;
   }
+  function pvDisc(P, si, n, f) {   /* a key's disc outline on the board, f times its size (the same on screen all along the neck) */
+    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;
+    var zr = pvZ(2), k = P(pvSX(si, zr), PV_MARK, zr)[2] / P(x, y, z)[2] * f;
+    for (a = 0; a < 6.3; a += 0.16) { var px = x + Math.cos(a) * RX * k; pts.push(P(px, n > 0 ? pvArch(px) + 0.05 : y, z + Math.sin(a) * RZ * k)); }
+    return pts;
+  }
+  function pvMix(hex, k) {   /* hex mixed with white: k of the colour */
+    var h = String(hex).replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&');
+    var c = [0, 2, 4].map(function (i) { return Math.round(parseInt(h.substr(i, 2), 16) * k + 255 * (1 - k)); });
+    return 'rgb(' + c.join(',') + ')';
+  }
+  var pvCalm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function pvName(midi) { return String(APP.board.name ? APP.board.name(midi) : '').replace(/-?\d+$/, ''); }   /* the name without its octave, as on the keys */
   function pvDraw() {
     if (!pvLive() || !pvCv || !song) return;
@@ -5172,18 +5191,40 @@
       if (lit[si] === undefined) { tube(a0, a1, sw(a0), sw(a1), plain); ctx.globalAlpha = 0.55; tube(a0, a1, sw(a0) * 0.35, sw(a1) * 0.35, '#f4e8bf'); ctx.globalAlpha = 1; continue; }   /* a glint along it */
       var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), pvMk(si, zf), zf) : a0;   /* pressed down to the board */
       if (lit[si] > 0) tube(a0, f0, sw(a0), sw(f0), plain);   /* nut to finger: still */
-      var amp = playing ? Math.min(3, 0.9 * sw(a1)) : 0;
-      if (amp) [-1, 1].forEach(function (sd) {   /* the shimmer: the string's blur either side, widest midway */
-        ctx.globalAlpha = 0.35; tube(f0, a1, sw(f0), sw(a1), pvCol[si], 0, sd * amp * (0.75 + 0.25 * Math.sin(tnow / 23 + si))); ctx.globalAlpha = 1;
-      });
-      tube(f0, a1, sw(f0), sw(a1), pvCol[si], 14);
-      tube(f0, a1, sw(f0), sw(a1), pvCol[si]);
+      /* as on the fingerboard view (Trix): from the finger the string is a thin bright line in its colour with a soft glow,
+         pivoting at the finger so it shakes little there and most towards the bridge, a wedge of blur widening the same way;
+         a short note or a pause: still */
+      var col = pvCol[si], ln = lit[si], snote = sn.now.map(function (k) { return song.notes[k]; }).filter(function (q) { return q.si === si; })[0];
+      var still = !playing || pvCalm.matches || (snote && snote.e - snote.t < 0.25);
+      var dx = a1[0] - f0[0], dy = a1[1] - f0[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, e1 = a1;
+      if (!still) {
+        var tri = function (per, ph) { var u = ((tnow + ph) / per) % 2; return u < 1 ? u : 2 - u; };   /* 0..1..0, as 'alternate' */
+        var sh = (tri(50, si * 17) * 2 - 1) * L * Math.tan(0.3 * Math.PI / 180);
+        e1 = [a1[0] + nx * sh, a1[1] + ny * sh, a1[2]];
+        var bw = 7 * (0.35 + 0.85 * (0.5 - 0.5 * Math.cos(Math.PI * tri(100, si * 31)))), gw = ctx.createLinearGradient(f0[0], f0[1], e1[0], e1[1]);
+        gw.addColorStop(0, 'rgba(0,0,0,0)'); gw.addColorStop(0.6, col); gw.addColorStop(1, col);
+        ctx.globalAlpha = 0.45; ctx.fillStyle = gw; ctx.shadowColor = col; ctx.shadowBlur = 2;
+        ctx.beginPath(); ctx.moveTo(f0[0], f0[1]); ctx.lineTo(e1[0] + nx * bw, e1[1] + ny * bw); ctx.lineTo(e1[0] - nx * bw, e1[1] - ny * bw); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+      }
+      var lw0 = Math.max(1.5, sw(f0) * 0.7), lw1 = Math.max(1.5, sw(a1) * 0.7);
+      tube(f0, e1, lw0 + 2, lw1 + 2, col, 10); ctx.globalAlpha = 0.6; tube(f0, e1, lw0, lw1, col, 3); ctx.globalAlpha = 1;
+      tube(f0, e1, lw0, lw1, pvMix(col, 0.55));
     }
     /* the next note: a dashed circle where it will be played */
     /* the notes sounding: rings spreading out on the board while they play, and the key with its name on top */
     sn.now.forEach(function (k) {
       var m = song.notes[k], n0 = pvN(m.si, m.m), age = playing ? Math.max(0, (pos - m.t) / Math.max(speed, 0.1)) : 0;
-      if (playing) for (var w = 0; w < 2; w++) { var ph = ((age + w * 0.45) % 0.9) / 0.9; pvRing(ctx, P, m.si, n0, 6.5 + ph * 10, pvCol[m.si], 0.6 * (1 - ph), 1.6); }
+      /* as on the fingerboard view (Trix): a glowing ring hugging the key, and while it plays two thin rings rippling out
+         from it, one every half second, to 2.6 times its size */
+      var hue = pvCol[m.si];
+      if (playing && !pvCalm.matches) for (var w = 0; w < 2; w++) {
+        var ph = age - w * 0.5; if (ph < 0) continue; ph = ph % 1; var e = 1 - Math.pow(1 - ph, 2);
+        ctx.globalAlpha = 1 - e; ctx.strokeStyle = pvMix(hue, 0.75); ctx.lineWidth = 2.5; ctx.shadowColor = hue; ctx.shadowBlur = 6;
+        pvPoly(ctx, pvDisc(P, m.si, n0, 1.22 * (1 + 1.6 * e))); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.strokeStyle = pvMix(hue, 0.7); ctx.lineWidth = 2.5; ctx.shadowColor = hue; ctx.shadowBlur = 8;
+      pvPoly(ctx, pvDisc(P, m.si, n0, 1.22)); ctx.stroke(); ctx.shadowBlur = 0;
       pvKey(ctx, P, m.si, n0, pvName(m.m), true);
     });
     /* the next note(s), dashed, over the sounding keys: one that is sounding now and played again gets a ring round its disc */
