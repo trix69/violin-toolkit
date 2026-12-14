@@ -4575,9 +4575,8 @@
   function pvLive() { return pvOn && shown && !full && !paOn; }
   function pvUi() {
     /* the button names the view it switches to (Trix: a way back to the fingerboard) */
-    var txt = pvOn ? I18N.t('vt.midi.boardview.button.text') : I18N.t('vt.midi.playerview.button.text'),
-      tip = pvOn ? I18N.t('vt.midi.boardview.button.title') : I18N.t('vt.midi.playerview.button.title');
-    $('mpPvTxt').textContent = txt; pvBtn.title = tip; pvBtn.setAttribute('aria-label', tip);
+    var tip = pvOn ? I18N.t('vt.midi.boardview.button.title') : I18N.t('vt.midi.playerview.button.title');   /* icon only (Trix); the name is in the title */
+    pvBtn.title = tip; pvBtn.setAttribute('aria-label', tip);
     pvBtn.classList.toggle('to-board', pvOn);
     shellEl.classList.toggle('mp-pv-on', pvLive());
     if (pvBox) pvBox.hidden = !pvLive();

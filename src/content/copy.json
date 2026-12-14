@@ -683,10 +683,6 @@
   "en": "Accompaniment volume",
   "zh": "伴奏音量"
  },
- "vt.midi.boardview.button.text": {
-  "en": "Fingerboard",
-  "zh": "指板"
- },
  "vt.midi.boardview.button.title": {
   "en": "Switch to the fingerboard view",
   "zh": "切换到指板视图"
@@ -718,10 +714,6 @@
  "vt.midi.playbackposition.aria": {
   "en": "Playback position",
   "zh": "播放进度"
- },
- "vt.midi.playerview.button.text": {
-  "en": "Player's view",
-  "zh": "演奏者视角"
  },
  "vt.midi.playerview.button.title": {
   "en": "Switch to the player's view",
