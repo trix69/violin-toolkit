@@ -4569,17 +4569,20 @@
        run off the bottom edge, as long as the nut stays in view */
     var br = raw(0, 13, PV_BRIDGE), nu = raw(0, 3, -4);
     if (br[1] > 0 && oy + foc * br[1] < H + 12) foc = Math.max(foc, Math.min((H + 12 - oy) / br[1], nu[1] < 0 ? (oy - H * 0.08) / -nu[1] : Infinity));
-    var us = pv3On() ? pvUser : null;
-    if (us && (us.yaw || us.pitch || us.zoom !== 1 || us.px || us.py)) {   /* turned or zoomed by the player (3D only): round the same middle */
+    var uu = pv3On() ? pvUser : { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 }, turned = uu.yaw || uu.pitch || uu.zoom !== 1 || uu.px || uu.py;
+    /* the usual view, 2D and 3D alike (Trix chose it by turning the 3D violin, 2026-12-14): a little round to the right,
+       further back, the picture moved right and up; the player's own turning (3D) goes on from it */
+    var us = { yaw: 0.1 + uu.yaw, pitch: uu.pitch, zoom: 0.76 * uu.zoom, px: W * 0.06 + uu.px, py: -H * 0.06 + uu.py };
+    {   /* round the same middle */
       var v = sub(E, T), dd = Math.sqrt(dot(v, v)), az = Math.atan2(v[0], v[2]) + us.yaw, el = Math.max(-1.4, Math.min(1.53, Math.asin(v[1] / dd) + us.pitch));
       E = [T[0] + dd * Math.cos(el) * Math.sin(az), T[1] + dd * Math.sin(el), T[2] + dd * Math.cos(el) * Math.cos(az)];
       f = norm(sub(T, E)); r = norm(cross(f, [0, 1, 0])); u = cross(r, f); foc *= us.zoom; ox += us.px; oy += us.py;   /* moved with two fingers */
-    } else us = null;
+    }
     var Pf = function (x, y, z) {
       var q = raw(x, y, z);
       return [ox + foc * q[0], oy + foc * q[1], foc / q[2]];   /* screen x, y and the scale there (px per mm) */
     };
-    if (!us) {   /* the head stays inside the box (Trix) */
+    if (!turned) {   /* the head stays inside the box (Trix) */
       var hb = pvHeadBox(Pf), mg = 6;
       if (hb[2] > W - mg) ox -= hb[2] - (W - mg);
       if (hb[1] < mg) oy += mg - hb[1];
