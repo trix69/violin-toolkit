@@ -4479,6 +4479,7 @@
       if (!t.closest) return true;
       if (paOn && paRes && t.closest('#mpScore')) return false;   /* dragging the result's strip (Trix) */
       if (t.closest('input, select, textarea, .mp-mixpop, .mp-abpop, .mp-lvmenu, [role="dialog"], .sheet')) return false;
+      if (t.closest('.mp-pv.turn')) return false;   /* the 3D violin: a swipe there turns it, not the page (Trix) */
       if (fgShown && fgPages.classList.contains('zoomed') && fgPages.scrollWidth > fgPages.clientWidth + 2) return false;
       return true;
     }
