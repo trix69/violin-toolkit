@@ -2155,7 +2155,6 @@
     seekTo(0);
     var warn = [];
     if (song.low) warn.push(song.low + (song.low > 1 ? ' notes are' : ' note is') + ' below the violin’s G string and left out.');
-    if (song.high) warn.push(song.high + (song.high > 1 ? ' notes are' : ' note is') + ' above the fingerboard shown: heard, not lit.');
     flashParts();
     if (songs[i].note) { warn.push(songs[i].note); songs[i].note = null; }   /* saved for offline, or no room: said once, after the download */
     say(warn);
@@ -4523,14 +4522,22 @@
   }
   function pvZ(n) { return PV_LEN * (1 - Math.pow(2, -n / 12)); }   /* distance from the nut of n semitones up */
   /* the 3D violin's strings (probed on the model, in this frame): x and height at the nut and at z 220 */
-  var PV3_S0 = [[-7.55, 0.79], [-2.4, 1.4], [3.45, 1.33], [7.7, 0.47]], PV3_S1 = [[-12.75, 0.5], [-4.95, 3.0], [5.35, 2.9], [12.75, 0.03]];
+  /* the 3D violin's strings, measured from the model's string tubes: [z, x, y] from the nut to the board's end (past it: the last slope) */
+  var PV3_ST = [[[0, -7.55, 0.79], [50, -9.25, 0.3], [102, -11.15, 0.4], [162, -12.95, 0.2], [222, -14.55, 0], [275, -16, 0]],
+    [[0, -2.4, 1.4], [50, -2.9, 1.3], [102, -3.35, 1.6], [162, -4.45, 2], [222, -5.15, 2.35], [275, -5.5, 2.5]],
+    [[0, 3.45, 1.33], [50, 3.6, 1.5], [102, 4.35, 1.9], [162, 4.7, 2.45], [222, 5.35, 2.5], [275, 5.8, 2.9]],
+    [[0, 7.7, 0.47], [50, 9.1, 0.3], [102, 10.7, 0.2], [162, 12.6, 0.1], [222, 14.55, -0.1], [275, 16.15, -0.3]]];
+  function pv3S(si, z, k) {
+    var s = PV3_ST[si], i = 1; while (i < s.length - 1 && z > s[i][0]) i++;
+    var a = s[i - 1], b = s[i]; return a[k] + (b[k] - a[k]) * (z - a[0]) / (b[0] - a[0]);
+  }
   function pvSX(si, z) {
-    if (pv3On()) return PV3_S0[si][0] + (PV3_S1[si][0] - PV3_S0[si][0]) * z / 220;
+    if (pv3On()) return pv3S(si, z, 1);
     var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE;
   }
   function pvMk(si, z) { if (!pv3On()) return PV_MARK; var x = pvSX(si, z); return -0.25 - 0.015 * x * x + 0.15; }   /* on the board: flat drawn, arched on the model */
   function pvNutY() { return pv3On() ? 1.9 : 3.2; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
-  function pvSY(z, si) { if (pv3On()) return PV3_S0[si][1] + (PV3_S1[si][1] - PV3_S0[si][1]) * Math.min(z, 260) / 220; return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
+  function pvSY(z, si) { if (pv3On()) return pv3S(si, Math.min(z, 290), 2); return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
   /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
   var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
     [262, 62, 1], [278, 56, 1], [298, 55, 1], [318, 58, 1], [332, 66, 1], [338, 78, 1], [352, 90, 1], [380, 101, 1], [410, 104, 1], [440, 98, 1], [466, 80, 1], [480, 52, 1], [486, 0, 0]];
@@ -4543,13 +4550,14 @@
     return pvReachT;
   }
   function pvCam(W, H) {
-    /* the eye above the chin rest, looking up the neck, as in Trix's photos (the board's end and the top round it in view,
-       the bridge just out of it); the picture turned so the neck leans to the right as it goes */
+    /* the picture turned so the neck leans to the right as it goes */
     /* the frame follows the tune (Trix): one that stays in 1st position is seen close, the top of the neck large, no bridge
        or board end; one that climbs is seen from further back, far enough for its highest note, up to the whole board */
     var t = pvReach(), L = function (p, q) { return p + (q - p) * t; };
-    var E = [L(22, 25), L(150, 170), L(360, 470)], T = [0, L(0, -10), L(62, 150)], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
-    var foc = Math.min(W * L(3.3, 2.3), H * L(2.25, 1.6)), ang = L(0.55, 0.32), ca = Math.cos(ang), sa = Math.sin(ang), ox = W * L(0.54, 0.52), oy = H * L(0.4, 0.5);
+    /* seen from high above the body, looking down the neck to the scroll at the top right, as the Sketchfab model's
+       own view (Trix, 2026-12-14) */
+    var E = [30, L(300, 330), L(450, 500)], T = [0, L(0, -10), L(80, 140)], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+    var foc = Math.min(W * L(4.2, 3.2), H * L(2.9, 2.2)), ang = 0.45, ca = Math.cos(ang), sa = Math.sin(ang), ox = W * 0.5, oy = H * L(0.42, 0.45);
     var raw = function (x, y, z) {   /* the picture at focal length 1, about (ox, oy) */
       var d = sub([x, y, z], E), dz = dot(d, f); if (dz < 25) dz = 25;
       var px = dot(d, r) / dz, py = -dot(d, u) / dz;
