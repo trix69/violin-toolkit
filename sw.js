@@ -2,7 +2,7 @@
    A new release is saved as soon as it is out, but the page shown stays the one the user is on until
    they choose Update (Settings version line, or the "new version" popup): the page writes that build
    stamp to META 'current'. So Later, or Settings > Automatic update check Off, keeps the old version. */
-const VERSION = 'violin-toolkit-20261213-082025';
+const VERSION = 'violin-toolkit-20261214-210506';
 const PREFIX = 'violin-toolkit-', META = PREFIX + 'meta';
 /* only this site's saved copies: production and test share trix69.github.io, so never touch the other's */
 const MINE = k => /^violin-toolkit-\d{8}-\d{6}$/.test(k);
@@ -43,6 +43,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !fonts) return;
   /* a built-in tune (src/midi/): always from the network, never from this cache; once downloaded the page keeps it itself */
   if (url.origin === location.origin && url.pathname.indexOf('/src/midi/') >= 0) return;
+  if (url.origin === location.origin && url.pathname.indexOf('/src/pv3d/') >= 0) return;   /* the 3D violin: the page keeps it itself */
   /* only the app's own address opens the app; other pages on the site (docs/privacy.html) come from the network */
   const scope = new URL(self.registration.scope).pathname;
   if (req.mode === 'navigate' && url.origin === location.origin && url.pathname !== scope && url.pathname !== scope + 'index.html') return;
