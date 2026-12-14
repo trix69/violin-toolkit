@@ -4513,6 +4513,7 @@
      strings G D A E left to right, the note sounding ringed where the finger stops it, its string lit from the finger to
      the bridge (the part that sounds), the next note a faint ring. A canvas over the flat board (which still plays the
      notes); bar, string, finger, position and name in the corner. Not in full screen (the flat board there). */
+  var pvUser = { yaw: 0, pitch: 0, zoom: 1 }, pvReset = null;   /* the 3D violin turned and zoomed by the player (Trix) */
   var pvCredit = null, pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
   pvOn = true; try { pvOn = localStorage.getItem('violin-midi-pv') !== 'off'; } catch (e) {}   /* the player's view is the default (Trix) */
   var PV_MARK = 0.2, PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
@@ -4536,7 +4537,8 @@
     var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE;
   }
   function pvMk(si, z) { if (!pv3On()) return PV_MARK; var x = pvSX(si, z); return -0.25 - 0.015 * x * x + 0.15; }   /* on the board: flat drawn, arched on the model */
-  function pvNutY() { return pv3On() ? 1.9 : 3.2; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
+  var PV_NUT = 0.7;   /* the nut's edge towards the fingerboard: where an open string starts to sound (Trix: its key there) */
+  function pvNutY() { return 1.9; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
   function pvSY(z, si) { if (pv3On()) return pv3S(si, Math.min(z, 290), 2); return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
   /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
   var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
@@ -4567,10 +4569,21 @@
        run off the bottom edge, as long as the nut stays in view */
     var br = raw(0, 13, PV_BRIDGE), nu = raw(0, 3, -4);
     if (br[1] > 0 && oy + foc * br[1] < H + 12) foc = Math.max(foc, Math.min((H + 12 - oy) / br[1], nu[1] < 0 ? (oy - H * 0.08) / -nu[1] : Infinity));
+    var us = pv3On() ? pvUser : null;
+    if (us && (us.yaw || us.pitch || us.zoom !== 1)) {   /* turned or zoomed by the player (3D only): round the same middle */
+      var v = sub(E, T), dd = Math.sqrt(dot(v, v)), az = Math.atan2(v[0], v[2]) + us.yaw, el = Math.max(-1.4, Math.min(1.53, Math.asin(v[1] / dd) + us.pitch));
+      E = [T[0] + dd * Math.cos(el) * Math.sin(az), T[1] + dd * Math.sin(el), T[2] + dd * Math.cos(el) * Math.cos(az)];
+      f = norm(sub(T, E)); r = norm(cross(f, [0, 1, 0])); u = cross(r, f); foc *= us.zoom;
+    } else us = null;
     var Pf = function (x, y, z) {
       var q = raw(x, y, z);
       return [ox + foc * q[0], oy + foc * q[1], foc / q[2]];   /* screen x, y and the scale there (px per mm) */
     };
+    if (!us) {   /* the head stays inside the box (Trix) */
+      var hb = pvHeadBox(Pf), mg = 6;
+      if (hb[2] > W - mg) ox -= hb[2] - (W - mg);
+      if (hb[1] < mg) oy += mg - hb[1];
+    }
     Pf.cam = { E: E, r: r, u: u, f: f, foc: foc, ca: ca, sa: sa, ox: ox, oy: oy };   /* the same camera for the 3D violin */
     return Pf;
   }
@@ -4739,7 +4752,44 @@
     pvBox.appendChild(pvCv); pvBox.appendChild(pvHud);
     pvCredit = document.createElement('p'); pvCredit.className = 'mp-pv-credit'; pvCredit.hidden = true; pvCredit.setAttribute('translate', 'no');
     pvCredit.textContent = I18N.t('vt.midi.pv.modelcredit.text'); pvBox.appendChild(pvCredit);
+    pvReset = document.createElement('button'); pvReset.type = 'button'; pvReset.className = 'mp-loop mp-pv-reset'; pvReset.hidden = true;
+    pvReset.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+    pvReset.addEventListener('click', function (e) { e.stopPropagation(); pvTurn(0, 0, 1, true); });
+    pvBox.appendChild(pvReset);
+    pvTurnSetup();
     stageEl.parentNode.insertBefore(pvBox, stageEl.nextSibling);
+  }
+  function pvTurn(dyaw, dpitch, kz, reset) {   /* turn / zoom the 3D violin, or back to the usual view */
+    if (reset) pvUser = { yaw: 0, pitch: 0, zoom: 1 };
+    else { pvUser.yaw += dyaw; pvUser.pitch = Math.max(-1.6, Math.min(1.6, pvUser.pitch + dpitch)); pvUser.zoom = Math.max(0.5, Math.min(4, pvUser.zoom * kz)); }
+    pvTurnUi();
+    if (!pvTurn.raf) pvTurn.raf = requestAnimationFrame(function () { pvTurn.raf = 0; pvDraw(); });
+  }
+  function pvTurnUi() {
+    if (!pvBox) return;
+    var on = pv3On(), moved = pvUser.yaw || pvUser.pitch || pvUser.zoom !== 1;
+    pvBox.classList.toggle('turn', on);
+    if (pvReset) { pvReset.hidden = !(on && moved); var tip = I18N.t('vt.midi.pv.resetview.button.title'); pvReset.title = tip; pvReset.setAttribute('aria-label', tip); }
+  }
+  function pvTurnSetup() {   /* drag to turn, pinch or wheel to zoom, double tap / double click for the usual view */
+    var pts = {}, pinch = 0, lastTap = 0;
+    var dist = function () { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    pvBox.addEventListener('pointerdown', function (e) {
+      if (!pv3On() || e.target === pvReset || pvReset.contains(e.target)) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; pinch = dist();
+      try { pvBox.setPointerCapture(e.pointerId); } catch (er) {}
+      var now = performance.now(); if (Object.keys(pts).length === 1 && now - lastTap < 300) pvTurn(0, 0, 1, true); lastTap = now;
+      e.preventDefault();
+    });
+    pvBox.addEventListener('pointermove', function (e) {
+      var p = pts[e.pointerId]; if (!p) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (Object.keys(pts).length > 1) { var d = dist(); if (pinch && d) pvTurn(0, 0, d / pinch); pinch = d; }
+      else pvTurn(-dx * 0.006, dy * 0.005, 1);
+    });
+    var up = function (e) { delete pts[e.pointerId]; pinch = dist(); };
+    pvBox.addEventListener('pointerup', up); pvBox.addEventListener('pointercancel', up);
+    pvBox.addEventListener('wheel', function (e) { if (!pv3On()) return; e.preventDefault(); pvTurn(0, 0, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   }
   function pvLive() { return pvOn && shown && !full && !paOn; }
   function pvUi() {
@@ -4766,7 +4816,7 @@
     if (pvCv.width !== Math.round(W * dpr) || pvCv.height !== Math.round(H * dpr)) { pvCv.width = Math.round(W * dpr); pvCv.height = Math.round(H * dpr); }
     pvCv.style.width = W + 'px'; pvCv.style.height = H + 'px'; pvBox.classList.toggle('short', H < 400);
     pvCol = pvColours(); pvHudKey = '';
-    pvDraw(); pv3Ui();
+    pvDraw(); pv3Ui(); pvTurnUi();
   }
   var pv3Btn = $('mpPv3Btn'); stageEl.parentNode.insertBefore(pv3Btn, stageEl.nextSibling);   /* placed over the board, as the view button */
   function pv3Ui() {   /* the button shows the one it switches to, as the view button does; hidden where 3D cannot be drawn */
@@ -4810,6 +4860,72 @@
     }
     return { now: now, next: nx, nexts: nxs };
   }
+  /* the 3D violin's head, measured by tools/pv3d/head.js: the pegbox, the scroll and each peg's shaft, collar and
+     thumbpiece as points round their outside (mm); the drawing projects them and fills their outline, so the drawn head
+     stands where the model's does (Trix) */
+  var PV_HEAD = {"box":[[7,0.5,0.5],[-9,0,0.5],[13,-11.5,-55.5],[10.5,-0.5,0.5],[-11,-1,-1.5],[-13,-11.5,-55.5],[11,-1,0.5],[-11,-1,0.5],[-11.5,-12,-56],[-13.5,-15,-55.5],[11.5,-5.5,0.5],[-10.5,-18.5,0.5],[8,-28.5,-55.5],[10,-22,0.5],[8,-40.5,-51],[-6,-29.5,0.5],[-3,-37,-54.5],[9.5,-27,-0.5],[-11,-27,-3.5],[6,-29.5,0.5],[-8,-40.5,-51],[0,-41,-51]],"scroll":[[10.5,-0.5,-68],[-11.5,-1.5,-64.5],[8.5,-3.5,-81],[12,-3.5,-61],[-10,-0.5,-72.5],[9,-1.5,-77],[-12.5,-6,-58.5],[-7.5,-6.5,-84],[18,-9,-65.5],[-18,-9,-65.5],[7.5,-6.5,-84],[12.5,-8.5,-56.5],[-22,-14,-73],[22,-13.5,-72.5],[-13,-11.5,-55.5],[-6.5,-14.5,-88.5],[13,-11.5,-55.5],[-22.5,-15,-69.5],[22,-16.5,-74],[22.5,-17,-69.5],[-20,-19,-63],[6,-19,-88.5],[8,-32.5,-54],[-21.5,-19,-74],[21.5,-19,-74],[-7,-42.5,-57],[-5.5,-28.5,-86],[7,-42.5,-57],[-21,-22,-67],[5.5,-32.5,-83.5],[-5.5,-36.5,-80],[6.5,-43,-62.5],[0,-36.5,-80.5],[-6.5,-43,-62.5],[6,-41.5,-71.5],[-6,-42.5,-67]],"pegs":[{"shaft":[[14,-13,-14.5],[-25.5,-9,-16],[-25.5,-9.5,-20],[14,-13,-13.5],[-25.5,-9,-19],[14,-13,-15.5],[-25.5,-16,-8],[-25.5,-10,-21],[14,-14,-16.5],[14,-14,-12.5],[-25.5,-10.5,-21.5],[14,-14.5,-12],[14,-15,-17],[-25.5,-19,-7.5],[-25.5,-12,-21.5],[14,-15.5,-12.5],[14,-15.5,-17],[14,-15.5,-12],[-25.5,-14.5,-21],[14,-17,-16.5],[-25.5,-20,-8],[14,-17,-12.5],[-25.5,-21.5,-9],[14,-16.5,-12.5],[-25.5,-21.5,-13.5],[14,-18,-15],[-22.5,-19,-17.5],[14,-17.5,-13.5],[-25.5,-22,-11.5],[14,-18,-15.5],[-25.5,-22,-10],[-25.5,-22,-13]],"collar":[[-28,-7.5,-18],[-30.5,-7.5,-19],[-30.5,-8,-20.5],[-26,-9,-16.5],[-26.5,-9,-20.5],[-30.5,-18.5,-6.5],[-30.5,-9,-22],[-27,-10,-22],[-27,-17,-7],[-26,-9,-20.5],[-30.5,-18.5,-6],[-30.5,-10,-23],[-26,-16.5,-8],[-26,-11.5,-22],[-30.5,-11,-23],[-26,-19,-7.5],[-30.5,-19.5,-6],[-28,-13,-22.5],[-26.5,-19.5,-7],[-30.5,-12,-23],[-26,-14.5,-21.5],[-30.5,-20.5,-6.5],[-26,-21,-8],[-30.5,-23,-8.5],[-29,-21,-6.5],[-30.5,-23,-10.5],[-26,-22,-13],[-30.5,-22.5,-7.5],[-26,-15,-21],[-26.5,-22,-8.5],[-30.5,-23,-10],[-26.5,-22,-12.5]],"head":[[-30.5,-7.5,-19],[-38.5,-8.5,-18],[-30.5,-8,-20.5],[-40,-9,-16.5],[-41,-14.5,-10],[-37.5,-9.5,-21],[-41,-11,-14.5],[-30.5,-9.5,-22.5],[-30.5,-18.5,-6],[-40.5,-11,-19.5],[-40,-16.5,-8],[-35.5,-10.5,-22.5],[-41.5,-13.5,-13],[-30.5,-10,-23],[-32.5,-19,-6],[-40,-14,-21],[-30.5,-20.5,-6.5],[-30.5,-12,-23],[-41.5,-18,-17],[-37,-20,-7],[-38.5,-13,-22],[-30.5,-22,-7],[-40.5,-20.5,-11],[-30.5,-21,-6.5],[-30.5,-23,-10],[-39,-21,-9],[-40.5,-16,-19],[-30.5,-23,-8.5],[-40,-21.5,-12.5],[-32.5,-22.5,-8.5],[-37,-23,-10.5]]},{"shaft":[[25.5,-12.5,-26],[-14,-16,-28],[22.5,-15,-31],[25.5,-13,-23.5],[-14,-16,-29],[-14,-17,-27],[-14,-17,-30.5],[-14,-16.5,-27],[25.5,-18.5,-35.5],[25.5,-14.5,-21.5],[25.5,-13,-26.5],[-14,-18,-26.5],[-14,-18,-31],[25.5,-15,-21.5],[-14,-16.5,-27.5],[25.5,-21,-36],[25.5,-16.5,-21],[-14,-18.5,-31.5],[-14,-19,-26],[25.5,-22,-36],[-14,-20,-31],[25.5,-23,-35.5],[-14,-19.5,-26.5],[-14,-19.5,-31],[25.5,-19,-22],[-14,-21,-28],[-14,-21,-30],[25.5,-24.5,-33],[-14,-20.5,-27],[25.5,-24,-35],[25.5,-24.5,-31],[-14,-21,-29],[25.5,-24.5,-34],[-14,-21,-29.5]],"collar":[[30.5,-11.5,-23],[28,-11.5,-24],[27,-12,-25],[30.5,-12.5,-21.5],[26,-12.5,-26],[29,-13,-21],[26,-18.5,-35.5],[30.5,-12,-22],[26,-13,-23],[30.5,-20.5,-37.5],[30.5,-13.5,-20.5],[30.5,-11.5,-23.5],[26.5,-15,-21],[29,-20,-37.5],[30.5,-14,-20],[30.5,-15,-20],[26,-21.5,-36.5],[30.5,-17,-20],[26,-16,-21],[30.5,-22.5,-37.5],[26,-23,-36],[30.5,-24,-37],[27,-18,-21],[27,-22.5,-37],[26,-25,-31.5],[26,-24,-35.5],[30.5,-26,-34.5],[26,-19,-22],[30.5,-24.5,-36.5],[30.5,-25.5,-34],[26.5,-25,-32],[27,-25.5,-32.5],[29,-26,-34]],"head":[[38.5,-12,-24.5],[30.5,-11.5,-23],[40,-13,-26],[37,-12.5,-23],[41,-14,-28],[30.5,-13,-21],[30.5,-20.5,-37.5],[40,-13,-25.5],[30.5,-12.5,-21.5],[40,-18.5,-35.5],[35.5,-13.5,-21],[41.5,-16,-30.5],[30.5,-14,-20],[40.5,-17,-22.5],[40,-19,-35.5],[30.5,-15,-20],[30.5,-21.5,-37.5],[42,-20.5,-28],[30.5,-16,-20],[37,-21,-37],[38.5,-17.5,-21],[30.5,-24,-37],[40.5,-22,-34],[30.5,-17,-20],[30.5,-23,-37.5],[41,-20,-24.5],[30.5,-26,-34.5],[39,-23,-35.5],[38.5,-18,-21],[30.5,-25,-36],[40,-24.5,-32],[30.5,-24.5,-36.5],[41.5,-21.5,-27],[38.5,-25,-33]]},{"shaft":[[12.5,-22,-41],[-27,-19.5,-37],[-27,-22.5,-47],[12.5,-22.5,-39.5],[12.5,-22.5,-42],[-27,-20.5,-34],[12.5,-23.5,-43],[12.5,-23.5,-38.5],[-27,-22,-33],[-27,-25,-49],[12.5,-24,-38.5],[12.5,-24.5,-43.5],[-27,-23,-33],[-27,-26,-49],[12.5,-25,-38.5],[12.5,-25,-43.5],[-27,-27.5,-48.5],[12.5,-25.5,-43],[-27,-24.5,-33],[-27,-27,-49],[12.5,-26,-39],[-27,-26.5,-34.5],[12.5,-26,-43],[12.5,-26,-38.5],[-27,-28.5,-47.5],[12.5,-27,-41],[12.5,-27,-39.5],[-27,-29.5,-45],[12.5,-27,-41.5],[-24,-29,-39.5]],"collar":[[-27.5,-19,-36],[-32,-19.5,-33.5],[-28,-23,-48.5],[-29,-19,-34.5],[-27.5,-22.5,-47.5],[-32,-20.5,-32],[-32,-24,-50],[-27.5,-20,-35],[-29,-23,-49],[-29,-21,-32],[-32,-21,-31.5],[-32,-25.5,-50.5],[-27.5,-22,-32.5],[-27.5,-26,-49.5],[-32,-22.5,-31.5],[-32,-26.5,-50.5],[-27.5,-23,-32.5],[-32,-23.5,-31.5],[-29,-26.5,-50],[-27.5,-24,-32.5],[-32,-28.5,-49.5],[-27.5,-28,-49],[-32,-24,-31.5],[-32,-28,-50],[-27.5,-26.5,-34.5],[-32,-25,-32],[-29,-26,-32.5],[-32,-29.5,-49],[-27.5,-30,-45.5],[-32,-30,-48],[-28,-30,-46.5],[-28,-26,-33.5]],"head":[[-32,-19.5,-33.5],[-40,-19.5,-35],[-32,-24,-50],[-42.5,-20.5,-39],[-37,-20,-33],[-40,-23.5,-48.5],[-41.5,-19.5,-36.5],[-32,-21,-31.5],[-41.5,-23,-47.5],[-40.5,-21.5,-33.5],[-37,-25,-50],[-32,-22,-31.5],[-43,-22,-41.5],[-32,-25.5,-50.5],[-33.5,-22.5,-31.5],[-40,-25,-49],[-32,-23.5,-31.5],[-41.5,-24.5,-34.5],[-32,-26.5,-50.5],[-41.5,-28,-46.5],[-32,-28,-50],[-40,-25.5,-33],[-38.5,-28,-49],[-32,-25,-32],[-43,-28,-40],[-32,-28.5,-49.5],[-41.5,-29.5,-45.5],[-32,-30,-48],[-41.5,-26.5,-34.5],[-40,-29.5,-46.5]]},{"shaft":[[23.5,-23.5,-52.5],[-16,-29,-53],[23.5,-23.5,-53.5],[23.5,-23.5,-51],[-16,-29,-54],[-16,-29.5,-51.5],[-16,-29.5,-55],[-16,-29.5,-52],[23.5,-25.5,-56],[23.5,-25.5,-49],[-16,-30.5,-51],[-16,-31,-55.5],[23.5,-27,-48.5],[-16,-29.5,-52.5],[23.5,-35.5,-58],[-16,-31.5,-56],[23.5,-27.5,-48.5],[-16,-32,-50.5],[23.5,-36,-58],[23.5,-37,-50.5],[-16,-33,-55.5],[23.5,-38.5,-56.5],[-16,-32.5,-51],[-16,-32.5,-55.5],[23.5,-37.5,-50.5],[-16,-34,-52],[-16,-33.5,-55],[23.5,-39.5,-55],[-16,-33.5,-52],[23.5,-39.5,-52.5],[-16,-34,-53],[23.5,-39.5,-55.5]],"collar":[[28.5,-21.5,-52],[25.5,-22.5,-50.5],[28.5,-22,-54],[28.5,-22,-50.5],[24,-22.5,-52.5],[25.5,-23,-50],[24.5,-24,-55.5],[24,-23.5,-50.5],[28.5,-22.5,-54.5],[28.5,-23.5,-48.5],[24,-25,-56],[24,-26.5,-48.5],[24,-23,-51.5],[28.5,-39,-58],[25.5,-24.5,-48.5],[24,-36.5,-58],[28.5,-24,-48.5],[28.5,-40,-52],[24,-39,-56.5],[24,-38,-50.5],[24.5,-37.5,-58],[28.5,-40.5,-52],[24,-39.5,-53],[28.5,-41.5,-54.5],[24,-39,-52],[28.5,-40.5,-56.5],[24,-40.5,-54],[28.5,-41,-56],[27,-41,-53.5],[28.5,-41,-55]],"head":[[33.5,-22,-52],[28.5,-22,-50.5],[30,-22.5,-54.5],[35,-23,-50],[28.5,-22,-53],[36.5,-24,-55],[28.5,-23,-49.5],[28.5,-22.5,-54.5],[38,-26,-50.5],[28.5,-22.5,-50],[38,-25.5,-55.5],[36.5,-25,-49],[39,-28,-56],[28.5,-23.5,-48.5],[28.5,-23,-54.5],[38,-26.5,-49],[28.5,-22,-51.5],[39.5,-31,-56.5],[28.5,-39,-58],[39.5,-32,-50.5],[38,-36.5,-57.5],[39,-32,-49.5],[39,-34,-57],[28.5,-40.5,-52],[39,-35,-50.5],[28.5,-41,-52.5],[36.5,-38,-57.5],[36.5,-39,-51.5],[28.5,-40.5,-56.5],[38.5,-38,-53.5],[28.5,-41.5,-54.5],[35,-40,-55.5],[28.5,-41,-53.5],[28.5,-41,-55]]}],"volute":[19,-17.1,-69.5],"top":[[6,-5,-5],[-6,-5,-5],[3,-12,-56],[-6.5,-5.5,-18.5],[-3,-12,-56],[6.5,-9.5,-6.5],[-6.5,-9.5,-5],[6.5,-9.5,-5],[6,-10,-34]]};
+  function pvHull(pts) {   /* the outline round projected points (monotone chain) */
+    var p = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), lo = [], hi = [], i, X = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); };
+    for (i = 0; i < p.length; i++) { while (lo.length > 1 && X(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop(); lo.push(p[i]); }
+    for (i = p.length - 1; i >= 0; i--) { while (hi.length > 1 && X(hi[hi.length - 2], hi[hi.length - 1], p[i]) <= 0) hi.pop(); hi.push(p[i]); }
+    return lo.slice(0, -1).concat(hi.slice(0, -1));
+  }
+  function pvCen(pts) { var c = [0, 0, 0]; pts.forEach(function (p) { c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; }); return c.map(function (v) { return v / pts.length; }); }
+  function pvPart(ctx, P, pts, c0, c1, c2, ax) {   /* a part of the head: c0 light, c1 middle, c2 shade; lit across its axis ax
+                                                       ([a, b] in mm, a round part: a highlight band along it), else from the top left */
+    var q = pvHull(pts.map(function (p) { return P(p[0], p[1], p[2]); })), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, g;
+    q.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+    if (ax) {
+      var a = P(ax[0][0], ax[0][1], ax[0][2]), b = P(ax[1][0], ax[1][1], ax[1][2]), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+      var w = 0; q.forEach(function (p) { w = Math.max(w, Math.abs((p[0] - a[0]) * nx + (p[1] - a[1]) * ny)); });
+      if (ny > 0) { nx = -nx; ny = -ny; }   /* light from above */
+      g = ctx.createLinearGradient(a[0] + nx * w, a[1] + ny * w, a[0] - nx * w, a[1] - ny * w);
+      g.addColorStop(0, c1); g.addColorStop(0.28, c0); g.addColorStop(0.5, c1); g.addColorStop(1, c2);
+    } else { g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, c0); g.addColorStop(0.45, c1); g.addColorStop(1, c2); }
+    ctx.fillStyle = g; pvPoly(ctx, q); ctx.fill();
+    return q;
+  }
+  function pvHeadDraw(ctx, P) {   /* far to near, so the nearer parts cover the farther */
+    var E = P.cam.E, far = function (pts) { var s = 0; pts.forEach(function (p) { s += (p[0] - E[0]) * (p[0] - E[0]) + (p[1] - E[1]) * (p[1] - E[1]) + (p[2] - E[2]) * (p[2] - E[2]); }); return s / pts.length; };
+    var list = [{ pts: PV_HEAD.box, k: 'box' }, { pts: PV_HEAD.scroll, k: 'scroll' }];
+    PV_HEAD.pegs.forEach(function (pg) { list.push({ pts: pg.shaft.concat(pg.collar, pg.head), k: 'peg', pg: pg }); });
+    list.forEach(function (it) { it.d = far(it.pts); }); list.sort(function (a, b) { return b.d - a.d; });
+    list.forEach(function (it) {
+      if (it.k === 'box') {
+        pvPart(ctx, P, it.pts, '#e07a45', '#b9481f', '#6e2510', [[0, 0, 0], [0, -20, -55]]);
+        var tc = pvCen(PV_HEAD.top);   /* its open top, dark inside, between the cheeks */
+        pvPart(ctx, P, PV_HEAD.top.map(function (p) { return [tc[0] + (p[0] - tc[0]) * 0.6, p[1], p[2] < -6 ? p[2] : -6]; }), '#2a0d05', '#1a0704', '#0e0403');
+      } else if (it.k === 'scroll') {
+        var sq = pvPart(ctx, P, it.pts, '#f59a66', '#c9501f', '#7c2a0f', [[-20, -17, -70], [20, -17, -70]]);
+        var v = PV_HEAD.volute, arc = function (x, r0, k, a0, a1) {   /* a curve over the scroll's roll in the plane x, radius shrinking by k a turn */
+          var pts = [], a; for (a = a0; a <= a1; a += 0.12) { var rr = r0 * Math.pow(k, (a - a0) / 6.283); pts.push(P(x, v[1] + Math.sin(a) * rr, v[2] + Math.cos(a) * rr)); }
+          ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+        };
+        ctx.save(); pvPoly(ctx, sq); ctx.clip(); ctx.lineCap = 'round';
+        /* over the top: a ridge down the middle between two grooves, as carved */
+        ctx.strokeStyle = 'rgba(255,215,175,.6)'; ctx.lineWidth = 1.6; arc(0, 15, 1, 0.2, 2.8);
+        ctx.strokeStyle = 'rgba(80,18,4,.7)'; ctx.lineWidth = 1.8; arc(-6.5, 14.5, 1, 0.2, 2.8); arc(6.5, 14.5, 1, 0.2, 2.8);
+        /* the volute on each side: its turns as rings, dark in the groove, a light edge */
+        [-1, 1].forEach(function (sd) {
+          [-1, 1].forEach(function (zz) { var x = sd * (Math.abs(v[0]) - 3 + zz * 2.5);
+            ctx.strokeStyle = 'rgba(80,18,4,.75)'; ctx.lineWidth = 2; arc(x, 13.5, 0.55, -1.2, 12);
+            ctx.strokeStyle = 'rgba(255,214,170,.45)'; ctx.lineWidth = 1; arc(x + sd * 0.8, 12.5, 0.55, -1.2, 12);
+          });
+        });
+        ctx.restore();
+      } else {
+        var axs = [pvCen(it.pg.shaft), pvCen(it.pg.head)];   /* round, glossy ebony: a highlight along each */
+        pvPart(ctx, P, it.pg.shaft, '#5a5754', '#1a1918', '#050505', axs);
+        pvPart(ctx, P, it.pg.collar, '#8a8682', '#2e2c2a', '#0a0a0a', axs);
+        pvPart(ctx, P, it.pg.head, '#8c8884', '#211f1e', '#070707', axs);
+      }
+    });
+  }
+  function pvHeadBox(P) {   /* the head's outline on the screen: [x0, y0, x1, y1] */
+    var b = [1e9, 1e9, -1e9, -1e9], add = function (p) { var q = P(p[0], p[1], p[2]); b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); };
+    PV_HEAD.box.forEach(add); PV_HEAD.scroll.forEach(add); PV_HEAD.pegs.forEach(function (pg) { pg.head.forEach(add); });
+    return b;
+  }
   function pvSmooth(ctx, pts) {   /* a closed curve through the midpoints */
     var n = pts.length, mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, s = mid(pts[n - 1], pts[0]);
     ctx.beginPath(); ctx.moveTo(s[0], s[1]);
@@ -4819,8 +4935,8 @@
   function pvPoly(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
   function pvRing(ctx, P, si, n, rad, col, alpha, lw, up) {   /* a ring round the string at the finger's place, on the board's
        surface like the key dots so the two line up (Trix): long along the string, narrow across it, so it never reaches the
-       next string (5.5 mm away at the nut); an open string's sits on the middle of the nut; up: the next note (dashed) */
-    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY() - 1.7, rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
+       next string (5.5 mm away at the nut); an open string's sits on the nut's lower edge; up: the next note (dashed) */
+    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY() - 1.7, rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
     var rz = n > 0 ? rad : rad * 0.5;
     for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rx, y, z + Math.sin(a) * rz));
     ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; if (up) ctx.setLineDash([3, 2.5]);   /* the next note: dashed (Trix) */
@@ -4830,7 +4946,7 @@
   function pvKey(ctx, P, si, n, name, solid, alpha, grow) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
        note's name, lying on the board where the finger presses the string down (an open string's on the nut), at the same
        height as the string there and the key dots; not solid: the next note, a dashed circle */
-    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;   /* open: on top of the nut */
+    var z = n > 0 ? pvZ(n) : PV_NUT, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;   /* open: on the nut's lower edge */
     /* the same size on screen all along the neck (Trix: nearer the bridge the notes lie closer together, so a disc growing
        with the perspective would crowd them): sized as at 2 semitones up, scaled back by the perspective here */
     var zr = pvZ(2), k = P(pvSX(si, zr), PV_MARK, zr)[2] / P(x, y, z)[2];
@@ -4913,28 +5029,7 @@
     ctx.lineCap = 'butt';
     /* the neck under the fingerboard, from the body up to the pegbox */
     ctx.fillStyle = '#6e2a10'; pvPoly(ctx, [P(-10.5, -6, 0), P(10.5, -6, 0), P(14, TOP, 130), P(-14, TOP, 130)]); ctx.fill();   /* narrower than the board, so it never shows along its edge (Trix) */
-    /* the pegbox and scroll beyond the nut */
-    var pb = [P(-11, -2, 0), P(11, -2, 0), P(9, 2, -70), P(-9, 2, -70)];
-    var pbg = ctx.createLinearGradient(pb[0][0], pb[0][1], pb[1][0], pb[1][1]);
-    pbg.addColorStop(0, '#7a2810'); pbg.addColorStop(0.5, '#b8441c'); pbg.addColorStop(1, '#7a2810');
-    ctx.fillStyle = pbg; pvPoly(ctx, pb); ctx.fill();
-    var sc = P(0, 8, -84), scr = 13 * sc[2];   /* the scroll: glossy red-orange, its volute turning in */
-    var sg = ctx.createRadialGradient(sc[0] - scr * 0.35, sc[1] - scr * 0.4, 1, sc[0], sc[1], scr);
-    sg.addColorStop(0, '#f08a55'); sg.addColorStop(0.45, '#c9501f'); sg.addColorStop(1, '#7c2a0f');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr, 0, 6.3); ctx.fill();
-    ctx.lineCap = 'round';
-    [[0.78, 0.5, 5.4, 'rgba(70,16,4,.55)', 2], [0.52, 1.0, 5.8, 'rgba(70,16,4,.5)', 1.6], [0.28, 1.6, 6.2, 'rgba(70,16,4,.45)', 1.3]].forEach(function (v) {
-      ctx.strokeStyle = v[3]; ctx.lineWidth = v[4]; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * v[0], v[1], v[2]); ctx.stroke();
-    });
-    ctx.strokeStyle = 'rgba(255,225,190,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * 0.9, 3.6, 4.7); ctx.stroke();   /* its gloss */
-    [[-1, -16], [1, -30], [-1, -44], [1, -58]].forEach(function (pg) {   /* the pegs: glossy black, G and D on the left, A and E on the right */
-      var a = P(pg[0] * 9, 3, pg[1]), b = P(pg[0] * 24, 5, pg[1]), c = P(pg[0] * 27, 5.5, pg[1]), h = P(pg[0] * 35, 6, pg[1]);
-      ctx.strokeStyle = '#0e0d0c'; ctx.lineWidth = Math.max(2, 4 * a[2]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      ctx.strokeStyle = '#2a2826'; ctx.lineWidth = Math.max(3, 6.5 * c[2]); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke();   /* the collar */
-      var rot = Math.atan2(h[1] - a[1], h[0] - a[0]), hr = 8.5 * h[2], hg = ctx.createRadialGradient(h[0] - hr * 0.3, h[1] - hr * 0.45, 0.5, h[0], h[1], hr);
-      hg.addColorStop(0, '#6a6866'); hg.addColorStop(0.35, '#1e1c1b'); hg.addColorStop(1, '#070707');
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(h[0], h[1], hr, 5.5 * h[2], rot, 0, 6.3); ctx.fill();
-    });
+    pvHeadDraw(ctx, P);   /* the pegbox, scroll and pegs, where the 3D violin has them */
     ctx.lineCap = 'butt';
     /* the fingerboard: ebony, 24 mm wide at the nut, 42 at its end, 6 mm thick; its sides and end face show */
     ctx.fillStyle = '#14110e';
@@ -4960,7 +5055,7 @@
       pvPoly(ctx, [P(-hw(z0) * hk, hy, z0), P(hw(z0) * hk, hy, z0), P(hw(z1) * hk, hy, z1), P(-hw(z1) * hk, hy, z1)]); ctx.fill();
     }
     /* the nut */
-    var nt = [P(-12.5, 0, -1), P(12.5, 0, -1), P(12.5, 3, -4), P(-12.5, 3, -4)];
+    var nt = [P(-12, 0.3, PV_NUT), P(12, 0.3, PV_NUT), P(11.5, 1.9, -2.4), P(-11.5, 1.9, -2.4)];   /* as on the 3D violin */
     if (!d3) {
       ctx.fillStyle = '#1d1915'; pvPoly(ctx, nt); ctx.fill();   /* ebony, as on the 3D violin */
       ctx.strokeStyle = 'rgba(255,235,205,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(nt[2][0], nt[2][1]); ctx.lineTo(nt[3][0], nt[3][1]); ctx.stroke();

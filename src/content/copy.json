@@ -739,6 +739,10 @@
   "en": "{n} position",
   "zh": "{n}把位"
  },
+ "vt.midi.pv.resetview.button.title": {
+  "en": "Back to the usual view",
+  "zh": "回到默认视角"
+ },
  "vt.midi.pv.showdrawn.button.title": {
   "en": "Show the drawn violin (2D)",
   "zh": "显示绘制的小提琴（2D）"
