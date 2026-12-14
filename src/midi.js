@@ -4687,13 +4687,19 @@
     };
     var outl = side(0).map(function (p) { return P(p[0], TOP, p[1]); });
     var wood = ctx.createLinearGradient(0, H * 0.2, W, H);
-    wood.addColorStop(0, '#b5561f'); wood.addColorStop(0.5, '#9a4316'); wood.addColorStop(1, '#6e2c0c');
-    ctx.fillStyle = '#3a1806'; pvSmooth(ctx, side(0).map(function (p) { return P(p[0] * 1.004, TOP - 4, p[1]); })); ctx.fill();   /* the edge's thickness */
+    /* varnished maple and spruce as on the 3D violin Trix chose (Sketchfab, Voldepreuss): red-orange, glossy, a broad soft
+       highlight on the far bout, a light rim along the edge, black purfling */
+    wood.addColorStop(0, '#d2622f'); wood.addColorStop(0.45, '#b9481f'); wood.addColorStop(1, '#8a2c12');
+    ctx.fillStyle = '#5a1a08'; pvSmooth(ctx, side(0).map(function (p) { return P(p[0] * 1.004, TOP - 4, p[1]); })); ctx.fill();   /* the edge's thickness */
     ctx.fillStyle = wood; pvSmooth(ctx, outl); ctx.fill();
-    var sheen = ctx.createRadialGradient(W * 0.3, H * 0.55, 5, W * 0.3, H * 0.55, Math.max(W, H) * 0.6);
-    sheen.addColorStop(0, 'rgba(255,190,120,.22)'); sheen.addColorStop(1, 'rgba(255,190,120,0)');
-    ctx.fillStyle = sheen; pvSmooth(ctx, outl); ctx.fill();
-    ctx.strokeStyle = 'rgba(30,10,2,.75)'; ctx.lineWidth = 1;
+    ctx.save(); pvSmooth(ctx, outl); ctx.clip();
+    [[0.22, 0.62, 0.32, 'rgba(255,150,90,.20)'], [0.85, 0.42, 0.38, 'rgba(255,236,214,.26)'], [0.55, 0.95, 0.4, 'rgba(90,20,6,.28)']].forEach(function (b) {
+      var g = ctx.createRadialGradient(W * b[0], H * b[1], 2, W * b[0], H * b[1], Math.max(W, H) * b[2]);
+      g.addColorStop(0, b[3]); g.addColorStop(1, b[3].replace(/[\d.]+\)$/, '0)')); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    });
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,175,125,.45)'; ctx.lineWidth = 1.2; pvSmooth(ctx, outl); ctx.stroke();   /* the rim catching the light */
+    ctx.strokeStyle = 'rgba(25,8,2,.85)'; ctx.lineWidth = 1;
     [3.5, 5].forEach(function (k) { pvSmooth(ctx, side(k).map(function (p) { return P(p[0], TOP, p[1]); })); ctx.stroke(); });
     [-1, 1].forEach(function (sd) {   /* the f-holes, as on a classic violin: a small upper eye near the strings, a larger lower
                                           eye further out, the stem an S between them, its notches level with the bridge */
@@ -4708,37 +4714,54 @@
       ctx.beginPath(); ctx.moveTo(n0[0], n0[1]); ctx.lineTo(n1[0], n1[1]); ctx.moveTo(n2[0], n2[1]); ctx.lineTo(n3[0], n3[1]); ctx.stroke();   /* the notches */
     });
     /* the spruce's grain: fine lines along the top */
-    ctx.save(); pvSmooth(ctx, outl); ctx.clip(); ctx.strokeStyle = 'rgba(60,20,4,.16)'; ctx.lineWidth = 0.8;
-    for (var gx = -100; gx <= 100; gx += 4.5) { var g0 = P(gx, TOP, 130), g1 = P(gx, TOP, 486); ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.stroke(); }
+    ctx.save(); pvSmooth(ctx, outl); ctx.clip();
+    for (var gx = -100; gx <= 100; gx += 3.2) {   /* uneven, as real grain: some streaks darker and wider */
+      var gv = Math.abs(Math.sin(gx * 1.7) * Math.cos(gx * 0.31)), g0 = P(gx, TOP, 130), g1 = P(gx + 1.5 * Math.sin(gx), TOP, 486);
+      ctx.strokeStyle = 'rgba(95,24,6,' + (0.06 + 0.2 * gv).toFixed(3) + ')'; ctx.lineWidth = 0.6 + 1.4 * gv;
+      ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.stroke();
+    }
     ctx.restore();
     ctx.lineCap = 'butt';
     /* the neck under the fingerboard, from the body up to the pegbox */
-    ctx.fillStyle = '#3a1a08'; pvPoly(ctx, [P(-10.5, -6, 0), P(10.5, -6, 0), P(14, TOP, 130), P(-14, TOP, 130)]); ctx.fill();   /* narrower than the board, so it never shows along its edge (Trix) */
+    ctx.fillStyle = '#6e2a10'; pvPoly(ctx, [P(-10.5, -6, 0), P(10.5, -6, 0), P(14, TOP, 130), P(-14, TOP, 130)]); ctx.fill();   /* narrower than the board, so it never shows along its edge (Trix) */
     /* the pegbox and scroll beyond the nut */
     var pb = [P(-11, -2, 0), P(11, -2, 0), P(9, 2, -70), P(-9, 2, -70)];
-    ctx.fillStyle = '#4a230c'; pvPoly(ctx, pb); ctx.fill();
-    var sc = P(0, 8, -84), scr = 12 * sc[2];
-    var sg = ctx.createRadialGradient(sc[0] - scr * 0.3, sc[1] - scr * 0.3, 1, sc[0], sc[1], scr);
-    sg.addColorStop(0, '#8a4a1c'); sg.addColorStop(1, '#4a230c');
+    var pbg = ctx.createLinearGradient(pb[0][0], pb[0][1], pb[1][0], pb[1][1]);
+    pbg.addColorStop(0, '#7a2810'); pbg.addColorStop(0.5, '#b8441c'); pbg.addColorStop(1, '#7a2810');
+    ctx.fillStyle = pbg; pvPoly(ctx, pb); ctx.fill();
+    var sc = P(0, 8, -84), scr = 13 * sc[2];   /* the scroll: glossy red-orange, its volute turning in */
+    var sg = ctx.createRadialGradient(sc[0] - scr * 0.35, sc[1] - scr * 0.4, 1, sc[0], sc[1], scr);
+    sg.addColorStop(0, '#f08a55'); sg.addColorStop(0.45, '#c9501f'); sg.addColorStop(1, '#7c2a0f');
     ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr, 0, 6.3); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,210,160,.22)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * 0.62, 0.4, 5.6); ctx.stroke();
-    ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * 0.28, 1, 6); ctx.stroke();
-    [[-1, -16], [1, -30], [-1, -44], [1, -58]].forEach(function (pg) {   /* the pegs: G and D on the left, A and E on the right */
-      var a = P(pg[0] * 9, 3, pg[1]), b = P(pg[0] * 26, 5, pg[1]), h = P(pg[0] * 33, 6, pg[1]);
-      ctx.strokeStyle = '#141110'; ctx.lineWidth = Math.max(2, 4 * a[2]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      ctx.fillStyle = '#1c1816'; ctx.beginPath(); ctx.ellipse(h[0], h[1], 7 * h[2], 4.5 * h[2], Math.atan2(h[1] - a[1], h[0] - a[0]), 0, 6.3); ctx.fill();
+    ctx.lineCap = 'round';
+    [[0.78, 0.5, 5.4, 'rgba(70,16,4,.55)', 2], [0.52, 1.0, 5.8, 'rgba(70,16,4,.5)', 1.6], [0.28, 1.6, 6.2, 'rgba(70,16,4,.45)', 1.3]].forEach(function (v) {
+      ctx.strokeStyle = v[3]; ctx.lineWidth = v[4]; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * v[0], v[1], v[2]); ctx.stroke();
+    });
+    ctx.strokeStyle = 'rgba(255,225,190,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sc[0], sc[1], scr * 0.9, 3.6, 4.7); ctx.stroke();   /* its gloss */
+    [[-1, -16], [1, -30], [-1, -44], [1, -58]].forEach(function (pg) {   /* the pegs: glossy black, G and D on the left, A and E on the right */
+      var a = P(pg[0] * 9, 3, pg[1]), b = P(pg[0] * 24, 5, pg[1]), c = P(pg[0] * 27, 5.5, pg[1]), h = P(pg[0] * 35, 6, pg[1]);
+      ctx.strokeStyle = '#0e0d0c'; ctx.lineWidth = Math.max(2, 4 * a[2]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.strokeStyle = '#2a2826'; ctx.lineWidth = Math.max(3, 6.5 * c[2]); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke();   /* the collar */
+      var rot = Math.atan2(h[1] - a[1], h[0] - a[0]), hr = 8.5 * h[2], hg = ctx.createRadialGradient(h[0] - hr * 0.3, h[1] - hr * 0.45, 0.5, h[0], h[1], hr);
+      hg.addColorStop(0, '#6a6866'); hg.addColorStop(0.35, '#1e1c1b'); hg.addColorStop(1, '#070707');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(h[0], h[1], hr, 5.5 * h[2], rot, 0, 6.3); ctx.fill();
     });
     ctx.lineCap = 'butt';
     /* the fingerboard: ebony, 24 mm wide at the nut, 42 at its end, 6 mm thick; its sides and end face show */
     var hw = function (z) { return 12 + 9 * z / PV_FB; };
-    ctx.fillStyle = '#08090a';
+    ctx.fillStyle = '#14110e';
     pvPoly(ctx, [P(hw(PV_FB), 0, PV_FB), P(-hw(PV_FB), 0, PV_FB), P(-hw(PV_FB), -6, PV_FB), P(hw(PV_FB), -6, PV_FB)]); ctx.fill();
     [-1, 1].forEach(function (sd) { pvPoly(ctx, [P(sd * hw(0), 0, 0), P(sd * hw(PV_FB), 0, PV_FB), P(sd * hw(PV_FB), -6, PV_FB), P(sd * hw(0), -6, 0)]); ctx.fill(); });
     var fb = [P(-hw(0), 0, 0), P(hw(0), 0, 0), P(hw(PV_FB), 0, PV_FB), P(-hw(PV_FB), 0, PV_FB)];
     var eb = ctx.createLinearGradient(fb[0][0], fb[0][1], (fb[2][0] + fb[3][0]) / 2, (fb[2][1] + fb[3][1]) / 2);
-    eb.addColorStop(0, '#141618'); eb.addColorStop(1, '#25282b');
+    eb.addColorStop(0, '#1e1a16'); eb.addColorStop(1, '#2e2923');   /* ebony, warm, as on the 3D violin */
     ctx.fillStyle = eb; pvPoly(ctx, fb); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1; ctx.stroke();
+    var zm = PV_FB * 0.6, cl = P(-hw(zm), 0, zm), cr = P(hw(zm), 0, zm), xs = ctx.createLinearGradient(cl[0], cl[1], cr[0], cr[1]);   /* the arched top's sheen */
+    xs.addColorStop(0, 'rgba(255,240,215,0)'); xs.addColorStop(0.55, 'rgba(255,240,215,.09)'); xs.addColorStop(0.75, 'rgba(255,240,215,.13)'); xs.addColorStop(1, 'rgba(255,240,215,0)');
+    ctx.fillStyle = xs; pvPoly(ctx, fb); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,235,205,.12)'; ctx.lineWidth = 1; ctx.stroke();
+    var e0 = P(-hw(PV_FB), 0, PV_FB), e1 = P(hw(PV_FB), 0, PV_FB);   /* its rounded end catching the light */
+    ctx.strokeStyle = 'rgba(255,235,205,.25)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.stroke();
     /* the hand's place: a pale band across the board over the notes this position reaches */
     var sn = pvNotes(), lead = sn.now.length ? sn.now[sn.now.length - 1] : sn.next, ln = lead !== null && lead !== undefined ? song.notes[lead] : null;
     if (ln && (ln.hand >= 0 || ln.half)) {
@@ -4748,7 +4771,8 @@
     }
     /* the nut */
     var nt = [P(-12.5, 0, -1), P(12.5, 0, -1), P(12.5, 3, -4), P(-12.5, 3, -4)];
-    ctx.fillStyle = '#e9e0cc'; pvPoly(ctx, nt); ctx.fill();
+    ctx.fillStyle = '#1d1915'; pvPoly(ctx, nt); ctx.fill();   /* ebony, as on the 3D violin */
+    ctx.strokeStyle = 'rgba(255,235,205,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(nt[2][0], nt[2][1]); ctx.lineTo(nt[3][0], nt[3][1]); ctx.stroke();
     /* the key's notes: faint dots on each string, as on the flat board */
     var ks = keySet();
     if (ks) for (si = 0; si < 4; si++) for (var n = 1; n <= Math.min(ks.top, 24); n++) {
@@ -4773,9 +4797,9 @@
       ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
     };
     for (si = 0; si < 4; si++) {
-      var gauge = [0.78, 0.7, 0.62, 0.5][si], sw = function (p) { return Math.min(6, Math.max(0.8, gauge * p[2])); };
-      var a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END), plain = si === 0 ? '#c9b48e' : '#cfcac0';
-      if (lit[si] === undefined) { tube(a0, a1, sw(a0), sw(a1), plain); continue; }
+      var gauge = [0.62, 0.55, 0.5, 0.4][si], sw = function (p) { return Math.min(5, Math.max(0.7, gauge * p[2])); };
+      var a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END), plain = si === 0 ? '#a8925a' : '#cdb97a';   /* gold-wound, as on the 3D violin */
+      if (lit[si] === undefined) { tube(a0, a1, sw(a0), sw(a1), plain); ctx.globalAlpha = 0.55; tube(a0, a1, sw(a0) * 0.35, sw(a1) * 0.35, '#f4e8bf'); ctx.globalAlpha = 1; continue; }   /* a glint along it */
       var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), PV_MARK, zf) : a0;   /* pressed down to the board */
       if (lit[si] > 0) tube(a0, f0, sw(a0), sw(f0), plain);   /* nut to finger: still */
       var amp = playing ? Math.min(3, 0.9 * sw(a1)) : 0;
