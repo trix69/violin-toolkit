@@ -4603,10 +4603,12 @@
      Drawn by a small WebGL renderer of our own with the player's view's camera; drawn again only when the picture's size
      or camera changes, the marks (dots, keys, the sounding string) stay on the 2D canvas above it. */
   var PV3_URL = 'https://trix69.github.io/violin-toolkit/src/pv3d/', PV3_H = '/*PV3DH*/', PV3_DB = 'violin-pv3d';
-  var pv3 = { state: 'none', tried: 0, cv: null, gl: null, key: '' };
+  var pv3 = { state: 'none', tried: 0, cv: null, gl: null, key: '', why: '' };   /* why: the message shown when 3D is wanted but could not
+     be had (Trix: 3D is always the default; the first time it downloads; offline before that, a message says so) */
   /* 2D or 3D (Trix): the drawn violin or the model, chosen with the button in the view's corner; 3D unless 2D was chosen */
   var pv3Want = true; try { pv3Want = localStorage.getItem('violin-midi-pv3') !== '2d'; } catch (e) {}
   function pv3On() { return pv3Want && pv3.state === 'ready'; }
+  function pv3Shows() { return pv3Want && (pv3.state === 'ready' || pv3.state === 'loading' || pv3.state === 'none'); }   /* 3D, or on its way */
   function pv3Db(mode, fn) {
     return new Promise(function (ok, no) {
       if (!window.indexedDB) { no(new Error('no IndexedDB')); return; }
@@ -4632,6 +4634,7 @@
     pv3Db('readonly', function (s) { return s.get('violin'); }).catch(function () { return null; }).then(function (rec) {
       if (rec && rec.h === PV3_H && rec.buf) return rec.buf;
       if (navigator.onLine === false) throw new Error('offline');
+      pv3.fetching = true; pv3Msg();
       return fetch(PV3_URL + 'violin.vtv', { cache: 'no-cache' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.arrayBuffer();
@@ -4645,10 +4648,13 @@
         });
       });
     }).then(pv3Init).then(function () {
-      pv3.state = 'ready'; pv3.key = '';
+      pv3.state = 'ready'; pv3.key = ''; pv3.fetching = false; pv3Msg();
       if (pvLive()) pvPlace(); else pv3Ui();
     }).catch(function (e) {
-      pv3.state = 'failed'; console.log('Player\'s view: the 3D violin is not shown (' + (e && e.message) + ')');
+      pv3.state = 'failed'; pv3.fetching = false; console.log('Player\'s view: the 3D violin is not shown (' + (e && e.message) + ')');
+      var off = (e && e.message === 'offline') || navigator.onLine === false || (e && e.message === 'Failed to fetch' && navigator.onLine === false);
+      pv3.why = pv3Want ? (off ? 'offline' : 'failed') : '';
+      pv3Ui(); pv3Msg();
     });
   }
   function pv3Init(buf) {
@@ -4851,17 +4857,49 @@
   }
   var pv3Btn = $('mpPv3Btn'); stageEl.parentNode.insertBefore(pv3Btn, stageEl.nextSibling);   /* placed over the board, as the view button */
   function pv3Ui() {   /* the button shows the one it switches to, as the view button does; hidden where 3D cannot be drawn */
-    var to3 = !pv3Want;
+    var to3 = !pv3Shows();   /* offline without the 3D file the drawn violin shows: the button offers 3D (Trix) */
     pv3Btn.hidden = pv3.state === 'off';
     $('mpPv3Txt').textContent = to3 ? '3D' : '2D';
     var tip = to3 ? I18N.t('vt.midi.pv.showmodel.button.title') : I18N.t('vt.midi.pv.showdrawn.button.title');
     pv3Btn.title = tip; pv3Btn.setAttribute('aria-label', tip);
     if (pvCredit) pvCredit.hidden = !(pvLive() && pv3On());
+    if (pv3Card || pv3.why || pv3.fetching) pv3Msg();
   }
   pv3Btn.addEventListener('click', function () {
-    pv3Want = !pv3Want; try { localStorage.setItem('violin-midi-pv3', pv3Want ? '3d' : '2d'); } catch (e) {}
-    pv3.key = ''; if (pv3Want && pv3.state === 'failed') pv3.tried = 0;   /* asked for 3D: try the download again now */
-    pvPlace();
+    pv3Want = !pv3Shows(); try { localStorage.setItem('violin-midi-pv3', pv3Want ? '3d' : '2d'); } catch (e) {}
+    pv3.key = ''; pv3.why = '';
+    if (pv3Want && pv3.state === 'failed') pv3.tried = 0;   /* asked for 3D: try the download again now */
+    pv3Msg(); pvPlace();
+  });
+  /* the 3D violin's message (Trix): offline and not downloaded yet, or the download failed; a note while it downloads */
+  var pv3Card = null, pv3Note = null;
+  function pv3Msg() {
+    if (!pvBox) return;
+    if (!pv3Card) {
+      pv3Card = document.createElement('div'); pv3Card.className = 'mp-pv-msg'; pv3Card.setAttribute('role', 'alertdialog'); pv3Card.hidden = true;
+      pv3Card.innerHTML = '<svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M10.7 5.1A15 15 0 0 1 22 8.8"/><path d="M5 12.9a10 10 0 0 1 5.2-2.7"/><path d="M15.5 10.6a10 10 0 0 1 3.5 2.3"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="M3 3l18 18"/></svg>' +
+        '<p class="t"></p><p class="d"></p><div class="row"><button type="button" class="ok"></button><button type="button" class="go"></button></div>';
+      pv3Card.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      pv3Card.querySelector('.ok').addEventListener('click', function (e) { e.stopPropagation(); pv3Want = false; pv3.why = '';   /* 2D for now: 3D stays the default (Trix) */ pv3Msg(); pvPlace(); });
+      pv3Card.querySelector('.go').addEventListener('click', function (e) { e.stopPropagation(); pv3.why = ''; pv3.tried = 0; pv3Msg(); pvPlace(); });
+      pvBox.appendChild(pv3Card);
+      pv3Note = document.createElement('p'); pv3Note.className = 'mp-pv-note'; pv3Note.hidden = true; pv3Note.setAttribute('role', 'status'); pvBox.appendChild(pv3Note);
+    }
+    var why = pvLive() && pv3Want ? pv3.why : '';
+    pv3Card.hidden = !why;
+    pvBox.setAttribute('aria-hidden', why || pv3.fetching ? 'false' : 'true');
+    if (why) {
+      pv3Card.classList.toggle('off', why === 'offline');
+      pv3Card.querySelector('.t').textContent = I18N.t(why === 'offline' ? 'vt.midi.pv.offline.title' : 'vt.midi.pv.failed.title');
+      pv3Card.querySelector('.d').textContent = I18N.t(why === 'offline' ? 'vt.midi.pv.offline.text' : 'vt.midi.pv.failed.text');
+      pv3Card.querySelector('.ok').textContent = I18N.t('vt.midi.pv.usedrawn.button.text');
+      pv3Card.querySelector('.go').textContent = I18N.t('vt.midi.pv.tryagain.button.text');
+    }
+    pv3Note.hidden = !(pv3.fetching && pv3Want && pvLive());
+    if (!pv3Note.hidden) pv3Note.textContent = I18N.t('vt.midi.pv.downloading.text');
+  }
+  window.addEventListener('online', function () {   /* back online with the message up: download now */
+    if (pv3.why && pv3Want) { pv3.why = ''; pv3.tried = 0; pv3Msg(); if (pvLive()) pvPlace(); }
   });
   function pvSet(on) {
     pvOn = on; try { localStorage.setItem('violin-midi-pv', on ? 'on' : 'off'); } catch (e) {}
@@ -5244,19 +5282,38 @@
   function pvOrd(n, zh) { return zh ? ['一', '二', '三', '四', '五', '六', '七', '八', '九'][n - 1] || String(n) : n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
   function pvText(sn) {
     var ns = song.notes, k = sn.now.length ? sn.now.reduce(function (a, b) { return ns[b].m > ns[a].m ? b : a; }) : sn.next;
+    var grp = (sn.now.length ? sn.now : sn.nexts || []).filter(function (q) { return ns[q].si >= 0; });
+    if (grp.length > 1) return pvChordText(sn, grp);   /* a double stop or chord: every note, and the open strings in it (Trix) */
     var key = k === null || k === undefined ? '' : k + ':' + (sn.now.length ? 1 : 0) + ':' + (window.I18N ? I18N.lang : '');
     if (key === pvHudKey) return;
     pvHudKey = key;
     if (!key) { pvHud.innerHTML = ''; return; }
     var m = ns[k], zh = window.I18N && I18N.lang === 'zh';
-    var fg = m.fg === 0 ? I18N.t('vt.midi.pv.open.text') : m.fg ? I18N.t('vt.midi.pv.finger.text', { n: m.fg }) : '';
+    var fg = m.fg === 0 ? I18N.t('vt.midi.pv.open.text') : m.fg ? String(m.fg) : '';   /* as a chord's notes: string · finger · note (Trix) */
     var ps = m.half ? I18N.t('vt.midi.pv.halfposition.text') : m.hand >= 0 ? I18N.t('vt.midi.pv.position.text', { n: pvOrd(m.hand + 1, zh) }) : '';
     var nm = APP.board.name ? APP.board.name(m.m) : '';
     pvHud.classList.toggle('next', !sn.now.length);
     pvHud.style.setProperty('--hue', 'var(' + HUE[m.si] + ')');
     var kn = song.keyAt ? song.keyAt(Math.max(0, m.b)) : { sf: song.sf, minor: song.minor };
-    pvHud.innerHTML = '<p class="b">' + esc(fgKey(kn, zh)) + '</p><p class="s">' + esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })) + (fg ? ' · ' + esc(fg) : '') + '</p>' +
-      '<p class="p">' + [ps ? esc(ps) : '', nm ? esc(nm).replace(/(\d+)$/, '<sub class="oc">$1</sub>') : ''].filter(Boolean).join(' · ') + '</p>';   /* the octave number small and lowered, as elsewhere (Trix) */
+    /* the position above, then string · finger · note, as for a chord (Trix); the octave number small and lowered, as elsewhere (Trix) */
+    pvHud.innerHTML = '<p class="b">' + esc(fgKey(kn, zh)) + '</p>' + (ps ? '<p class="p cp">' + esc(ps) + '</p>' : '') +
+      '<p class="s">' + [esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[m.si] })), fg ? esc(fg) : '', nm ? esc(nm).replace(/(\d+)$/, '<sub class="oc">$1</sub>') : ''].filter(Boolean).join(' · ') + '</p>';
+  }
+  function pvChordText(sn, grp) {   /* the key; "Double stop" or "Chord" and the hand's position; then each note, lowest string first, in its string's colour */
+    var ns = song.notes, zh = window.I18N && I18N.lang === 'zh';
+    grp = grp.slice().sort(function (a, b) { return ns[a].si - ns[b].si || ns[a].m - ns[b].m; });
+    var key = 'c' + grp.join(',') + ':' + (sn.now.length ? 1 : 0) + ':' + (window.I18N ? I18N.lang : '');
+    if (key === pvHudKey) return;
+    pvHudKey = key;
+    var st = grp.filter(function (q) { return ns[q].fg; }), hi = st.length ? st.reduce(function (a, b) { return ns[b].m > ns[a].m ? b : a; }) : -1, m = hi >= 0 ? ns[hi] : null;
+    var ps = !m ? I18N.t('vt.midi.pv.openstrings.text') : m.half ? I18N.t('vt.midi.pv.halfposition.text') : m.hand >= 0 ? I18N.t('vt.midi.pv.position.text', { n: pvOrd(m.hand + 1, zh) }) : '';
+    var kn = song.keyAt ? song.keyAt(Math.max(0, ns[grp[0]].b)) : { sf: song.sf, minor: song.minor };
+    pvHud.classList.toggle('next', !sn.now.length);
+    pvHud.innerHTML = '<p class="b">' + esc(fgKey(kn, zh)) + '</p><p class="p cp">' + [esc(I18N.t(grp.length > 2 ? 'vt.midi.pv.chord.text' : 'vt.midi.pv.doublestop.text')), ps ? esc(ps) : ''].filter(Boolean).join(' · ') + '</p>' +
+      grp.map(function (q) {
+        var n = ns[q], fg = n.fg === 0 ? I18N.t('vt.midi.pv.open.text') : n.fg ? String(n.fg) : '', nm = APP.board.name ? APP.board.name(n.m) : '';
+        return '<p class="cn" style="color:var(' + HUE[n.si] + ')">' + [esc(I18N.t('vt.midi.pv.string.text', { s: PV_SN[n.si] })), fg ? esc(fg) : '', nm ? esc(nm).replace(/(\d+)$/, '<sub class="oc">$1</sub>') : ''].filter(Boolean).join(' · ') + '</p>';
+      }).join('');
   }
   APP.views.midi = {
     show: function () { bg = false; appCall('rotate', !pvOn); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full && !pvOn) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */

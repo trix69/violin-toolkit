@@ -276,6 +276,9 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-pv.short .mp-pv-hud .s { font-size: 20px; }
 .mp-pv.short .mp-pv-hud .p { font-size: 12px; }
 .mp-pv-hud .b { font: 600 14px var(--font-note); opacity: .8; }   /* the key at this point (Trix: G major, not the bar) */
+.mp-pv-hud .cp { font-weight: 700; opacity: .95; }   /* a chord: "Double stop · 1st position" */
+.mp-pv-hud .cn { font: 700 21px var(--font-note); margin-top: 1px; }   /* a chord: one line a note, in its string's colour */
+.mp-pv.short .mp-pv-hud .cn { font-size: 17px; }
 .shell.mp-pv-on #mpFull { display: none; }
 #mpPv3Btn { position: absolute; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.25); border-radius: 10px; color: var(--fg); font-size: 14px; font-weight: 700; }   /* 2D / 3D, where the turn-sideways button is on the flat board (Trix) */
 .shell:not(.mp-pv-on) #mpPv3Btn, .shell:not([data-view="midi"]) #mpPv3Btn, #mpPv3Btn[hidden] { display: none; }
@@ -285,3 +288,13 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-pv.turn:active { cursor: grabbing; }
 .mp-pv-reset { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border-radius: 10px; pointer-events: auto; color: var(--fg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 .mp-pv-reset[hidden] { display: none; }   /* the turn-sideways button only on the flat fingerboard (Trix) */
+.mp-pv-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(300px, calc(100% - 40px)); box-sizing: border-box; padding: 18px 18px 14px; border-radius: 16px; background: rgba(28,32,31,.92); color: #F3EBDD; text-align: center; pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,.35); font-family: var(--font-note); z-index: 5; }   /* the 3D violin could not be shown (Trix) */
+.mp-pv-msg[hidden], .mp-pv-note[hidden] { display: none; }
+.mp-pv-msg .ic { color: #E3A24C; display: block; margin: 0 auto 6px; }
+.mp-pv-msg:not(.off) .ic path:last-child { display: none; }
+.mp-pv-msg .t { margin: 0; font: 700 17px var(--font-note); }
+.mp-pv-msg .d { margin: 6px 0 14px; font: 500 14px/1.4 var(--font-note); opacity: .85; }
+.mp-pv-msg .row { display: flex; gap: 8px; }
+.mp-pv-msg button { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid rgba(243,235,221,.35); background: transparent; color: inherit; font: 700 14px var(--font-note); cursor: pointer; }
+.mp-pv-msg button.go { background: #F3EBDD; color: #22302D; border-color: transparent; }
+.mp-pv-note { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(28,32,31,.85); color: #F3EBDD; font: 600 13px var(--font-note); white-space: nowrap; }   /* downloading the 3D violin */

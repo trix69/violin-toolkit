@@ -719,9 +719,25 @@
   "en": "Switch to the player's view",
   "zh": "切换到演奏者视角"
  },
- "vt.midi.pv.finger.text": {
-  "en": "finger {n}",
-  "zh": "{n} 指"
+ "vt.midi.pv.chord.text": {
+  "en": "Chord",
+  "zh": "和弦"
+ },
+ "vt.midi.pv.doublestop.text": {
+  "en": "Double stop",
+  "zh": "双音"
+ },
+ "vt.midi.pv.downloading.text": {
+  "en": "Downloading the 3D violin…",
+  "zh": "正在下载 3D 小提琴…"
+ },
+ "vt.midi.pv.failed.text": {
+  "en": "Check your internet connection and try again. The drawn violin is shown meanwhile.",
+  "zh": "请检查网络连接后重试。在此之前显示绘制的小提琴。"
+ },
+ "vt.midi.pv.failed.title": {
+  "en": "Couldn't download the 3D violin",
+  "zh": "无法下载 3D 小提琴"
  },
  "vt.midi.pv.halfposition.text": {
   "en": "Half position",
@@ -731,8 +747,20 @@
   "en": "3D model: “Violin” by Voldepreuss (Sketchfab), CC BY 4.0",
   "zh": "3D 模型：Voldepreuss 的“Violin”（Sketchfab），CC BY 4.0"
  },
+ "vt.midi.pv.offline.text": {
+  "en": "The 3D violin is a one-time download (about 1.5 MB). Connect to the internet and tap Try again. After that, it works offline too.",
+  "zh": "3D 小提琴需要下载一次（约 1.5 MB）。请连接网络后点“重试”。下载后离线也能使用。"
+ },
+ "vt.midi.pv.offline.title": {
+  "en": "3D violin not downloaded yet",
+  "zh": "3D 小提琴尚未下载"
+ },
  "vt.midi.pv.open.text": {
   "en": "open",
+  "zh": "空弦"
+ },
+ "vt.midi.pv.openstrings.text": {
+  "en": "Open strings",
   "zh": "空弦"
  },
  "vt.midi.pv.position.text": {
@@ -754,6 +782,14 @@
  "vt.midi.pv.string.text": {
   "en": "{s} string",
   "zh": "{s} 弦"
+ },
+ "vt.midi.pv.tryagain.button.text": {
+  "en": "Try again",
+  "zh": "重试"
+ },
+ "vt.midi.pv.usedrawn.button.text": {
+  "en": "Use 2D",
+  "zh": "使用 2D"
  },
  "vt.midi.repeat.button.text": {
   "en": "Repeat",
