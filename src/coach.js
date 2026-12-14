@@ -62,6 +62,13 @@
       { sel: '#pa .pa-mic', title: 'vt.coach.playalong.microphone.title.text', text: 'vt.coach.playalong.microphone.tip' },
       { sel: '#paFloat', title: 'vt.coach.playalong.listenfirst.title.text', text: 'vt.coach.playalong.listenfirst.tip' }
     ],
+    /* the 3D violin in the MIDI player (Trix, 2026-12-14): once, the first time it shows, after the MIDI player's own tour */
+    'midi:pv3': [
+      { sel: '#mpPv', title: 'vt.coach.playerview.see.title.text', text: 'vt.coach.playerview.see.tip' },
+      { sel: '#mpPv', title: 'vt.coach.playerview.turn.title.text', text: 'vt.coach.playerview.turn.tip' },
+      { sel: '#mpPv3Btn', title: 'vt.coach.playerview.switch.title.text', text: 'vt.coach.playerview.switch.tip' },
+      { sel: '#mpPvBtn', title: 'vt.coach.playerview.board.title.text', text: 'vt.coach.playerview.board.tip' }
+    ],
     /* the level button for those who saw the Fingerings tour before it had this step: once, on their next visit */
     'fingering:levels': [
       { sel: '#fgLvBtn', title: 'vt.common.fingeringsshown.title.text', text: 'vt.coach.fingering.fingeringsshown.tip' }
@@ -216,6 +223,7 @@
   function close(done) {
     if (!tour) return;
     if (done !== false) { remember(view); if (view === 'fingering') remember('fingering:levels'); }   /* the full tour has the level step */
+    var after = done !== false && view === 'midi';
     tour = null; target = null; targets = [];
     root.hidden = true;
     inerted.forEach(function (el) { el.inert = false; });
@@ -226,6 +234,7 @@
     window.removeEventListener('resize', onResize);
     window.removeEventListener('scroll', place, true);
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    if (after && APP.pv3Coach) setTimeout(APP.pv3Coach, 300);   /* the 3D violin's tour next, if it shows */
   }
   /* the page behind must not scroll under the tour: inert stops clicks and focus, not scrolling */
   var SCROLL_KEYS = { ArrowUp: 1, ArrowDown: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1 };
@@ -264,6 +273,7 @@
   APP.coach = {
     /* show this tool's tour once, after the page has settled and nothing else is open */
     maybe: function (v) {
+      if (v === 'midi:pv3' && (tour || isSeen(v) || !isSeen('midi'))) return;   /* after the MIDI player's tour; never cancels it */
       clearTimeout(timer);
       if (v === 'fingering' && isSeen(v)) v = 'fingering:levels';   /* the tour seen before the level step: that step alone */
       if (isSeen(v)) return;

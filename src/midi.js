@@ -4949,8 +4949,10 @@
     if (pvCv.width !== Math.round(W * dpr) || pvCv.height !== Math.round(H * dpr)) { pvCv.width = Math.round(W * dpr); pvCv.height = Math.round(H * dpr); }
     pvCv.style.width = W + 'px'; pvCv.style.height = H + 'px'; pvBox.classList.toggle('short', H < 400);
     pvCol = pvColours(); pvHudKey = '';
-    pvDraw(); pv3Ui(); pvTurnUi();
+    pvDraw(); pv3Ui(); pvTurnUi(); pv3Coach();
   }
+  function pv3Coach() { if (APP.coach && shown && pvLive() && pv3On()) APP.coach.maybe('midi:pv3'); }   /* the 3D violin's tour, the first time it shows (Trix) */
+  APP.pv3Coach = pv3Coach;
   var pv3Btn = $('mpPv3Btn'); stageEl.parentNode.insertBefore(pv3Btn, stageEl.nextSibling);   /* placed over the board, as the view button */
   function pv3Ui() {   /* the button shows the one it switches to, as the view button does; hidden where 3D cannot be drawn */
     var to3 = !pv3Shows();   /* offline without the 3D file the drawn violin shows: the button offers 3D (Trix) */

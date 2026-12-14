@@ -243,6 +243,38 @@
   "en": "Shadow notes",
   "zh": "影子音符"
  },
+ "vt.coach.playerview.board.tip": {
+  "en": "Tap here for the flat fingerboard view again.",
+  "zh": "点这里回到平面指板视图。"
+ },
+ "vt.coach.playerview.board.title.text": {
+  "en": "Back to the fingerboard",
+  "zh": "回到指板"
+ },
+ "vt.coach.playerview.see.tip": {
+  "en": "This is the violin seen from where you play. The note sounding now lights up on its string, and a dashed circle shows where the next note goes. The text at the top gives the string, finger and position.",
+  "zh": "这是从演奏者角度看到的小提琴。正在发声的音在它的弦上亮起，虚线圆圈标出下一个音的位置。上方的文字显示弦、手指和把位。"
+ },
+ "vt.coach.playerview.see.title.text": {
+  "en": "Your violin, as you hold it",
+  "zh": "你手中的小提琴"
+ },
+ "vt.coach.playerview.switch.tip": {
+  "en": "Switch between the 3D violin and a simpler drawn one. The 3D violin downloads once and then works offline too.",
+  "zh": "在 3D 小提琴和较简单的绘制小提琴之间切换。3D 小提琴只需下载一次，之后离线也能使用。"
+ },
+ "vt.coach.playerview.switch.title.text": {
+  "en": "3D or drawn",
+  "zh": "3D 或绘制"
+ },
+ "vt.coach.playerview.turn.tip": {
+  "en": "Drag to turn the violin. Pinch to zoom and drag with two fingers to move it (with a mouse: scroll to zoom). Double-tap, or tap the round arrow, to go back to the usual view.",
+  "zh": "拖动可转动小提琴。双指捏合可缩放，双指拖动可移动（用鼠标时滚动滚轮缩放）。双击或点圆形箭头可回到默认视角。"
+ },
+ "vt.coach.playerview.turn.title.text": {
+  "en": "Turn it around",
+  "zh": "转动小提琴"
+ },
  "vt.coach.symbols.groupedbykind.tip": {
   "en": "Notes, bowing, accidentals, rests, dynamics, ornaments, repeats and more. Scroll down to browse them all.",
   "zh": "音符、弓法、变音记号、休止符、力度、装饰音、反复记号等。向下滚动即可浏览全部。"
