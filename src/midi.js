@@ -4613,11 +4613,15 @@
   function pvNotes() {   /* the next note: the first one ahead that differs from what sounds now (Trix: D D D G shows the G
                             from the first D); with nothing sounding, the first one ahead */
     var ns = song.notes, now = active.filter(function (k) { return ns[k] && ns[k].si >= 0; }), nx = null;
-    var same = function (n) { return now.some(function (k) { return ns[k].m === n.m && ns[k].si === n.si; }); };
-    for (var k = ni; k < ns.length; k++) if (ns[k].si >= 0 && ns[k].t > pos + 1e-6 && !same(ns[k])) { nx = k; break; }
-    var nxs = [];   /* the next chord: every note struck with it (Trix: a double stop shows two dashed circles) */
-    if (nx !== null) for (k = nx; k < ns.length && ns[k].t < ns[nx].t + 0.02; k++) if (ns[k].si >= 0) nxs.push(k);   /* a note held into it too */
-    for (k = nx - 1; nx !== null && k >= 0 && ns[k].t > ns[nx].t - 0.02; k--) if (ns[k].si >= 0 && ns[k].t > pos + 1e-6) nxs.push(k);
+    /* the next chord (or note): the first one ahead that is not just what sounds now struck again (Trix: show it only once it
+       really differs); all its notes are shown, one that is sounding now with the wider ring round its disc */
+    var nxs = [], key = function (n) { return n.m + ':' + n.si; }, nowSet = now.map(function (q) { return key(ns[q]); }).sort().join(), k = ni;
+    while (k < ns.length && !(ns[k].si >= 0 && ns[k].t > pos + 1e-6)) k++;
+    while (k < ns.length) {
+      var t0 = ns[k].t, grp = [];
+      for (; k < ns.length && ns[k].t < t0 + 0.02; k++) if (ns[k].si >= 0) grp.push(k);
+      if (grp.length && grp.map(function (q) { return key(ns[q]); }).sort().join() !== nowSet) { nxs = grp; nx = grp[0]; break; }
+    }
     return { now: now, next: nx, nexts: nxs };
   }
   function pvSmooth(ctx, pts) {   /* a closed curve through the midpoints */
