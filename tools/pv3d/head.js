@@ -1,5 +1,5 @@
 // Measure the 3D violin's head for the drawn (2D) player's view: node tools/pv3d/head.js [src/pv3d/violin.vtv]
-// Parts (pegbox, scroll, each peg's shaft, collar and thumbpiece) as their extreme points in 42 directions, rounded to
+// Parts (pegbox, scroll, each peg's shaft, collar and thumbpiece) as their extreme points in 110 directions, rounded to
 // 0.5 mm: the drawing projects them and fills their outline (convex hull), so its head matches the model's from any angle.
 const fs = require('fs'), b = fs.readFileSync(process.argv[2] || 'src/pv3d/violin.vtv'); const jl = b.readUInt32LE(4), m = JSON.parse(b.slice(8, 8 + jl));
 const pos = new Int16Array(b.buffer.slice(b.byteOffset + m.at.pos[0], b.byteOffset + m.at.pos[0] + m.at.pos[1]));
@@ -12,7 +12,7 @@ for (let t = 0; t < idx.length; t += 3) { const a = f(idx[t]); par[f(idx[t + 1])
 const C = new Map(); for (let k = 0; k < m.nv; k++) { const r = f(k); if (!C.has(r)) C.set(r, []); C.get(r).push(P(k)); }
 const comps = [...C.values()].sort((a, b) => b.length - a.length);
 const body = comps[0].filter((p) => p[2] < 1), pegC = comps.filter((c) => c.length > 1000 && c !== comps[0] && Math.max(...c.map((p) => p[2])) < 0);
-const dirs = []; for (let i = 0; i < 42; i++) { const y = 1 - 2 * (i + 0.5) / 42, r = Math.sqrt(1 - y * y), t = i * 2.39996; dirs.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+const ND = 110, dirs = []; for (let i = 0; i < ND; i++) { const y = 1 - 2 * (i + 0.5) / ND, r = Math.sqrt(1 - y * y), t = i * 2.39996; dirs.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
 const ext = (pts) => { const out = new Set(); dirs.forEach((d) => { let best = null, bv = -1e9; pts.forEach((p) => { const v = p[0] * d[0] + p[1] * d[1] + p[2] * d[2]; if (v > bv) { bv = v; best = p; } }); out.add(best.map((v) => Math.round(v * 2) / 2).join(',')); }); return [...out].map((s) => s.split(',').map(Number)); };
 const cen = (pts) => [0, 1, 2].map((c) => +(pts.reduce((s, p) => s + p[c], 0) / pts.length).toFixed(1));
 const parts = {};
