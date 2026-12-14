@@ -89,7 +89,7 @@ if TEST:
     # Any case, - or _; a bare 'violin-' fragment means a key built by concatenation, also flagged.
     SHARED = {'violin-lang', 'violin-theme', 'violin-names', 'violin-a4', 'violin-temper', 'violin-metronome-v2', 'violin-flash', 'violin-dialclick', 'violin-keys', 'violin-autoupdate', 'violin-midi-loop', 'violin-midi-mix', 'violin-midi-vib', 'violin-midi-pv', 'violin-pv3d', 'violin-midi-pv3', 'violin-fg-level', 'violin-fg-size', 'violin-rate', 'violin-pa-view', 'violin-pa-show',
               'violin-fingerboard-v2', 'vt-mode',
-              'vt-a4-v2', 'vt-id', 'violin-pp',                                  # tuner.html's old A4 select, cut out by build.py
+              'vt-a4-v2', 'vt-id', 'violin-pp', 'violin-pp-due',                                # tuner.html's old A4 select, cut out by build.py
               'violin-toolkit-', 'violin-toolkit-test-'}   # cache-name prefixes (data-cache), not keys
     keylike = re.compile(r"""(['"`])((?:violin|vt)[_-][A-Za-z0-9_-]+)\1""", re.I)
     frag = re.compile(r"""(['"`])((?:violin|vt)[_-])\1""", re.I)

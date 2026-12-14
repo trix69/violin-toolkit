@@ -42,7 +42,7 @@
   /* fit for this app: newer than its own content, meant for this version or older, well formed */
   function ok(p) {
     return !!(p && typeof p === 'object' && typeof p.v === 'number' && p.v > BUILT.v && /^[0-9]+(\.[0-9]+)?$/.test(p.app || '')
-      && num(APPV) >= num(p.app) && texts(p.text) && copies(p.copy)
+      && num(APPV) >= num(p.app) && texts(p.text) && copies(p.copy) && (p.pp == null || /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(p.pp))
       && (p.tunes == null || (Array.isArray(p.tunes) && p.tunes.length > 0 && p.tunes.length < 500 && p.tunes.every(tune))));
   }
   var pack = null;
@@ -106,6 +106,7 @@
   };
   window.VTContent = {
     v: cur.v,
+    pp: typeof cur.pp === 'string' ? cur.pp : '',   /* the privacy policy's date in this content (build.py asks again when newer) */
     text: cur.text || {},
     tunes: pack && pack.tunes ? pack.tunes : null,   /* null: the list built into the app */
     /* the version check's version.json (build.py): a higher content number fetches content.json, kept for the next launch */
@@ -117,7 +118,11 @@
       fetching = true;
       fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
         .then(function (s) {
-          var p = JSON.parse(s); if (!ok(p) || p.v !== j.content) return;
+          var p = JSON.parse(s);
+          if (!ok(p) || p.v !== j.content) {   /* not for this app (made for a newer one): its policy date still asks, now */
+            if (p && typeof p.pp === 'string' && window.APP && APP.ppAsk) APP.ppAsk(p.pp);
+            return;
+          }
           /* the QR drawings this app already has stay out of storage (most of the file's size) */
           if (p.tunes) p.tunes.forEach(function (t) { if (t.q && (BUILT.qr || []).indexOf(t.q.c + ':' + t.f) >= 0) delete t.q; });
           localStorage.setItem(NEXT, JSON.stringify(p));

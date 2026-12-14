@@ -849,6 +849,10 @@ _cr = {r[0]: list(r) for r in SCORE_CREDITS}
 _pack = {'app': _ct['app'], 'text': {'en': _ct['en'], 'zh': _ct['zh']},
          'tunes': [dict({k: d[k] for k in ('title', 'c', 's', 'f', 'h')}, cr=_cr[d['title']], q=_tune_qr[d['f']]) for d in _demos]}
 if _ccopy: _pack['copy'] = _ccopy   # no key at all when empty, so the content number stays as it was
+# the privacy policy's date (Trix, 2026-12-14): in the pack too, so a policy change goes out with publish_content.py (no app
+# release): apps that read it (1.64+) ask again from the launch that brings the new summary (a wording override)
+_pack['pp'] = open(SP + 'PP_VERSION').read().strip()
+assert re.fullmatch(r'\d{4}-\d{2}-\d{2}', _pack['pp']), 'src/PP_VERSION must be YYYY-MM-DD'
 _chash = hashlib.sha1(json.dumps(_pack, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 try: _stamp = json.load(open(SP + 'content/stamp.json'))
 except FileNotFoundError: _stamp = {}
@@ -1899,6 +1903,10 @@ nav_js = """(function () {
      site is noticed without an extra request. #pp=reset in the address clears the acceptance for this visit
      (for testing; not a visible control). If storage is unavailable the screen shows once per launch. */
   var PPV = document.documentElement.getAttribute('data-pp') || '';
+  /* the content pack's date (published without an app release, src/publish_content.py): a newer one counts from the
+     launch that uses that content, together with its summary wording (Trix, 2026-12-14) */
+  if (window.VTContent && VTContent.pp > PPV) PPV = VTContent.pp;
+  try { var ppDue = localStorage.getItem('violin-pp-due') || ''; if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(ppDue) && ppDue > PPV) PPV = ppDue; } catch (e) {}   /* asked once already, not yet accepted: ask at every launch */
   var pp = document.getElementById('pp'), ppTitle = document.getElementById('ppTitle'), ppMsg = document.getElementById('ppMsg');
   var ppMem = null, ppSeen = false, ppDate = '', ppInert = [], ppBack = null, ppView = false;   /* ppView: opened from Settings to read, nothing to agree */
   function ppGet() { try { return localStorage.getItem('violin-pp') || ''; } catch (e) { return ppMem || ''; } }
@@ -2004,6 +2012,15 @@ nav_js = """(function () {
   /* the update check hands over the site's policy date (version.json pp): a newer one than accepted asks again, once */
   APP.ppRemote = function (d) {
     if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d || '') || d <= PPV || ppGet() >= d || !pp.hidden || ppSeen) return;
+    /* with the automatic check on, the content download brings the date and the new summary for the next launch: ask
+       then, with the new words; without it (no content downloads) ask now, the full policy a link away */
+    if (APP.autoUpd && window.VTContent && VTContent.check) return;
+    try { localStorage.setItem('violin-pp-due', d); } catch (e) {}
+    ppOpen(d, true);
+  };
+  APP.ppAsk = function (d) {   /* a content pack this app cannot use carried a newer date: ask now */
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d || '') || d <= PPV || ppGet() >= d || !pp.hidden || ppSeen) return;
+    try { localStorage.setItem('violin-pp-due', d); } catch (e) {}
     ppOpen(d, true);
   };
   APP.ppOpen = function () { return !pp.hidden; };
