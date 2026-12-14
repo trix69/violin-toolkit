@@ -4555,7 +4555,7 @@
     /* the picture turned so the neck leans to the right as it goes */
     /* the frame follows the tune (Trix): one that stays in 1st position is seen close, the top of the neck large, no bridge
        or board end; one that climbs is seen from further back, far enough for its highest note, up to the whole board */
-    var t = pvReach(), L = function (p, q) { return p + (q - p) * t; };
+    var tr = pvReach(), t = 0, L = function (p, q) { return p + (q - p) * t; }, LR = function (p, q) { return p + (q - p) * tr; };   /* t 0: one base camera; the tune's reach (tr) picks the angle below */
     /* seen from high above the body, looking down the neck to the scroll at the top right, as the Sketchfab model's
        own view (Trix, 2026-12-14) */
     var E = [30, L(300, 330), L(450, 500)], T = [0, L(0, -10), L(80, 140)], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
@@ -4570,9 +4570,10 @@
     var br = raw(0, 13, PV_BRIDGE), nu = raw(0, 3, -4);
     if (br[1] > 0 && oy + foc * br[1] < H + 12) foc = Math.max(foc, Math.min((H + 12 - oy) / br[1], nu[1] < 0 ? (oy - H * 0.08) / -nu[1] : Infinity));
     var uu = pv3On() ? pvUser : { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 }, turned = uu.yaw || uu.pitch || uu.zoom !== 1 || uu.px || uu.py;
-    /* the usual view, 2D and 3D alike (Trix chose it by turning the 3D violin, 2026-12-14): a little round to the right,
-       further back, the picture moved right and up; the player's own turning (3D) goes on from it */
-    var us = { yaw: 0.1 + uu.yaw, pitch: uu.pitch, zoom: 0.76 * uu.zoom, px: W * 0.06 + uu.px, py: -H * 0.06 + uu.py };
+    /* the usual view, 2D and 3D alike (Trix chose both by turning the 3D violin, 2026-12-14): a tune in 1st position is
+       seen close, the head large at the top right; one that climbs to the highest positions from further back, the whole
+       neck and the upper body; in between, an angle between the two. The player's own turning (3D) goes on from it */
+    var us = { yaw: LR(0, 0.04) + uu.yaw, pitch: uu.pitch, zoom: LR(1.216, 0.798) * uu.zoom, px: W * LR(-0.073, 0.016) + uu.px, py: H * LR(0.166, -0.033) + uu.py };
     {   /* round the same middle */
       var v = sub(E, T), dd = Math.sqrt(dot(v, v)), az = Math.atan2(v[0], v[2]) + us.yaw, el = Math.max(-1.4, Math.min(1.53, Math.asin(v[1] / dd) + us.pitch));
       E = [T[0] + dd * Math.cos(el) * Math.sin(az), T[1] + dd * Math.sin(el), T[2] + dd * Math.cos(el) * Math.cos(az)];
@@ -4876,17 +4877,17 @@
   if (window.matchMedia) { var pvMq = matchMedia('(prefers-color-scheme: dark)'); if (pvMq.addEventListener) pvMq.addEventListener('change', function () { pvCol = null; if (pvLive()) pvDraw(); }); }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
-  function pvNotes() {   /* the next note: the first one ahead that differs from what sounds now (Trix: D D D G shows the G
-                            from the first D); with nothing sounding, the first one ahead */
+  function pvNotes() {   /* the next note: the very next one ahead (Trix, 2026-12-14: D then D again shows the dashed circle
+                            on the D that sounds, not on a later note; earlier it skipped repeats) */
     var ns = song.notes, now = active.filter(function (k) { return ns[k] && ns[k].si >= 0; }), nx = null;
-    /* the next chord (or note): the first one ahead that is not just what sounds now struck again (Trix: show it only once it
-       really differs); all its notes are shown, one that is sounding now with the wider ring round its disc */
-    var nxs = [], key = function (n) { return n.m + ':' + n.si; }, nowSet = now.map(function (q) { return key(ns[q]); }).sort().join(), k = ni;
+    /* the next chord (or note): the first one ahead; all its notes are shown, one that is sounding now with the wider
+       dashed ring round its disc */
+    var nxs = [], k = ni;
     while (k < ns.length && !(ns[k].si >= 0 && ns[k].t > pos + 1e-6)) k++;
     while (k < ns.length) {
       var t0 = ns[k].t, grp = [];
       for (; k < ns.length && ns[k].t < t0 + 0.02; k++) if (ns[k].si >= 0) grp.push(k);
-      if (grp.length && grp.map(function (q) { return key(ns[q]); }).sort().join() !== nowSet) { nxs = grp; nx = grp[0]; break; }
+      if (grp.length) { nxs = grp; nx = grp[0]; break; }
     }
     return { now: now, next: nx, nexts: nxs };
   }
