@@ -4924,34 +4924,36 @@
       }
     });
   }
-  function pvScrollDraw(ctx, P) {   /* the scroll as on the 3D violin: a carved ribbon turning in on itself, narrower with each
-                                       turn, 40 mm across at its outside; drawn as its strips, far to near, each lit by how it faces */
-    var v = PV_HEAD.volute, cy = v[1], cz = v[2], E = P.cam.E, L = [-0.25, 1, 0.75], ll = Math.hypot(L[0], L[1], L[2]);
-    var rad = function (t) { return 13.5 * Math.exp(-0.1 * t); }, wid = function (t) { return Math.max(6, 20 - 0.95 * t); };
-    var pt = function (t, x) { var r = rad(t); return [x, cy + Math.sin(t) * r, cz + Math.cos(t) * r]; };
-    var seg = [], t, dt = 0.16;
-    for (t = -0.5; t < 15; t += dt) seg.push(t);
-    var items = seg.map(function (t) {
-      var w0 = wid(t), w1 = wid(t + dt), q = [pt(t, -w0), pt(t, w0), pt(t + dt, w1), pt(t + dt, -w1)], c = pvCen(q);
-      return { q: q, d: (c[0] - E[0]) * (c[0] - E[0]) + (c[1] - E[1]) * (c[1] - E[1]) + (c[2] - E[2]) * (c[2] - E[2]), n: [0, Math.sin(t + dt / 2), Math.cos(t + dt / 2)], t: t };
-    });
-    items.sort(function (a, b) { return b.d - a.d; });
-    items.forEach(function (it) {
-      var vd = [E[0], E[1] - cy, E[2] - cz], facing = vd[1] * it.n[1] + vd[2] * it.n[2];
-      if (facing < 0) return;   /* the inside of a turn, hidden */
-      var k = Math.max(0, (L[1] * it.n[1] + L[2] * it.n[2]) / ll), s = 0.45 + 0.75 * k;
-      var col = 'rgb(' + Math.round(Math.min(255, 205 * s)) + ',' + Math.round(Math.min(255, 78 * s)) + ',' + Math.round(Math.min(255, 32 * s)) + ')';
-      var pts = it.q.map(function (p) { return P(p[0], p[1], p[2]); });
-      ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 0.6; pvPoly(ctx, pts); ctx.fill(); ctx.stroke();
-      /* the carved edges: dark lines along both sides, a groove either side of the middle on the outer turn */
-      ctx.strokeStyle = 'rgba(60,12,3,.7)'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[3][0], pts[3][1]); ctx.moveTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[2][0], pts[2][1]); ctx.stroke();
-      if (it.t < 6.3) {
-        var g0 = pt(it.t, -6), g1 = pt(it.t + dt, -6), h0 = pt(it.t, 6), h1 = pt(it.t + dt, 6), a0 = P(g0[0], g0[1], g0[2]), a1 = P(g1[0], g1[1], g1[2]), b0 = P(h0[0], h0[1], h0[2]), b1 = P(h1[0], h1[1], h1[2]);
-        ctx.strokeStyle = 'rgba(70,16,4,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.moveTo(b0[0], b0[1]); ctx.lineTo(b1[0], b1[1]); ctx.stroke();
-        if (k > 0.75) { var m0 = pt(it.t, 0), m1 = pt(it.t + dt, 0), c0 = P(m0[0], m0[1], m0[2]), c1 = P(m1[0], m1[1], m1[2]); ctx.strokeStyle = 'rgba(255,225,190,.5)'; ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke(); }   /* gloss on the ridge */
-      }
-    });
+  function pvScrollDraw(ctx, P) {   /* the scroll as on the 3D violin (measured; Trix: not a croissant): its turns step in
+                                       towards each side, the outer turn across the middle, then narrower turns, then the eye's boss;
+                                       each turn a short drum, drawn far to near, its face towards the eye lit with a groove */
+    var E = P.cam.E, sd = E[0] >= 0 ? 1 : -1;
+    /* [x0, x1, centre y, centre z, radius up/down, radius along] */
+    var ST = [[0, 7.5, -20, -74, 20, 14], [7.5, 14, -14.5, -69.5, 13.5, 9.5], [14, 19.5, -15, -70, 7.8, 7.5], [19.5, 22.5, -17, -70.5, 4.6, 4.4]];
+    var ell = function (x, s) { var pts = [], t; for (t = 0; t < 6.29; t += 0.18) pts.push(P(x, s[2] + Math.sin(t) * s[4], s[3] + Math.cos(t) * s[5])); return pts; };
+    var wood = function (s, x, face) {
+      var o = P(x, s[2], s[3]), c = P(x, s[2] + s[4] * 0.55, s[3] + s[5] * 0.3), g = ctx.createRadialGradient(c[0], c[1], 0.5, o[0], o[1], Math.max(4, s[4] * o[2] * 1.25));
+      g.addColorStop(0, face ? '#e8804c' : '#f5a06a'); g.addColorStop(0.5, face ? '#b9481f' : '#cc5522'); g.addColorStop(1, '#6a210b'); return g;
+    };
+    var drum = function (s, side) {   /* one turn, on one side (side 0: the middle one, both ways) */
+      var xa = side ? side * s[0] : -s[1], xb = side ? side * s[1] : s[1];
+      ctx.fillStyle = wood(s, (xa + xb) / 2); pvPoly(ctx, pvHull(ell(xa, s).concat(ell(xb, s)))); ctx.fill();
+    };
+    var far = -sd, near = sd, i;
+    for (i = ST.length - 1; i > 0; i--) drum(ST[i], far);   /* the far side's turns, outermost first */
+    drum(ST[0], 0);
+    for (i = 1; i < ST.length; i++) {   /* the near side: the face of the turn before, then this turn over it */
+      var pf = ST[i - 1], fx = near * pf[1];
+      ctx.fillStyle = wood(pf, fx, true); pvPoly(ctx, ell(fx, pf)); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,12,3,.6)'; ctx.lineWidth = 1.2; pvPoly(ctx, ell(fx, pf)); ctx.stroke();   /* the groove round the turn */
+      drum(ST[i], near);
+    }
+    var last = ST[ST.length - 1], ex = near * last[1];
+    ctx.fillStyle = wood(last, ex, true); pvPoly(ctx, ell(ex, last)); ctx.fill();
+    var eye = P(ex, last[2], last[3]); ctx.fillStyle = '#5a1a07'; ctx.beginPath(); ctx.arc(eye[0], eye[1], Math.max(1, 1.6 * eye[2]), 0, 6.3); ctx.fill();   /* the eye */
+    /* gloss over the top of the middle turn */
+    var g0 = P(-5, ST[0][2] + ST[0][4] - 0.3, ST[0][3] + 2), g1 = P(5, ST[0][2] + ST[0][4] - 0.3, ST[0][3] + 2);
+    ctx.strokeStyle = 'rgba(255,230,200,.5)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.stroke();
   }
   function pvBoxDraw(ctx, P) {   /* the pegbox as on the 3D violin (measured): two cheeks 5 mm thick, 22 mm across, sloping
                                     down and back from the nut, open on top, the strings' slot dark between them */
