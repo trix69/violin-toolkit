@@ -4541,9 +4541,8 @@
   var PV_NUT = 0.7;   /* the nut's edge towards the fingerboard: where an open string starts to sound (Trix: its key there) */
   function pvNutY() { return 1.9; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
   function pvSY(z, si) { return pv3S(si, Math.min(z, 290), 2); }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
-  /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
-  var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
-    [262, 62, 1], [278, 56, 1], [298, 55, 1], [318, 58, 1], [332, 66, 1], [338, 78, 1], [352, 90, 1], [380, 101, 1], [410, 104, 1], [440, 98, 1], [466, 80, 1], [480, 52, 1], [486, 0, 0]];
+  /* the top's outline, right half, as on the 3D violin (measured, Trix: the 2D border where the 3D one is): [z, half-width, inset factor] */
+  var PV_OUT = [[127, 0, 0], [128, 36.5, 1], [134, 51, 1], [140, 57.5, 1], [146, 63.2, 1], [152, 68.1, 1], [158, 72.3, 1], [164, 75.6, 1], [170, 78.3, 1], [176, 80.2, 1], [182, 81.4, 1], [188, 81.8, 1], [194, 81.8, 1], [200, 81.3, 1], [206, 80.2, 1], [212, 78.8, 1], [218, 77.8, 1], [224, 76.6, 1], [230, 75.6, 1], [238, 77, 1], [245, 80, 1], [251, 79, 1], [256, 70, 1], [260, 58, 1], [266, 54, 1], [272, 53.2, 1], [278, 53, 1], [284, 53.3, 1], [290, 54, 1], [296, 54.6, 1], [302, 56.1, 1], [308, 58.6, 1], [314, 61.7, 1], [320, 66, 1], [324, 80, 1], [328, 91.9, 1], [334, 91.5, 1], [340, 89.5, 1], [346, 88.5, 1], [352, 90, 1], [358, 92.5, 1], [364, 94.6, 1], [370, 96, 1], [376, 97.8, 1], [382, 99.2, 1], [392, 100, 1], [404, 99.8, 1], [410, 98.9, 1], [416, 97.3, 1], [422, 95.2, 1], [428, 93, 1], [434, 90.4, 1], [440, 86.3, 1], [446, 80.9, 1], [452, 74.9, 1], [458, 68.8, 1], [464, 58, 1], [468, 48, 1], [472, 34, 1], [475, 16, 1], [476.2, 0, 0]];
   var pvReachOf = null, pvReachT = 0;
   function pvReach() {   /* 0: the tune stays in 1st position (4th finger, 7 semitones up); 1: it reaches the octave and beyond */
     if (pvReachOf === song) return pvReachT;
@@ -4911,16 +4910,21 @@
     var list = [{ pts: PV_HEAD.box, k: 'box' }, { pts: PV_HEAD.scroll, k: 'scroll' }];
     PV_HEAD.pegs.forEach(function (pg) { list.push({ pts: pg.shaft.concat(pg.collar, pg.head), k: 'peg', pg: pg }); });
     list.forEach(function (it) { it.d = far(it.pts); }); list.sort(function (a, b) { return b.d - a.d; });
+    var bi = list.findIndex(function (it) { return it.k === 'box'; }), si = list.findIndex(function (it) { return it.k === 'scroll'; });
+    if (bi > si) { var tb = list[bi]; list.splice(bi, 1); list.splice(si, 0, tb); }   /* the scroll over the pegbox's back, as in 3D */
     list.forEach(function (it) {
       if (it.k === 'box') {
         pvBoxDraw(ctx, P);
       } else if (it.k === 'scroll') {
         pvScrollDraw(ctx, P);
       } else {
-        var axs = [pvCen(it.pg.shaft), pvCen(it.pg.head)];   /* round, glossy ebony: a highlight along each */
-        pvPart(ctx, P, it.pg.shaft, '#5a5754', '#1a1918', '#050505', axs);
-        pvPart(ctx, P, it.pg.collar, '#8a8682', '#2e2c2a', '#0a0a0a', axs);
-        pvPart(ctx, P, it.pg.head, '#8c8884', '#211f1e', '#070707', axs);
+        /* a peg as on the 3D violin (Trix): a thin stick from the pegbox, a collar, then the big thumbpiece; round glossy ebony */
+        var hc = pvCen(it.pg.head), sd = hc[0] > 0 ? 1 : -1, py = hc[1], pz = hc[2];
+        var ring = function (x, ry, rz) { var o = [], t; for (t = 0; t < 6.28; t += 0.4) o.push([sd * x, py + Math.sin(t) * ry, pz + Math.cos(t) * rz]); return o; };
+        var axs = [[sd * 10, py, pz], [sd * 40, py, pz]];
+        pvPart(ctx, P, ring(10, 2.9, 2.9).concat(ring(21.5, 3.7, 3.7)), '#5a5754', '#1a1918', '#050505', axs);   /* the stick */
+        pvPart(ctx, P, ring(20.5, 4.6, 4.6).concat(ring(23.5, 5.4, 5.4)), '#8a8682', '#2e2c2a', '#0a0a0a', axs);   /* the collar */
+        pvPart(ctx, P, ring(23.5, 5.6, 6.8).concat(ring(27, 6.8, 8.6), ring(32.5, 6.5, 8.2), ring(36.5, 4.2, 5.2)), '#8c8884', '#211f1e', '#070707', axs);   /* the thumbpiece */
       }
     });
   }
@@ -4957,7 +4961,7 @@
   }
   function pvBoxDraw(ctx, P) {   /* the pegbox as on the 3D violin (measured): two cheeks 5 mm thick, 22 mm across, sloping
                                     down and back from the nut, open on top, the strings' slot dark between them */
-    var N = 12, Z1 = -54, zs = [], i;
+    var N = 10, Z1 = -40, zs = [], i;   /* as long as the 3D violin's shows: the scroll covers the rest */
     for (i = 0; i <= N; i++) zs.push(Z1 * i / N);
     var top = function (z) { return 0.8 + 0.23 * z; }, w = function (z) { return 11.3 + 0.035 * z; }, wi = function (z) { return w(z) - 5; }, bot = function (z) { return -29 + 0.08 * z; };
     var path = function (pts) { ctx.beginPath(); pts.forEach(function (p, j) { if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); };
@@ -5053,17 +5057,17 @@
     ctx.fillStyle = pvBg(); ctx.fillRect(0, 0, W, H);   /* the fingerboard view's own colour, so switching views changes little (Trix) */
     /* the violin's top (Trix's photos from the chin): its outline from a 4/4 violin's proportions, the neck joining at 130 mm
        from the nut, 20 mm below the fingerboard's surface; purfling inside the edge, the f-holes beside the bridge */
-    var TOP = -20, side = function (k) {   /* k: mm in from the edge */
+    var TY = function (z) { return -19.5 - 0.1177 * (z - 150); }, side = function (k) {   /* TY: the top's edge, sloping away with the 3D violin's neck angle */   /* k: mm in from the edge */
       var pts = [], z, i;
       for (i = 0; i < PV_OUT.length; i++) pts.push([PV_OUT[i][1] - k * PV_OUT[i][2], PV_OUT[i][0] + (i === 0 ? k : i === PV_OUT.length - 1 ? -k : 0)]);
       return pts.concat(pts.slice().reverse().map(function (p) { return [-p[0], p[1]]; }));
     };
-    var outl = side(0).map(function (p) { return P(p[0], TOP, p[1]); });
+    var outl = side(0).map(function (p) { return P(p[0], TY(p[1]), p[1]); });
     var wood = ctx.createLinearGradient(0, H * 0.2, W, H);
     /* varnished maple and spruce as on the 3D violin Trix chose (Sketchfab, Voldepreuss): red-orange, glossy, a broad soft
        highlight on the far bout, a light rim along the edge, black purfling */
     wood.addColorStop(0, '#d2622f'); wood.addColorStop(0.45, '#b9481f'); wood.addColorStop(1, '#8a2c12');
-    ctx.fillStyle = '#5a1a08'; pvSmooth(ctx, side(0).map(function (p) { return P(p[0] * 1.004, TOP - 4, p[1]); })); ctx.fill();   /* the edge's thickness */
+    ctx.fillStyle = '#5a1a08'; pvSmooth(ctx, side(0).map(function (p) { return P(p[0] * 1.004, TY(p[1]) - 4, p[1]); })); ctx.fill();   /* the edge's thickness */
     ctx.fillStyle = wood; pvSmooth(ctx, outl); ctx.fill();
     ctx.save(); pvSmooth(ctx, outl); ctx.clip();
     [[0.22, 0.62, 0.32, 'rgba(255,150,90,.20)'], [0.85, 0.42, 0.38, 'rgba(255,236,214,.26)'], [0.55, 0.95, 0.4, 'rgba(90,20,6,.28)']].forEach(function (b) {
@@ -5073,30 +5077,30 @@
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,175,125,.45)'; ctx.lineWidth = 1.2; pvSmooth(ctx, outl); ctx.stroke();   /* the rim catching the light */
     ctx.strokeStyle = 'rgba(25,8,2,.85)'; ctx.lineWidth = 1;
-    [3.5, 5].forEach(function (k) { pvSmooth(ctx, side(k).map(function (p) { return P(p[0], TOP, p[1]); })); ctx.stroke(); });
+    [3.5, 5].forEach(function (k) { pvSmooth(ctx, side(k).map(function (p) { return P(p[0], TY(p[1]), p[1]); })); ctx.stroke(); });
     [-1, 1].forEach(function (sd) {   /* the f-holes, as on a classic violin: a small upper eye near the strings, a larger lower
                                           eye further out, the stem an S between them, its notches level with the bridge */
       var c = function (t) {   /* the stem's centre line, t 0 (upper eye) to 1 (lower eye) */
         var x = 23 + 24 * t + 7 * Math.sin(t * Math.PI * 2) * -1, z = 290 + 74 * t; return [sd * x, z];
       };
       var L = [], R = [], t, w;
-      for (t = 0; t <= 1.0001; t += 0.05) { var q = c(t); w = 1.1 + 1.6 * Math.sin(t * Math.PI); L.push(P(q[0] - sd * w, TOP, q[1])); R.unshift(P(q[0] + sd * w, TOP, q[1])); }
+      for (t = 0; t <= 1.0001; t += 0.05) { var q = c(t); w = 1.1 + 1.6 * Math.sin(t * Math.PI); L.push(P(q[0] - sd * w, TY(q[1]), q[1])); R.unshift(P(q[0] + sd * w, TY(q[1]), q[1])); }
       ctx.fillStyle = '#1a0a03'; pvPoly(ctx, L.concat(R)); ctx.fill();
-      [[0, 3], [1, 4.6]].forEach(function (e) { var q = c(e[0]), pts = []; for (var a = 0; a < 6.3; a += 0.4) pts.push(P(q[0] + Math.cos(a) * e[1], TOP, q[1] + Math.sin(a) * e[1])); pvPoly(ctx, pts); ctx.fill(); });
-      var nq = c(0.5); ctx.strokeStyle = '#1a0a03'; ctx.lineWidth = 1.2; var n0 = P(nq[0] - sd * 2, TOP, nq[1]), n1 = P(nq[0] - sd * 7, TOP, nq[1] - 0.5), n2 = P(nq[0] + sd * 2, TOP, nq[1]), n3 = P(nq[0] + sd * 7, TOP, nq[1] + 0.5);
+      [[0, 3], [1, 4.6]].forEach(function (e) { var q = c(e[0]), pts = []; for (var a = 0; a < 6.3; a += 0.4) pts.push(P(q[0] + Math.cos(a) * e[1], TY(q[1]), q[1] + Math.sin(a) * e[1])); pvPoly(ctx, pts); ctx.fill(); });
+      var nq = c(0.5); ctx.strokeStyle = '#1a0a03'; ctx.lineWidth = 1.2; var n0 = P(nq[0] - sd * 2, TY(nq[1]), nq[1]), n1 = P(nq[0] - sd * 7, TY(nq[1]), nq[1] - 0.5), n2 = P(nq[0] + sd * 2, TY(nq[1]), nq[1]), n3 = P(nq[0] + sd * 7, TY(nq[1]), nq[1] + 0.5);
       ctx.beginPath(); ctx.moveTo(n0[0], n0[1]); ctx.lineTo(n1[0], n1[1]); ctx.moveTo(n2[0], n2[1]); ctx.lineTo(n3[0], n3[1]); ctx.stroke();   /* the notches */
     });
     /* the spruce's grain: fine lines along the top */
     ctx.save(); pvSmooth(ctx, outl); ctx.clip();
     for (var gx = -100; gx <= 100; gx += 3.2) {   /* uneven, as real grain: some streaks darker and wider */
-      var gv = Math.abs(Math.sin(gx * 1.7) * Math.cos(gx * 0.31)), g0 = P(gx, TOP, 130), g1 = P(gx + 1.5 * Math.sin(gx), TOP, 486);
+      var gv = Math.abs(Math.sin(gx * 1.7) * Math.cos(gx * 0.31)), g0 = P(gx, TY(127), 127), g1 = P(gx + 1.5 * Math.sin(gx), TY(477), 477);
       ctx.strokeStyle = 'rgba(95,24,6,' + (0.06 + 0.2 * gv).toFixed(3) + ')'; ctx.lineWidth = 0.6 + 1.4 * gv;
       ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.stroke();
     }
     ctx.restore();
     ctx.lineCap = 'butt';
     /* the neck under the fingerboard, from the body up to the pegbox */
-    ctx.fillStyle = '#6e2a10'; pvPoly(ctx, [P(-10.5, -6, 0), P(10.5, -6, 0), P(14, TOP, 130), P(-14, TOP, 130)]); ctx.fill();   /* narrower than the board, so it never shows along its edge (Trix) */
+    ctx.fillStyle = '#6e2a10'; pvPoly(ctx, [P(-10.5, -6, 0), P(10.5, -6, 0), P(14, TY(127), 127), P(-14, TY(127), 127)]); ctx.fill();   /* narrower than the board, so it never shows along its edge (Trix) */
     pvHeadDraw(ctx, P);   /* the pegbox, scroll and pegs, where the 3D violin has them */
     ctx.lineCap = 'butt';
     /* the fingerboard: ebony, 24 mm wide at the nut, 43 at its end, its top arched as on the 3D violin (Trix: the keys
