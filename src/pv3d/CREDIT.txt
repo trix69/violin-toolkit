@@ -1,0 +1,14 @@
+src/pv3d/violin.vtv: the MIDI player's player's view 3D violin, packed by tools/pv3d/make.js from:
+
+Model Information:
+* title:	Violin
+* source:	https://sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046
+* author:	Voldepreuss (https://sketchfab.com/Voldepreuss)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Violin" (https://sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046) by Voldepreuss (https://sketchfab.com/Voldepreuss) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes by Violin Toolkit: moved and scaled into the player's view frame, quantised, textures reduced (1024 colour with occlusion, 512 roughness/metal).

@@ -77,10 +77,17 @@ if TEST:
         os.remove(OUT + 'src/midi/' + f)
     for f in sorted(os.listdir(SRC + 'midi')):
         if f.endswith(('.mxl', '.mid', '.json')): shutil.copy(SRC + 'midi/' + f, OUT + 'src/midi/' + f)
+    # the player's view's 3D violin: the test page downloads the test site's copy (the dev version)
+    LIVE_PV3, TEST_PV3 = "'https://trix69.github.io/violin-toolkit/src/pv3d/'", "'https://trix69.github.io/violin-toolkit-test/src/pv3d/'"
+    if src.count(LIVE_PV3) != 1:
+        raise SystemExit('test build: PV3_URL is no longer in the page as expected')
+    src = src.replace(LIVE_PV3, TEST_PV3)
+    os.makedirs(OUT + 'src/pv3d', exist_ok=True)
+    shutil.copy(SRC + 'pv3d/violin.vtv', OUT + 'src/pv3d/violin.vtv')
     # Every other quoted violin-* / vt-* key must be one that is meant to be shared. A new key fails
     # the build here until it is added to SHARED (a setting) or to the rename list above (once-only).
     # Any case, - or _; a bare 'violin-' fragment means a key built by concatenation, also flagged.
-    SHARED = {'violin-lang', 'violin-theme', 'violin-names', 'violin-a4', 'violin-temper', 'violin-metronome-v2', 'violin-flash', 'violin-dialclick', 'violin-keys', 'violin-autoupdate', 'violin-midi-loop', 'violin-midi-mix', 'violin-midi-vib', 'violin-midi-pv', 'violin-fg-level', 'violin-fg-size', 'violin-rate', 'violin-pa-view', 'violin-pa-show',
+    SHARED = {'violin-lang', 'violin-theme', 'violin-names', 'violin-a4', 'violin-temper', 'violin-metronome-v2', 'violin-flash', 'violin-dialclick', 'violin-keys', 'violin-autoupdate', 'violin-midi-loop', 'violin-midi-mix', 'violin-midi-vib', 'violin-midi-pv', 'violin-pv3d', 'violin-fg-level', 'violin-fg-size', 'violin-rate', 'violin-pa-view', 'violin-pa-show',
               'violin-fingerboard-v2', 'vt-mode',
               'vt-a4-v2', 'vt-id', 'violin-pp',                                  # tuner.html's old A4 select, cut out by build.py
               'violin-toolkit-', 'violin-toolkit-test-'}   # cache-name prefixes (data-cache), not keys
@@ -184,6 +191,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !fonts) return;
   /* a built-in tune (src/midi/): always from the network, never from this cache; once downloaded the page keeps it itself */
   if (url.origin === location.origin && url.pathname.indexOf('/src/midi/') >= 0) return;
+  if (url.origin === location.origin && url.pathname.indexOf('/src/pv3d/') >= 0) return;   /* the 3D violin: the page keeps it itself */
   /* only the app's own address opens the app; other pages on the site (docs/privacy.html) come from the network */
   const scope = new URL(self.registration.scope).pathname;
   if (req.mode === 'navigate' && url.origin === location.origin && url.pathname !== scope && url.pathname !== scope + 'index.html') return;

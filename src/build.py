@@ -780,6 +780,9 @@ _DEMOS_LEAN = json.dumps(_demos)
 # the claude.ai artifact may fetch only from its own origin (Hermes F106), so its page keeps every tune's bytes
 _DEMOS_FULL = json.dumps([dict(d, b64=d.get('b64') or base64.b64encode(open(SP + 'midi/' + d['f'], 'rb').read()).decode()) for d in _demos])
 midi_js = midi_js.replace('/*DEMOS*/[]', _DEMOS_LEAN)
+# the player's view's 3D violin (Trix, 2026-12-14): not in the page; the page knows its fingerprint and downloads it
+assert midi_js.count("'/*PV3DH*/'") == 1
+midi_js = midi_js.replace("'/*PV3DH*/'", "'" + hashlib.sha1(open(SP + 'pv3d/violin.vtv', 'rb').read()).hexdigest()[:10] + "'")
 # the website's fingerprints of the built-in tunes (Trix): phone apps check a saved tune against this before playing it,
 # and ask for the app update when the website's piece has changed. Committed with the tunes; live once shipped.
 # F143 (Hermes): ode and mountain_king are MIDI, named .mid from 1.57; apps up to 1.56 still ask for the old .mxl names
@@ -2390,6 +2393,7 @@ markup = f"""
     <p class="cr-note" data-vt="vt.settings.builtintuneseditionsthey.para.text">The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.</p>
     <p class="cr-note" data-vt="vt.settings.fingeringspagesmade.para.text">Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.</p>
     <ol class="credits">{CREDITS_HTML}</ol>
+    <p class="cr-note" data-vt="vt.settings.violinmodelcredit.para.text">The 3D violin in the MIDI player’s player’s view is based on “Violin” by Voldepreuss (sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046), licensed under CC BY 4.0. Violin Toolkit moved, scaled and simplified it.</p>
     <button type="button" class="sheet-done" id="creditsDone" data-vt="vt.settings.done.button.text">Done</button>
   </div>
 </div>

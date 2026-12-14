@@ -4522,8 +4522,15 @@
     return n > 0 && APP.board.tempN ? n + APP.board.tempN(midi, OPEN[si]) : n;
   }
   function pvZ(n) { return PV_LEN * (1 - Math.pow(2, -n / 12)); }   /* distance from the nut of n semitones up */
-  function pvSX(si, z) { var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
-  function pvSY(z) { return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
+  /* the 3D violin's strings (probed on the model, in this frame): x and height at the nut and at z 220 */
+  var PV3_S0 = [[-7.55, 0.79], [-2.4, 1.4], [3.45, 1.33], [7.7, 0.47]], PV3_S1 = [[-12.75, 0.5], [-4.95, 3.0], [5.35, 2.9], [12.75, 0.03]];
+  function pvSX(si, z) {
+    if (pv3.state === 'ready') return PV3_S0[si][0] + (PV3_S1[si][0] - PV3_S0[si][0]) * z / 220;
+    var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE;
+  }
+  function pvMk(si, z) { if (pv3.state !== 'ready') return PV_MARK; var x = pvSX(si, z); return -0.25 - 0.015 * x * x + 0.15; }   /* on the board: flat drawn, arched on the model */
+  function pvNutY() { return pv3.state === 'ready' ? 1.9 : 3.2; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
+  function pvSY(z, si) { if (pv3.state === 'ready') return PV3_S0[si][1] + (PV3_S1[si][1] - PV3_S0[si][1]) * Math.min(z, 260) / 220; return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
   /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
   var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
     [262, 62, 1], [278, 56, 1], [298, 55, 1], [318, 58, 1], [332, 66, 1], [338, 78, 1], [352, 90, 1], [380, 101, 1], [410, 104, 1], [440, 98, 1], [466, 80, 1], [480, 52, 1], [486, 0, 0]];
@@ -4552,15 +4559,163 @@
        run off the bottom edge, as long as the nut stays in view */
     var br = raw(0, 13, PV_BRIDGE), nu = raw(0, 3, -4);
     if (br[1] > 0 && oy + foc * br[1] < H + 12) foc = Math.max(foc, Math.min((H + 12 - oy) / br[1], nu[1] < 0 ? (oy - H * 0.08) / -nu[1] : Infinity));
-    return function (x, y, z) {
+    var Pf = function (x, y, z) {
       var q = raw(x, y, z);
       return [ox + foc * q[0], oy + foc * q[1], foc / q[2]];   /* screen x, y and the scale there (px per mm) */
     };
+    Pf.cam = { E: E, r: r, u: u, f: f, foc: foc, ca: ca, sa: sa, ox: ox, oy: oy };   /* the same camera for the 3D violin */
+    return Pf;
   }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function norm(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  /* The 3D violin (Trix, 2026-12-14): "Violin" by Voldepreuss (Sketchfab), CC BY 4.0, packed by tools/pv3d/make.js into
+     src/pv3d/violin.vtv (about 1.5 MB, already in this view's frame). Not in the page: downloaded from the website the
+     first time the player's view opens (web page and phone apps alike), checked against this build's fingerprint and kept
+     on the device (IndexedDB), so it opens offline after that. Without WebGL, without the file (offline, never fetched) or
+     if anything fails, the drawn violin shows, and the next opening of the view tries again (at most once a minute).
+     Drawn by a small WebGL renderer of our own with the player's view's camera; drawn again only when the picture's size
+     or camera changes, the marks (dots, keys, the sounding string) stay on the 2D canvas above it. */
+  var PV3_URL = 'https://trix69.github.io/violin-toolkit/src/pv3d/', PV3_H = '/*PV3DH*/', PV3_DB = 'violin-pv3d';
+  var pv3 = { state: 'none', tried: 0, cv: null, gl: null, key: '' };
+  function pv3Db(mode, fn) {
+    return new Promise(function (ok, no) {
+      if (!window.indexedDB) { no(new Error('no IndexedDB')); return; }
+      var rq = indexedDB.open(PV3_DB, 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('f'); };
+      rq.onerror = function () { no(rq.error); };
+      rq.onsuccess = function () {
+        var db = rq.result, tx = db.transaction('f', mode), r = fn(tx.objectStore('f'));
+        tx.oncomplete = function () { db.close(); ok(r && r.result); };
+        tx.onerror = tx.onabort = function () { db.close(); no(tx.error); };
+      };
+    });
+  }
+  function pv3Start() {
+    if (pv3.state !== 'none' && pv3.state !== 'failed') return;
+    if (pv3.state === 'failed' && Date.now() - pv3.tried < 60000) return;
+    pv3.tried = Date.now();
+    var probe = document.createElement('canvas'), gl = null;
+    try { gl = probe.getContext('webgl', { failIfMajorPerformanceCaveat: true }); } catch (e) {}
+    if (!gl) { pv3.state = 'off'; return; }   /* no (fast) WebGL here: the drawn violin, for good */
+    var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    pv3.state = 'loading';
+    pv3Db('readonly', function (s) { return s.get('violin'); }).catch(function () { return null; }).then(function (rec) {
+      if (rec && rec.h === PV3_H && rec.buf) return rec.buf;
+      if (navigator.onLine === false) throw new Error('offline');
+      return fetch(PV3_URL + 'violin.vtv', { cache: 'no-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        var sub = window.crypto && crypto.subtle;
+        return (sub ? sub.digest('SHA-1', buf).then(function (dg) {
+          var hex = Array.prototype.map.call(new Uint8Array(dg), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+          if (hex.slice(0, PV3_H.length) !== PV3_H) throw new Error('stale');   /* the website has another version: not kept, not shown */
+        }) : Promise.resolve()).then(function () {
+          return pv3Db('readwrite', function (s) { return s.put({ h: PV3_H, buf: buf }, 'violin'); }).catch(function () {}).then(function () { return buf; });
+        });
+      });
+    }).then(pv3Init).then(function () {
+      pv3.state = 'ready'; pv3.key = '';
+      if (pvLive()) pvPlace();
+    }).catch(function (e) {
+      pv3.state = 'failed'; console.log('Player\'s view: the 3D violin is not shown (' + (e && e.message) + ')');
+    });
+  }
+  function pv3Init(buf) {
+    var dv = new DataView(buf), u8 = new Uint8Array(buf);
+    if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'VTV1') throw new Error('not a violin file');
+    var jl = dv.getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + jl))), at = meta.at;
+    var part = function (n) { return buf.slice(at[n][0], at[n][0] + at[n][1]); };
+    var img = function (n, type) {
+      return new Promise(function (ok, no) {
+        var im = new Image(), url = URL.createObjectURL(new Blob([part(n)], { type: type }));
+        im.onload = function () { URL.revokeObjectURL(url); ok(im); }; im.onerror = function () { URL.revokeObjectURL(url); no(new Error('texture')); };
+        im.src = url;
+      });
+    };
+    return Promise.all([img('col', 'image/jpeg'), img('mr', 'image/png')]).then(function (ims) {
+      var cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+      if (!gl) throw new Error('no WebGL');
+      cv.className = 'mp-pv3';
+      var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, [
+        'attribute vec3 aP; attribute vec3 aN; attribute vec2 aU;',
+        'uniform vec3 uMin, uSc, uE, uR, uU, uF; uniform float uFoc, uCa, uSa, uOx, uOy, uW, uH;',
+        'varying vec3 vN, vP; varying vec2 vU;',
+        'void main() {',
+        '  vec3 p = uMin + (aP + 32767.0) * uSc; vP = p; vN = aN; vU = aU;',
+        '  vec3 d = p - uE; float vx = dot(d, uR), vy = dot(d, uU), vz = max(dot(d, uF), 1.0);',
+        '  float sx = uFoc * (vx * uCa + vy * uSa), sy = uFoc * (vx * uSa - vy * uCa);',   /* as pvCam: screen = o + s / depth */
+        '  gl_Position = vec4(2.0 * (uOx * vz + sx) / uW - vz, vz - 2.0 * (uOy * vz + sy) / uH, ((vz - 20.0) / 1500.0 * 2.0 - 1.0) * vz, vz);',
+        '}'].join('\n')));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, [
+        'precision mediump float;',
+        'uniform sampler2D uC, uM; uniform vec3 uEf, uL; uniform float uDbg;',
+        'varying vec3 vN, vP; varying vec2 vU;',
+        'void main() {',
+        '  vec3 base = texture2D(uC, vU).rgb; base *= base;',   /* about linear */
+        '  vec2 rm = texture2D(uM, vU).rg; float rough = clamp(rm.r, 0.06, 1.0), metal = rm.g * 0.45;',
+        '  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;',
+        '  vec3 V = normalize(uEf - vP), L = normalize(uL), H = normalize(L + V);',
+        '  float ndl = max(dot(N, L), 0.0), a = rough * rough, sp = min(2.0 / (a * a + 0.001) - 2.0, 1024.0);',
+        '  float spec = pow(max(dot(N, H), 0.0), sp) * (sp + 8.0) / 25.0;',
+        '  vec3 F0 = mix(vec3(0.04), base, metal);',
+        '  vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(N, V), 0.0), 5.0) * (1.0 - rough) * 0.18;',   /* gentle at the grazing angles this view has */
+        '  vec3 diff = base * (1.0 - metal);',
+        '  vec3 amb = diff * mix(vec3(0.10, 0.09, 0.08), vec3(0.34, 0.31, 0.28), N.y * 0.5 + 0.5);',
+        '  vec3 R = reflect(-V, N); float env = smoothstep(0.1, 0.9, R.y) * (1.0 - rough);',   /* a soft light from above, as a window */
+        '  vec3 c = amb + diff * ndl * 1.6 + F * spec * ndl * 1.4 + F * env * 0.5;',
+        '  if (uDbg > 0.5) c = base;',
+        '  c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);',   /* filmic */
+        '  gl_FragColor = vec4(sqrt(clamp(c, 0.0, 1.0)), 1.0);',
+        '}'].join('\n')));
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      gl.useProgram(pr);
+      var attr = function (name, data, size, type, norm, stride) {
+        var b = gl.createBuffer(), loc = gl.getAttribLocation(pr, name);
+        gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, norm, stride, 0);
+      };
+      attr('aP', new Int16Array(part('pos')), 3, gl.SHORT, false, 6);
+      attr('aN', new Int8Array(part('nor')), 3, gl.BYTE, true, 4);
+      attr('aU', new Uint16Array(part('uv')), 2, gl.UNSIGNED_SHORT, true, 4);
+      var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(part('idx')), gl.STATIC_DRAW);
+      var tex = function (unit, im, name) {
+        var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.uniform1i(gl.getUniformLocation(pr, name), unit);
+      };
+      tex(0, ims[0], 'uC'); tex(1, ims[1], 'uM');
+      var U = {}; ['uMin', 'uSc', 'uE', 'uR', 'uU', 'uF', 'uFoc', 'uCa', 'uSa', 'uOx', 'uOy', 'uW', 'uH', 'uL', 'uEf', 'uDbg'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      gl.uniform3fv(U.uMin, meta.pmin); gl.uniform3fv(U.uSc, meta.psc); gl.uniform3fv(U.uL, [-0.25, 1, 0.75]);
+      gl.enable(gl.DEPTH_TEST);
+      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pv3.state = 'failed'; pv3.tried = 0; if (pv3.cv && pv3.cv.parentNode) pv3.cv.parentNode.removeChild(pv3.cv); pv3.cv = null; if (pvLive()) pvDraw(); });
+      pv3.cv = cv; pv3.gl = gl; pv3.U = U; pv3.n = meta.ni;
+    });
+  }
+  function pv3Draw(P, W, H) {   /* the violin under the marks; false if it cannot be drawn now */
+    if (!pv3.cv || !pvBox) return false;
+    if (pv3.cv.parentNode !== pvBox) pvBox.insertBefore(pv3.cv, pvBox.firstChild);
+    var gl = pv3.gl, c = P.cam, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (gl.isContextLost()) return false;
+    var key = [W, H, dpr, c.E, c.foc, c.ox, c.oy, c.ca].join();
+    if (key === pv3.key) return true;   /* the same picture: nothing to draw again */
+    pv3.key = key;
+    var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (pv3.cv.width !== cw || pv3.cv.height !== ch) { pv3.cv.width = cw; pv3.cv.height = ch; }
+    pv3.cv.style.width = W + 'px'; pv3.cv.style.height = H + 'px';
+    var U = pv3.U;
+    gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform3fv(U.uE, c.E); gl.uniform3fv(U.uEf, c.E); gl.uniform1f(U.uDbg, window.VT_PV3DBG ? 1 : 0); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uU, c.u); gl.uniform3fv(U.uF, c.f);
+    gl.uniform1f(U.uFoc, c.foc); gl.uniform1f(U.uCa, c.ca); gl.uniform1f(U.uSa, c.sa); gl.uniform1f(U.uOx, c.ox); gl.uniform1f(U.uOy, c.oy); gl.uniform1f(U.uW, W); gl.uniform1f(U.uH, H);
+    gl.drawElements(gl.TRIANGLES, pv3.n, gl.UNSIGNED_SHORT, 0);
+    return true;
+  }
   function pvColours() {
     var cs = getComputedStyle(document.documentElement);
     return HUE.map(function (h) { return (cs.getPropertyValue(h) || '').trim() || '#E3A24C'; });
@@ -4588,7 +4743,7 @@
     b.display = '';
     b.left = (stageEl.offsetLeft + stageEl.offsetWidth - pvBtn.offsetWidth - 10) + 'px'; b.top = (stageEl.offsetTop + stageEl.offsetHeight - 96) + 'px';
     if (!pvLive()) return;
-    pvMake();
+    pvMake(); pv3Start();
     var W = stageEl.offsetWidth, H = Math.max(220, stageEl.offsetHeight), dpr = Math.min(2.5, window.devicePixelRatio || 1);
     pvBox.style.left = stageEl.offsetLeft + 'px'; pvBox.style.top = stageEl.offsetTop + 'px'; pvBox.style.width = W + 'px'; pvBox.style.height = H + 'px';
     if (pvCv.width !== Math.round(W * dpr) || pvCv.height !== Math.round(H * dpr)) { pvCv.width = Math.round(W * dpr); pvCv.height = Math.round(H * dpr); }
@@ -4634,7 +4789,7 @@
   function pvRing(ctx, P, si, n, rad, col, alpha, lw, up) {   /* a ring round the string at the finger's place, on the board's
        surface like the key dots so the two line up (Trix): long along the string, narrow across it, so it never reaches the
        next string (5.5 mm away at the nut); an open string's sits on the middle of the nut; up: the next note (dashed) */
-    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? PV_MARK : 1.5, rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
+    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY() - 1.7, rx = Math.min(rad * 0.4, 2.4 + (rad - 6.5) * 0.12), pts = [];
     var rz = n > 0 ? rad : rad * 0.5;
     for (var a = 0; a < 6.3; a += 0.26) pts.push(P(x + Math.cos(a) * rx, y, z + Math.sin(a) * rz));
     ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; if (up) ctx.setLineDash([3, 2.5]);   /* the next note: dashed (Trix) */
@@ -4644,7 +4799,7 @@
   function pvKey(ctx, P, si, n, name, solid, alpha, grow) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
        note's name, lying on the board where the finger presses the string down (an open string's on the nut), at the same
        height as the string there and the key dots; not solid: the next note, a dashed circle */
-    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? PV_MARK : 3.2, RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;   /* open: on top of the nut */
+    var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? pvMk(si, z) : pvNutY(), RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;   /* open: on top of the nut */
     /* the same size on screen all along the neck (Trix: nearer the bridge the notes lie closer together, so a disc growing
        with the perspective would crowd them): sized as at 2 semitones up, scaled back by the perspective here */
     var zr = pvZ(2), k = P(pvSX(si, zr), PV_MARK, zr)[2] / P(x, y, z)[2];
@@ -4673,7 +4828,12 @@
     if (!pvCol) pvCol = pvColours();
     var dpr = pvCv.width / (parseFloat(pvCv.style.width) || 1), W = pvCv.width / dpr, H = pvCv.height / dpr, ctx = pvCv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var P = pvCam(W, H), i, si;
+    var P = pvCam(W, H), i, si, hw = function (z) { return 12 + 9 * z / PV_FB; };
+    /* the 3D violin when it is here (drawn by WebGL under this canvas); this canvas then holds only the marks */
+    var d3 = pv3.state === 'ready' && pv3Draw(P, W, H);
+    if (pv3.cv) pv3.cv.style.visibility = d3 ? '' : 'hidden';
+    if (d3) ctx.clearRect(0, 0, W, H);
+    else {
     /* the room: dark, a warm light from above */
     var bg = ctx.createRadialGradient(W * 0.6, H * 0.05, 10, W * 0.5, H * 0.5, Math.max(W, H));
     bg.addColorStop(0, '#2b2620'); bg.addColorStop(0.55, '#14120f'); bg.addColorStop(1, '#0a0908');
@@ -4748,7 +4908,6 @@
     });
     ctx.lineCap = 'butt';
     /* the fingerboard: ebony, 24 mm wide at the nut, 42 at its end, 6 mm thick; its sides and end face show */
-    var hw = function (z) { return 12 + 9 * z / PV_FB; };
     ctx.fillStyle = '#14110e';
     pvPoly(ctx, [P(hw(PV_FB), 0, PV_FB), P(-hw(PV_FB), 0, PV_FB), P(-hw(PV_FB), -6, PV_FB), P(hw(PV_FB), -6, PV_FB)]); ctx.fill();
     [-1, 1].forEach(function (sd) { pvPoly(ctx, [P(sd * hw(0), 0, 0), P(sd * hw(PV_FB), 0, PV_FB), P(sd * hw(PV_FB), -6, PV_FB), P(sd * hw(0), -6, 0)]); ctx.fill(); });
@@ -4762,22 +4921,26 @@
     ctx.strokeStyle = 'rgba(255,235,205,.12)'; ctx.lineWidth = 1; ctx.stroke();
     var e0 = P(-hw(PV_FB), 0, PV_FB), e1 = P(hw(PV_FB), 0, PV_FB);   /* its rounded end catching the light */
     ctx.strokeStyle = 'rgba(255,235,205,.25)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.stroke();
+    }
     /* the hand's place: a pale band across the board over the notes this position reaches */
     var sn = pvNotes(), lead = sn.now.length ? sn.now[sn.now.length - 1] : sn.next, ln = lead !== null && lead !== undefined ? song.notes[lead] : null;
     if (ln && (ln.hand >= 0 || ln.half)) {
       var hs = ln.half ? 1 : POS_S[ln.hand], lo = hs - 1.5, hi = hs + 5.5, z0 = ln.half || ln.hand === 0 ? -3 : pvZ(lo), z1 = pvZ(hi);   /* 1st and half position: from the nut, the open strings too (Trix) */
-      ctx.fillStyle = 'rgba(255,255,255,.07)';
-      pvPoly(ctx, [P(-hw(z0), 0.2, z0), P(hw(z0), 0.2, z0), P(hw(z1), 0.2, z1), P(-hw(z1), 0.2, z1)]); ctx.fill();
+      ctx.fillStyle = d3 ? 'rgba(255,245,225,.10)' : 'rgba(255,255,255,.07)';
+      var hy = d3 ? -0.6 : 0.2, hk = d3 ? 0.92 : 1;
+      pvPoly(ctx, [P(-hw(z0) * hk, hy, z0), P(hw(z0) * hk, hy, z0), P(hw(z1) * hk, hy, z1), P(-hw(z1) * hk, hy, z1)]); ctx.fill();
     }
     /* the nut */
     var nt = [P(-12.5, 0, -1), P(12.5, 0, -1), P(12.5, 3, -4), P(-12.5, 3, -4)];
-    ctx.fillStyle = '#1d1915'; pvPoly(ctx, nt); ctx.fill();   /* ebony, as on the 3D violin */
-    ctx.strokeStyle = 'rgba(255,235,205,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(nt[2][0], nt[2][1]); ctx.lineTo(nt[3][0], nt[3][1]); ctx.stroke();
+    if (!d3) {
+      ctx.fillStyle = '#1d1915'; pvPoly(ctx, nt); ctx.fill();   /* ebony, as on the 3D violin */
+      ctx.strokeStyle = 'rgba(255,235,205,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(nt[2][0], nt[2][1]); ctx.lineTo(nt[3][0], nt[3][1]); ctx.stroke();
+    }
     /* the key's notes: faint dots on each string, as on the flat board */
     var ks = keySet();
     if (ks) for (si = 0; si < 4; si++) for (var n = 1; n <= Math.min(ks.top, 24); n++) {
       if (!ks[(OPEN[si] + n) % 12]) continue;
-      var zz = pvZ(pvN(si, OPEN[si] + n)), d = P(pvSX(si, zz), PV_MARK, zz);
+      var zz = pvZ(pvN(si, OPEN[si] + n)), d = P(pvSX(si, zz), pvMk(si, zz), zz);
       ctx.globalAlpha = (OPEN[si] + n) % 12 === ks.tonic ? 0.5 : 0.28; ctx.fillStyle = pvCol[si];
       ctx.beginPath(); ctx.arc(d[0], d[1], Math.max(1.2, 1.5 * d[2]), 0, 6.3); ctx.fill();
     }
@@ -4798,9 +4961,10 @@
     };
     for (si = 0; si < 4; si++) {
       var gauge = [0.62, 0.55, 0.5, 0.4][si], sw = function (p) { return Math.min(5, Math.max(0.7, gauge * p[2])); };
-      var a0 = P(pvSX(si, 0), pvSY(0), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END), PV_END), plain = si === 0 ? '#a8925a' : '#cdb97a';   /* gold-wound, as on the 3D violin */
+      var a0 = P(pvSX(si, 0), pvSY(0, si), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END, si), PV_END), plain = si === 0 ? '#a8925a' : '#cdb97a';   /* gold-wound, as on the 3D violin */
+      if (lit[si] === undefined && pv3.state === 'ready') continue;   /* the 3D violin has its own strings */
       if (lit[si] === undefined) { tube(a0, a1, sw(a0), sw(a1), plain); ctx.globalAlpha = 0.55; tube(a0, a1, sw(a0) * 0.35, sw(a1) * 0.35, '#f4e8bf'); ctx.globalAlpha = 1; continue; }   /* a glint along it */
-      var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), PV_MARK, zf) : a0;   /* pressed down to the board */
+      var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), pvMk(si, zf), zf) : a0;   /* pressed down to the board */
       if (lit[si] > 0) tube(a0, f0, sw(a0), sw(f0), plain);   /* nut to finger: still */
       var amp = playing ? Math.min(3, 0.9 * sw(a1)) : 0;
       if (amp) [-1, 1].forEach(function (sd) {   /* the shimmer: the string's blur either side, widest midway */
