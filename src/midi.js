@@ -4615,7 +4615,10 @@
     var ns = song.notes, now = active.filter(function (k) { return ns[k] && ns[k].si >= 0; }), nx = null;
     var same = function (n) { return now.some(function (k) { return ns[k].m === n.m && ns[k].si === n.si; }); };
     for (var k = ni; k < ns.length; k++) if (ns[k].si >= 0 && ns[k].t > pos + 1e-6 && !same(ns[k])) { nx = k; break; }
-    return { now: now, next: nx };
+    var nxs = [];   /* the next chord: every note struck with it (Trix: a double stop shows two dashed circles) */
+    if (nx !== null) for (k = nx; k < ns.length && ns[k].t < ns[nx].t + 0.02; k++) if (ns[k].si >= 0) nxs.push(k);   /* a note held into it too */
+    for (k = nx - 1; nx !== null && k >= 0 && ns[k].t > ns[nx].t - 0.02; k--) if (ns[k].si >= 0 && ns[k].t > pos + 1e-6) nxs.push(k);
+    return { now: now, next: nx, nexts: nxs };
   }
   function pvSmooth(ctx, pts) {   /* a closed curve through the midpoints */
     var n = pts.length, mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, s = mid(pts[n - 1], pts[0]);
@@ -4634,10 +4637,14 @@
     pvPoly(ctx, pts); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     return P(x, y, z);
   }
-  function pvKey(ctx, P, si, n, name, solid, alpha) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
+  function pvKey(ctx, P, si, n, name, solid, alpha, grow) {   /* a key as on the flat board (Trix): a disc in the string's colour with the
        note's name, lying on the board where the finger presses the string down (an open string's on the nut), at the same
        height as the string there and the key dots; not solid: the next note, a dashed circle */
     var z = n > 0 ? pvZ(n) : -2.5, x = pvSX(si, Math.max(0, z)), y = n > 0 ? PV_MARK : 3.2, RX = n > 0 ? 5 : 4.4, RZ = n > 0 ? 8.5 : 7, pts = [], a;   /* open: on top of the nut */
+    /* the same size on screen all along the neck (Trix: nearer the bridge the notes lie closer together, so a disc growing
+       with the perspective would crowd them): sized as at 2 semitones up, scaled back by the perspective here */
+    var zr = pvZ(2), k = P(pvSX(si, zr), PV_MARK, zr)[2] / P(x, y, z)[2];
+    RX *= k * (grow || 1); RZ *= k * (grow || 1);
     for (a = 0; a < 6.3; a += 0.2) pts.push(P(x + Math.cos(a) * RX, y, z + Math.sin(a) * RZ));
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     if (solid) {
@@ -4775,12 +4782,16 @@
       tube(f0, a1, sw(f0), sw(a1), pvCol[si]);
     }
     /* the next note: a dashed circle where it will be played */
-    if (sn.next !== null) { var nn = song.notes[sn.next]; pvKey(ctx, P, nn.si, pvN(nn.si, nn.m), '', false, 0.9); }
     /* the notes sounding: rings spreading out on the board while they play, and the key with its name on top */
     sn.now.forEach(function (k) {
       var m = song.notes[k], n0 = pvN(m.si, m.m), age = playing ? Math.max(0, (pos - m.t) / Math.max(speed, 0.1)) : 0;
       if (playing) for (var w = 0; w < 2; w++) { var ph = ((age + w * 0.45) % 0.9) / 0.9; pvRing(ctx, P, m.si, n0, 6.5 + ph * 10, pvCol[m.si], 0.6 * (1 - ph), 1.6); }
       pvKey(ctx, P, m.si, n0, pvName(m.m), true);
+    });
+    /* the next note(s), dashed, over the sounding keys: one that is sounding now and played again gets a ring round its disc */
+    sn.nexts.forEach(function (k) {
+      var nn = song.notes[k], held = sn.now.some(function (q) { return song.notes[q].m === nn.m && song.notes[q].si === nn.si; });
+      pvKey(ctx, P, nn.si, pvN(nn.si, nn.m), '', false, 0.9, held ? 1.35 : 1);
     });
     pvText(sn);
   }
