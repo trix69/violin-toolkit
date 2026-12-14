@@ -4667,20 +4667,23 @@
       var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
       var pr = gl.createProgram();
       gl.attachShader(pr, sh(gl.VERTEX_SHADER, [
-        'attribute vec3 aP; attribute vec3 aN; attribute vec2 aU;',
+        'attribute vec3 aP; attribute vec3 aN; attribute vec2 aU; attribute float aS;',
         'uniform vec3 uMin, uSc, uE, uR, uU, uF; uniform float uFoc, uCa, uSa, uOx, uOy, uW, uH;',
-        'varying vec3 vN, vP; varying vec2 vU;',
+        'varying vec3 vN, vP; varying vec2 vU; varying float vS;',
         'void main() {',
-        '  vec3 p = uMin + (aP + 32767.0) * uSc; vP = p; vN = aN; vU = aU;',
+        '  vec3 p = uMin + (aP + 32767.0) * uSc; vP = p; vN = aN; vU = aU; vS = aS;',
         '  vec3 d = p - uE; float vx = dot(d, uR), vy = dot(d, uU), vz = max(dot(d, uF), 1.0);',
         '  float sx = uFoc * (vx * uCa + vy * uSa), sy = uFoc * (vx * uSa - vy * uCa);',   /* as pvCam: screen = o + s / depth */
         '  gl_Position = vec4(2.0 * (uOx * vz + sx) / uW - vz, vz - 2.0 * (uOy * vz + sy) / uH, ((vz - 20.0) / 1500.0 * 2.0 - 1.0) * vz, vz);',
         '}'].join('\n')));
       gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, [
         'precision mediump float;',
-        'uniform sampler2D uC, uM; uniform vec3 uEf, uL; uniform float uDbg;',
-        'varying vec3 vN, vP; varying vec2 vU;',
+        'uniform sampler2D uC, uM; uniform vec3 uEf, uL; uniform float uDbg; uniform vec4 uHide;',
+        'varying vec3 vN, vP; varying vec2 vU; varying float vS;',
         'void main() {',
+        /* a pressed string: its run from the nut to the bridge is left out, the marks draw it bent to the finger (Trix) */
+        '  float h = dot(uHide, vec4(step(abs(vS - 1.0), 0.5), step(abs(vS - 2.0), 0.5), step(abs(vS - 3.0), 0.5), step(abs(vS - 4.0), 0.5)));',
+        '  if (h > 0.5 && vP.z > ' + PV_NUT.toFixed(1) + ' && vP.z < ' + PV_BRIDGE.toFixed(1) + ') discard;',
         '  vec3 base = texture2D(uC, vU).rgb; base *= base;',   /* about linear */
         '  vec2 rm = texture2D(uM, vU).rg; float rough = clamp(rm.r, 0.06, 1.0), metal = rm.g * 0.45;',
         '  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;',
@@ -4708,7 +4711,9 @@
       attr('aP', new Int16Array(part('pos')), 3, gl.SHORT, false, 6);
       attr('aN', new Int8Array(part('nor')), 3, gl.BYTE, true, 4);
       attr('aU', new Uint16Array(part('uv')), 2, gl.UNSIGNED_SHORT, true, 4);
-      var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(part('idx')), gl.STATIC_DRAW);
+      var idx = new Uint16Array(part('idx'));
+      attr('aS', pv3Strings(new Int16Array(part('pos')), idx, meta), 1, gl.FLOAT, false, 4);
+      var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       var tex = function (unit, im, name) {
         var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
@@ -4716,19 +4721,34 @@
         gl.uniform1i(gl.getUniformLocation(pr, name), unit);
       };
       tex(0, ims[0], 'uC'); tex(1, ims[1], 'uM');
-      var U = {}; ['uMin', 'uSc', 'uE', 'uR', 'uU', 'uF', 'uFoc', 'uCa', 'uSa', 'uOx', 'uOy', 'uW', 'uH', 'uL', 'uEf', 'uDbg'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      var U = {}; ['uMin', 'uSc', 'uE', 'uR', 'uU', 'uF', 'uFoc', 'uCa', 'uSa', 'uOx', 'uOy', 'uW', 'uH', 'uL', 'uEf', 'uDbg', 'uHide'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
       gl.uniform3fv(U.uMin, meta.pmin); gl.uniform3fv(U.uSc, meta.psc); gl.uniform3fv(U.uL, [-0.25, 1, 0.75]);
       gl.enable(gl.DEPTH_TEST);
       cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pv3.state = 'failed'; pv3.tried = 0; if (pv3.cv && pv3.cv.parentNode) pv3.cv.parentNode.removeChild(pv3.cv); pv3.cv = null; if (pvLive()) pvDraw(); });
       pv3.cv = cv; pv3.gl = gl; pv3.U = U; pv3.n = meta.ni;
     });
   }
-  function pv3Draw(P, W, H) {   /* the violin under the marks; false if it cannot be drawn now */
+  function pv3Strings(pos, idx, meta) {   /* which string each vertex belongs to (1 G .. 4 E, 0 none): the model's pieces (vertices at
+                                              one place joined) that run from the pegbox past the bridge, in order across */
+    var n = meta.nv, par = new Int32Array(n), i, f = function (x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }, at = new Map();
+    for (i = 0; i < n; i++) par[i] = i;
+    for (i = 0; i < n; i++) { var k = ((pos[i * 3] + 32768) * 65536 + (pos[i * 3 + 1] + 32768)) * 65536 + (pos[i * 3 + 2] + 32768); if (at.has(k)) par[f(i)] = f(at.get(k)); else at.set(k, i); }
+    for (i = 0; i < idx.length; i += 3) { var a = f(idx[i]); par[f(idx[i + 1])] = a; par[f(idx[i + 2])] = a; }
+    var C = {}, z = function (v) { return meta.pmin[2] + (pos[v * 3 + 2] + 32767) * meta.psc[2]; }, x = function (v) { return meta.pmin[0] + (pos[v * 3] + 32767) * meta.psc[0]; };
+    for (i = 0; i < n; i++) { var r = f(i), c = C[r] || (C[r] = { v: [], z0: 1e9, z1: -1e9, xs: 0, xn: 0 }), zz = z(i); c.v.push(i); c.z0 = Math.min(c.z0, zz); c.z1 = Math.max(c.z1, zz); if (zz > 50 && zz < 200) { c.xs += x(i); c.xn++; } }
+    var st = Object.keys(C).map(function (k) { return C[k]; }).filter(function (c) { return c.v.length < 3000 && c.z0 < -5 && c.z1 > PV_BRIDGE && c.xn; });
+    st.sort(function (a, b) { return a.xs / a.xn - b.xs / b.xn; });
+    var out = new Float32Array(n);
+    if (st.length === 4) st.forEach(function (c, si) { c.v.forEach(function (v) { out[v] = si + 1; }); });
+    return out;
+  }
+  function pv3Draw(P, W, H, hide) {   /* the violin under the marks; false if it cannot be drawn now. hide: strings pressed now */
     if (!pv3.cv || !pvBox) return false;
     if (pv3.cv.parentNode !== pvBox) pvBox.insertBefore(pv3.cv, pvBox.firstChild);
     var gl = pv3.gl, c = P.cam, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (gl.isContextLost()) return false;
-    var key = [W, H, dpr, c.E, c.foc, c.ox, c.oy, c.ca, pvBg()].join();
+    hide = hide || [0, 0, 0, 0];
+    var key = [W, H, dpr, c.E, c.foc, c.ox, c.oy, c.ca, pvBg(), hide].join();
     if (key === pv3.key) return true;   /* the same picture: nothing to draw again */
     pv3.key = key;
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
@@ -4736,7 +4756,7 @@
     pv3.cv.style.width = W + 'px'; pv3.cv.style.height = H + 'px'; pv3.cv.style.background = pvBg();
     var U = pv3.U;
     gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform3fv(U.uE, c.E); gl.uniform3fv(U.uEf, c.E); gl.uniform1f(U.uDbg, window.VT_PV3DBG ? 1 : 0); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uU, c.u); gl.uniform3fv(U.uF, c.f);
+    gl.uniform3fv(U.uE, c.E); gl.uniform3fv(U.uEf, c.E); gl.uniform1f(U.uDbg, window.VT_PV3DBG ? 1 : 0); gl.uniform4fv(U.uHide, hide); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uU, c.u); gl.uniform3fv(U.uF, c.f);
     gl.uniform1f(U.uFoc, c.foc); gl.uniform1f(U.uCa, c.ca); gl.uniform1f(U.uSa, c.sa); gl.uniform1f(U.uOx, c.ox); gl.uniform1f(U.uOy, c.oy); gl.uniform1f(U.uW, W); gl.uniform1f(U.uH, H);
     gl.drawElements(gl.TRIANGLES, pv3.n, gl.UNSIGNED_SHORT, 0);
     return true;
@@ -4978,7 +4998,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var P = pvCam(W, H), i, si, hw = function (z) { return 12 + 9 * z / PV_FB; };
     /* the 3D violin when it is here (drawn by WebGL under this canvas); this canvas then holds only the marks */
-    var d3 = pv3On() && pv3Draw(P, W, H);
+    var sn = pvNotes(), lit = {};
+    sn.now.forEach(function (k) { var m = song.notes[k]; lit[m.si] = Math.max(lit[m.si] === undefined ? -1 : lit[m.si], pvN(m.si, m.m)); });
+    var d3 = pv3On() && pv3Draw(P, W, H, [0, 1, 2, 3].map(function (s) { return lit[s] === undefined ? 0 : 1; }));
     if (pv3.cv) pv3.cv.style.visibility = d3 ? '' : 'hidden';
     if (d3) ctx.clearRect(0, 0, W, H);
     else {
@@ -5048,7 +5070,7 @@
     ctx.strokeStyle = 'rgba(255,235,205,.25)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.stroke();
     }
     /* the hand's place: a pale band across the board over the notes this position reaches */
-    var sn = pvNotes(), lead = sn.now.length ? sn.now[sn.now.length - 1] : sn.next, ln = lead !== null && lead !== undefined ? song.notes[lead] : null;
+    var lead = sn.now.length ? sn.now[sn.now.length - 1] : sn.next, ln = lead !== null && lead !== undefined ? song.notes[lead] : null;
     if (ln && (ln.hand >= 0 || ln.half)) {
       var hs = ln.half ? 1 : POS_S[ln.hand], lo = hs - 1.5, hi = hs + 5.5, z0 = ln.half || ln.hand === 0 ? -3 : pvZ(lo), z1 = pvZ(hi);   /* 1st and half position: from the nut, the open strings too (Trix) */
       ctx.fillStyle = d3 ? 'rgba(255,245,225,.10)' : 'rgba(255,255,255,.07)';
@@ -5072,8 +5094,7 @@
     ctx.globalAlpha = 1;
     /* the strings, nut to bridge. A stopped string is pressed down onto the board at the finger (Trix): two straight
        runs meeting there, and only the run from the finger to the bridge sounds: it glows and shimmers while it plays */
-    var lit = {}, tnow = performance.now();
-    sn.now.forEach(function (k) { var m = song.notes[k]; lit[m.si] = Math.max(lit[m.si] === undefined ? -1 : lit[m.si], pvN(m.si, m.m)); });
+    var tnow = performance.now();
     var tube = function (p0, p1, w0, w1, col, glow, off) {   /* a tapering strand from p0 to p1; off: its middle pushed sideways (px) */
       var dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l, ny = dx / l, o = off || 0;
       var mx = (p0[0] + p1[0]) / 2 + nx * o * 2, my = (p0[1] + p1[1]) / 2 + ny * o * 2, wm = (w0 + w1) / 2;
