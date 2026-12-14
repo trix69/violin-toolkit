@@ -5210,9 +5210,10 @@
     var ks = keySet();
     if (ks) for (si = 0; si < 4; si++) for (var n = 1; n <= Math.min(ks.top, 24); n++) {
       if (!ks[(OPEN[si] + n) % 12]) continue;
-      var zz = pvZ(pvN(si, OPEN[si] + n)), d = P(pvSX(si, zz), pvMk(si, zz), zz);
+      var zz = pvZ(pvN(si, OPEN[si] + n)), dx = pvSX(si, zz), dd = [];
       ctx.globalAlpha = (OPEN[si] + n) % 12 === ks.tonic ? 0.5 : 0.28; ctx.fillStyle = pvCol[si];
-      ctx.beginPath(); ctx.arc(d[0], d[1], Math.max(1.2, 1.5 * d[2]), 0, 6.3); ctx.fill();
+      for (var da = 0; da < 6.3; da += 0.35) { var ddx = dx + Math.cos(da) * 1.6; dd.push(P(ddx, pvArch(ddx) + 0.04, zz + Math.sin(da) * 1.6)); }   /* a flat circle lying on the board, not a ball (Trix) */
+      pvPoly(ctx, dd); ctx.fill();
     }
     ctx.globalAlpha = 1;
     /* the strings, nut to bridge. A stopped string is pressed down onto the board at the finger (Trix): two straight
