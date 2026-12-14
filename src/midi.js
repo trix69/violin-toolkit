@@ -4514,7 +4514,7 @@
      strings G D A E left to right, the note sounding ringed where the finger stops it, its string lit from the finger to
      the bridge (the part that sounds), the next note a faint ring. A canvas over the flat board (which still plays the
      notes); bar, string, finger, position and name in the corner. Not in full screen (the flat board there). */
-  var pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
+  var pvCredit = null, pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
   pvOn = true; try { pvOn = localStorage.getItem('violin-midi-pv') !== 'off'; } catch (e) {}   /* the player's view is the default (Trix) */
   var PV_MARK = 0.2, PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
   function pvN(si, midi) {   /* semitones above the open string with Settings > Intonation, as the flat board places it (Trix) */
@@ -4525,12 +4525,12 @@
   /* the 3D violin's strings (probed on the model, in this frame): x and height at the nut and at z 220 */
   var PV3_S0 = [[-7.55, 0.79], [-2.4, 1.4], [3.45, 1.33], [7.7, 0.47]], PV3_S1 = [[-12.75, 0.5], [-4.95, 3.0], [5.35, 2.9], [12.75, 0.03]];
   function pvSX(si, z) {
-    if (pv3.state === 'ready') return PV3_S0[si][0] + (PV3_S1[si][0] - PV3_S0[si][0]) * z / 220;
+    if (pv3On()) return PV3_S0[si][0] + (PV3_S1[si][0] - PV3_S0[si][0]) * z / 220;
     var a = -8.25 + si * 5.5, b = -17 + si * 11.33; return a + (b - a) * z / PV_BRIDGE;
   }
-  function pvMk(si, z) { if (pv3.state !== 'ready') return PV_MARK; var x = pvSX(si, z); return -0.25 - 0.015 * x * x + 0.15; }   /* on the board: flat drawn, arched on the model */
-  function pvNutY() { return pv3.state === 'ready' ? 1.9 : 3.2; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
-  function pvSY(z, si) { if (pv3.state === 'ready') return PV3_S0[si][1] + (PV3_S1[si][1] - PV3_S0[si][1]) * Math.min(z, 260) / 220; return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
+  function pvMk(si, z) { if (!pv3On()) return PV_MARK; var x = pvSX(si, z); return -0.25 - 0.015 * x * x + 0.15; }   /* on the board: flat drawn, arched on the model */
+  function pvNutY() { return pv3On() ? 1.9 : 3.2; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
+  function pvSY(z, si) { if (pv3On()) return PV3_S0[si][1] + (PV3_S1[si][1] - PV3_S0[si][1]) * Math.min(z, 260) / 220; return z < PV_FB ? 0.4 + z * 0.009 : 2.8 + (z - PV_FB) * 0.17; }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
   /* the top's outline, right half, from the neck (z 130) round to the tail (z 486): [z, half-width, inset factor] */
   var PV_OUT = [[130, 0, 0], [132, 22, 1], [138, 46, 1], [150, 66, 1], [168, 79, 1], [190, 84, 1], [215, 83, 1], [238, 76, 1], [250, 70, 1], [256, 74, 1],
     [262, 62, 1], [278, 56, 1], [298, 55, 1], [318, 58, 1], [332, 66, 1], [338, 78, 1], [352, 90, 1], [380, 101, 1], [410, 104, 1], [440, 98, 1], [466, 80, 1], [480, 52, 1], [486, 0, 0]];
@@ -4579,6 +4579,9 @@
      or camera changes, the marks (dots, keys, the sounding string) stay on the 2D canvas above it. */
   var PV3_URL = 'https://trix69.github.io/violin-toolkit/src/pv3d/', PV3_H = '/*PV3DH*/', PV3_DB = 'violin-pv3d';
   var pv3 = { state: 'none', tried: 0, cv: null, gl: null, key: '' };
+  /* 2D or 3D (Trix): the drawn violin or the model, chosen with the button in the view's corner; 3D unless 2D was chosen */
+  var pv3Want = true; try { pv3Want = localStorage.getItem('violin-midi-pv3') !== '2d'; } catch (e) {}
+  function pv3On() { return pv3Want && pv3.state === 'ready'; }
   function pv3Db(mode, fn) {
     return new Promise(function (ok, no) {
       if (!window.indexedDB) { no(new Error('no IndexedDB')); return; }
@@ -4618,7 +4621,7 @@
       });
     }).then(pv3Init).then(function () {
       pv3.state = 'ready'; pv3.key = '';
-      if (pvLive()) pvPlace();
+      if (pvLive()) pvPlace(); else pv3Ui();
     }).catch(function (e) {
       pv3.state = 'failed'; console.log('Player\'s view: the 3D violin is not shown (' + (e && e.message) + ')');
     });
@@ -4703,12 +4706,12 @@
     if (pv3.cv.parentNode !== pvBox) pvBox.insertBefore(pv3.cv, pvBox.firstChild);
     var gl = pv3.gl, c = P.cam, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (gl.isContextLost()) return false;
-    var key = [W, H, dpr, c.E, c.foc, c.ox, c.oy, c.ca].join();
+    var key = [W, H, dpr, c.E, c.foc, c.ox, c.oy, c.ca, pvBg()].join();
     if (key === pv3.key) return true;   /* the same picture: nothing to draw again */
     pv3.key = key;
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
     if (pv3.cv.width !== cw || pv3.cv.height !== ch) { pv3.cv.width = cw; pv3.cv.height = ch; }
-    pv3.cv.style.width = W + 'px'; pv3.cv.style.height = H + 'px';
+    pv3.cv.style.width = W + 'px'; pv3.cv.style.height = H + 'px'; pv3.cv.style.background = pvBg();
     var U = pv3.U;
     gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3fv(U.uE, c.E); gl.uniform3fv(U.uEf, c.E); gl.uniform1f(U.uDbg, window.VT_PV3DBG ? 1 : 0); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uU, c.u); gl.uniform3fv(U.uF, c.f);
@@ -4716,6 +4719,7 @@
     gl.drawElements(gl.TRIANGLES, pv3.n, gl.UNSIGNED_SHORT, 0);
     return true;
   }
+  function pvBg() { return (getComputedStyle(stageEl).getPropertyValue('--board') || '').trim() || '#46524C'; }
   function pvColours() {
     var cs = getComputedStyle(document.documentElement);
     return HUE.map(function (h) { return (cs.getPropertyValue(h) || '').trim() || '#E3A24C'; });
@@ -4725,6 +4729,8 @@
     pvBox = document.createElement('div'); pvBox.className = 'mp-pv'; pvBox.id = 'mpPv'; pvBox.setAttribute('aria-hidden', 'true');
     pvCv = document.createElement('canvas'); pvHud = document.createElement('div'); pvHud.className = 'mp-pv-hud';
     pvBox.appendChild(pvCv); pvBox.appendChild(pvHud);
+    pvCredit = document.createElement('p'); pvCredit.className = 'mp-pv-credit'; pvCredit.hidden = true; pvCredit.setAttribute('translate', 'no');
+    pvCredit.textContent = I18N.t('vt.midi.pv.modelcredit.text'); pvBox.appendChild(pvCredit);
     stageEl.parentNode.insertBefore(pvBox, stageEl.nextSibling);
   }
   function pvLive() { return pvOn && shown && !full && !paOn; }
@@ -4742,15 +4748,32 @@
     if (full) { b.display = 'none'; return; }
     b.display = '';
     b.left = (stageEl.offsetLeft + stageEl.offsetWidth - pvBtn.offsetWidth - 10) + 'px'; b.top = (stageEl.offsetTop + stageEl.offsetHeight - 96) + 'px';
+    var b3 = pv3Btn.style;   /* 2D / 3D: in the corner the turn-sideways button has on the flat board */
+    b3.left = (stageEl.offsetLeft + stageEl.offsetWidth - 46) + 'px'; b3.top = (stageEl.offsetTop + stageEl.offsetHeight - 46) + 'px';
+    pv3Ui();
     if (!pvLive()) return;
-    pvMake(); pv3Start();
+    pvMake(); if (pv3Want) pv3Start();
     var W = stageEl.offsetWidth, H = Math.max(220, stageEl.offsetHeight), dpr = Math.min(2.5, window.devicePixelRatio || 1);
     pvBox.style.left = stageEl.offsetLeft + 'px'; pvBox.style.top = stageEl.offsetTop + 'px'; pvBox.style.width = W + 'px'; pvBox.style.height = H + 'px';
     if (pvCv.width !== Math.round(W * dpr) || pvCv.height !== Math.round(H * dpr)) { pvCv.width = Math.round(W * dpr); pvCv.height = Math.round(H * dpr); }
     pvCv.style.width = W + 'px'; pvCv.style.height = H + 'px'; pvBox.classList.toggle('short', H < 400);
     pvCol = pvColours(); pvHudKey = '';
-    pvDraw();
+    pvDraw(); pv3Ui();
   }
+  var pv3Btn = $('mpPv3Btn'); stageEl.parentNode.insertBefore(pv3Btn, stageEl.nextSibling);   /* placed over the board, as the view button */
+  function pv3Ui() {   /* the button shows the one it switches to, as the view button does; hidden where 3D cannot be drawn */
+    var to3 = !pv3Want;
+    pv3Btn.hidden = pv3.state === 'off';
+    $('mpPv3Txt').textContent = to3 ? '3D' : '2D';
+    var tip = to3 ? I18N.t('vt.midi.pv.showmodel.button.title') : I18N.t('vt.midi.pv.showdrawn.button.title');
+    pv3Btn.title = tip; pv3Btn.setAttribute('aria-label', tip);
+    if (pvCredit) pvCredit.hidden = !(pvLive() && pv3On());
+  }
+  pv3Btn.addEventListener('click', function () {
+    pv3Want = !pv3Want; try { localStorage.setItem('violin-midi-pv3', pv3Want ? '3d' : '2d'); } catch (e) {}
+    pv3.key = ''; if (pv3Want && pv3.state === 'failed') pv3.tried = 0;   /* asked for 3D: try the download again now */
+    pvPlace();
+  });
   function pvSet(on) {
     pvOn = on; try { localStorage.setItem('violin-midi-pv', on ? 'on' : 'off'); } catch (e) {}
     if (shown) appCall('rotate', !on);   /* the phone apps turn sideways only for the fingerboard */
@@ -4761,7 +4784,7 @@
   stageEl.parentNode.insertBefore(pvBtn, stageEl.nextSibling);
   window.addEventListener('resize', function () { if (shown) pvPlace(); });
   /* the theme's string colours */
-  document.addEventListener('i18n', function () { pvHudKey = ''; if (shown) pvPlace(); if (pvLive()) pvDraw(); });
+  document.addEventListener('i18n', function () { pvHudKey = ''; if (pvCredit) pvCredit.textContent = I18N.t('vt.midi.pv.modelcredit.text'); if (shown) pvPlace(); if (pvLive()) pvDraw(); });
   if (window.matchMedia) { var pvMq = matchMedia('(prefers-color-scheme: dark)'); if (pvMq.addEventListener) pvMq.addEventListener('change', function () { pvCol = null; if (pvLive()) pvDraw(); }); }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
@@ -4830,14 +4853,12 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var P = pvCam(W, H), i, si, hw = function (z) { return 12 + 9 * z / PV_FB; };
     /* the 3D violin when it is here (drawn by WebGL under this canvas); this canvas then holds only the marks */
-    var d3 = pv3.state === 'ready' && pv3Draw(P, W, H);
+    var d3 = pv3On() && pv3Draw(P, W, H);
     if (pv3.cv) pv3.cv.style.visibility = d3 ? '' : 'hidden';
     if (d3) ctx.clearRect(0, 0, W, H);
     else {
     /* the room: dark, a warm light from above */
-    var bg = ctx.createRadialGradient(W * 0.6, H * 0.05, 10, W * 0.5, H * 0.5, Math.max(W, H));
-    bg.addColorStop(0, '#2b2620'); bg.addColorStop(0.55, '#14120f'); bg.addColorStop(1, '#0a0908');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = pvBg(); ctx.fillRect(0, 0, W, H);   /* the fingerboard view's own colour, so switching views changes little (Trix) */
     /* the violin's top (Trix's photos from the chin): its outline from a 4/4 violin's proportions, the neck joining at 130 mm
        from the nut, 20 mm below the fingerboard's surface; purfling inside the edge, the f-holes beside the bridge */
     var TOP = -20, side = function (k) {   /* k: mm in from the edge */
@@ -4962,7 +4983,7 @@
     for (si = 0; si < 4; si++) {
       var gauge = [0.62, 0.55, 0.5, 0.4][si], sw = function (p) { return Math.min(5, Math.max(0.7, gauge * p[2])); };
       var a0 = P(pvSX(si, 0), pvSY(0, si), 0), a1 = P(pvSX(si, PV_END), pvSY(PV_END, si), PV_END), plain = si === 0 ? '#a8925a' : '#cdb97a';   /* gold-wound, as on the 3D violin */
-      if (lit[si] === undefined && pv3.state === 'ready') continue;   /* the 3D violin has its own strings */
+      if (lit[si] === undefined && d3) continue;   /* the 3D violin has its own strings */
       if (lit[si] === undefined) { tube(a0, a1, sw(a0), sw(a1), plain); ctx.globalAlpha = 0.55; tube(a0, a1, sw(a0) * 0.35, sw(a1) * 0.35, '#f4e8bf'); ctx.globalAlpha = 1; continue; }   /* a glint along it */
       var zf = lit[si] > 0 ? pvZ(lit[si]) : 0, f0 = lit[si] > 0 ? P(pvSX(si, zf), pvMk(si, zf), zf) : a0;   /* pressed down to the board */
       if (lit[si] > 0) tube(a0, f0, sw(a0), sw(f0), plain);   /* nut to finger: still */

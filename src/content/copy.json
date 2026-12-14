@@ -727,6 +727,10 @@
   "en": "Half position",
   "zh": "半把位"
  },
+ "vt.midi.pv.modelcredit.text": {
+  "en": "3D model: “Violin” by Voldepreuss (Sketchfab), CC BY 4.0",
+  "zh": "3D 模型：Voldepreuss 的“Violin”（Sketchfab），CC BY 4.0"
+ },
  "vt.midi.pv.open.text": {
   "en": "open",
   "zh": "空弦"
@@ -734,6 +738,14 @@
  "vt.midi.pv.position.text": {
   "en": "{n} position",
   "zh": "{n}把位"
+ },
+ "vt.midi.pv.showdrawn.button.title": {
+  "en": "Show the drawn violin (2D)",
+  "zh": "显示绘制的小提琴（2D）"
+ },
+ "vt.midi.pv.showmodel.button.title": {
+  "en": "Show the 3D violin",
+  "zh": "显示 3D 小提琴"
  },
  "vt.midi.pv.string.text": {
   "en": "{s} string",

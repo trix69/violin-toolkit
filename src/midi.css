@@ -266,7 +266,7 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-pv { position: absolute; z-index: 3; overflow: hidden; border-radius: 14px; pointer-events: none; }
 .mp-pv[hidden], .shell:not([data-view="midi"]) .mp-pv { display: none; }
 .mp-pv canvas { display: block; position: relative; }
-.mp-pv canvas.mp-pv3 { position: absolute; left: 0; top: 0; background: radial-gradient(120% 90% at 60% 5%, #2b2620, #14120f 55%, #0a0908); }   /* the 3D violin, under the marks */
+.mp-pv canvas.mp-pv3 { position: absolute; left: 0; top: 0; }   /* the 3D violin, under the marks */
 .shell.mp-pv-on[data-view="midi"]:not(.mp-fs) #view-board .stage { visibility: hidden; }
 .mp-pv-hud { position: absolute; left: 14px; top: 12px; right: 60px; color: #F3EBDD; text-shadow: 0 1px 3px rgba(0,0,0,.8); font-family: var(--font-note); }
 .mp-pv-hud p { margin: 0; line-height: 1.25; }
@@ -276,4 +276,8 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-pv.short .mp-pv-hud .s { font-size: 20px; }
 .mp-pv.short .mp-pv-hud .p { font-size: 12px; }
 .mp-pv-hud .b { font: 600 14px var(--font-note); opacity: .8; }   /* the key at this point (Trix: G major, not the bar) */
-.shell.mp-pv-on #mpFull { display: none; }   /* the turn-sideways button only on the flat fingerboard (Trix) */
+.shell.mp-pv-on #mpFull { display: none; }
+#mpPv3Btn { position: absolute; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.25); border-radius: 10px; color: var(--fg); font-size: 14px; font-weight: 700; }   /* 2D / 3D, where the turn-sideways button is on the flat board (Trix) */
+.shell:not(.mp-pv-on) #mpPv3Btn, .shell:not([data-view="midi"]) #mpPv3Btn, #mpPv3Btn[hidden] { display: none; }
+.mp-pv-credit { position: absolute; left: 12px; bottom: 8px; right: 60px; margin: 0; font-size: 10px; line-height: 1.3; color: rgba(243,235,221,.6); text-shadow: 0 1px 2px rgba(0,0,0,.7); }   /* the 3D model's author (CC BY) */
+.mp-pv-credit[hidden] { display: none; }   /* the turn-sideways button only on the flat fingerboard (Trix) */
