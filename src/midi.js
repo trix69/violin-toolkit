@@ -4712,10 +4712,11 @@
       gl.linkProgram(pr);
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr);
-      var attr = function (name, data, size, type, norm, stride) {
+      var binds = [], bufs = {}, attr = function (name, data, size, type, norm, stride) {
         var b = gl.createBuffer(), loc = gl.getAttribLocation(pr, name);
         gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, norm, stride, 0);
+        var bind = function () { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, norm, stride, 0); };
+        bind(); binds.push(bind); bufs[name] = b;
       };
       attr('aP', new Int16Array(part('pos')), 3, gl.SHORT, false, 6);
       attr('aN', new Int8Array(part('nor')), 3, gl.BYTE, true, 4);
@@ -4734,7 +4735,9 @@
       gl.uniform3fv(U.uMin, meta.pmin); gl.uniform3fv(U.uSc, meta.psc); gl.uniform3fv(U.uL, [-0.25, 1, 0.75]);
       gl.enable(gl.DEPTH_TEST);
       cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pv3.state = 'failed'; pv3.tried = 0; if (pv3.cv && pv3.cv.parentNode) pv3.cv.parentNode.removeChild(pv3.cv); pv3.cv = null; if (pvLive()) pvDraw(); });
-      pv3.cv = cv; pv3.gl = gl; pv3.U = U; pv3.n = meta.ni;
+      pv3.cv = cv; pv3.gl = gl; pv3.U = U; pv3.n = meta.ni; pv3.pr = pr;
+      pv3.bindMain = function () { gl.useProgram(pr); for (var a = 0; a < 8; a++) gl.disableVertexAttribArray(a); binds.forEach(function (f) { f(); }); };
+      pv3MaskInit(gl, meta, bufs);
     });
   }
   function pv3Strings(pos, idx, meta) {   /* which string each vertex belongs to (1 G .. 4 E, 0 none): the model's pieces (vertices at
@@ -4764,11 +4767,104 @@
     if (pv3.cv.width !== cw || pv3.cv.height !== ch) { pv3.cv.width = cw; pv3.cv.height = ch; }
     pv3.cv.style.width = W + 'px'; pv3.cv.style.height = H + 'px'; pv3.cv.style.background = pvBg();
     var U = pv3.U;
+    if (pv3.M) pv3.bindMain();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform3fv(U.uE, c.E); gl.uniform3fv(U.uEf, c.E); gl.uniform1f(U.uDbg, window.VT_PV3DBG ? 1 : 0); gl.uniform4fv(U.uHide, hide); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uU, c.u); gl.uniform3fv(U.uF, c.f);
     gl.uniform1f(U.uFoc, c.foc); gl.uniform1f(U.uCa, c.ca); gl.uniform1f(U.uSa, c.sa); gl.uniform1f(U.uOx, c.ox); gl.uniform1f(U.uOy, c.oy); gl.uniform1f(U.uW, W); gl.uniform1f(U.uH, H);
     gl.drawElements(gl.TRIANGLES, pv3.n, gl.UNSIGNED_SHORT, 0);
+    pv3MaskDraw(c, W, H);
     return true;
+  }
+  /* Where the wood hides the marks (Trix: from behind, the strings and keys showed through the violin): the marks are drawn
+     on a 2D canvas over the model, so the model's depth is drawn into a small buffer (its strings left out), then a sheet
+     lying over the fingerboard at the strings' height (pulled 2 mm towards the eye) is drawn where it is behind the model:
+     those pixels are cleared from a mask the marks are cut with. Made again only when the picture changes, as the model. */
+  var PV3_SHEET = (function () {
+    var zs = [], xs = [], v = [], z, x, i, j, NX = 18;
+    for (z = -12; z <= PV_END + 6; z += 6) zs.push(z);
+    for (i = 0; i <= NX; i++) xs.push(-46 + 92 * i / NX);
+    var yAt = function (x, z) {   /* the strings' height across, never below the board's arch */
+      var sx = [0, 1, 2, 3].map(function (si) { return pvSX(si, z); }), sy = [0, 1, 2, 3].map(function (si) { return pvSY(z, si); }), y;
+      if (x <= sx[0]) y = sy[0]; else if (x >= sx[3]) y = sy[3];
+      else for (var k = 0; k < 3; k++) if (x <= sx[k + 1]) { y = sy[k] + (sy[k + 1] - sy[k]) * (x - sx[k]) / (sx[k + 1] - sx[k]); break; }
+      return Math.max(y, pvArch(Math.max(-22, Math.min(22, x))) + 0.3);
+    };
+    var pt = function (i, j) { return [xs[i], yAt(xs[i], zs[j]), zs[j]]; };
+    for (j = 0; j < zs.length - 1; j++) for (i = 0; i < NX; i++) {
+      var a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1);
+      v.push.apply(v, a.concat(b, c, a, c, d));
+    }
+    return new Float32Array(v);
+  })();
+  function pv3MaskInit(gl, meta, bufs) {
+    try {
+      var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, [
+        'attribute vec3 aP; attribute float aS;',
+        'uniform vec3 uMin, uSc, uE, uR, uU, uF; uniform float uFoc, uCa, uSa, uOx, uOy, uW, uH, uQ, uB;',
+        'varying float vS;',
+        'void main() {',
+        '  vec3 p = uQ > 0.5 ? uMin + (aP + 32767.0) * uSc : aP; vS = aS;',
+        '  vec3 d = p - uE; float vx = dot(d, uR), vy = dot(d, uU), vz = max(dot(d, uF), 1.0);',
+        '  float sx = uFoc * (vx * uCa + vy * uSa), sy = uFoc * (vx * uSa - vy * uCa), dz = max(vz - uB, 1.0);',
+        '  gl_Position = vec4(2.0 * (uOx * vz + sx) / uW - vz, vz - 2.0 * (uOy * vz + sy) / uH, ((dz - 20.0) / 1500.0 * 2.0 - 1.0) * vz, vz);',
+        '}'].join('\n')));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, ['precision mediump float; varying float vS;', 'void main() { if (vS > 0.5) discard; gl_FragColor = vec4(0.0); }'].join('\n')));
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      var M = { pr: pr, U: {}, aP: gl.getAttribLocation(pr, 'aP'), aS: gl.getAttribLocation(pr, 'aS'), bufs: bufs, sheet: gl.createBuffer(), nSheet: PV3_SHEET.length / 3, fb: gl.createFramebuffer(), tx: gl.createTexture(), rb: gl.createRenderbuffer(), w: 0, h: 0 };
+      ['uMin', 'uSc', 'uE', 'uR', 'uU', 'uF', 'uFoc', 'uCa', 'uSa', 'uOx', 'uOy', 'uW', 'uH', 'uQ', 'uB'].forEach(function (n) { M.U[n] = gl.getUniformLocation(pr, n); });
+      gl.useProgram(pr); gl.uniform3fv(M.U.uMin, meta.pmin); gl.uniform3fv(M.U.uSc, meta.psc);
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.sheet); gl.bufferData(gl.ARRAY_BUFFER, PV3_SHEET, gl.STATIC_DRAW);
+      M.cv = document.createElement('canvas');
+      pv3.M = M;
+    } catch (e) { console.log('Player\'s view: no mask (' + e.message + ')'); pv3.M = null; }
+    pv3.bindMain();
+  }
+  function pv3MaskDraw(c, W, H) {
+    var M = pv3.M, gl = pv3.gl; pv3.mask = null;
+    if (!M) return;
+    var mw = Math.max(1, Math.round(W)), mh = Math.max(1, Math.round(H));   /* one mask pixel a CSS pixel */
+    if (M.w !== mw || M.h !== mh) {
+      M.w = mw; M.h = mh;
+      gl.bindTexture(gl.TEXTURE_2D, M.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, M.rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, mw, mh);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, M.fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, M.tx, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, M.rb);
+      M.ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      M.px = new Uint8Array(mw * mh * 4); M.cv.width = mw; M.cv.height = mh; M.img = M.cv.getContext('2d').createImageData(mw, mh);
+    }
+    if (!M.ok) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return; }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, M.fb); gl.viewport(0, 0, mw, mh);
+    gl.useProgram(M.pr); for (var a = 0; a < 8; a++) gl.disableVertexAttribArray(a);
+    var U = M.U;
+    gl.uniform3fv(U.uE, c.E); gl.uniform3fv(U.uR, c.r); gl.uniform3fv(U.uU, c.u); gl.uniform3fv(U.uF, c.f);
+    gl.uniform1f(U.uFoc, c.foc); gl.uniform1f(U.uCa, c.ca); gl.uniform1f(U.uSa, c.sa); gl.uniform1f(U.uOx, c.ox); gl.uniform1f(U.uOy, c.oy); gl.uniform1f(U.uW, W); gl.uniform1f(U.uH, H);
+    gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    /* the model's depth only, its strings left out */
+    gl.colorMask(false, false, false, false); gl.depthFunc(gl.LESS); gl.uniform1f(U.uQ, 1); gl.uniform1f(U.uB, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, M.bufs.aP); gl.enableVertexAttribArray(M.aP); gl.vertexAttribPointer(M.aP, 3, gl.SHORT, false, 6, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, M.bufs.aS); gl.enableVertexAttribArray(M.aS); gl.vertexAttribPointer(M.aS, 1, gl.FLOAT, false, 4, 0);
+    gl.drawElements(gl.TRIANGLES, pv3.n, gl.UNSIGNED_SHORT, 0);
+    /* the sheet where it lies behind the model: cleared */
+    gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.GREATER); gl.uniform1f(U.uQ, 0); gl.uniform1f(U.uB, 2);
+    gl.disableVertexAttribArray(M.aS); gl.vertexAttrib1f(M.aS, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, M.sheet); gl.enableVertexAttribArray(M.aP); gl.vertexAttribPointer(M.aP, 3, gl.FLOAT, false, 12, 0);
+    gl.disable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES, 0, M.nSheet);
+    gl.depthMask(true); gl.depthFunc(gl.LESS);
+    gl.readPixels(0, 0, mw, mh, gl.RGBA, gl.UNSIGNED_BYTE, M.px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, pv3.cv.width, pv3.cv.height);
+    pv3.bindMain();
+    var d = M.img.data, px = M.px, y, x, any = false;
+    for (y = 0; y < mh; y++) { var r0 = (mh - 1 - y) * mw * 4, w0 = y * mw * 4; for (x = 0; x < mw; x++) { var v = px[r0 + x * 4]; d[w0 + x * 4 + 3] = v; if (v < 128) any = true; } }   /* GL rows run bottom up */
+    if (!any) return;   /* nothing hidden: no mask */
+    M.cv.getContext('2d').putImageData(M.img, 0, 0);
+    pv3.mask = M.cv;
   }
   function pvBg() { return (getComputedStyle(stageEl).getPropertyValue('--board') || '').trim() || '#46524C'; }
   function pvColours() {
@@ -5277,6 +5373,9 @@
       var nn = song.notes[k], held = sn.now.some(function (q) { return song.notes[q].m === nn.m && song.notes[q].si === nn.si; });
       pvKey(ctx, P, nn.si, pvN(nn.si, nn.m), '', false, 0.9, held ? 1.35 : 1);
     });
+    if (d3 && pv3.mask) {   /* the marks hidden where the wood is in front of them (Trix) */
+      ctx.save(); ctx.globalCompositeOperation = 'destination-in'; ctx.imageSmoothingEnabled = true; ctx.drawImage(pv3.mask, 0, 0, W, H); ctx.restore();
+    }
     pvText(sn);
   }
   var PV_SN = ['G', 'D', 'A', 'E'];
