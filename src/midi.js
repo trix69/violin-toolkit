@@ -2815,7 +2815,7 @@
     if (side === wasSide) return;
     wasSide = side;
     if (!shown || !phone()) return;
-    if (side && !full) setFull(true, true);
+    if (side && !full && !pvOn) setFull(true, true);   /* not from the player's view: turning sideways is the fingerboard's (Trix) */
     else if (!side && full) setFull(false);
   }
   fsCheck();
@@ -4598,6 +4598,7 @@
   }
   function pvSet(on) {
     pvOn = on; try { localStorage.setItem('violin-midi-pv', on ? 'on' : 'off'); } catch (e) {}
+    if (shown) appCall('rotate', !on);   /* the phone apps turn sideways only for the fingerboard */
     pvPlace();
   }
   pvBtn.addEventListener('click', function () { pvSet(!pvOn); });
@@ -4802,7 +4803,7 @@
       '<p class="p">' + [ps ? esc(ps) : '', nm ? esc(nm).replace(/(\d+)$/, '<sub class="oc">$1</sub>') : ''].filter(Boolean).join(' · ') + '</p>';   /* the octave number small and lowered, as elsewhere (Trix) */
   }
   APP.views.midi = {
-    show: function () { bg = false; appCall('rotate', true); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
+    show: function () { bg = false; appCall('rotate', !pvOn); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full && !pvOn) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
     hide: function () {
       partsOff();   /* the Violin/Accompaniment note leaves with its tool (Hermes F122: it lay over the Tuner) */
       setFull(false); appCall('rotate', false); shown = false; setMixOpen(false); setABOpen(false);   /* A–B too (Hermes F47) */
