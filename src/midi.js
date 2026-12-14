@@ -4542,7 +4542,7 @@
   function pvNutY() { return 1.9; }   /* a string's x: 16.5 mm apart at the nut, 34 at the bridge */
   function pvSY(z, si) { return pv3S(si, Math.min(z, 290), 2); }   /* the strings: close over the board (0.4 mm at the nut, 2.8 at its end) so the dots and rings under them line up from the player's eye (Trix), 13 mm at the bridge */
   /* the top's outline, right half, as on the 3D violin (measured, Trix: the 2D border where the 3D one is): [z, half-width, inset factor] */
-  var PV_OUT = [[127, 0, 0], [128, 36.5, 1], [134, 51, 1], [140, 57.5, 1], [146, 63.2, 1], [152, 68.1, 1], [158, 72.3, 1], [164, 75.6, 1], [170, 78.3, 1], [176, 80.2, 1], [182, 81.4, 1], [188, 81.8, 1], [194, 81.8, 1], [200, 81.3, 1], [206, 80.2, 1], [212, 78.8, 1], [218, 77.8, 1], [224, 76.6, 1], [230, 75.6, 1], [238, 77, 1], [245, 80, 1], [251, 79, 1], [256, 70, 1], [260, 58, 1], [266, 54, 1], [272, 53.2, 1], [278, 53, 1], [284, 53.3, 1], [290, 54, 1], [296, 54.6, 1], [302, 56.1, 1], [308, 58.6, 1], [314, 61.7, 1], [320, 66, 1], [324, 80, 1], [328, 91.9, 1], [334, 91.5, 1], [340, 89.5, 1], [346, 88.5, 1], [352, 90, 1], [358, 92.5, 1], [364, 94.6, 1], [370, 96, 1], [376, 97.8, 1], [382, 99.2, 1], [392, 100, 1], [404, 99.8, 1], [410, 98.9, 1], [416, 97.3, 1], [422, 95.2, 1], [428, 93, 1], [434, 90.4, 1], [440, 86.3, 1], [446, 80.9, 1], [452, 74.9, 1], [458, 68.8, 1], [464, 58, 1], [468, 48, 1], [472, 34, 1], [475, 16, 1], [476.2, 0, 0]];
+  var PV_OUT = [[127, 0], [128, 30], [132, 46], [140, 57.5], [152, 68], [166, 76.5], [182, 81.4], [194, 82], [206, 80.4], [218, 77.6], [230, 75.6], [240, 77.6], [247, 80.2], [251, 77], [256, 67], [262, 57.5], [270, 53.8], [280, 53], [292, 54], [302, 56], [312, 60.5], [320, 66.5], [326, 80], [330, 91.8], [336, 91.2], [344, 90], [352, 90.8], [362, 94.2], [374, 97.6], [386, 99.6], [398, 100], [410, 99], [422, 95.3], [434, 90.4], [446, 81], [456, 70.5], [464, 59], [470, 46], [474, 30], [476.2, 0]];   /* [z, half-width]: smoothed from the model's measured outline (Trix: the border smooth) */
   var pvReachOf = null, pvReachT = 0;
   function pvReach() {   /* 0: the tune stays in 1st position (4th finger, 7 semitones up); 1: it reaches the octave and beyond */
     if (pvReachOf === song) return pvReachT;
@@ -4918,7 +4918,7 @@
     PV_HEAD.pegs.forEach(function (pg) { list.push({ pts: pg.shaft.concat(pg.collar, pg.head), k: 'peg', pg: pg }); });
     list.forEach(function (it) { it.d = far(it.pts); }); list.sort(function (a, b) { return b.d - a.d; });
     var bi = list.findIndex(function (it) { return it.k === 'box'; }), si = list.findIndex(function (it) { return it.k === 'scroll'; });
-    if (bi > si) { var tb = list[bi]; list.splice(bi, 1); list.splice(si, 0, tb); }   /* the scroll over the pegbox's back, as in 3D */
+    if (bi < si) { var tb = list[bi]; list.splice(bi, 1); list.splice(si, 0, tb); }   /* the pegbox in front of the scroll, as in 3D (Trix) */
     list.forEach(function (it) {
       if (it.k === 'box') {
         pvBoxDraw(ctx, P);
@@ -4940,7 +4940,9 @@
                                        each turn a short drum, drawn far to near, its face towards the eye lit with a groove */
     var E = P.cam.E, sd = E[0] >= 0 ? 1 : -1;
     /* [x0, x1, centre y, centre z, radius up/down, radius along] */
-    var ST = [[0, 7.5, -20, -74, 20, 14], [7.5, 14, -14.5, -69.5, 13.5, 9.5], [14, 19.5, -15, -70, 7.8, 7.5], [19.5, 22.5, -17, -70.5, 4.6, 4.4]];
+    var ST = [[0, 7.5, -20, -74, 20, 14], [7.5, 14, -14.5, -69.5, 13.5, 9.5], [14, 19.5, -15, -70, 7.8, 7.5], [19.5, 22.5, -17, -70.5, 4.6, 4.4]].map(function (s) {
+      var k = 0.86; return [s[0] * 0.92, s[1] * 0.92, s[2] + s[4] * (1 - k) - 1, s[3] - 2, s[4] * k, s[5] * k];   /* smaller and further back (Trix: it hid the pegbox), its top where the 3D one's is */
+    });
     var ell = function (x, s) { var pts = [], t; for (t = 0; t < 6.29; t += 0.18) pts.push(P(x, s[2] + Math.sin(t) * s[4], s[3] + Math.cos(t) * s[5])); return pts; };
     var wood = function (s, x, face) {
       var o = P(x, s[2], s[3]), c = P(x, s[2] + s[4] * 0.55, s[3] + s[5] * 0.3), g = ctx.createRadialGradient(c[0], c[1], 0.5, o[0], o[1], Math.max(4, s[4] * o[2] * 1.25));
@@ -5077,8 +5079,18 @@
     /* the violin's top (Trix's photos from the chin): its outline from a 4/4 violin's proportions, the neck joining at 130 mm
        from the nut, 20 mm below the fingerboard's surface; purfling inside the edge, the f-holes beside the bridge */
     var TY = function (z) { return -19.5 - 0.1177 * (z - 150); }, side = function (k) {   /* TY: the top's edge, sloping away with the 3D violin's neck angle */   /* k: mm in from the edge */
-      var pts = [], z, i;
-      for (i = 0; i < PV_OUT.length; i++) pts.push([PV_OUT[i][1] - k * PV_OUT[i][2], PV_OUT[i][0] + (i === 0 ? k : i === PV_OUT.length - 1 ? -k : 0)]);
+      var O = PV_OUT, n = O.length, d = [], i, s, pts = [];
+      for (i = 0; i < n - 1; i++) {   /* Catmull-Rom through the points, 6 steps a span: no kinks between them */
+        var p0 = O[Math.max(0, i - 1)], p1 = O[i], p2 = O[i + 1], p3 = O[Math.min(n - 1, i + 2)];
+        for (s = 0; s < 6; s++) { var t = s / 6, t2 = t * t, t3 = t2 * t;
+          d.push([0, 1].map(function (c) { return 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3); })); }
+      }
+      d.push(O[n - 1]);
+      for (i = 0; i < d.length; i++) {   /* k mm in, along the outline's normal */
+        var a = d[Math.max(0, i - 1)], b = d[Math.min(d.length - 1, i + 1)], tz = b[0] - a[0], tx = b[1] - a[1], l = Math.hypot(tz, tx) || 1;
+        var x = d[i][1] - k * tz / l, z = d[i][0] + k * tx / l;
+        if (x > 0) pts.push([x, z]);
+      }
       return pts.concat(pts.slice().reverse().map(function (p) { return [-p[0], p[1]]; }));
     };
     var outl = side(0).map(function (p) { return P(p[0], TY(p[1]), p[1]); });
