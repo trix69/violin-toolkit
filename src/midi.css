@@ -259,8 +259,9 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-nm-o { font-size: 9px; }   /* the octave number: smaller and lowered (D4) */
 /* Player's view (Trix, 2026-12-14): the neck as seen from the chin, a canvas over the flat board (midi.js pvDraw);
    its button above Full screen on the board's right edge */
-#mpPvBtn { position: absolute; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.25); border-radius: 10px; }
-#mpPvBtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#mpPvBtn { position: absolute; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.25); border-radius: 18px; width: auto; display: flex; gap: 6px; padding: 0 12px 0 9px; font-size: 14px; font-weight: 600; line-height: 1; color: var(--fg); white-space: nowrap; }
+#mpPvBtn .i-board, #mpPvBtn.to-board .i-pv { display: none; }
+#mpPvBtn.to-board .i-board { display: block; }
 .shell:not([data-view="midi"]) #mpPvBtn, .shell.mp-fs #mpPvBtn { display: none; }
 .mp-pv { position: absolute; z-index: 3; overflow: hidden; border-radius: 14px; pointer-events: none; }
 .mp-pv[hidden], .shell:not([data-view="midi"]) .mp-pv { display: none; }

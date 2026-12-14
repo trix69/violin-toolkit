@@ -4515,7 +4515,7 @@
      the bridge (the part that sounds), the next note a faint ring. A canvas over the flat board (which still plays the
      notes); bar, string, finger, position and name in the corner. Not in full screen (the flat board there). */
   var pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
-  try { pvOn = localStorage.getItem('violin-midi-pv') === 'on'; } catch (e) {}
+  pvOn = true; try { pvOn = localStorage.getItem('violin-midi-pv') !== 'off'; } catch (e) {}   /* the player's view is the default (Trix) */
   var PV_MARK = 0.2, PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
   function pvN(si, midi) {   /* semitones above the open string with Settings > Intonation, as the flat board places it (Trix) */
     var n = midi - OPEN[si];
@@ -4574,7 +4574,11 @@
   }
   function pvLive() { return pvOn && shown && !full && !paOn; }
   function pvUi() {
-    pvBtn.setAttribute('aria-pressed', pvOn ? 'true' : 'false');
+    /* the button names the view it switches to (Trix: a way back to the fingerboard) */
+    var txt = pvOn ? I18N.t('vt.midi.boardview.button.text') : I18N.t('vt.midi.playerview.button.text'),
+      tip = pvOn ? I18N.t('vt.midi.boardview.button.title') : I18N.t('vt.midi.playerview.button.title');
+    $('mpPvTxt').textContent = txt; pvBtn.title = tip; pvBtn.setAttribute('aria-label', tip);
+    pvBtn.classList.toggle('to-board', pvOn);
     shellEl.classList.toggle('mp-pv-on', pvLive());
     if (pvBox) pvBox.hidden = !pvLive();
   }
@@ -4583,7 +4587,7 @@
     var b = pvBtn.style;
     if (full) { b.display = 'none'; return; }
     b.display = '';
-    b.left = (stageEl.offsetLeft + stageEl.offsetWidth - 46) + 'px'; b.top = (stageEl.offsetTop + stageEl.offsetHeight - 96) + 'px';
+    b.left = (stageEl.offsetLeft + stageEl.offsetWidth - pvBtn.offsetWidth - 10) + 'px'; b.top = (stageEl.offsetTop + stageEl.offsetHeight - 96) + 'px';
     if (!pvLive()) return;
     pvMake();
     var W = stageEl.offsetWidth, H = Math.max(220, stageEl.offsetHeight), dpr = Math.min(2.5, window.devicePixelRatio || 1);
@@ -4602,7 +4606,7 @@
   stageEl.parentNode.insertBefore(pvBtn, stageEl.nextSibling);
   window.addEventListener('resize', function () { if (shown) pvPlace(); });
   /* the theme's string colours */
-  document.addEventListener('i18n', function () { pvHudKey = ''; if (pvLive()) pvDraw(); });
+  document.addEventListener('i18n', function () { pvHudKey = ''; if (shown) pvPlace(); if (pvLive()) pvDraw(); });
   if (window.matchMedia) { var pvMq = matchMedia('(prefers-color-scheme: dark)'); if (pvMq.addEventListener) pvMq.addEventListener('change', function () { pvCol = null; if (pvLive()) pvDraw(); }); }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
