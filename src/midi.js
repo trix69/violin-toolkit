@@ -4557,7 +4557,7 @@
     /* seen from high above the body, looking down the neck to the scroll at the top right, as the Sketchfab model's
        own view (Trix, 2026-12-14) */
     var E = [30, L(300, 330), L(450, 500)], T = [0, L(0, -10), L(80, 140)], f = norm(sub(T, E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
-    var foc = Math.min(W * L(4.2, 3.2), H * L(2.9, 2.2)), ang = 0.45, ca = Math.cos(ang), sa = Math.sin(ang), ox = W * 0.5, oy = H * L(0.42, 0.45);
+    var foc = Math.min(W * L(4.2, 3.2), H * L(2.9, 2.2)), ang = 0.45, ca = Math.cos(ang), sa = Math.sin(ang), ox = W * L(0.6, 0.56), oy = H * L(0.42, 0.45);   /* the head a little to the right (Trix) */
     var raw = function (x, y, z) {   /* the picture at focal length 1, about (ox, oy) */
       var d = sub([x, y, z], E), dz = dot(d, f); if (dz < 25) dz = 25;
       var px = dot(d, r) / dz, py = -dot(d, u) / dz;
