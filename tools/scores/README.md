@@ -299,3 +299,11 @@ D4 (G4 + B3, a sixth on the D and G strings): `minuet_thin.py minuets.mxl`, afte
 - 2026-11-16 (Trix): accents, staccato, slurs (not the small grace slurs) and the artificial harmonics of bars 31-33 (stopped note + diamond as display-only chord notes: `<harmonic><artificial/><base-pitch/|touching-pitch/>`, which midi.js draws but never plays, lights or grades). Bar 40 corrected: G5 G5 E5 with an A5 grace, then E5 F#5 graces (was F#5 F#5 D5, no graces).
 - 2026-11-17 (Trix): ornaments in engraved tunes: MARKS kind 'orn' ('tr' -> trill-mark, or turn / mordent names). La Campanella bar 27: F#5 slashed grace into E5 + tr over the E5 (scan: no turn and no triplet; the small 3 is the printed fingering); only bar 27 changes in the file.
 - 2026-11-17 (Trix, Hermes F122): Mendelssohn Op. 64 solo marks read bar by bar from the violin part (IMSLP #913234 p. 3): 64 slurs, 15 accents, 12 staccato, p / f / sf / mf, two 'cresc.' (MARKS kind 'words'); notes unchanged. Not written: the orchestra cue in bars 1-2, the 4ta line over 36-38.
+
+## Silent Night (2026-12-15)
+
+Mutopia #1295 (`stille_nacht.ly`, Steve Dunlop, Public Domain, SATB hymn tune, absolute pitches already). Header and
+`\score` dropped, `\time 6/8` moved from Soprano into `pre = { \key bes \major \time 6/8 }`, then `S/A/T/B = { \pre \X }`;
+`ly2xml.py abs.ly s.musicxml S --tempo 4.=52` (the edition's MIDI is crotchet 50, too slow), A/T/B with `--name`,
+`parts_merge.py` (soprano = violin, the rest accompaniment), `pack.py`. Against `stille_nacht.mid`: 173 of 173
+(onset, pitch) pairs, all four parts.
