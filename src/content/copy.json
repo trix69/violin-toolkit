@@ -252,8 +252,8 @@
   "zh": "回到指板"
  },
  "vt.coach.playerview.see.tip": {
-  "en": "This is the violin seen from where you play. The note sounding now lights up on its string, and a dashed circle shows where the next note goes. The text at the top gives the string, finger and position.",
-  "zh": "这是从演奏者角度看到的小提琴。正在发声的音在它的弦上亮起，虚线圆圈标出下一个音的位置。上方的文字显示弦、手指和把位。"
+  "en": "This is the violin seen from where you play. The note sounding now lights up on its string, and a dashed circle shows where the next note goes. The text in the top-left corner gives the key, the position, and the string, finger and note.",
+  "zh": "这是从演奏者角度看到的小提琴。正在发声的音在它的弦上亮起，虚线圆圈标出下一个音的位置。左上角的文字显示调号、把位，以及弦、手指和音名。"
  },
  "vt.coach.playerview.see.title.text": {
   "en": "Your violin, as you hold it",
