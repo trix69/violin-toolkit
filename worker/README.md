@@ -9,7 +9,7 @@ calls instead of GitHub Pages, so launches can be counted (GitHub Pages keeps no
 asks the site directly). Any other path: 404.
 
 One Analytics Engine data point per request (dataset `violin_toolkit_checks`):
-- index1: `<YYYY-MM-DD UTC>:<client>`, client one of web, pwa, apk, play, ios (else `unknown`)
+- index1: `<YYYY-MM-DD UTC>:<client>`, client one of web, pwa, apk, play, ios, tv (the Android app on a TV or TV box) (else `unknown`)
 - blob1: app version (`/^[0-9.]+$/`, else empty), blob2: install id (8-32 of `[a-z0-9]`, else empty),
   blob3: how the answer was made: `origin` (fetched from the site), `edge` (60 s cache), `fail` (site unreachable)
 - double1: 1

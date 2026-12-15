@@ -1351,6 +1351,34 @@
   "en": "Tuning pitch",
   "zh": "标准音高"
  },
+ "vt.settings.tv.button.text": {
+  "en": "TV",
+  "zh": "电视"
+ },
+ "vt.settings.tvallowunknownsources.text": {
+  "en": "On the TV, allow installs from unknown sources for its file manager: usually Settings, then Device Preferences, then Security & restrictions. The names differ by brand.",
+  "zh": "在电视上允许文件管理器安装“未知来源”的应用：一般在“设置 → 设备偏好设置 → 安全性和限制”里，不同品牌的菜单名称会不同。"
+ },
+ "vt.settings.tvdownloadcopyusb.text": {
+  "en": "On a computer or phone, download the APK with the button above and copy it to a USB drive.",
+  "zh": "在电脑或手机上用上面的按钮下载安装包（APK），拷贝到U盘。"
+ },
+ "vt.settings.tvinstallusbdrive.para.text": {
+  "en": "Android TVs and TV boxes: install the Android app (APK) from a USB drive. The TV needs no internet for this.",
+  "zh": "安卓电视和电视盒子：用U盘安装安卓版（APK），电视不需要联网。"
+ },
+ "vt.settings.tvopenappslist.text": {
+  "en": "Open Violin Toolkit from the apps list. If it isn’t there, open it from Settings, then Apps.",
+  "zh": "在应用列表里打开“小提琴工具箱”。如果找不到，到“设置 → 应用”里打开。"
+ },
+ "vt.settings.tvplugopenapk.text": {
+  "en": "Plug in the USB drive, open the APK in the TV’s file manager and choose Install.",
+  "zh": "插上U盘，在电视的文件管理器里打开安装包，选择“安装”。"
+ },
+ "vt.settings.tvremotemicnote.para.text": {
+  "en": "A mouse or an air-mouse remote is easiest; the remote’s arrow keys and OK also work. Most TVs have no microphone, so the tuner, Pitch Check and Play-along need a USB microphone.",
+  "zh": "用鼠标或空鼠遥控器最方便，遥控器的方向键和确定键也能用。电视一般没有麦克风，调音器、音准检测和跟音练习需要接 USB 麦克风。"
+ },
  "vt.settings.update.button.text": {
   "en": "Update",
   "zh": "更新"

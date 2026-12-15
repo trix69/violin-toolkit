@@ -5,7 +5,7 @@
  * no IP address, no user agent, no referrer, no cookies. If the dataset binding is missing or fails, the request
  * still succeeds. */
 const ORIGIN = 'https://trix69.github.io/violin-toolkit/version.json';
-const CLIENTS = ['web', 'pwa', 'apk', 'play', 'ios'];
+const CLIENTS = ['web', 'pwa', 'apk', 'play', 'ios', 'tv'];   // tv: the Android app on a TV or TV box (Trix, 2026-12-15)
 const TTL = 60e3;
 let memo = null;   // { body, at }: the last good version.json in this isolate
 
@@ -89,9 +89,9 @@ export default {
 
 /* ---- /stats?k=<STATS_KEY>: a private page of totals (Trix). Reads Analytics Engine through the SQL API with a
    read-only token kept as a Worker secret; shows counts only, never an install id. Wrong or missing key: 404. ---- */
-const CLIENT_NAMES = { web: 'Browser', pwa: 'Installed web app', apk: 'Android (website)', play: 'Google Play', ios: 'iOS', unknown: 'Unknown' };
-const SHORT = { web: 'Web', pwa: 'PWA', apk: 'APK', play: 'Play', ios: 'iOS', unknown: '?' };
-const COLOURS = { web: '#4C7EA8', pwa: '#3F8F7A', apk: '#C9873A', play: '#7B6BB5', ios: '#B5566B', unknown: '#8A8F8C' };
+const CLIENT_NAMES = { web: 'Browser', pwa: 'Installed web app', apk: 'Android (website)', play: 'Google Play', ios: 'iOS', tv: 'Android TV', unknown: 'Unknown' };
+const SHORT = { web: 'Web', pwa: 'PWA', apk: 'APK', play: 'Play', ios: 'iOS', tv: 'TV', unknown: '?' };
+const COLOURS = { web: '#4C7EA8', pwa: '#3F8F7A', apk: '#C9873A', play: '#7B6BB5', ios: '#B5566B', tv: '#5E8C3A', unknown: '#8A8F8C' };
 
 function same(a, b) {   // compare without an early exit
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
@@ -158,7 +158,7 @@ th { color: var(--muted); font-weight: 600; } td:first-child { white-space: nowr
 }
 
 function render(daily, inst7, inst30, versions, day1 = []) {
-  const order = ['web', 'pwa', 'apk', 'play', 'ios', 'unknown'];
+  const order = ['web', 'pwa', 'apk', 'play', 'ios', 'tv', 'unknown'];
   const days = {}, clients = new Set();
   daily.forEach((r) => { const [day, c] = String(r.k).split(':'); (days[day] = days[day] || {})[c] = { checks: n(r.checks), installs: n(r.installs) }; clients.add(c); });
   const dayList = Object.keys(days).sort().slice(-30);

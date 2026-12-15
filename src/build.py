@@ -239,6 +239,8 @@ swatch_html = ''.join('<button type="button" class="swatch" role="radio" aria-ch
 
 settings_css = """
 .segc.two { grid-template-columns: repeat(2, 1fr); }
+.segc.dev4 { grid-template-columns: 1.45fr 1.1fr 1.2fr .8fr; }   /* Use offline: iPhone / iPad, Android, Mac / PC, TV (Trix) */
+.segc.dev4 button { padding: 0 4px; white-space: nowrap; font-size: 14px; }
 .segc.fglv { grid-template-columns: 1.4fr 1.15fr 1.2fr 1fr; }   /* Fingerings shown: Full + A4, Medium, Minimum, More (Trix: like A4) */
 .segc.fglv button { padding: 0 2px; white-space: nowrap; }
 @media (max-width: 360px) { .segc.fglv button { font-size: 14px; } }
@@ -1537,6 +1539,8 @@ nav_js = """(function () {
     document.getElementById('howtoAlt').hidden = d !== 'android';
     document.getElementById('howtoIos').hidden = d !== 'ios';
     document.getElementById('howtoAltIos').hidden = d !== 'ios';   /* the offline Android app, from the latest GitHub release (Trix) */
+    document.getElementById('howtoTv').hidden = d !== 'tv';
+    document.getElementById('howtoNote').hidden = d === 'tv';   /* "after the first visit": the website, not the TV app */
   }
   function closeHowto() {
     howto.hidden = true;
@@ -1665,6 +1669,7 @@ nav_js = """(function () {
     var SITE = APK || IOSAPP ? 'https://trix69.github.io/violin-toolkit/version.json' : 'version.json';
     var TESTSITE = /-test-$/.test(btn.dataset.cache || '');
     function clientTag() {
+      if (APP.onTV()) return 'tv';   /* the Android app on a TV or TV box, counted apart (Trix, 2026-12-15) */
       if (window.VTPlay) return 'play';
       if (IOSAPP) return 'ios';
       if (APK) return 'apk';
@@ -2360,10 +2365,22 @@ markup = f"""
 <div class="sheet" id="howto" role="dialog" aria-modal="true" aria-labelledby="howtoTitle" hidden>
   <div class="sheet-card" id="howtoCard" tabindex="-1">
     <h2 id="howtoTitle" data-vt="vt.settings.useoffline.title.text">Use offline</h2>
-    <div class="segc" role="radiogroup" aria-label="Device" id="segDev">
+    <div class="segc dev4" role="radiogroup" aria-label="Device" id="segDev">
       <button type="button" role="radio" aria-checked="false" data-dev="ios" data-vt="vt.settings.iphoneipad.button.text">iPhone / iPad</button>
       <button type="button" role="radio" aria-checked="false" data-dev="android" data-vt="vt.settings.android.button.text">Android</button>
       <button type="button" role="radio" aria-checked="false" data-dev="desktop" data-vt="vt.settings.macpc.button.text">Mac / PC</button>
+      <button type="button" role="radio" aria-checked="false" data-dev="tv" data-vt="vt.settings.tv.button.text">TV</button>
+    </div>
+    <div id="howtoTv" hidden>   <!-- Android TVs and TV boxes (Trix, 2026-12-15): the APK from a USB drive, no internet on the TV -->
+      <p class="howto-note" data-vt="vt.settings.tvinstallusbdrive.para.text">Android TVs and TV boxes: install the Android app (APK) from a USB drive. The TV needs no internet for this.</p>
+      <a class="howto-btn apk-btn" href="https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk" download data-vt="vt.settings.downloadandroidappapk.link.text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>Download the Android app (APK)</a>
+      <ol class="howto-steps">
+        <li><span data-vt="vt.settings.tvdownloadcopyusb.text">On a computer or phone, download the APK with the button above and copy it to a USB drive.</span></li>
+        <li><span data-vt="vt.settings.tvallowunknownsources.text">On the TV, allow installs from unknown sources for its file manager: usually Settings, then Device Preferences, then Security &amp; restrictions. The names differ by brand.</span></li>
+        <li><span data-vt="vt.settings.tvplugopenapk.text">Plug in the USB drive, open the APK in the TV’s file manager and choose Install.</span></li>
+        <li><span data-vt="vt.settings.tvopenappslist.text">Open Violin Toolkit from the apps list. If it isn’t there, open it from Settings, then Apps.</span></li>
+      </ol>
+      <p class="howto-note" data-vt="vt.settings.tvremotemicnote.para.text">A mouse or an air-mouse remote is easiest; the remote’s arrow keys and OK also work. Most TVs have no microphone, so the tuner, Pitch Check and Play-along need a USB microphone.</p>
     </div>
     <div id="howtoApk" hidden>   <!-- Android: Google Play first (public 2026-12-13, Trix), the APK for phones without Play, Chrome as the fallback below -->
       <p class="howto-note" data-vt="vt.settings.installappgoogleplay.para.text">Install the app from Google Play: it carries the whole toolkit and works offline from the start.</p>
