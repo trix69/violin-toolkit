@@ -2708,7 +2708,7 @@
   /* a phone (Trix): full screen is sideways. Android turns the screen (Chrome: an orientation lock; the Android app:
      its VTApp bridge); where nothing can turn it (iPhone) the page itself is drawn a quarter turn clockwise while
      the phone is upright, to be read with the phone on its side. Leaving full screen goes back upright. */
-  function phone() { return Math.min(screen.width || 0, screen.height || 0) < 600; }
+  function phone() { return Math.min(screen.width || 0, screen.height || 0) < 600 && !(window.APP && APP.onTV && APP.onTV()); }   /* a 1080p TV is 540 px high, but no phone: it stays as it is (Trix, 2026-12-15) */
   /* a box in the shell's own (unturned) coordinates: what fixed elements inside the turned shell are placed by */
   function lrect(el) {
     var r = el.getBoundingClientRect();
@@ -2827,6 +2827,7 @@
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
     document.addEventListener(ev, function () { if (!fsEl() && full) setFull(false); else if (shown) setTimeout(fit, 50); });   /* left with Esc or Back */
   });
+  APP.midiFullExit = function () { if (!full) return false; setFull(false); return true; };   /* the Android app's Back key (APP.back) */
   APP.midiSong = function () { return song; };   /* for tests: the tune on screen */
   APP.midiPlaying = function () { return !!(playing || counting); };   /* a tune is playing or counting in (the Fingerings tour waits: Trix) */
   /* ---------- Fingerings (指法谱, Trix): the violin part with the app's fingerings, on A4 pages and as a PDF.

@@ -199,6 +199,7 @@
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { dial.addEventListener(ev, function () { dragging = false; dial.classList.remove('turning'); }); });
   dial.addEventListener('keydown', function (e) {
     if (e.target !== dial) return;
+    if (e.key === 'Enter' && window.APP && APP.onTV && APP.onTV()) { e.preventDefault(); toggle(); return; }   /* a TV remote cannot reach the play button inside the dial: OK on the dial starts and stops (Trix, 2026-12-15) */
     var d = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];   /* ← → are page-wide, below */
     if (d) { e.preventDefault(); setBpm(state.bpm + d); }
   });

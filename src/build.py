@@ -1009,27 +1009,83 @@ app_js = """var APP = window.APP = { views: {}, a4: 442, onA4: [], busy: [] };  
 /* a TV or TV box (Trix, 2026-12-15): the Android app says so (VTApp.tv); there the remote's arrow keys move between buttons, so
    the page-wide ← → shortcuts (MIDI player speed, metronome tempo) stay off */
 APP.onTV = function () { try { return !!(window.VTApp && VTApp.tv && VTApp.tv()); } catch (e) { return false; } };
-/* a slider takes all four arrows, so a remote could not leave it: on a TV the arrows along it change it, the other two move
-   focus to the nearest control that way (Trix, 2026-12-15) */
-document.addEventListener('keydown', function (e) {
-  var t = e.target, k = e.key;
-  if (!t || t.type !== 'range' || !/^Arrow/.test(k) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !APP.onTV()) return;
-  var r = t.getBoundingClientRect(), tall = r.height > r.width, upDown = k === 'ArrowUp' || k === 'ArrowDown';
-  if (tall !== upDown) {
-    var dx = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0, dy = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0;
-    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, o = [];
-    Array.prototype.forEach.call(document.querySelectorAll('button, select, input, textarea, a[href], [tabindex]'), function (el) {
-      if (el === t || el.disabled || el.tabIndex < 0 || el.closest('[inert], [hidden]') || getComputedStyle(el).visibility !== 'visible') return;
-      var q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom < 0 || q.top > innerHeight) return;
-      var ex = q.left + q.width / 2, ey = q.top + q.height / 2;
-      var along = dx ? (ex - cx) * dx : (ey - cy) * dy, side = dx ? Math.abs(ey - cy) : Math.abs(ex - cx);
-      if (along > 1) o.push([along + 2 * side, el]);
-    });
-    e.preventDefault(); e.stopPropagation();
-    o.sort(function (a, b) { return a[0] - b[0]; });
-    for (var i = 0; i < o.length && document.activeElement === t; i++) o[i][1].focus();   /* the nearest that takes focus */
+/* the Android app's Back key (Trix, 2026-12-15; a TV remote's main way out): close what is open (as Escape does), else leave
+   full screen, else go to the start screen; on the start screen (first or switching) it is not handled, so the app closes: Back, Back always leaves.
+   Returns true when the page took it. Called by Android/wrapper MainActivity */
+APP.back = function () {
+  function sig() {
+    return Array.prototype.map.call(document.querySelectorAll('[role="dialog"], [role="alertdialog"], .sheet, #coach, [id$="Pop"], #launch'), function (e) { return e.hidden ? 0 : 1; }).join('')
+      + '|' + location.hash + '|' + document.documentElement.className + '|' + document.body.className;
   }
-}, true);
+  var st = APP.launchState ? APP.launchState() : '';
+  var esc = function (el) { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); };
+  var before = sig(), pops = document.querySelectorAll('[id$="Pop"]:not([hidden])');
+  if (st && !pops.length && document.querySelectorAll('.sheet:not([hidden]), #coach:not([hidden])').length === 0) return false;   /* the first screen: leave the app */
+  if (pops.length) Array.prototype.forEach.call(pops, esc); else esc(document.activeElement || document.body);
+  if (sig() !== before) return true;
+  if (APP.midiFullExit && APP.midiFullExit()) return true;
+  if (!st && APP.openLaunch) { APP.openLaunch(); return true; }
+  return false;
+};
+/* a TV remote's arrows (Trix, 2026-12-15): the TV's own spatial navigation only moves among controls already on screen, so
+   long pages (Symbols, Strings, Settings) could not be gone down. On a TV the page moves focus itself: to the nearest
+   control that way, on screen or not (scrolled into view), inside the dialog or popup that is open; nothing that way:
+   the page scrolls instead (the Fingerings pages are pictures). Left alone: keys a control already used (preventDefault:
+   radio groups, the dial, the tour), a slider along its own axis, a text field's caret moving inside the text */
+var TV_SCOPE = '[role="dialog"]:not([hidden]), [role="alertdialog"]:not([hidden]), .sheet:not([hidden]), #launch:not([hidden]), #coach:not([hidden]), [id$="Pop"]:not([hidden])';
+function tvControls(scope) {
+  return Array.prototype.filter.call(scope.querySelectorAll('button, select, input, textarea, a[href], [tabindex]'), function (el) {
+    if (el.disabled || el.tabIndex < 0 || el.closest('[inert], [hidden]')) return false;
+    if (scope === document && el.closest(TV_SCOPE)) return false;   /* an overlay's controls belong to the overlay */
+    var cs = getComputedStyle(el); if (cs.visibility !== 'visible' || cs.display === 'none') return false;
+    var q = el.getBoundingClientRect(); return q.width > 1 && q.height > 1;
+  });
+}
+function tvScroller(el) {
+  for (var p = el && el.parentElement; p && p !== document.body; p = p.parentElement) {
+    var cs = getComputedStyle(p); if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 2) return p;
+  }
+  return document.scrollingElement || document.documentElement;
+}
+/* a text field reached by the arrows is only highlighted: the TV's keyboard opens on OK (it would take over the remote at
+   once), and Back closes it again */
+function tvFocus(el) {
+  if (el.tagName === 'INPUT' && /^(text|search|email|number|url|tel|password|)$/.test(el.type) && !el.readOnly) {
+    el.readOnly = true;
+    var undo = function () { el.readOnly = false; el.removeEventListener('blur', undo); el.removeEventListener('keydown', ok); };
+    var ok = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); undo(); el.blur(); el.focus(); } };
+    el.addEventListener('blur', undo); el.addEventListener('keydown', ok);
+  }
+  el.focus({ preventScroll: true });
+}
+window.addEventListener('keydown', function (e) {
+  var t = e.target, k = e.key;
+  if (!/^Arrow(Up|Down|Left|Right)$/.test(k) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !APP.onTV()) return;
+  if (!t || t === document.body || t === document.documentElement) return;
+  var dx = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0, dy = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0;
+  var r = t.getBoundingClientRect();
+  if (t.type === 'range' && (r.height > r.width) === !!dy) return;   /* along the slider: its value */
+  if ((t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|email|number|url|tel|password|)$/.test(t.type))) && dx) {
+    try { if (dx < 0 ? t.selectionStart > 0 : t.selectionEnd < t.value.length) return; } catch (err) { return; }   /* the caret moves in the text */
+  }
+  var scope = t.closest(TV_SCOPE) || document;
+  var cx = r.left + r.width / 2, cy = r.top + r.height / 2, o = [];
+  tvControls(scope).forEach(function (el) {
+    if (el === t || el.contains(t)) return;
+    var q = el.getBoundingClientRect(), ex = q.left + q.width / 2, ey = q.top + q.height / 2;
+    var along = dx ? (ex - cx) * dx : (ey - cy) * dy, side = dx ? Math.abs(ey - cy) : Math.abs(ex - cx);
+    /* overlapping across the move counts as in line (a row of buttons, a column of notes) */
+    var over = dx ? Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) : Math.min(q.right, r.right) - Math.max(q.left, r.left);
+    if (along > 1) o.push([along + (over > 0 ? 0 : 2 * side), el]);
+  });
+  e.preventDefault();
+  o.sort(function (a, b) { return a[0] - b[0]; });
+  for (var i = 0; i < o.length && document.activeElement === t; i++) {
+    tvFocus(o[i][1]);
+    if (document.activeElement === o[i][1]) o[i][1].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  if (document.activeElement === t && dy) { var sc = tvScroller(t); sc.scrollBy(0, dy * sc.clientHeight * 0.6); }   /* nothing that way: read on */
+});
 /* Music signs drawn as shapes, so they sit exactly on the staff in any font (Trix: as printed key and time
    signatures). APP.accSvg(kind, x, y, sp): a sharp ('#'), flat ('b') or natural ('n') centred on the line or
    space at y, for a staff with spaces sp apart: a sharp about 2.8 spaces tall with thick rising bars, a flat's
@@ -1958,6 +2014,9 @@ nav_js = """(function () {
   }
   /* switch tool (Trix): back to the start screen to pick another tool; Escape returns to this one */
   document.getElementById('switchTool').addEventListener('click', function () { if (APP.coach) APP.coach.interrupt(); openLaunch(true, this); });
+  /* the Android app's Back key (APP.back, below): the start screen as a page to go back to, and whether it is the first one */
+  APP.openLaunch = function () { if (APP.coach) APP.coach.interrupt(); openLaunch(true, document.getElementById('switchTool')); };
+  APP.launchState = function () { return launch.hidden ? '' : launch.classList.contains('switching') ? 'switching' : 'start'; };
   if (!map[h]) openLaunch();
 
   /* Privacy policy (Trix): its version is its date (src/PP_VERSION, stamped into this page as data-pp). Before the
