@@ -1403,6 +1403,14 @@
   "en": "Plug in the USB drive, open the APK in the TV’s file manager and choose Install.",
   "zh": "插上U盘，在电视的文件管理器里打开安装包，选择“安装”。"
  },
+ "vt.settings.tvqr.para.text": {
+  "en": "Scan the code with your phone's camera.",
+  "zh": "用手机相机扫描二维码。"
+ },
+ "vt.settings.tvqr.title.text": {
+  "en": "Open on your phone",
+  "zh": "在手机上打开"
+ },
  "vt.settings.tvremotemicnote.para.text": {
   "en": "A mouse or an air-mouse remote is easiest; the remote’s arrow keys and OK also work. Most TVs have no microphone, so the tuner, Pitch Check and Play-along need a USB microphone.",
   "zh": "用鼠标或空鼠遥控器最方便，遥控器的方向键和确定键也能用。电视一般没有麦克风，调音器、音准检测和跟音练习需要接 USB 麦克风。"

@@ -344,6 +344,10 @@ sub.oc { font-size: .7em; line-height: 0; vertical-align: -.25em; }   /* an octa
 #fgWarn { z-index: 140; }
 #delAsk, #repAsk { z-index: 140; }
 #extAsk { z-index: 160; }
+#tvQr { z-index: 210; }   /* above the privacy screen: its policy link shows here on a TV */
+.tvqr-code { width: 220px; height: 220px; margin: 14px auto 6px; padding: 10px; background: #fff; border-radius: 12px; }
+.tvqr-code svg { display: block; width: 100%; height: 100%; }
+.tvqr-url { margin: 4px 0 0; text-align: center; font: 400 14px/1.4 var(--font-note); word-break: break-all; opacity: .8; }
 /* the privacy policy screen (Trix): above everything (start overlay 100, tour 105, sheets 140); the body scrolls,
    the title, date and buttons stay in view */
 #pp { z-index: 200; }
@@ -801,7 +805,16 @@ if not os.path.exists(SP + 'midi/hashes.json') or open(SP + 'midi/hashes.json').
 # the Fingerings page's QR (Trix): the app's address, encoded here by src/qr.py (no library), drawn as vector squares
 import importlib.util as _ilu
 _qs = _ilu.spec_from_file_location('vt_qr', SP + 'qr.py'); _qr = _ilu.module_from_spec(_qs); _qs.loader.exec_module(_qr)
-_qn, _qd = _qr.qr_svg_path('https://trix69.github.io/violin-toolkit/', 'Q')   # level Q (25 %): room for the app icon in the middle (Trix)
+_qn, _qd = _qr.qr_svg_path('https://trix69.github.io/violin-toolkit/', 'Q')
+# on a TV a link cannot open (often no browser, and no way to type there): its QR code instead, to open on a phone
+# (Trix, 2026-12-15). Keyed by the address without query or hash (Report an issue adds its text in a query)
+TV_LINKS = ['https://github.com/trix69/violin-toolkit/issues/new', 'https://github.com/trix69/violin-toolkit',
+            'https://buymeacoffee.com/trinks', 'https://trix69.github.io/violin-toolkit/docs/privacy.html',
+            'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk']
+_tv_qr = {}
+for _u in TV_LINKS:
+    _n, _d = _qr.qr_svg_path(_u, 'M')
+    _tv_qr[_u] = {'n': _n, 'd': _d}   # level Q (25 %): room for the app icon in the middle (Trix)
 # each built-in piece's own QR (Trix): its Fingerings page, the piece chosen. The codes are printed on paper, so they never
 # change and are never reused for another piece; a new built-in gets a new code. #t=xx keeps the address at 43 + 2
 # characters, so the QR stays version 4 (33 modules, as the default one) at level Q
@@ -2041,7 +2054,7 @@ nav_js = """(function () {
     if (el) el.textContent = a ? 'Accepted ' + a : 'Not accepted';
   }
   function ppKey(e) {
-    if (pp.hidden) return;
+    if (pp.hidden || !document.getElementById('tvQr').hidden) return;   /* the policy link's QR code (TV) is on top: its keys */
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (ppView) ppClose(); return; }   /* asking: no way round it */
     if (e.key === 'Tab') {
       var els = ppView ? [document.getElementById('ppLink'), document.getElementById('ppDone')] : [document.getElementById('ppLink'), document.getElementById('ppNo'), document.getElementById('ppYes')];
@@ -2097,6 +2110,26 @@ nav_js = """(function () {
      only; the update window's Download / store buttons are their own confirmation */
   (function () {
     var box = document.getElementById('extAsk'), go = document.getElementById('extAskGo'), no = document.getElementById('extAskCancel'), pass = false, link = null, back = null;
+    /* on a TV (Trix, 2026-12-15): the link's QR code, to open on a phone; Report an issue also lists what to put in it */
+    var QR = /*TVQR*/null, qBox = document.getElementById('tvQr'), qBack = null;
+    var qInert = false;   /* the privacy screen makes the rest of the page inert: this window too, while it shows over it */
+    function qClose() { qBox.hidden = true; if (qInert) { qBox.inert = true; qInert = false; } try { qBack && qBack.focus(); } catch (x) {} }
+    document.getElementById('tvQrDone').addEventListener('click', qClose);
+    qBox.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qClose(); } });
+    function tvQr(a, u) {
+      var key = u.origin + u.pathname, q = QR[key], zh = window.I18N && I18N.lang === 'zh', msg = document.getElementById('tvQrMsg');
+      document.getElementById('tvQrCode').innerHTML = q ? '<svg viewBox="-4 -4 ' + (q.n + 8) + ' ' + (q.n + 8) + '" role="img" aria-label="QR code"><path fill="#000" d="' + q.d + '"/></svg>' : '';
+      document.getElementById('tvQrCode').hidden = !q;
+      document.getElementById('tvQrUrl').textContent = (q ? key : u.href).replace(/^https:\/\//, '');
+      msg.hidden = a.id !== 'reportIssue';
+      if (a.id === 'reportIssue') {
+        var vb = document.getElementById('verBtn'), v = vb.getAttribute('data-version') || '', bd = vb.getAttribute('data-build') || '', id = APP.installId ? APP.installId() : '';
+        msg.textContent = (zh ? '请在问题中注明：' : 'Please include in your issue: ') + 'Violin Toolkit ' + v + (bd ? ' (' + bd + ')' : '') + ', Android TV'
+          + (id ? (zh ? '，设备 ID：' : ', Device ID: ') + id : '') + (zh ? '。这是公开页面，请不要写个人信息。' : '. The page is public, so leave out personal details.');
+      }
+      if (qBox.inert) { qBox.inert = false; qInert = true; }
+      qBack = a; qBox.hidden = false; document.getElementById('tvQrDone').focus();
+    }
     function exempt(u) { return /^(market|itms-apps):/.test(u.protocol) || /(^|\\.)play\\.google\\.com$/.test(u.hostname) || /(^|\\.)apps\\.apple\\.com$/.test(u.hostname); }
     function close(open) {
       box.hidden = true; window.removeEventListener('keydown', key, true);
@@ -2116,6 +2149,7 @@ nav_js = """(function () {
       var a = e.target.closest && e.target.closest('a[href]');
       if (!a) return;
       var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (APP.onTV() && /^https?:$/.test(u.protocol) && u.origin !== location.origin) { e.preventDefault(); e.stopPropagation(); tvQr(a, u); return; }
       if (exempt(u) || a.id === 'ppLink') return;   /* the privacy screen's own policy link opens straight away (Hermes F60: the ask sat behind that screen) */
       if (!/^https?:$/.test(u.protocol) || u.origin === location.origin) return;   /* in-page, blob, our own site in the website */
       if (navigator.onLine === false) return;   /* the link's own handler says it is offline */
@@ -2614,6 +2648,18 @@ markup = f"""
     </div>
   </div>
 </div>
+<div class="sheet" id="tvQr" role="dialog" aria-modal="true" aria-labelledby="tvQrTitle" aria-describedby="tvQrMsg" hidden>
+  <div class="sheet-card" tabindex="-1">
+    <h2 id="tvQrTitle" data-vt="vt.settings.tvqr.title.text">Open on your phone</h2>
+    <p class="upd-msg" data-vt="vt.settings.tvqr.para.text">Scan the code with your phone's camera.</p>
+    <div class="tvqr-code" id="tvQrCode"></div>
+    <p class="tvqr-url" id="tvQrUrl" translate="no"></p>
+    <p class="upd-msg" id="tvQrMsg" translate="no" hidden></p>
+    <div class="upd-row">
+      <button type="button" class="sheet-done" id="tvQrDone" data-vt="vt.settings.done.button.text">Done</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="repAsk" role="dialog" aria-modal="true" aria-labelledby="repAskTitle" aria-describedby="repAskMsg" hidden>
   <div class="sheet-card" tabindex="-1">
     <h2 id="repAskTitle" data-vt="vt.settings.replacefile.title.text">Replace this file?</h2>
@@ -2656,6 +2702,8 @@ markup = f"""
 </div>
 """
 
+assert nav_js.count('/*TVQR*/null') == 1
+nav_js = nav_js.replace('/*TVQR*/null', json.dumps(_tv_qr))
 doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --t- so they never clash with the fingerboard */\n' + t_tokens.strip() + '\n'
        + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
        + '\n' + init_js + markup
