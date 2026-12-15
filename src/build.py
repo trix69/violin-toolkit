@@ -1798,10 +1798,13 @@ nav_js = """(function () {
       if (anyBusy() || document.hidden || (tips && !tips.hidden) || (APP.ppOpen && APP.ppOpen())) { setTimeout(function () { ask(j, now); }, tips && !tips.hidden ? 1000 : 5000); return; }   /* keeps 'asked for' across the wait (Hermes F43) */
       pending = j; offered = j.build || j.version; forced = mustUpdate(j);
       upd.classList.toggle('upd-forced', forced); updLater.hidden = forced;
+      updNow.hidden = false; document.getElementById('updNote').hidden = false; document.getElementById('updMsg').removeAttribute('data-vt');   /* after an in-app APK update that stopped (selfUpdate) */
       I18N.put(document.getElementById('updTitle'), forced ? 'vt.settings.updaterequired.title.text' : 'vt.settings.newversion.title.text');
-      if (forced) document.getElementById('updMsg').textContent = APK ? 'You are using version ' + btn.dataset.version + ', which is no longer supported. Download version ' + j.version + ' from the website and install it before using this app.' : 'You are using version ' + btn.dataset.version + ', which is no longer supported. Please update to version ' + j.version + ' before using this app.';
-      else document.getElementById('updMsg').textContent = STORE ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
-      if (STORE) { I18N.put(updNow, 'vt.settings.updatenow.button.text'); }   /* App Store and Google Play: short, one line in zh too (Trix) */
+      var SELF = APK && window.VTApp && typeof VTApp.update === 'function';   /* 1.65+ website APK: downloads and installs the update itself (Trix, 2026-12-15) */
+      if (forced) document.getElementById('updMsg').textContent = APK && !SELF ? 'You are using version ' + btn.dataset.version + ', which is no longer supported. Download version ' + j.version + ' from the website and install it before using this app.' : 'You are using version ' + btn.dataset.version + ', which is no longer supported. Please update to version ' + j.version + ' before using this app.';
+      else document.getElementById('updMsg').textContent = STORE || SELF ? 'Version ' + j.version + ' is available.' : APK ? 'Version ' + j.version + ' is available. Download the new Android app from the website to update.' : 'Version ' + j.version + ' is ready. Update now?';
+      if (STORE) { I18N.put(updNow, 'vt.settings.updatenow.button.text'); }
+      else if (SELF) { I18N.put(updNow, 'vt.settings.updatenow.button.text'); I18N.put(document.getElementById('updNote'), 'vt.settings.importedpiecespractice.para.text'); }   /* App Store and Google Play: short, one line in zh too (Trix) */
       else if (APK) { I18N.put(updNow, 'vt.settings.download.button.text'); I18N.put(document.getElementById('updNote'), 'vt.settings.installoverapp.para.text'); }
       updOpener = document.activeElement;
       upd.hidden = false;
@@ -1824,6 +1827,7 @@ nav_js = """(function () {
       closeUpd();
       if (STORE) { openStore(); return; }   /* the store updates the app; no download, no reload */
       if (!APK && pending && !busy) { updNow.blur(); }
+      if (APK && window.VTApp && typeof VTApp.update === 'function' && pending) { selfUpdate(pending); return; }
       if (APK) { location.href = APK_URL + '?v=' + Date.now(); return; }   /* the app opens it in the browser, which downloads the APK; a fresh query each time, or the browser hands back the APK it fetched before (Pages caches 10 min; Trix got 1.59 just after 1.60 shipped) */
       if (pending && !busy) {   /* the window stays, showing the progress (Trix) */
         upd.hidden = false; upd.classList.add('upd-going');
@@ -1846,6 +1850,35 @@ nav_js = """(function () {
         install(pending).catch(function () { location.reload(); });
       }
     });
+    /* the website APK updates itself (Trix, 2026-12-15): Android/wrapper MainActivity downloads the APK into Android's installer
+       and reports back through VTUpdateState(state, n); the window stays, with the download's progress; a problem leaves
+       it open with Update now to try again and the USB-drive way for TVs that cannot */
+    function selfUpdate(j) {
+      var msg = document.getElementById('updMsg'), note = document.getElementById('updNote');
+      var fill = document.getElementById('updFill'), pct = document.getElementById('updPct'), bar = document.getElementById('updBar');
+      var draw = function (v) { fill.style.width = v + '%'; pct.textContent = v + '%'; bar.setAttribute('aria-valuenow', v); };
+      var stop = function (key, noRetry) {   /* back to a window that can be closed, or tried again */
+        upd.classList.remove('upd-going'); document.getElementById('updProg').hidden = true;
+        I18N.put(document.getElementById('updTitle'), forced ? 'vt.settings.updaterequired.title.text' : 'vt.settings.newversion.title.text');
+        I18N.put(msg, key); note.hidden = true; updLater.hidden = forced && !noRetry; updNow.hidden = !!noRetry;
+        upd.hidden = false; window.addEventListener('keydown', onUpdKey, true); (noRetry ? updLater : updNow).focus();
+      };
+      window.VTUpdateState = function (state, n) {
+        if (state === 'progress') { draw(Math.max(0, Math.min(100, n | 0))); return; }
+        if (state === 'confirm' || state === 'done') {   /* Android's own screen is up; Later closes this one if that is left some other way */
+          draw(100); I18N.put(msg, 'vt.settings.apkconfirm.text'); upd.classList.remove('upd-going'); updLater.hidden = forced; return;
+        }
+        if (state === 'perm') { stop('vt.settings.apkallowinstall.text'); return; }
+        if (state === 'noperm') { stop('vt.settings.apknoperm.text', true); return; }   /* only the USB drive is left */
+        if (state === 'cancel') { stop('vt.settings.apkcancelled.text'); return; }
+        stop('vt.settings.apkfailed.text');
+      };
+      upd.hidden = false; upd.classList.add('upd-going'); note.hidden = true; updLater.hidden = true; updNow.hidden = true;
+      I18N.put(document.getElementById('updTitle'), 'vt.settings.updating.title.text');
+      I18N.put(msg, 'vt.settings.apkdownloading.text', { v: j.version });
+      document.getElementById('updProg').hidden = false; draw(0);
+      try { VTApp.update(); } catch (e) { window.VTUpdateState('fail', -3); }
+    }
     APP.autoCheck = autoCheck;
     setTimeout(autoCheck, 1500);
     document.addEventListener('visibilitychange', autoCheck);
