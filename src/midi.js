@@ -2631,7 +2631,8 @@
       }
     } else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') { e.preventDefault(); setSpeed(-0.05); }
     else if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') { e.preventDefault(); setSpeed(0.05); }
-    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(e.target && e.target.type === 'range')) { e.preventDefault(); setSpeed(e.key === 'ArrowLeft' ? -0.01 : 0.01); }   /* 1 % steps (Trix); a slider with focus keeps its arrows */
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(e.target && e.target.type === 'range') && !(window.APP && APP.onTV && APP.onTV())) {   /* a TV remote's ← → move between buttons (Trix, 2026-12-15) */
+      e.preventDefault(); setSpeed(e.key === 'ArrowLeft' ? -0.01 : 0.01); }   /* 1 % steps (Trix); a slider with focus keeps its arrows */
   }, true);
   document.addEventListener('keyup', function (e) {   /* a focused button would click on Space's keyup */
     if (spaceKey && (e.key === ' ' || e.code === 'Space')) { spaceKey = false; e.preventDefault(); e.stopPropagation(); }

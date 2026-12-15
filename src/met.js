@@ -344,6 +344,7 @@
   /* ← / → anywhere on the metronome: to the next multiple of 5 BPM */
   document.addEventListener('keydown', function (e) {
     if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (window.APP && APP.onTV && APP.onTV()) return;   /* a TV remote's ← → move between buttons (Trix, 2026-12-15) */
     if ($('view-metronome').hidden || /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName) || Array.prototype.some.call(document.querySelectorAll('[role="dialog"]'), function (d) { return d.getClientRects().length; })) return;
     e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1, 5);
   });

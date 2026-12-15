@@ -1004,6 +1004,30 @@ t_js = must(t_js, "  fit();\n  startMic(true);\n})();", """  fit();
 })();""")
 
 app_js = """var APP = window.APP = { views: {}, a4: 442, onA4: [], busy: [] };   /* busy: functions, true while a tool is running (practice time) */
+/* a TV or TV box (Trix, 2026-12-15): the Android app says so (VTApp.tv); there the remote's arrow keys move between buttons, so
+   the page-wide ← → shortcuts (MIDI player speed, metronome tempo) stay off */
+APP.onTV = function () { try { return !!(window.VTApp && VTApp.tv && VTApp.tv()); } catch (e) { return false; } };
+/* a slider takes all four arrows, so a remote could not leave it: on a TV the arrows along it change it, the other two move
+   focus to the nearest control that way (Trix, 2026-12-15) */
+document.addEventListener('keydown', function (e) {
+  var t = e.target, k = e.key;
+  if (!t || t.type !== 'range' || !/^Arrow/.test(k) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !APP.onTV()) return;
+  var r = t.getBoundingClientRect(), tall = r.height > r.width, upDown = k === 'ArrowUp' || k === 'ArrowDown';
+  if (tall !== upDown) {
+    var dx = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0, dy = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, o = [];
+    Array.prototype.forEach.call(document.querySelectorAll('button, select, input, textarea, a[href], [tabindex]'), function (el) {
+      if (el === t || el.disabled || el.tabIndex < 0 || el.closest('[inert], [hidden]') || getComputedStyle(el).visibility !== 'visible') return;
+      var q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom < 0 || q.top > innerHeight) return;
+      var ex = q.left + q.width / 2, ey = q.top + q.height / 2;
+      var along = dx ? (ex - cx) * dx : (ey - cy) * dy, side = dx ? Math.abs(ey - cy) : Math.abs(ex - cx);
+      if (along > 1) o.push([along + 2 * side, el]);
+    });
+    e.preventDefault(); e.stopPropagation();
+    o.sort(function (a, b) { return a[0] - b[0]; });
+    for (var i = 0; i < o.length && document.activeElement === t; i++) o[i][1].focus();   /* the nearest that takes focus */
+  }
+}, true);
 /* Music signs drawn as shapes, so they sit exactly on the staff in any font (Trix: as printed key and time
    signatures). APP.accSvg(kind, x, y, sp): a sharp ('#'), flat ('b') or natural ('n') centred on the line or
    space at y, for a staff with spaces sp apart: a sharp about 2.8 spaces tall with thick rising bars, a flat's
