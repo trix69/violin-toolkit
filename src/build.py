@@ -1040,7 +1040,8 @@ if (APP.onTV()) document.documentElement.classList.add('tv');   /* the remote's 
 APP.back = function () {
   function sig() {
     return Array.prototype.map.call(document.querySelectorAll('[role="dialog"], [role="alertdialog"], .sheet, #coach, [id$="Pop"], #launch'), function (e) { return e.hidden ? 0 : 1; }).join('')
-      + '|' + location.hash + '|' + document.documentElement.className + '|' + document.body.className;
+      + '|' + location.hash + '|' + document.documentElement.className + '|' + document.body.className
+      + '|' + document.querySelectorAll('[aria-expanded="true"]').length;   /* a menu closed (the fingerings-shown menus): Back was taken */
   }
   var st = APP.launchState ? APP.launchState() : '';
   var esc = function (el) { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); };
@@ -1150,6 +1151,10 @@ window.addEventListener('keydown', function (e) {
     try { if (dx < 0 ? t.selectionStart > 0 : t.selectionEnd < t.value.length) return; } catch (err) { return; }   /* the caret moves in the text */
   }
   var scope = t.closest(TV_SCOPE) || document;
+  if (t.classList.contains('sheet-card')) {   /* a window just opened (focus on itself): the first arrow goes to what is chosen in it */
+    var ch = Array.prototype.filter.call(t.querySelectorAll('[aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]'), function (el) { return tvControls(scope).indexOf(el) >= 0; })[0];
+    if (ch) { e.preventDefault(); tvFocus(ch); ch.scrollIntoView({ block: 'nearest' }); return; }
+  }
   var cx = r.left + r.width / 2, cy = r.top + r.height / 2, o = [];
   tvControls(scope).forEach(function (el) {
     if (el === t || el.contains(t)) return;
