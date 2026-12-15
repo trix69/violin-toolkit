@@ -1,5 +1,9 @@
 {
  "_": "Wording overrides (Trix, 2026-12-13), sent to 1.63+ apps as content.json \"copy\" by src/publish_content.py, no new app version. Key = a copy key from src/content/copy.json; value = the new wording, plain text. Set or remove with tools/wording.py. The build fails on an unknown key, HTML, or a {placeholder} set that differs from the key's own. When the change is also made in copy.json and shipped, remove the override.",
- "en": {},
- "zh": {}
+ "en": {
+  "vt.coach.playerview.see.tip": "This is the violin seen from where you play. The note sounding now lights up on its string, and a dashed circle shows where the next note goes. The text in the top-left corner gives the key, the position, and the string, finger and note."
+ },
+ "zh": {
+  "vt.coach.playerview.see.tip": "这是从演奏者角度看到的小提琴。正在发声的音在它的弦上亮起，虚线圆圈标出下一个音的位置。左上角的文字显示调号、把位，以及弦、手指和音名。"
+ }
 }
