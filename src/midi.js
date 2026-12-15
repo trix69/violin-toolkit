@@ -896,13 +896,27 @@
     }
     return best;
   }
-  function fingers(unit) {
+  var POS_AT = [0, 2, 4, 6];   /* each POS window as a POS_S position: 1st, 3rd, 5th, 7th */
+  /* one hand for notes played together: its position (POS_S index, the chord's `hand`) and the finger for each stopped note
+     (k semitones above its open string), so the position shown always goes with the fingers (Hermes F146) */
+  function handFrame(unit) {
     var ns = unit.filter(function (n) { return n.si >= 0 && n.m > OPEN[n.si]; }).map(function (n) { return n.m - OPEN[n.si]; });
-    var p = POS.filter(function (q) { return ns.every(function (n) { return n >= q[0] && n <= q[0] + q[1]; }); })[0] || POS[3];
+    for (var i = 0; i < POS.length; i++) if (ns.every(function (n) { return n >= POS[i][0] && n <= POS[i][0] + POS[i][1]; })) return { z: POS_AT[i], f: (function (p0) {
+      return function (k) { var d = k - p0; return d <= 1 ? 1 : d <= 3 ? 2 : d <= 5 ? 3 : 4; };
+    })(POS[i][0]) };
+    /* none of those reaches them (octaves and tenths across two strings): the 1st finger on the lowest note, the rest a
+       semitone or a tone apart (an octave is 1 and 4), in the position whose 1st finger is there (or a semitone low) */
+    var a = Math.min.apply(null, ns), z = POS_S.indexOf(a);
+    if (z < 0) z = POS_S.indexOf(a + 1);
+    if (z < 0) z = POS_S.length - 1;
+    return { z: z, f: function (k) { return Math.min(4, 1 + Math.round((k - a) * 3 / 5)); } };
+  }
+  function fingers(unit) {
+    var h = handFrame(unit);
     unit.forEach(function (n) {
       if (n.si < 0) { n.fg = null; return; }
-      var k = n.m - OPEN[n.si], d = k - p[0];
-      n.fg = k === 0 ? 0 : d <= 1 ? 1 : d <= 3 ? 2 : d <= 5 ? 3 : 4;
+      var k = n.m - OPEN[n.si];
+      n.fg = k === 0 ? 0 : h.f(k);
     });
   }
   /* positions by the 1st finger's usual note, in semitones above the open string (A string: 1st B, 2nd C♯,
@@ -1026,12 +1040,10 @@
     var states = units.map(function (un, q) {
       var top = un.reduce(function (a, b) { return b.m > a.m ? b : a; });
       if (un.length > 1 || top.harm) {   /* chord or harmonic: as chosen already */
-        /* the lowest position that reaches every stopped note of the chord */
-        var ks = un.filter(function (n) { return n.si >= 0 && n.m > OPEN[n.si]; }).map(function (n) { return n.m - OPEN[n.si]; }), pp = -1;
-        for (var z = 0; z < NP && pp < 0; z++) if (ks.every(function (k) { return k >= POS_S[z] - 1 && k <= POS_S[z] + 7; })) pp = z;
-        if (pp < 0) pp = ks.length ? NP - 1 : 0;
-        var k = ks.length ? 1 : 0;
-        return [{ si: top.si, p: k === 0 || top.harm ? -1 : pp, fg: top.fg, c: 0, fixed: true }];
+        /* the position fingers() numbered the chord's fingers in (Hermes F146: a separate reach loop here gave 1st position
+           to chords fingered in 3rd, 82 of Caprice 24's 258) */
+        var stopped = un.some(function (n) { return n.si >= 0 && n.m > OPEN[n.si]; });
+        return [{ si: top.si, p: !stopped || top.harm ? -1 : handFrame(un).z, fg: top.fg, c: 0, fixed: true }];
       }
       var w = waysFor(top);
       if (!w.length) return [{ si: top.si, p: -1, fg: top.fg, c: 0, fixed: true }];   /* out of reach: as before */
