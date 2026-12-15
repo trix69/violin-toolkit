@@ -1383,6 +1383,10 @@
   "en": "On the TV, allow installs from unknown sources for its file manager: usually Settings, then Device Preferences, then Security & restrictions. The names differ by brand.",
   "zh": "在电视上允许文件管理器安装“未知来源”的应用：一般在“设置 → 设备偏好设置 → 安全性和限制”里，不同品牌的菜单名称会不同。"
  },
+ "vt.settings.tvappletvairplay.para.text": {
+  "en": "Apple TV: there is no Apple TV app. Use AirPlay instead: open Violin Toolkit on your iPhone or iPad, open Control Center, tap Screen Mirroring and choose the Apple TV. Turn the phone sideways for the MIDI player’s full screen. The phone still listens, so the tuner works too.",
+  "zh": "Apple TV：没有 Apple TV 版应用，请用隔空播放（AirPlay）：在 iPhone 或 iPad 上打开小提琴工具箱，打开控制中心，点“屏幕镜像”，选择 Apple TV。把手机横过来可以全屏显示 MIDI 播放器。手机的麦克风照常收音，所以调音器也能用。"
+ },
  "vt.settings.tvdownloadcopyusb.text": {
   "en": "On a computer or phone, download the APK with the button above and copy it to a USB drive.",
   "zh": "在电脑或手机上用上面的按钮下载安装包（APK），拷贝到U盘。"

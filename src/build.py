@@ -2414,6 +2414,7 @@ markup = f"""
         <li><span data-vt="vt.settings.tvopenappslist.text">Open Violin Toolkit from the apps list. If it isn’t there, open it from Settings, then Apps.</span></li>
       </ol>
       <p class="howto-note" data-vt="vt.settings.tvremotemicnote.para.text">A mouse or an air-mouse remote is easiest; the remote’s arrow keys and OK also work. Most TVs have no microphone, so the tuner, Pitch Check and Play-along need a USB microphone.</p>
+      <p class="howto-note" data-vt="vt.settings.tvappletvairplay.para.text">Apple TV: there is no Apple TV app. Use AirPlay instead: open Violin Toolkit on your iPhone or iPad, open Control Center, tap Screen Mirroring and choose the Apple TV. Turn the phone sideways for the MIDI player’s full screen. The phone still listens, so the tuner works too.</p>
     </div>
     <div id="howtoApk" hidden>   <!-- Android: Google Play first (public 2026-12-13, Trix), the APK for phones without Play, Chrome as the fallback below -->
       <p class="howto-note" data-vt="vt.settings.installappgoogleplay.para.text">Install the app from Google Play: it carries the whole toolkit and works offline from the start.</p>
