@@ -433,6 +433,12 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
    clipped; and what has focus stays clear of the sticky Done button */
 html.tv :focus { outline: 5px solid var(--fg) !important; outline-offset: -5px !important; box-shadow: inset 0 0 0 9px var(--panel) !important; }
 html.tv .sheet, html.tv .sheet-card { scroll-padding: 24px 0 96px; }
+#tvPick { z-index: 220; }
+.tvpick-card { width: min(100%, 680px); max-height: calc(100vh - 40px); overflow-y: auto; scroll-padding: 16px; }
+.tvpick-list { display: grid; gap: 4px; }
+.tvpick-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 16px; border: 0; border-radius: 12px; background: transparent; color: var(--fg); font: 500 17px/1.3 var(--font-note); text-align: left; cursor: pointer; }
+.tvpick-opt[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; }
+.tvpick-opt i { font-style: normal; color: var(--accent); font-weight: 700; }
 /* nothing shows round or below Done while the window scrolls: ::before is a fade above it and the panel colour
    behind and under it, to the card's edges; ::after is the button's own face. Both sit under the label (z-index
    below 0 inside the button's own stacking context), so the button itself is transparent */
@@ -1038,6 +1044,8 @@ APP.back = function () {
   }
   var st = APP.launchState ? APP.launchState() : '';
   var esc = function (el) { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true })); };
+  var top = document.querySelector('#tvPick:not([hidden]), #tvQr:not([hidden])');   /* the TV's list and QR windows sit over everything: first */
+  if (top) { esc(top.querySelector('.sheet-card') || top); return true; }
   var before = sig(), pops = document.querySelectorAll('[id$="Pop"]:not([hidden])');
   if (st && !pops.length && document.querySelectorAll('.sheet:not([hidden]), #coach:not([hidden])').length === 0) return false;   /* the first screen: leave the app */
   if (pops.length) Array.prototype.forEach.call(pops, esc); else esc(document.activeElement || document.body);
@@ -1046,6 +1054,60 @@ APP.back = function () {
   if (!st && APP.openLaunch) { APP.openLaunch(); return true; }
   return false;
 };
+/* a TV's list picker (Trix, 2026-12-15, photo on a projector): the system's pop-up list for a <select> showed no
+   highlight, only the tick. On a TV, OK on a list opens our own: the options as buttons (the chosen one ticked and
+   focused), the remote's focus ring on them; OK picks (input + change, as the real list), Back closes */
+(function () {
+  var box = null, list = null, ttl = null, cur = null;
+  function build() {
+    box = document.createElement('div'); box.className = 'sheet'; box.id = 'tvPick'; box.hidden = true;
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'tvPickTitle');
+    box.innerHTML = '<div class="sheet-card tvpick-card" tabindex="-1"><h2 id="tvPickTitle"></h2><div class="tvpick-list" role="listbox"></div></div>';
+    document.body.appendChild(box); list = box.querySelector('.tvpick-list'); ttl = box.querySelector('h2');
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
+    box.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-i]'); if (b) pick(+b.getAttribute('data-i')); else if (e.target === box) close(); });
+  }
+  function close() { box.hidden = true; var s = cur; cur = null; if (s) try { s.focus({ preventScroll: true }); } catch (x) {} }
+  function pick(i) {
+    var s = cur; close(); if (!s || s.selectedIndex === i) return;
+    s.selectedIndex = i; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function title(s) {
+    var l = s.id && document.querySelector('label[for="' + s.id + '"]'), by = s.getAttribute('aria-labelledby');
+    if (!l && by) l = document.getElementById(by.split(' ')[0]);
+    if (!l) l = s.closest('label');
+    if (l && l.contains(s)) { l = l.cloneNode(true); Array.prototype.forEach.call(l.querySelectorAll('select'), function (x) { x.remove(); }); }   /* the list inside its label: the label's own words */
+    var t = s.getAttribute('aria-label') || (l ? l.textContent : '');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  function open(s) {
+    if (!box) build();
+    cur = s; list.innerHTML = ''; ttl.textContent = title(s); ttl.hidden = !ttl.textContent;
+    var on = null;
+    Array.prototype.forEach.call(s.options, function (o, i) {
+      if (o.hidden || o.disabled) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tvpick-opt'; b.setAttribute('data-i', i); b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', i === s.selectedIndex ? 'true' : 'false');
+      var t = document.createElement('span'); t.textContent = o.textContent; b.appendChild(t);
+      if (i === s.selectedIndex) { var k = document.createElement('i'); k.setAttribute('aria-hidden', 'true'); k.textContent = '✓'; b.appendChild(k); on = b; }
+      list.appendChild(b);
+    });
+    box.hidden = false;
+    var f = on || list.firstChild; if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center' }); }
+  }
+  document.addEventListener('keydown', function (e) {
+    var s = e.target;
+    if (!s || s.tagName !== 'SELECT' || s.disabled || (e.key !== 'Enter' && e.key !== ' ') || !APP.onTV()) return;
+    e.preventDefault(); e.stopPropagation(); open(s);
+  }, true);
+  ['mousedown', 'click'].forEach(function (t) {   /* the remote's OK can come as a click: never the system list on a TV */
+    document.addEventListener(t, function (e) {
+      var s = e.target && e.target.closest && e.target.closest('select');
+      if (!s || s.disabled || !APP.onTV()) return;
+      e.preventDefault(); e.stopPropagation(); if (t === 'click' && box && !box.hidden) return; if (t === 'click') open(s);
+    }, true);
+  });
+})();
 /* a TV remote's arrows (Trix, 2026-12-15): the TV's own spatial navigation only moves among controls already on screen, so
    long pages (Symbols, Strings, Settings) could not be gone down. On a TV the page moves focus itself: to the nearest
    control that way, on screen or not (scrolled into view), inside the dialog or popup that is open; nothing that way:
