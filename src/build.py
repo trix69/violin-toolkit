@@ -428,6 +428,11 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
 .ver #verMsg { text-decoration: underline; text-underline-offset: 3px; }
 .ver:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sheet-done { position: sticky; bottom: 0; z-index: 4; }
+/* a TV (Trix, 2026-12-15: on a projector the thin accent ring was lost, clipped by the button groups and the same colour
+   as a chosen option): a thick dark ring inside the control with a light one inside that, seen on any background, never
+   clipped; and what has focus stays clear of the sticky Done button */
+html.tv :focus { outline: 5px solid var(--fg) !important; outline-offset: -5px !important; box-shadow: inset 0 0 0 9px var(--panel) !important; }
+html.tv .sheet, html.tv .sheet-card { scroll-padding: 24px 0 96px; }
 /* nothing shows round or below Done while the window scrolls: ::before is a fade above it and the panel colour
    behind and under it, to the card's edges; ::after is the button's own face. Both sit under the label (z-index
    below 0 inside the button's own stacking context), so the button itself is transparent */
@@ -1022,6 +1027,7 @@ app_js = """var APP = window.APP = { views: {}, a4: 442, onA4: [], busy: [] };  
 /* a TV or TV box (Trix, 2026-12-15): the Android app says so (VTApp.tv); there the remote's arrow keys move between buttons, so
    the page-wide ← → shortcuts (MIDI player speed, metronome tempo) stay off */
 APP.onTV = function () { try { return !!(window.VTApp && VTApp.tv && VTApp.tv()); } catch (e) { return false; } };
+if (APP.onTV()) document.documentElement.classList.add('tv');   /* the remote's focus ring (CSS html.tv) */
 /* the Android app's Back key (Trix, 2026-12-15; a TV remote's main way out): close what is open (as Escape does), else leave
    full screen, else go to the start screen; on the start screen (first or switching) it is not handled, so the app closes: Back, Back always leaves.
    Returns true when the page took it. Called by Android/wrapper MainActivity */
@@ -1089,7 +1095,8 @@ window.addEventListener('keydown', function (e) {
     var along = dx ? (ex - cx) * dx : (ey - cy) * dy, side = dx ? Math.abs(ey - cy) : Math.abs(ex - cx);
     /* overlapping across the move counts as in line (a row of buttons, a column of notes) */
     var over = dx ? Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) : Math.min(q.right, r.right) - Math.max(q.left, r.left);
-    if (along > 1) o.push([along + (over > 0 ? 0 : 2 * side), el]);
+    /* a sticky button (a sheet's Done) sits over the list: last, after everything that way, or the list could not be gone down */
+    if (along > 1) o.push([along + (over > 0 ? 0 : 2 * side) + (getComputedStyle(el).position === 'sticky' ? 1e6 : 0), el]);
   });
   e.preventDefault();
   o.sort(function (a, b) { return a[0] - b[0]; });
