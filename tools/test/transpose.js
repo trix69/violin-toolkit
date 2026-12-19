@@ -66,6 +66,16 @@ const { open, sleep } = require('./common');
   await pick('Ode to Joy');
   await p.selectOption('#trKey', '-1'); await sleep(1500); s = await state();
   ok(s.pages > 0 && /F major/.test(s.title || '') && s.save, 'MIDI Ode to Joy -> F major preview: "' + s.title + '"');
+  // a piece that changes key: every key, with its bar (Trix); a key signature without a mode read as the parallel key
+  for (const [nm, want] of [['Humoresque No. 7', 'G major → G minor (bar 25) → G major (bar 41)'], ['Der Lindenbaum', 'E major → E minor (bar 25) → E major (bar 37)'], ['Csárdás', 'D minor → D major (bar 54) → D minor (bar 86) → D major (bar 100)']]) {
+    await pick(nm); await sleep(800);
+    const o = await p.evaluate(() => [trOrigL.textContent, trOrig.textContent.replace(/\s+/g, ' ')]);
+    ok(o[0] === 'Original keys' && o[1] === want, nm + ': ' + o.join(': '));
+  }
+  await pick('Ode to Joy'); await sleep(800);
+  const one = await p.evaluate(() => [trOrigL.textContent, trOrig.textContent]);
+  ok(one[0] === 'Original key' && !/→/.test(one[1]), 'one key: ' + one.join(': '));
+  await p.selectOption('#trKey', '-1'); await sleep(1500);
   // 中文
   await p.evaluate(() => I18N.set('zh')); await sleep(800); s = await state();
   ok(/小提琴工具箱移调/.test(s.foot.join(' ')) && /F 大调）$/.test(s.title || ''), 'zh: ' + s.title + ' | ' + s.foot.join(' | '));

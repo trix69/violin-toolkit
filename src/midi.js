@@ -3360,6 +3360,26 @@
     if (looksXml(u8)) return { buf: new TextEncoder().encode(trXml(new TextDecoder().decode(u8), iv, o.keys, o.single)).buffer, xml: true, iv: iv };
     return { buf: trMidi(raw, iv, o.keys), xml: false, iv: iv };
   }
+  /* the keys a piece goes through, in written order: [{ f, minor, num }] (one entry when it stays in one key). A bar's
+     key comes from the score (MusicXML); its mode as the Fingerings pages read it (no mode written: the opening's,
+     when it is the opening's signature) */
+  function trKeys(sg) {
+    var out = [], seen = {};
+    (sg.bars || []).filter(function (b) { if (b.mi === undefined) return true; if (seen[b.mi]) return false; seen[b.mi] = 1; return true; })
+      .sort(function (a, b) { return a.mi === undefined || b.mi === undefined ? 0 : a.mi - b.mi; })
+      .forEach(function (b) {
+        if (b.ks === null || b.ks === undefined) return;
+        var l = out[out.length - 1], mn = b.km ? b.km === 'minor' : b.ks === sg.sf && !!sg.minor;
+        /* no mode written: three fewer sharps after a major key is its parallel minor, three more after a minor key its
+           parallel major (Der Lindenbaum: E major, E minor, E major; not G major) */
+        if (!b.km && l && b.ks === l.f) mn = l.minor;   /* each bar carries the key in force: no new mode, the same key */
+        else if (!b.km && l && b.ks !== l.f) { if (!l.minor && b.ks === l.f - 3) mn = true; else if (l.minor && b.ks === l.f + 3) mn = false; }
+        var k = { f: b.ks, minor: mn, num: b.num };
+        if (!l || l.f !== k.f || l.minor !== k.minor) out.push(k);
+      });
+    if (!out.length || out[0].f !== (sg.sf || 0)) out.unshift({ f: sg.sf || 0, minor: !!sg.minor, num: null });
+    return out;
+  }
   function trKeyName(f, minor, zh) { return fgKey({ sf: Math.max(-7, Math.min(7, f)), minor: minor }, zh); }
   function trIntName(iv) {
     var a = Math.abs(iv.st), b = Math.abs(iv.se), t = TR_INT.filter(function (x) { return x[0] === a && x[1] === b; })[0];
@@ -3406,7 +3426,16 @@
       if (!song || !s0) { trPages.innerHTML = ''; trOrig.textContent = '–'; say2(msg.hidden ? I18N.t('vt.transpose.opening.text') : msg.textContent); return; }
       if (!s0.raw) { trPages.innerHTML = ''; say2(I18N.t('vt.transpose.cantread.text'), true); return; }
       var zh = I18N.lang === 'zh', o = opts();
-      trOrig.textContent = song.modeKnown ? trKeyName(song.sf || 0, song.minor, zh) : trKeyName(song.sf || 0, song.minor, zh) + I18N.t('vt.transpose.keysig.text');
+      /* a piece that changes key: every key it goes through, with the bar each one starts (Trix) */
+      var ks = trKeys(song);
+      $('trOrigL').textContent = ks.length > 1 ? I18N.t('vt.transpose.originalkeys.text') : I18N.t('vt.transpose.original.text');
+      trOrig.textContent = '';
+      if (ks.length > 1) ks.forEach(function (k, i) {   /* each key whole on its line; the lines break at the arrows */
+        var sp = document.createElement('span'); sp.className = 'tr-k';
+        sp.textContent = (i ? '→ ' : '') + trKeyName(k.f, k.minor, zh) + (i && k.num ? I18N.t('vt.transpose.atbar.text', { n: k.num }) : '');
+        trOrig.appendChild(sp); if (i < ks.length - 1) trOrig.appendChild(document.createTextNode(' '));
+      });
+      else trOrig.textContent = trKeyName(song.sf || 0, song.minor, zh) + (song.modeKnown ? '' : I18N.t('vt.transpose.keysig.text'));
       var t, sg;
       try { t = trBytes(s0.raw, o); sg = parse(t.buf); }
       catch (e) { console.error('Transpose', e); trPages.innerHTML = ''; say2(I18N.t('vt.transpose.cantread.text'), true); return; }

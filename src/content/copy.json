@@ -2543,6 +2543,10 @@
   "en": "Without vibrato",
   "zh": "不揉弦"
  },
+ "vt.transpose.atbar.text": {
+  "en": " (bar {n})",
+  "zh": "（第 {n} 小节）"
+ },
  "vt.transpose.byinterval.text": {
   "en": "By interval",
   "zh": "按音程"
@@ -2658,6 +2662,10 @@
  "vt.transpose.original.text": {
   "en": "Original key",
   "zh": "原调"
+ },
+ "vt.transpose.originalkeys.text": {
+  "en": "Original keys",
+  "zh": "原调（多个）"
  },
  "vt.transpose.preview.aria": {
   "en": "Transposed violin part",
