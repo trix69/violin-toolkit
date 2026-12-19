@@ -1913,6 +1913,7 @@
   function scroll() {
     if (!song) return;
     if (fgShown) fgHead();
+    if (trPv && APP.trHead) APP.trHead();   /* the Transpose preview's play line */
     var bar = song.sig.num * 4 / song.sig.den;
     var beat = paBrowse != null && paCanBrowse() ? paBrowse : counting ? countBeat : pos < 0.01 && !playing ? -bar : song.toBeat(pos);   /* at the very start: the empty count-in bar; Play-along's result: where the strip was dragged to */
     var z = full ? (fsShort ? 0.8 : 1.4) : 1;   /* full screen: the score larger, easier to read (Trix); a phone on its side: smaller, for room; positions below are in score units */
@@ -1958,6 +1959,7 @@
     if (APP.fgxSync) APP.fgxSync();
     $('mpSlower').disabled = speed <= 0.5 + 1e-9;
     $('mpFaster').disabled = speed >= 1.5 - 1e-9;
+    if (APP.trUi) APP.trUi();
   }
   function allOff() {
     active.forEach(function (k) { APP.board.off('n' + k); });
@@ -2144,6 +2146,7 @@
   }
   function load(i) {
     pause();
+    trPv = null;   /* a tune chosen: the Transpose preview no longer stands in for it */
     if (APP.paForget) APP.paForget();   /* another tune: the last tune's Play-along result goes (Trix) */
     song = songs[i].song; boardBeat = 0;
     if (song && !song.composer && songs[i].demo && songs[i].demo.c) song.composer = songs[i].demo.c;   /* a built-in MIDI names no composer: the list does */
@@ -3224,7 +3227,7 @@
       o.push('</svg>');
       return o.join('');
     }).join('');
-    return { html: html, r: r, pages: pages, pageShift: pageShift };
+    return { html: html, r: r, pages: pages, pageShift: pageShift, k: PG_K };
   }
   function fgRender() {
     if (!fgPages) return;
@@ -3396,16 +3399,35 @@
     }
     return I18N.t('vt.transpose.remark.text') + (parts.length ? (zh ? '：' : ': ') + parts.join(zh ? '，' : ', ') : '');
   }
-  APP.trTest = { plan: trPlan, note: trNote, bytes: trBytes };   /* tests */
+  APP.trTest = { plan: trPlan, note: trNote, bytes: trBytes, state: function () { return { live: !!trPv, sf: song ? song.sf : null, pos: pos, playing: playing || counting }; } };   /* tests */
+  /* the Transpose preview played (Trix): while the Transpose page shows a preview, the player's song is the transposed
+     one, so its play, speed and loop work on it; the tune chosen comes back on leaving, on a new preview or a new tune */
+  var trPv = null;   /* { orig: the chosen tune's song, sg: the preview's } */
+  function trEnter(sg) {
+    if (trPv && trPv.sg === sg) return;
+    var orig = trPv ? trPv.orig : song;
+    pause(); trPv = { orig: orig, sg: sg };
+    song = sg; boardBeat = 0; ab = null; abUi(); setABOpen(false);
+    drawScore(); seekTo(0); mixUi();
+  }
+  function trLeave() {
+    if (!trPv) return;
+    pause(); song = trPv.orig; trPv = null; boardBeat = 0;
+    if (song) { drawScore(); seekTo(0); mixUi(); } else ui();
+    fgDirty = true;
+  }
   (function () {
     var trSel = $('trSong'); if (!trSel) return;
     var trPages = $('trPages'), trMsg = $('trMsg'), trOrig = $('trOrig'), trKey = $('trKey'), trKeyDir = $('trKeyDir'), trInt = $('trInt'), trIntDir = $('trIntDir');
-    var trKs = $('trKs'), trSingle = $('trSingle'), trSave = $('trSave'), trWarn = $('trWarn'), shownTr = false, last = null, timer = 0, forSong = null, note = '';   /* note: 'Saved as …', kept over the rebuild the save itself causes */
+    var trSingle = $('trSingle'), trSave = $('trSave'), trWarn = $('trWarn'), shownTr = false, last = null, timer = 0, forSong = null, note = '';   /* note: 'Saved as …', kept over the rebuild the save itself causes */
     function mode() { var r = document.querySelector('input[name="trMode"]:checked'); return r ? r.value : 'key'; }
+    function chosen() { return trPv ? trPv.orig : song; }   /* the tune chosen, not the preview standing in for it */
     function opts() {
-      return { mode: mode(), from: song ? song.sf || 0 : 0, to: +trKey.value, dir: mode() === 'key' ? trKeyDir.value : trIntDir.value, int: +trInt.value, keys: trKs.checked, single: trSingle.checked };
+      var song = chosen();
+      return { mode: mode(), from: song ? song.sf || 0 : 0, to: +trKey.value, dir: mode() === 'key' ? trKeyDir.value : trIntDir.value, int: +trInt.value, keys: true, single: trSingle.checked };   /* key signatures always move (Trix) */
     }
     function fillKeys() {
+      var song = chosen();
       var zh = I18N.lang === 'zh', v = trKey.value, mn = !!(song && song.minor);
       trKey.textContent = '';
       var f0 = song ? Math.max(-7, Math.min(7, song.sf || 0)) : 0;
@@ -3424,8 +3446,10 @@
     function say2(t, err) { trMsg.hidden = !t; trMsg.textContent = t || ''; trMsg.classList.toggle('err', !!err); }
     function build() {
       timer = 0;
+      trLeave();   /* the old preview stops; song is the chosen tune again */
       var s0 = songs[+songSel.value];
       last = null; trSave.disabled = true; trWarn.hidden = true;
+      APP.trUi();
       if (!song || !s0) { trPages.innerHTML = ''; trOrig.textContent = '–'; say2(msg.hidden ? I18N.t('vt.transpose.opening.text') : msg.textContent); return; }
       if (!s0.raw) { trPages.innerHTML = ''; say2(I18N.t('vt.transpose.cantread.text'), true); return; }
       var zh = I18N.lang === 'zh', o = opts();
@@ -3458,17 +3482,20 @@
       try { B = fgBuild(sg, name, [tr.src || (zh ? '小提琴工具箱' : 'Violin Toolkit'), trRemark(tr, zh)].filter(Boolean), false); }
       finally { PG_K = K; PG_DRAWN = D; SYS_H = H; if (APP.fgLvUi) APP.fgLvUi(); }
       trPages.innerHTML = B.html;
-      last = { t: t, tr: tr, name: name, xml: t.xml };
+      trMapIt(B);
+      if (shownTr) trEnter(sg);
+      last = { t: t, tr: tr, name: name, xml: t.xml, sg: sg };
+      APP.trUi();   /* Play on, now there is a preview */
       trSave.disabled = t.iv.se === 0 && t.iv.st === 0 && !!o.keys;
     }
-    function later() { forSong = song; ui(); if (!shownTr) return; clearTimeout(timer); timer = setTimeout(build, 30); }
+    function later() { forSong = chosen(); ui(); if (!shownTr) return; clearTimeout(timer); timer = setTimeout(build, 30); }
     APP.trSync = function () {
       trSel.innerHTML = songSel.innerHTML; trSel.value = songSel.value;
-      if (forSong !== song) { trKey.value = ''; fillKeys(); }
+      if (forSong !== chosen()) { trKey.value = ''; fillKeys(); }
       later();
     };
     trSel.addEventListener('change', function () { note = ''; songSel.value = trSel.value; fgNote = ''; load(+songSel.value); });
-    [trKey, trKeyDir, trInt, trIntDir, trKs, trSingle].forEach(function (e) { e.addEventListener('change', function () { note = ''; later(); }); });
+    [trKey, trKeyDir, trInt, trIntDir, trSingle].forEach(function (e) { e.addEventListener('change', function () { note = ''; later(); }); });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="trMode"]'), function (r) { r.addEventListener('change', function () { note = ''; later(); }); });
     /* picking in a list chooses its way too (as MuseScore's dialog does) */
     [[trKey, 'key'], [trKeyDir, 'key'], [trInt, 'int'], [trIntDir, 'int']].forEach(function (p) {
@@ -3501,9 +3528,63 @@
         });
       });
     });
+    /* the player bar (Trix): back to the start, slower, play / pause, faster, loop; each presses the MIDI player's own
+       button, on the preview */
+    var trPlay = $('trPlay'), trTime = $('trTime');
+    [['trStart', 'mpStart'], ['trSlower', 'mpSlower'], ['trFaster', 'mpFaster'], ['trLoop', 'mpLoop']].forEach(function (x) {
+      $(x[0]).addEventListener('click', function () { var b = $(x[1]); if (b && !b.disabled) b.click(); });
+    });
+    trPlay.addEventListener('click', function () {
+      if (!trPv) { if (!last || !shownTr) return; trEnter(last.sg); }
+      if (playing || counting) pause(); else play();   /* inside the tap, so the sound may start (iPhone) */
+    });
+    APP.trUi = function () {
+      var on = playing || counting, live = !!trPv;
+      trPlay.classList.toggle('on', on && live); trPlay.disabled = !last;
+      I18N.put(trPlay, on && live ? 'vt.common.pause.button.aria' : 'vt.common.play.button.aria', null, 'aria');
+      I18N.put(trPlay, on && live ? 'vt.common.pause.button.title' : 'vt.common.play.button.title', null, 'title');
+      $('trSlower').disabled = $('mpSlower').disabled; $('trFaster').disabled = $('mpFaster').disabled; $('trStart').disabled = !live;
+      $('trLoop').setAttribute('aria-pressed', $('mpLoop').getAttribute('aria-pressed') || 'false');
+      trTime.textContent = live ? timeEl.textContent + ' · ' + speedEl.textContent : speedEl.textContent;
+    };
+    /* the play line over the preview pages, as on Fingerings: where each system sits, and the line moved each frame;
+       a new line of music brought on screen when it is not */
+    var trMap = [], trR = null, trK = 1, trSys = -1;
+    function trMapIt(B) {
+      trMap = []; trR = B.r; trK = B.k; trSys = -1;
+      var svgs = trPages.querySelectorAll('svg.fg-page');
+      B.pages.forEach(function (pg, pi) {
+        var hl = document.createElementNS('http://www.w3.org/2000/svg', 'line'); hl.setAttribute('class', 'fg-head'); hl.style.display = 'none';
+        svgs[pi].appendChild(hl);
+        pg.forEach(function (e) {
+          var si = e[0], P = B.r.sys[si], hw = si === 0 ? B.r.hw : B.r.hwK, off = 0;
+          P.forEach(function (pc) {
+            trMap.push({ si: si, b0: B.r.bars[pc[0]].beat, b1: B.r.bars[pc[1]].beat, ox: PG_M + (si === 0 ? FG_IND * trK : 0), oy: e[1] + B.pageShift[pi], tx: hw + off - B.r.bars[pc[0]].x, line: hl });
+            off += B.r.bars[pc[1]].x - B.r.bars[pc[0]].x;
+          });
+        });
+      });
+    }
+    APP.trHead = function () {
+      if (!trMap.length || !trR || !shownTr) return;
+      trMap.forEach(function (m) { m.line.style.display = 'none'; });
+      if (!(playing || counting || pos > 0.01)) { trSys = -1; return; }
+      var beat = writtenBeat(counting ? Math.max(countBeat, 0) : song.toBeat(pos)), m = trMap[0];
+      for (var i = 0; i < trMap.length; i++) { if (trMap[i].b0 <= beat + 1e-6) m = trMap[i]; else break; }
+      var x = m.ox + (trR.xAt(Math.min(beat, m.b1)) + m.tx) * trK, y0 = m.oy + (Y0 - 22) * trK, y1 = m.oy + (Y0 + 4 * S + 22) * trK;
+      var L = m.line; L.setAttribute('x1', x.toFixed(1)); L.setAttribute('x2', x.toFixed(1)); L.setAttribute('y1', y0.toFixed(1)); L.setAttribute('y2', y1.toFixed(1)); L.style.display = '';
+      if (m.si !== trSys) {   /* a new line of music: on screen, under the player bar */
+        trSys = m.si;
+        var rc = L.getBoundingClientRect(), bar = $('trBar').getBoundingClientRect(), top = Math.max(8, bar.bottom + 8);
+        if (rc.top < top || rc.bottom > window.innerHeight - 16) {
+          var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollBy({ top: rc.top - top - 30, behavior: rm ? 'auto' : 'smooth' });
+        }
+      }
+    };
     APP.views.transpose = {
       show: function () { shownTr = true; APP.trSync(); },
-      hide: function () { shownTr = false; }
+      hide: function () { shownTr = false; trLeave(); }
     };
     ui();
   })();

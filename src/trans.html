@@ -23,7 +23,6 @@
         </select>
       </div>
     </div>
-    <label class="tr-chk"><input type="checkbox" id="trKs" checked><span data-vt="vt.transpose.keysigs.text">Transpose key signatures</span></label>
     <label class="tr-chk"><input type="checkbox" id="trSingle"><span data-vt="vt.transpose.single.text">Single sharps and flats only</span></label>
     <p class="tr-note" data-vt="vt.transpose.fingersnote.para.text">Fingerings written in the score are left out; Violin Toolkit works them out again for the new key.</p>
     <p class="mp-msg err tr-warn" id="trWarn" role="status" hidden></p>
@@ -33,5 +32,13 @@
   </div>
   <p class="mp-msg" id="trMsg" role="status" hidden></p>
   <h2 class="tr-ph" data-vt="vt.transpose.preview.title.text">Preview</h2>
+  <div class="tr-bar" id="trBar" role="toolbar" aria-label="Playback" data-vt-aria="vt.common.playback.aria">
+    <button type="button" class="tr-btn" id="trStart" aria-label="Back to start" title="Back to start" data-vt-aria="vt.common.backstart.button.aria" data-vt-title="vt.fingering.backstart.button.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M18 5.5v13L8.5 12z" fill="currentColor"/></svg></button>
+    <button type="button" class="tr-btn" id="trSlower" aria-label="Slower" title="Slower" data-vt-aria="vt.common.slower.button.aria" data-vt-title="vt.fingering.slower.button.title">−</button>
+    <button type="button" class="tr-btn tr-play" id="trPlay" aria-label="Play" title="Play" disabled data-vt-aria="vt.common.play.button.aria" data-vt-title="vt.common.play.button.title"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L19 12z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg></button>
+    <button type="button" class="tr-btn" id="trFaster" aria-label="Faster" title="Faster" data-vt-aria="vt.common.faster.button.aria" data-vt-title="vt.fingering.faster.button.title">+</button>
+    <button type="button" class="tr-btn" id="trLoop" aria-pressed="false" aria-label="Loop" title="Loop" data-vt-title="vt.common.loop.button.title" data-vt-aria="vt.common.loop.button.aria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/></svg></button>
+    <span class="tr-time" id="trTime" translate="no">100%</span>
+  </div>
   <div class="fg-pages mp-score tr-pages" id="trPages" translate="no" aria-label="Transposed violin part" data-vt-aria="vt.transpose.preview.aria"></div>
 </div>

@@ -2643,10 +2643,6 @@
   "en": " (key signature)",
   "zh": "（调号）"
  },
- "vt.transpose.keysigs.text": {
-  "en": "Transpose key signatures",
-  "zh": "移动调号"
- },
  "vt.transpose.low.text": {
   "en": "{n} notes would be below the violin’s G string and left out. Try Up, or a higher key.",
   "zh": "有 {n} 个音会低于小提琴的 G 弦而被省略。试试“向上”或更高的调。"

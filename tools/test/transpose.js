@@ -39,6 +39,22 @@ const { open, sleep } = require('./common');
   await p.selectOption('#trKeyDir', 'down'); await sleep(1200); s = await state();
   ok(/down a minor seventh/.test(s.foot.join(' ')) && /below the violin/.test(s.warn), 'A major down: remark down a minor 7th, warning "' + s.warn + '"');
   await p.selectOption('#trKeyDir', 'up'); await sleep(1200);
+  // the player bar plays the preview (Trix): A major's song in the player, the play line on the pages; leaving restores G
+  ok(await p.evaluate(() => !document.getElementById('trKs')), 'no Transpose key signatures checkbox (always on)');
+  await p.click('#trPlay'); await sleep(4500);
+  let st = await p.evaluate(() => APP.trTest.state());
+  const line = await p.evaluate(() => [...document.querySelectorAll('#trPages line.fg-head')].some(l => l.style.display !== 'none' && +l.getAttribute('x1') > 0));
+  const tt = await p.evaluate(() => trTime.textContent);
+  ok(st.live && st.sf === 3 && st.playing && st.pos > 0.5 && line, 'playing the preview: ' + JSON.stringify(st) + ', line shown ' + line + ', "' + tt + '"');
+  await p.click('#trFaster'); await sleep(200);
+  ok(/105%/.test(await p.evaluate(() => trTime.textContent)), 'faster: ' + await p.evaluate(() => trTime.textContent));
+  await p.click('#trSlower'); await p.click('#trPlay'); await sleep(300);
+  st = await p.evaluate(() => APP.trTest.state());
+  ok(!st.playing && st.live, 'paused, still on the preview');
+  await p.evaluate(() => APP.show('midi')); await sleep(500);
+  st = await p.evaluate(() => APP.trTest.state());
+  ok(!st.live && st.sf === 1 && !st.playing, 'left Transpose: the player has the original back (G major) ' + JSON.stringify(st));
+  await p.evaluate(() => APP.show('transpose')); await sleep(1500);
   // save it
   await p.click('#trSave'); await sleep(1500);
   const msg = await p.evaluate(() => trMsg.textContent);
