@@ -3428,7 +3428,7 @@
       var zh = I18N.lang === 'zh', o = opts();
       /* a piece that changes key: every key it goes through, with the bar each one starts (Trix) */
       var ks = trKeys(song);
-      $('trOrigL').textContent = ks.length > 1 ? I18N.t('vt.transpose.originalkeys.text') : I18N.t('vt.transpose.original.text');
+      if (ks.length > 1) I18N.put($('trOrigL'), 'vt.transpose.originalkeys.text'); else I18N.put($('trOrigL'), 'vt.transpose.original.text');
       trOrig.textContent = '';
       if (ks.length > 1) ks.forEach(function (k, i) {   /* each key whole on its line; the lines break at the arrows */
         var sp = document.createElement('span'); sp.className = 'tr-k';
