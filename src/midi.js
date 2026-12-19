@@ -3408,8 +3408,11 @@
     function fillKeys() {
       var zh = I18N.lang === 'zh', v = trKey.value, mn = !!(song && song.minor);
       trKey.textContent = '';
-      for (var f = -7; f <= 7; f++) { var o = document.createElement('option'); o.value = f; o.textContent = trKeyName(f, mn, zh); trKey.appendChild(o); }
-      trKey.value = v !== '' && forSong === song ? v : String(song ? Math.max(-7, Math.min(7, song.sf || 0)) : 0);
+      var f0 = song ? Math.max(-7, Math.min(7, song.sf || 0)) : 0;
+      /* every key but the original itself (Trix); its enharmonic twin (G♭ / F♯) stays, a real change of spelling */
+      for (var f = -7; f <= 7; f++) { if (f === f0) continue; var o = document.createElement('option'); o.value = f; o.textContent = trKeyName(f, mn, zh); trKey.appendChild(o); }
+      /* first shown: a whole tone up (G -> A), or down when that key has more than 7 sharps */
+      trKey.value = v !== '' && forSong === song && +v !== f0 ? v : String(f0 + 2 <= 7 ? f0 + 2 : f0 - 2);
       var iv = trInt.value; trInt.textContent = '';
       TR_INT.forEach(function (t, i) { var o = document.createElement('option'); o.value = i; o.textContent = I18N.t(t[2]); trInt.appendChild(o); });
       trInt.value = iv !== '' ? iv : '2';
