@@ -40,7 +40,7 @@ const { open, sleep } = require('./common');
   ok(/down a minor seventh/.test(s.foot.join(' ')) && /below the violin/.test(s.warn), 'A major down: remark down a minor 7th, warning "' + s.warn + '"');
   await p.selectOption('#trKeyDir', 'up'); await sleep(1200);
   // the player bar plays the preview (Trix): A major's song in the player, the play line on the pages; leaving restores G
-  ok(await p.evaluate(() => !document.getElementById('trKs') && !document.getElementById('trSingle') && !document.querySelector('#view-transpose input[type=checkbox]')), 'no checkboxes: key signatures always move, double sharps/flats kept');
+  ok(await p.evaluate(() => !document.getElementById('trKs') && !!document.getElementById('trSingle') && !trSingle.checked), 'no key signatures checkbox (always on); Single sharps and flats only there, off');
   await p.click('#trPlay'); await sleep(4500);
   let st = await p.evaluate(() => APP.trTest.state());
   const line = await p.evaluate(() => [...document.querySelectorAll('#trPages line.fg-head')].some(l => l.style.display !== 'none' && +l.getAttribute('x1') > 0));

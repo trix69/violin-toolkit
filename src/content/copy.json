@@ -2695,6 +2695,10 @@
   "en": "{n} semitones",
   "zh": "{n} 个半音"
  },
+ "vt.transpose.single.text": {
+  "en": "Single sharps and flats only",
+  "zh": "只用单升降号"
+ },
  "vt.transpose.sub.para.text": {
   "en": "Move a tune to another key · preview",
   "zh": "换个调 · 先预览"
