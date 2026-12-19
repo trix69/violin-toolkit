@@ -2186,7 +2186,7 @@
   }
   function addSong(title, buf, kept) {   /* kept: an imported file, with its id in the saved list */
     var sg = parse(buf);
-    songs.push({ title: title, song: sg, kept: kept || null });
+    songs.push({ title: title, song: sg, kept: kept || null, raw: buf });   /* raw: the score's bytes, for Transpose */
     options();
     return songs.length - 1;
   }
@@ -2239,7 +2239,7 @@
   function prepDemo(s) {   /* its bytes are here: read it */
     s.fetching = true;
     var again = false;
-    scoreBytes(fromB64(s.have)).then(function (b) { s.song = parse(b); })
+    scoreBytes(fromB64(s.have)).then(function (b) { s.song = parse(b); s.raw = b; })
       .catch(function (e) {
         if (s.saved && !s.retried) {   /* a kept copy that no longer reads: forget it and download it again, once */
           again = true; s.retried = true; s.saved = false; s.have = null;
@@ -2303,6 +2303,7 @@
     }).then(function (buf) {
       return scoreBytes(buf).catch(function (e) { var x = new Error('unreadable'); x.cause = e; throw x; }).then(function (b) {
         var song = parse(b);   /* throws a message of its own (e.mine) when the score can't be used */
+        s.raw = b;
         var b64 = toB64(buf);
         try { localStorage.setItem(DEMO_KEY + d.f, JSON.stringify({ h: d.h, b64: b64 })); s.saved = true; s.note = SAVED; }
         catch (e) { s.have = b64; if (!noRoomSaid) { noRoomSaid = true; s.note = NOROOM; } }   /* no room: it plays this visit, from memory */
@@ -2932,7 +2933,7 @@
     });
     document.addEventListener('i18n', function () { APP.fgLvUi(); });
   })();
-  function fgSync() { fgOptions(); var cur = songs[+songSel.value]; $('fgDel').hidden = !(cur && cur.kept); fgDirty = true; if (APP.fgReset) APP.fgReset(); if (fgShown) fgRender(); }
+  function fgSync() { if (APP.trSync) APP.trSync(); fgOptions(); var cur = songs[+songSel.value]; $('fgDel').hidden = !(cur && cur.kept); fgDirty = true; if (APP.fgReset) APP.fgReset(); if (fgShown) fgRender(); }
   var fgT = 0;
   APP.fgSync = function () { clearTimeout(fgT); fgT = setTimeout(fgSync, 0); };   /* after the caller has set the list's value (an import selects its tune after loading it) */
   /* the exported PDF's name (Trix): the tune as the list shows it (never an import's file name), a hyphen and the part
@@ -3126,18 +3127,15 @@
     var i = Math.max(-7, Math.min(7, sg.sf)) + 7, k = sg.minor ? KEY_MIN[i] : KEY_MAJ[i];
     return zh ? k + (sg.minor ? ' 小调' : ' 大调') : k + (sg.minor ? ' minor' : ' major');
   }
-  function fgRender() {
-    if (!fgPages) return;
-    fgDirty = false;
-    if (!song) { fgPages.innerHTML = ''; fgPdf.disabled = true; fgMsg.hidden = false; fgMsg.textContent = msg.hidden ? 'Opening the score…' : msg.textContent; return; }
-    fgMsg.hidden = !fgNote; fgMsg.textContent = fgNote; fgMsg.classList.toggle('err', !!fgNote); fgPdf.disabled = false;   /* fgNote: a QR's piece this version lacks */
+  /* the pages of a piece (Fingerings, and the Transpose preview without the QR): { html, r, pages, pageShift } */
+  function fgBuild(sg, title, src, withQr) {
     /* page 1 opens with the title block (title, part, key and tempo; the QR on the right); later pages with a
        running header; no footer on any page, no watermark (Trix) */
     var MM = PG_W / 210, QS = 12 * MM, QZ = 2 * MM, QT = 14, TOP1 = PG_M + QT + QZ + QS + QZ + 14, TOPN = PG_M + 22;   /* QR 12 mm, 'Violin Toolkit' above it (Trix) */
     /* Auto (Trix 1.57, the default): Small, but a piece shorter than a page is drawn at the largest size that still keeps
        it on one page. Small / Medium / Large chosen: exactly that. PG_K stays at the size drawn (the play line and taps use it) */
     PG_K = PG_SIZES[PG_SIZE] || PG_SIZES.small; PG_DRAWN = PG_SIZES[PG_SIZE] ? PG_SIZE : 'small';
-    var sg = song, r = fgLayout(sg), zh = window.I18N && I18N.lang === 'zh';
+    var r = fgLayout(sg), zh = window.I18N && I18N.lang === 'zh';
     function nPages(rr) {   /* the pages the systems take at PG_K, as laid out below */
       var n = 1, yy = TOP1, h = SYS_H * PG_K + 9;
       rr.sys.forEach(function (q, i) { if (i && yy + h > PG_H - PG_M) { n++; yy = TOPN; } yy += h; });
@@ -3174,18 +3172,6 @@
       fgForce = pages.map(function (pg) { var P = r.sys[pg[0][0]], b0 = r.bars[P[0][0]].beat, n = sg.notes.filter(function (x) { return !x.grace && x.b >= b0 - 1e-6; })[0]; return n ? n.b : null; }).filter(function (b) { return b !== null; });
       r = fgLayout(sg); fgForce = null;
     }
-    var o0 = songSel.options[songSel.selectedIndex], s0 = songs[+songSel.value];
-    var title = s0 ? (s0.kept ? s0.title : (o0 ? o0.textContent : s0.title)) : '';
-    var src = s0 && s0.demo && s0.demo.s ? s0.demo.s : '';
-    if (s0 && s0.kept) {   /* an imported piece: its source is the user's own file, named in the footer (Trix) */
-      var rec = kept.filter(function (f) { return f.id === s0.kept; })[0];
-      var fnm = (rec && rec.fn) || s0.title;
-      if (fnm.length > 60) {   /* clear of 'Page N of M': shortened before the extension, which stays (Trix) */
-        var ext = (/\.[A-Za-z0-9]{1,8}$/.exec(fnm) || [''])[0];
-        fnm = fnm.slice(0, 59 - ext.length) + '…' + ext;
-      }
-      src = fnm + (zh ? '（导入的文件）' : ' (imported file)');
-    }
     var part = zh ? '小提琴' : 'Violin';
     var pageShift = [];
     var html = pages.map(function (pg, pi) {
@@ -3198,7 +3184,7 @@
         /* line 2 the composer (when the score names one), line 3 instrument and key (Trix) */
         if (sg.composer) o.push('<text class="fg-sub" x="' + PG_W / 2 + '" y="' + (PG_M + 44) + '">' + esc(sg.composer) + '</text>');
         o.push('<text class="fg-sub" x="' + PG_W / 2 + '" y="' + (PG_M + (sg.composer ? 63 : 44)) + '">' + esc(sg.modeKnown && !keyChanges(sg) ? part + ' · ' + fgKey(sg, zh) : part) + '</text>');
-        if (QR) {   /* 16 mm with a 2 mm quiet zone, inside the margins, over no staff */
+        if (QR && withQr) {   /* 16 mm with a 2 mm quiet zone, inside the margins, over no staff */
           var qx = PG_W - PG_M - QZ - QS, qy = PG_M + QT + QZ, u = QS / QR.n;
           o.push('<text class="fg-cap" x="' + (PG_W - PG_M) + '" y="' + (PG_M + 9) + '">' + (zh ? '小提琴工具箱' : 'Violin Toolkit') + '</text>');   /* right-aligned: wider than the QR, kept out of the margin */
           o.push('<rect class="fg-paper" x="' + (qx - QZ).toFixed(2) + '" y="' + (PG_M + QT) + '" width="' + (QS + 2 * QZ).toFixed(2) + '" height="' + (QS + 2 * QZ).toFixed(2) + '"/>');
@@ -3214,9 +3200,10 @@
         o.push('<text class="fg-run fg-pg-n" x="' + (PG_W - PG_M) + '" y="' + (PG_M + 8) + '">' + (zh ? '小提琴工具箱' : 'Violin Toolkit') + '</text>');
       }
       /* the edition this part comes from, bottom left of every page (Trix; the CC licences ask for credit) */
-      if (src) o.push('<text class="fg-run" x="' + PG_M + '" y="' + (PG_H - PG_M + 22) + '">' + esc((zh ? '来源：' : 'Source: ') + src) + '</text>');
+      var srcs = [].concat(src || []);   /* the source, and for a transposed copy the transposition (Trix 2026-12-20) */
+      srcs.forEach(function (ln, li) { o.push('<text class="fg-run" x="' + PG_M + '" y="' + (PG_H - PG_M + 22 + 15 * li) + '">' + esc(li ? ln : (zh ? '来源：' : 'Source: ') + ln) + '</text>'); });
       /* our part of the page, on every page and for imported files too (Trix): the fingerings are ours, released CC0 */
-      o.push('<text class="fg-run" x="' + PG_M + '" y="' + (PG_H - PG_M + (src ? 37 : 22)) + '">' + (zh ? '指法：小提琴工具箱，2026（CC0）' : 'Fingerings by Violin Toolkit, 2026 (CC0)') + '</text>');
+      o.push('<text class="fg-run" x="' + PG_M + '" y="' + (PG_H - PG_M + 22 + 15 * srcs.length) + '">' + (zh ? '指法：小提琴工具箱，2026（CC0）' : 'Fingerings by Violin Toolkit, 2026 (CC0)') + '</text>');
       /* page N of M at the bottom right of every page (Trix), in the margin below the music */
       o.push('<text class="fg-run fg-pg-n" x="' + (PG_W - PG_M) + '" y="' + (PG_H - PG_M + 22) + '">' + (zh ? '第 ' + (pi + 1) + ' 页，共 ' + pages.length + ' 页' : 'Page ' + (pi + 1) + ' of ' + pages.length) + '</text>');
       /* a raised numeral on a later page's first system must clear the running header (Hermes F36): the page's music
@@ -3237,6 +3224,28 @@
       o.push('</svg>');
       return o.join('');
     }).join('');
+    return { html: html, r: r, pages: pages, pageShift: pageShift };
+  }
+  function fgRender() {
+    if (!fgPages) return;
+    fgDirty = false;
+    if (!song) { fgPages.innerHTML = ''; fgPdf.disabled = true; fgMsg.hidden = false; fgMsg.textContent = msg.hidden ? 'Opening the score…' : msg.textContent; return; }
+    fgMsg.hidden = !fgNote; fgMsg.textContent = fgNote; fgMsg.classList.toggle('err', !!fgNote); fgPdf.disabled = false;   /* fgNote: a QR's piece this version lacks */
+    var zh = window.I18N && I18N.lang === 'zh';
+    var o0 = songSel.options[songSel.selectedIndex], s0 = songs[+songSel.value];
+    var title = s0 ? (s0.kept ? s0.title : (o0 ? o0.textContent : s0.title)) : '';
+    var src = s0 && s0.demo && s0.demo.s ? s0.demo.s : '';
+    if (s0 && s0.kept) {   /* an imported piece: its source is the user's own file, named in the footer (Trix) */
+      var rec = kept.filter(function (f) { return f.id === s0.kept; })[0];
+      var fnm = (rec && rec.fn) || s0.title;
+      if (fnm.length > 60) {   /* clear of 'Page N of M': shortened before the extension, which stays (Trix) */
+        var ext = (/\.[A-Za-z0-9]{1,8}$/.exec(fnm) || [''])[0];
+        fnm = fnm.slice(0, 59 - ext.length) + '…' + ext;
+      }
+      src = fnm + (zh ? '（导入的文件）' : ' (imported file)');
+      if (rec && rec.tr) src = [rec.tr.src || (zh ? '小提琴工具箱' : 'Violin Toolkit'), trRemark(rec.tr, zh)];   /* a transposed copy: its original's source, then what was done */
+    }
+    var B = fgBuild(song, title, src, true), r = B.r, pages = B.pages, pageShift = B.pageShift, html = B.html;
     fgHtml = html; fgPages.innerHTML = html; fgCropped = false; fgPages.classList.remove('fg-cropped');
     /* the play line (Trix): where each system sits on its page, to follow the music; added after fgHtml, so never in the PDF */
     fgR = r; fgMap = [];
@@ -3254,6 +3263,218 @@
     });
     fgSys = -1; fgHead(true);
   }
+  /* ---------- Transpose (移调, Trix 2026-12-20; after MuseScore's Transpose dialog) ----------
+     Its own tool: the tune list (the same list as the player), the original key, then To key (Closest / Up / Down) or
+     By interval (Up / Down), Transpose key signatures, Single sharps and flats only. The preview is the Fingerings pages
+     of the transposed score; Save keeps it as an imported tune. The score file itself is transposed (MusicXML: every
+     <pitch> and <key>; MIDI: the note numbers and the key signature), so everything else reads it as any import.
+     Written fingerings, string numbers, open-string and natural-harmonic marks are taken out: they belong to the old
+     key; the fingerings are worked out again for the new one (Trix: ignore the original fingerings) */
+  var TR_NAT = [0, 2, 4, 5, 7, 9, 11];
+  /* MuseScore's interval list, the ones a violinist would choose: [letter steps, semitones] */
+  var TR_INT = [[0, 1, 'vt.transpose.int.a1.text'], [1, 1, 'vt.transpose.int.m2.text'], [1, 2, 'vt.transpose.int.maj2.text'], [2, 3, 'vt.transpose.int.m3.text'],
+    [2, 4, 'vt.transpose.int.maj3.text'], [3, 5, 'vt.transpose.int.p4.text'], [3, 6, 'vt.transpose.int.a4.text'], [4, 6, 'vt.transpose.int.d5.text'],
+    [4, 7, 'vt.transpose.int.p5.text'], [5, 8, 'vt.transpose.int.m6.text'], [5, 9, 'vt.transpose.int.maj6.text'], [6, 10, 'vt.transpose.int.m7.text'],
+    [6, 11, 'vt.transpose.int.maj7.text'], [7, 12, 'vt.transpose.int.p8.text']];
+  /* the fifths an interval moves a key signature by (C up a major 2nd = D: +2) */
+  function trFifths(st, se) {
+    var best = null;
+    for (var d = -20; d <= 20; d++) if ((((4 * d - st) % 7) + 7) % 7 === 0 && (((7 * d - se) % 12) + 12) % 12 === 0 && (best === null || Math.abs(d) < Math.abs(best))) best = d;
+    return best === null ? 0 : best;
+  }
+  /* the interval from a key to another d fifths away, in the direction asked (closest: at most a tritone up) */
+  function trByFifths(d, dir) {
+    var st = 4 * d, se = 7 * d, k = Math.floor(st / 7); st -= 7 * k; se -= 12 * k;   /* st 0..6 */
+    if (st === 0 && se === 0) return { st: 0, se: 0 };
+    if (se <= 0) { st += 7; se += 12; }   /* up */
+    if (dir === 'down' || (dir === 'closest' && se > 6)) { st -= 7; se -= 12; }
+    return { st: st, se: se };
+  }
+  /* the options -> { st, se, d: fifths for the key signatures } */
+  function trPlan(o) {
+    var iv;
+    if (o.mode === 'key') iv = trByFifths(o.to - o.from, o.dir);
+    else { var t = TR_INT[o.int] || TR_INT[1]; iv = o.dir === 'down' ? { st: -t[0], se: -t[1] } : { st: t[0], se: t[1] }; }
+    iv.d = o.mode === 'key' ? o.to - o.from : trFifths(((iv.st % 7) + 7) % 7, ((iv.se % 12) + 12) % 12);
+    return iv;
+  }
+  /* one written note moved: letter 0-6 (C-B), alteration, octave */
+  function trNote(l, a, o, iv, single) {
+    var D = o * 7 + l + iv.st, nl = ((D % 7) + 7) % 7, no = Math.floor(D / 7);
+    var m = (o + 1) * 12 + TR_NAT[l] + a + iv.se, na = m - ((no + 1) * 12 + TR_NAT[nl]);
+    if (single || na > 2 || na < -2) {   /* a double sharp or flat written as its plain neighbour */
+      while (na > 1) { if (nl === 6) { nl = 0; no++; } else nl++; na = m - ((no + 1) * 12 + TR_NAT[nl]); }
+      while (na < -1) { if (nl === 0) { nl = 6; no--; } else nl--; na = m - ((no + 1) * 12 + TR_NAT[nl]); }
+    }
+    return [nl, na, no];
+  }
+  function trXml(text, iv, keys, single) {
+    var doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw fail('This MusicXML file could not be read.');
+    function all(n) { return Array.prototype.slice.call(doc.getElementsByTagName(n)); }
+    function one(el, n) { for (var c = el.firstElementChild; c; c = c.nextElementSibling) if (c.nodeName === n) return c; return null; }
+    all('pitch').forEach(function (p) {
+      var se = one(p, 'step'), ae = one(p, 'alter'), oe = one(p, 'octave');
+      if (!se || !oe) return;
+      var l = 'CDEFGAB'.indexOf(se.textContent.trim()); if (l < 0) return;
+      var r = trNote(l, Math.round(+(ae ? ae.textContent : 0) || 0), +oe.textContent, iv, single);
+      se.textContent = 'CDEFGAB'[r[0]]; oe.textContent = String(r[2]);
+      if (r[1]) { if (!ae) { ae = doc.createElement('alter'); p.insertBefore(ae, oe); } ae.textContent = String(r[1]); }
+      else if (ae) p.removeChild(ae);
+    });
+    all('accidental').forEach(function (e) { e.parentNode.removeChild(e); });   /* the old key's; the score works out its own */
+    if (keys && iv.d) all('key').forEach(function (k) {
+      var f = one(k, 'fifths'); if (!f) return;
+      f.textContent = String(+f.textContent + iv.d);
+      var c = one(k, 'cancel'); if (c) k.removeChild(c);
+    });
+    if (!keys) all('key').forEach(function (k) { var c = one(k, 'cancel'); if (c) k.removeChild(c); });
+    /* the old key's fingering marks */
+    ['fingering', 'string', 'open-string', 'fret', 'thumb-position'].forEach(function (n) { all(n).forEach(function (e) { e.parentNode.removeChild(e); }); });
+    all('harmonic').forEach(function (h) { if (!h.firstElementChild || one(h, 'natural')) h.parentNode.removeChild(h); });   /* a natural harmonic is somewhere else in the new key */
+    return new XMLSerializer().serializeToString(doc);
+  }
+  function trMidi(buf, iv, keys) {
+    var u = new Uint8Array(buf.slice(0)), p = 8 + (((u[4] << 24) | (u[5] << 16) | (u[6] << 8) | u[7]) >>> 0);
+    function vlq() { var v = 0, b; do { b = u[p++]; v = v * 128 + (b & 0x7f); } while ((b & 0x80) && p < u.length); return v; }
+    while (p + 8 <= u.length) {
+      var id = String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]), len = ((u[p + 4] << 24) | (u[p + 5] << 16) | (u[p + 6] << 8) | u[p + 7]) >>> 0, end = p + 8 + len, run = 0;
+      p += 8;
+      if (id === 'MTrk') while (p < end) {
+        vlq();
+        var st = u[p];
+        if (st === 0xff) { var ty = u[p + 1]; p += 2; var l = vlq(); if (ty === 0x59 && l >= 1 && keys) u[p] = (Math.max(-7, Math.min(7, ((u[p] << 24) >> 24) + iv.d)) + 256) & 255; p += l; run = 0; continue; }
+        if (st === 0xf0 || st === 0xf7) { p++; p += vlq(); run = 0; continue; }
+        if (st & 0x80) { run = st; p++; }
+        var hi = run & 0xf0;
+        if ((hi === 0x80 || hi === 0x90 || hi === 0xa0) && (run & 15) !== 9) { var n = u[p] + iv.se; while (n > 127) n -= 12; while (n < 0) n += 12; u[p] = n; }
+        p += hi === 0xc0 || hi === 0xd0 ? 1 : 2;
+      }
+      p = end;
+    }
+    return u.buffer;
+  }
+  /* the transposed score: { buf, xml } */
+  function trBytes(raw, o) {
+    var iv = trPlan(o), u8 = new Uint8Array(raw);
+    if (looksXml(u8)) return { buf: new TextEncoder().encode(trXml(new TextDecoder().decode(u8), iv, o.keys, o.single)).buffer, xml: true, iv: iv };
+    return { buf: trMidi(raw, iv, o.keys), xml: false, iv: iv };
+  }
+  function trKeyName(f, minor, zh) { return fgKey({ sf: Math.max(-7, Math.min(7, f)), minor: minor }, zh); }
+  function trIntName(iv) {
+    var a = Math.abs(iv.st), b = Math.abs(iv.se), t = TR_INT.filter(function (x) { return x[0] === a && x[1] === b; })[0];
+    return t ? I18N.t(t[2]) : I18N.t('vt.transpose.semitones.text', { n: b });
+  }
+  /* the remark on a transposed copy's pages: from which key to which, and by what */
+  function trRemark(tr, zh) {
+    var up = tr.se > 0 || (tr.se === 0 && tr.st > 0), parts = [];
+    if (tr.km) parts.push(trKeyName(tr.from, tr.minor, zh) + ' → ' + trKeyName(tr.to, tr.minor, zh));
+    if (tr.se || tr.st) {
+      var i = trIntName({ st: tr.st, se: tr.se });
+      if (!zh) i = (/^[aeiou]/i.test(i) ? 'an ' : 'a ') + i.toLowerCase();
+      parts.push(up ? I18N.t('vt.transpose.remarkup.text', { i: i }) : I18N.t('vt.transpose.remarkdown.text', { i: i }));
+    }
+    return I18N.t('vt.transpose.remark.text') + (parts.length ? (zh ? '：' : ': ') + parts.join(zh ? '，' : ', ') : '');
+  }
+  APP.trTest = { plan: trPlan, note: trNote, bytes: trBytes };   /* tests */
+  (function () {
+    var trSel = $('trSong'); if (!trSel) return;
+    var trPages = $('trPages'), trMsg = $('trMsg'), trOrig = $('trOrig'), trKey = $('trKey'), trKeyDir = $('trKeyDir'), trInt = $('trInt'), trIntDir = $('trIntDir');
+    var trKs = $('trKs'), trSingle = $('trSingle'), trSave = $('trSave'), trWarn = $('trWarn'), shownTr = false, last = null, timer = 0, forSong = null, note = '';   /* note: 'Saved as …', kept over the rebuild the save itself causes */
+    function mode() { var r = document.querySelector('input[name="trMode"]:checked'); return r ? r.value : 'key'; }
+    function opts() {
+      return { mode: mode(), from: song ? song.sf || 0 : 0, to: +trKey.value, dir: mode() === 'key' ? trKeyDir.value : trIntDir.value, int: +trInt.value, keys: trKs.checked, single: trSingle.checked };
+    }
+    function fillKeys() {
+      var zh = I18N.lang === 'zh', v = trKey.value, mn = !!(song && song.minor);
+      trKey.textContent = '';
+      for (var f = -7; f <= 7; f++) { var o = document.createElement('option'); o.value = f; o.textContent = trKeyName(f, mn, zh); trKey.appendChild(o); }
+      trKey.value = v !== '' && forSong === song ? v : String(song ? Math.max(-7, Math.min(7, song.sf || 0)) : 0);
+      var iv = trInt.value; trInt.textContent = '';
+      TR_INT.forEach(function (t, i) { var o = document.createElement('option'); o.value = i; o.textContent = I18N.t(t[2]); trInt.appendChild(o); });
+      trInt.value = iv !== '' ? iv : '2';
+    }
+    function ui() {
+      var k = mode() === 'key';
+      trKey.disabled = trKeyDir.disabled = !k; trInt.disabled = trIntDir.disabled = k;
+    }
+    function say2(t, err) { trMsg.hidden = !t; trMsg.textContent = t || ''; trMsg.classList.toggle('err', !!err); }
+    function build() {
+      timer = 0;
+      var s0 = songs[+songSel.value];
+      last = null; trSave.disabled = true; trWarn.hidden = true;
+      if (!song || !s0) { trPages.innerHTML = ''; trOrig.textContent = '–'; say2(msg.hidden ? I18N.t('vt.transpose.opening.text') : msg.textContent); return; }
+      if (!s0.raw) { trPages.innerHTML = ''; say2(I18N.t('vt.transpose.cantread.text'), true); return; }
+      var zh = I18N.lang === 'zh', o = opts();
+      trOrig.textContent = song.modeKnown ? trKeyName(song.sf || 0, song.minor, zh) : trKeyName(song.sf || 0, song.minor, zh) + I18N.t('vt.transpose.keysig.text');
+      var t, sg;
+      try { t = trBytes(s0.raw, o); sg = parse(t.buf); }
+      catch (e) { console.error('Transpose', e); trPages.innerHTML = ''; say2(I18N.t('vt.transpose.cantread.text'), true); return; }
+      var to = o.keys ? (song.sf || 0) + t.iv.d : (song.sf || 0);
+      var tr = { from: song.sf || 0, to: to, minor: !!song.minor, km: !!o.keys, st: t.iv.st, se: t.iv.se, src: '' };
+      var otitle = s0.kept ? s0.title : (songSel.options[songSel.selectedIndex] || {}).textContent || s0.title;
+      var name = t.iv.se === 0 && t.iv.st === 0 ? otitle : otitle + (zh ? '（' + trKeyName(to, tr.minor, zh) + '）' : ' (' + trKeyName(to, tr.minor, zh) + ')');
+      if (s0.kept) { var rec = kept.filter(function (f) { return f.id === s0.kept; })[0]; tr.src = rec && rec.tr ? rec.tr.src : (rec && rec.fn) || s0.title; }
+      else tr.src = s0.demo && s0.demo.s || '';
+      say2(note);
+      var warn = [];
+      if (sg.low) warn.push(I18N.t('vt.transpose.low.text', { n: sg.low }));
+      var hiN = sg.notes.filter(function (n) { return n.m > 100; }).length;   /* above E7 */
+      if (hiN) warn.push(I18N.t('vt.transpose.high.text', { n: hiN }));
+      trWarn.hidden = !warn.length; trWarn.textContent = warn.join(' ');
+      var K = PG_K, D = PG_DRAWN, H = SYS_H, B;
+      try { B = fgBuild(sg, name, [tr.src || (zh ? '小提琴工具箱' : 'Violin Toolkit'), trRemark(tr, zh)].filter(Boolean), false); }
+      finally { PG_K = K; PG_DRAWN = D; SYS_H = H; if (APP.fgLvUi) APP.fgLvUi(); }
+      trPages.innerHTML = B.html;
+      last = { t: t, tr: tr, name: name, xml: t.xml };
+      trSave.disabled = t.iv.se === 0 && t.iv.st === 0 && !!o.keys;
+    }
+    function later() { forSong = song; ui(); if (!shownTr) return; clearTimeout(timer); timer = setTimeout(build, 30); }
+    APP.trSync = function () {
+      trSel.innerHTML = songSel.innerHTML; trSel.value = songSel.value;
+      if (forSong !== song) { trKey.value = ''; fillKeys(); }
+      later();
+    };
+    trSel.addEventListener('change', function () { note = ''; songSel.value = trSel.value; fgNote = ''; load(+songSel.value); });
+    [trKey, trKeyDir, trInt, trIntDir, trKs, trSingle].forEach(function (e) { e.addEventListener('change', function () { note = ''; later(); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="trMode"]'), function (r) { r.addEventListener('change', function () { note = ''; later(); }); });
+    /* picking in a list chooses its way too (as MuseScore's dialog does) */
+    [[trKey, 'key'], [trKeyDir, 'key'], [trInt, 'int'], [trIntDir, 'int']].forEach(function (p) {
+      p[0].addEventListener('change', function () { var r = document.querySelector('input[name="trMode"][value="' + p[1] + '"]'); if (r && !r.checked) { r.checked = true; later(); } });
+    });
+    document.addEventListener('i18n', function () { if (forSong) { fillKeys(); later(); } });
+    trSave.addEventListener('click', function () {
+      if (!last) return;
+      var L = last, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fn = L.name + (L.xml ? '.musicxml' : '.mid');
+      var old = kept.filter(function (k) { return k.fn === fn; }).map(function (k) { return k.id; });
+      (old.length ? askReplace(fn) : Promise.resolve(true)).then(function (yes) {
+        if (!yes) return;
+        var buf = L.t.buf, i;
+        try { i = addSong(L.name, buf, id); } catch (e) { console.error('Transpose: add', e); say2(I18N.t('vt.transpose.cantread.text'), true); return; }
+        var before = kept.slice();
+        (L.xml && typeof CompressionStream !== 'undefined' ? zip(buf).then(function (z) { return { b64: toB64(z), z: 'gz' }; }) : Promise.resolve({ b64: toB64(buf) })).then(function (rec) {
+          kept = kept.filter(function (k) { return old.indexOf(k.id) < 0; });
+          kept.push({ id: id, name: L.name, fn: fn, b64: rec.b64, z: rec.z, tr: L.tr });
+          if (!saveKept()) throw new Error('no room');
+          try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+          var curS = songs[+songSel.value];
+          if (old.length) songs = songs.filter(function (s) { return !s.kept || old.indexOf(s.kept) < 0; });
+          options(); if (songs.indexOf(curS) >= 0) { songSel.value = songs.indexOf(curS); APP.fgSync(); }
+          note = I18N.t('vt.transpose.saved.text', { t: L.name }); say2(note);
+          trSave.disabled = true;
+        }).catch(function (e) {
+          console.error('Transpose: keep', e);
+          kept = before; saveKept(); var curS = songs[+songSel.value]; songs = songs.filter(function (s) { return s.kept !== id; }); options(); if (songs.indexOf(curS) >= 0) { songSel.value = songs.indexOf(curS); APP.fgSync(); }
+          say2(I18N.t('vt.transpose.noroom.text'), true);
+        });
+      });
+    });
+    APP.views.transpose = {
+      show: function () { shownTr = true; APP.trSync(); },
+      hide: function () { shownTr = false; }
+    };
+    ui();
+  })();
   /* a beat in play order -> the same place in the printed bars (a repeat's second time: its first time on the page) */
   function writtenBeat(beat) {
     if (!song || !song.barAt) return beat;

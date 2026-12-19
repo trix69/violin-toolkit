@@ -1,0 +1,37 @@
+<div class="tr" id="tr">
+  <div class="mp-row fg-row">
+    <label class="mp-song"><span class="mp-vh" data-vt="vt.common.tune.text">Tune</span><select id="trSong"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></label>
+  </div>
+  <div class="tr-box">
+    <p class="tr-orig"><span data-vt="vt.transpose.original.text">Original key</span> <b id="trOrig" translate="no">–</b></p>
+    <div class="tr-way">
+      <label class="tr-rad"><input type="radio" name="trMode" value="key" checked><span data-vt="vt.transpose.tokey.text">To key</span></label>
+      <div class="tr-line">
+        <select id="trKey" class="tr-sel" aria-label="Key" data-vt-aria="vt.transpose.key.aria" translate="no"></select>
+        <select id="trKeyDir" class="tr-sel" aria-label="Direction" data-vt-aria="vt.transpose.direction.aria">
+          <option value="closest" data-vt="vt.transpose.closest.text">Closest</option>
+          <option value="up" data-vt="vt.transpose.up.text">Up</option>
+          <option value="down" data-vt="vt.transpose.down.text">Down</option>
+        </select>
+      </div>
+      <label class="tr-rad"><input type="radio" name="trMode" value="int"><span data-vt="vt.transpose.byinterval.text">By interval</span></label>
+      <div class="tr-line">
+        <select id="trInt" class="tr-sel" aria-label="Interval" data-vt-aria="vt.transpose.interval.aria" translate="no"></select>
+        <select id="trIntDir" class="tr-sel" aria-label="Direction" data-vt-aria="vt.transpose.direction.aria">
+          <option value="up" data-vt="vt.transpose.up.text">Up</option>
+          <option value="down" data-vt="vt.transpose.down.text">Down</option>
+        </select>
+      </div>
+    </div>
+    <label class="tr-chk"><input type="checkbox" id="trKs" checked><span data-vt="vt.transpose.keysigs.text">Transpose key signatures</span></label>
+    <label class="tr-chk"><input type="checkbox" id="trSingle"><span data-vt="vt.transpose.single.text">Single sharps and flats only</span></label>
+    <p class="tr-note" data-vt="vt.transpose.fingersnote.para.text">Fingerings written in the score are left out; Violin Toolkit works them out again for the new key.</p>
+    <p class="mp-msg err tr-warn" id="trWarn" role="status" hidden></p>
+    <div class="tr-act">
+      <button type="button" class="sheet-done tr-save" id="trSave" disabled data-vt="vt.transpose.save.button.text">Save as imported tune</button>
+    </div>
+  </div>
+  <p class="mp-msg" id="trMsg" role="status" hidden></p>
+  <h2 class="tr-ph" data-vt="vt.transpose.preview.title.text">Preview</h2>
+  <div class="fg-pages mp-score tr-pages" id="trPages" translate="no" aria-label="Transposed violin part" data-vt-aria="vt.transpose.preview.aria"></div>
+</div>

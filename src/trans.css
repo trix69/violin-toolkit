@@ -1,0 +1,21 @@
+/* Transpose (移调, Trix 2026-12-20): the options in a card above the preview pages */
+.tr-box { margin: 10px 0 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); display: grid; gap: 8px; }
+.tr-orig { margin: 0; font: 400 15px/1.4 var(--font-note); }
+.tr-orig b { margin-left: 6px; font-weight: 700; }
+.tr-way { display: grid; gap: 6px; }
+.tr-rad, .tr-chk { display: flex; align-items: center; gap: 8px; min-height: 36px; font: 500 15px/1.3 var(--font-body, system-ui); cursor: pointer; }
+.tr-rad input, .tr-chk input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
+.tr-line { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 28px; }
+.tr-sel { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 500 15px var(--font-body, system-ui); }
+.tr-sel:first-child { flex: 1 1 160px; }
+.tr-sel:disabled { opacity: .5; }
+.tr-note { margin: 2px 0 0; font: 400 13px/1.45 var(--font-note); color: var(--muted); }
+.tr-act { display: flex; justify-content: flex-end; margin-top: 4px; }
+.tr-save { position: relative; width: auto; margin-top: 0; padding: 0 20px; }
+.tr-save::before { display: none; }
+.tr-save:disabled { opacity: .45; cursor: default; }
+.tr-ph { margin: 8px 0 8px; font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tr-pages { pointer-events: none; }
+/* the preview: the Fingerings pages' look (fing.css #view-fingering rules), fitted to the width */
+#view-transpose .fg-pages.mp-score { --sc-bg: #FFFFFF; --sc-ink: #1A1A1A; --sc-fing: 8%; height: auto; overflow: visible; margin: 0; border-radius: 0; background: none; box-shadow: none; color: var(--sc-ink); }
+#view-transpose .fg-page { display: block; width: 100%; max-width: none; height: auto; margin: 0 auto 16px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 6px 20px rgba(0,0,0,.08); }

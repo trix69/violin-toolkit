@@ -546,6 +546,8 @@ import base64, json
 midi_css = open(SP + 'midi.css').read()
 fing_css = open(SP + 'fing.css').read()   # Fingerings (指法谱): pages + PDF from the MIDI player's drawing
 fing_html = open(SP + 'fing.html').read()
+trans_html = open(SP + 'trans.html').read()   # Transpose (移调, Trix 2026-12-20): a tune moved to another key, previewed as pages, kept as an import
+trans_css = open(SP + 'trans.css').read()
 PA_ON = os.environ.get('VT_PA', '1') != '0'   # Play-along ships from 1.47 (Trix); VT_PA=0 builds without it
 pa_html = open(SP + 'pa.html').read()   # Play-along (跟音练习): the take bar and the headphone gate
 pa_css = open(SP + 'pa.css').read()
@@ -898,7 +900,7 @@ content_js = content_js.replace("/*CONTENT*/{ v: 0, app: '0', text: { en: {}, zh
 # copy keys (Trix, 2026-12-12): UI strings addressed by stable ids, src/content/copy.json holds both languages; the
 # markup carries data-vt="key" (text) and data-vt-aria / -title / -ph / -label (attributes). copy_page() below checks
 # the page against the file and fills empty keyed text; the table is baked into content.js as COPY
-COPY_KEY = re.compile(r'^vt\.(start|tuner|board|metronome|midi|fingering|playalong|symbols|strings|settings|coach|common)(\.[a-z]+[0-9]*){0,3}\.(text|aria|title|ph|label|hint|error|tip|note)$')
+COPY_KEY = re.compile(r'^vt\.(start|tuner|board|metronome|midi|fingering|playalong|symbols|strings|transpose|settings|coach|common)(\.[a-z]+[0-9]*){0,3}\.(text|aria|title|ph|label|hint|error|tip|note)$')
 COPY = json.loads(open(SP + 'content/copy.json', encoding='utf-8').read())
 _bad = [k for k in COPY if not COPY_KEY.match(k) or len(k) > 64]
 if _bad: sys.exit('copy.json: keys break the grammar: ' + ', '.join(_bad))
@@ -960,7 +962,7 @@ def copy_page(doc):
                 errs.append('%s: the markup says "%s" but copy.json en is "%s"' % (k, ' '.join(txt.split()), COPY[k]['en']))
         out.append(doc[pos:m.start()]); out.append(tag); out.append(tail); pos = m.end()
     out.append(doc[pos:]); doc = ''.join(out)
-    for k in re.findall(r'(?<![\w.])(vt\.(?:start|tuner|board|metronome|midi|fingering|playalong|symbols|strings|settings|coach|common)(?:\.[a-z]+[0-9]*)+)(?![\w.])', doc):
+    for k in re.findall(r'(?<![\w.])(vt\.(?:start|tuner|board|metronome|midi|fingering|playalong|symbols|strings|transpose|settings|coach|common)(?:\.[a-z]+[0-9]*)+)(?![\w.])', doc):
         used.add(k)
         if k not in COPY: errs.append('missing key %s (script)' % k)
     orphans = sorted(set(COPY) - used)
@@ -1297,7 +1299,7 @@ APP.setA4 = function (v) {
 nav_js = """(function () {
   /* Each tool registers APP.views[name] = { show, hide } and has a #view-name section,
      a #ttl-name heading block and a .tab button with data-view="name". */
-  var names = ['tuner', 'board', 'metronome', 'symbols', 'midi', 'fingering', 'playalong', 'strings'];
+  var names = ['tuner', 'board', 'metronome', 'symbols', 'midi', 'fingering', 'playalong', 'strings', 'transpose'];
   var shell = document.getElementById('shell');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-view]'));
   var cur = null;
@@ -2038,9 +2040,9 @@ nav_js = """(function () {
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 
   var h = (location.hash || '').replace('#', '').split(/[,&;]/).map(function (t) { return t.trim().toLowerCase(); })
-    .filter(function (t) { return ['fingerboard', 'board', 'tuner', 'metronome', 'symbols', 'midi', 'fingering', 'fingerings', 'strings'].indexOf(t) >= 0; })[0] || '';
+    .filter(function (t) { return ['fingerboard', 'board', 'tuner', 'metronome', 'symbols', 'midi', 'fingering', 'fingerings', 'strings', 'transpose'].indexOf(t) >= 0; })[0] || '';
   if (!h && /(?:^|[#,&;])t=[a-z0-9]{2}(?=$|[,&;])/i.test(location.hash)) h = 'fingering';   /* a piece's QR (#t=cs): its Fingerings page, no start screen (Trix) */
-  var map = { fingerboard: 'board', board: 'board', tuner: 'tuner', metronome: 'metronome', symbols: 'symbols', midi: 'midi', fingering: 'fingering', fingerings: 'fingering', strings: 'strings' };
+  var map = { fingerboard: 'board', board: 'board', tuner: 'tuner', metronome: 'metronome', symbols: 'symbols', midi: 'midi', fingering: 'fingering', fingerings: 'fingering', strings: 'strings', transpose: 'transpose' };
   show(map[h] || 'board');
 
   /* start overlay: asked once per load unless the link already names a tool (#tuner, #metronome, #fingerboard) */
@@ -2362,6 +2364,7 @@ ICON_SET = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" 
 ICON_SYM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3-1.2 6-1 8.5.8 2.5-1.8 5.5-2 8.5-.8v13.2c-3-1.2-6-1-8.5.8-2.5-1.8-5.5-2-8.5-.8z"/><path d="M12 6.3v13.2"/><path d="M16.2 9v5.2"/><ellipse cx="15.2" cy="14.4" rx="1.3" ry="1" fill="currentColor"/></svg>'
 ICON_STR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3v18M11 3v18M13.5 3v18M16 3v18"/><path d="M6 16.5h12.5"/><path d="M4 21h16"/></svg>'
 ICON_PA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v4"/><path d="M8.5 21.5h7"/></svg>'
+ICON_TRANS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h11M3 12h11M3 15.5h11"/><ellipse cx="6.5" cy="15.5" rx="1.9" ry="1.4" fill="currentColor"/><path d="M18.5 4v9"/><path d="M15.8 6.7l2.7-2.7 2.7 2.7"/><path d="M18.5 20v-4"/><path d="M15.8 17.3l2.7 2.7 2.7-2.7"/></svg>'
 ICON_FING = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7H18"/><path d="M8.5 14h7M8.5 17h7"/><text x="8.3" y="11.6" font-size="5" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">1 3</text></svg>'
 ICON_MIDI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2" fill="currentColor"/><path d="M9 9.5l10-2"/></svg>'
 ICON_TUNER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5a8.5 8.5 0 0 1 17 0"/><path d="M12 17.5l3.6-7"/><circle cx="12" cy="17.5" r="1.2"/><path d="M12 5.8v1.8M5.6 9l1.3 1.2M18.4 9l-1.3 1.2"/></svg>'
@@ -2400,6 +2403,10 @@ markup = f"""
       <h1 data-vt="vt.common.playalong.title.text"><span class="ttl-ico">{ICON_PA}</span>Play-along</h1>
       <p class="appsub" id="ttl-playalong-sub" data-vt="vt.common.playpieceseeeachbar.para.text">Play the piece · see each bar</p>
     </div>
+    <div id="ttl-transpose" hidden>
+      <h1 data-vt="vt.common.transpose.text"><span class="ttl-ico">{ICON_TRANS}</span>Transpose</h1>
+      <p class="appsub" data-vt="vt.transpose.sub.para.text">Move a tune to another key · preview</p>
+    </div>
     <div id="ttl-fingering" hidden>
       <h1 data-vt="vt.common.fingerings.text"><span class="ttl-ico">{ICON_FING}</span>Fingerings</h1>
       <p class="appsub" data-vt="vt.common.automaticfingeringspdf.para.text">Automatic fingerings · PDF</p>
@@ -2410,6 +2417,7 @@ markup = f"""
       <button type="button" class="tab" data-view="metronome" aria-label="Metronome" title="Metronome" data-vt-title="vt.common.metronome.button.title" data-vt-aria="vt.common.metronome.aria">{ICON_MET}</button>
       <button type="button" class="tab" data-view="midi" aria-label="MIDI Player" title="MIDI Player" data-vt-title="vt.common.midiplayer.button.title" data-vt-aria="vt.common.midiplayer.button.aria">{ICON_MIDI}</button>
       <button type="button" class="tab" data-view="fingering" aria-label="Fingerings" title="Fingerings" data-vt-title="vt.common.fingerings.button.title" data-vt-aria="vt.common.fingerings.aria">{ICON_FING}</button>
+      <button type="button" class="tab" data-view="transpose" aria-label="Transpose" title="Transpose" data-vt-title="vt.common.transpose.button.title" data-vt-aria="vt.common.transpose.aria">{ICON_TRANS}</button>
       <button type="button" class="tab" data-view="strings" aria-label="Strings" title="Strings" data-vt-title="vt.common.strings.button.title" data-vt-aria="vt.common.strings.button.aria">{ICON_STR}</button>
       <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols" data-vt-title="vt.common.symbols.button.title" data-vt-aria="vt.common.symbols.button.aria">{ICON_SYM}</button>
 {PA_TAB}
@@ -2429,6 +2437,10 @@ markup = f"""
 
   <section id="view-fingering" aria-label="Fingerings" hidden data-vt-aria="vt.common.fingerings.aria">
 {fing_html}
+  </section>
+
+  <section id="view-transpose" aria-label="Transpose" hidden data-vt-aria="vt.common.transpose.aria">
+{trans_html}
   </section>
 
   <section id="view-board" aria-label="Violin fingerboard" data-vt-aria="vt.common.violinfingerboard.aria">
@@ -2766,6 +2778,7 @@ markup = f"""
       <button type="button" class="launch-btn" data-view="midi">{ICON_MIDI}<b data-vt="vt.common.midiplayer.text">MIDI Player</b><span data-vt="vt.start.midiplayerdesc.text">Play a tune and watch it on the fingerboard</span></button>
       <button type="button" class="launch-btn" data-view="fingering">{ICON_FING}<b data-vt="vt.common.fingerings.text">Fingerings</b><span data-vt="vt.start.fingeringsdesc.text">Marks the violin part with fingerings, exports a PDF</span></button>
 {PA_TILE}
+      <button type="button" class="launch-btn" data-view="transpose">{ICON_TRANS}<b data-vt="vt.common.transpose.text">Transpose</b><span data-vt="vt.start.transposedesc.text">Move a tune to another key and save it</span></button>
       <button type="button" class="launch-btn" data-view="strings">{ICON_STR}<b data-vt="vt.common.strings.text">Strings</b><span data-vt="vt.start.stringsdesc.text">See when your strings are due</span></button>
       <button type="button" class="launch-btn" data-view="symbols">{ICON_SYM}<b data-vt="vt.common.symbols.text">Symbols</b><span data-vt="vt.start.symbolsdesc.text">Look up music signs and what they mean</span></button>
     </div>
@@ -2779,7 +2792,7 @@ markup = f"""
 assert nav_js.count('/*TVQR*/null') == 1
 nav_js = nav_js.replace('/*TVQR*/null', json.dumps(_tv_qr))
 doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --t- so they never clash with the fingerboard */\n' + t_tokens.strip() + '\n'
-       + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
+       + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- transpose ---- */\n' + trans_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
        + '\n' + init_js + markup
        + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
 

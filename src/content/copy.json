@@ -603,6 +603,18 @@
   "en": "Tools",
   "zh": "工具"
  },
+ "vt.common.transpose.aria": {
+  "en": "Transpose",
+  "zh": "移调"
+ },
+ "vt.common.transpose.button.title": {
+  "en": "Transpose",
+  "zh": "移调"
+ },
+ "vt.common.transpose.text": {
+  "en": "Transpose",
+  "zh": "移调"
+ },
  "vt.common.tune.text": {
   "en": "Tune",
   "zh": "曲目"
@@ -1490,6 +1502,10 @@
  "vt.start.symbolsdesc.text": {
   "en": "Look up music signs and what they mean",
   "zh": "查找乐谱符号及其含义"
+ },
+ "vt.start.transposedesc.text": {
+  "en": "Move a tune to another key and save it",
+  "zh": "把曲子移到另一个调并保存"
  },
  "vt.start.tunerdesc.text": {
   "en": "Tune G · D · A · E with your microphone",
@@ -2526,6 +2542,170 @@
  "vt.symbols.withoutvibrato.text": {
   "en": "Without vibrato",
   "zh": "不揉弦"
+ },
+ "vt.transpose.byinterval.text": {
+  "en": "By interval",
+  "zh": "按音程"
+ },
+ "vt.transpose.cantread.text": {
+  "en": "This score could not be transposed.",
+  "zh": "无法移调这份乐谱。"
+ },
+ "vt.transpose.closest.text": {
+  "en": "Closest",
+  "zh": "最近"
+ },
+ "vt.transpose.direction.aria": {
+  "en": "Direction",
+  "zh": "方向"
+ },
+ "vt.transpose.down.text": {
+  "en": "Down",
+  "zh": "向下"
+ },
+ "vt.transpose.fingersnote.para.text": {
+  "en": "Fingerings written in the score are left out; Violin Toolkit works them out again for the new key.",
+  "zh": "乐谱里原有的指法不会保留，小提琴工具箱会按新调重新标指法。"
+ },
+ "vt.transpose.high.text": {
+  "en": "{n} notes would be above E7, very high for the violin.",
+  "zh": "有 {n} 个音会高于 E7，在小提琴上非常高。"
+ },
+ "vt.transpose.int.a1.text": {
+  "en": "Augmented unison",
+  "zh": "增一度"
+ },
+ "vt.transpose.int.a4.text": {
+  "en": "Augmented fourth",
+  "zh": "增四度"
+ },
+ "vt.transpose.int.d5.text": {
+  "en": "Diminished fifth",
+  "zh": "减五度"
+ },
+ "vt.transpose.int.m2.text": {
+  "en": "Minor second",
+  "zh": "小二度"
+ },
+ "vt.transpose.int.m3.text": {
+  "en": "Minor third",
+  "zh": "小三度"
+ },
+ "vt.transpose.int.m6.text": {
+  "en": "Minor sixth",
+  "zh": "小六度"
+ },
+ "vt.transpose.int.m7.text": {
+  "en": "Minor seventh",
+  "zh": "小七度"
+ },
+ "vt.transpose.int.maj2.text": {
+  "en": "Major second",
+  "zh": "大二度"
+ },
+ "vt.transpose.int.maj3.text": {
+  "en": "Major third",
+  "zh": "大三度"
+ },
+ "vt.transpose.int.maj6.text": {
+  "en": "Major sixth",
+  "zh": "大六度"
+ },
+ "vt.transpose.int.maj7.text": {
+  "en": "Major seventh",
+  "zh": "大七度"
+ },
+ "vt.transpose.int.p4.text": {
+  "en": "Perfect fourth",
+  "zh": "纯四度"
+ },
+ "vt.transpose.int.p5.text": {
+  "en": "Perfect fifth",
+  "zh": "纯五度"
+ },
+ "vt.transpose.int.p8.text": {
+  "en": "Perfect octave",
+  "zh": "纯八度"
+ },
+ "vt.transpose.interval.aria": {
+  "en": "Interval",
+  "zh": "音程"
+ },
+ "vt.transpose.key.aria": {
+  "en": "Key",
+  "zh": "调"
+ },
+ "vt.transpose.keysig.text": {
+  "en": " (key signature)",
+  "zh": "（调号）"
+ },
+ "vt.transpose.keysigs.text": {
+  "en": "Transpose key signatures",
+  "zh": "移动调号"
+ },
+ "vt.transpose.low.text": {
+  "en": "{n} notes would be below the violin’s G string and left out. Try Up, or a higher key.",
+  "zh": "有 {n} 个音会低于小提琴的 G 弦而被省略。试试“向上”或更高的调。"
+ },
+ "vt.transpose.noroom.text": {
+  "en": "There is no room on this device to keep the transposed tune.",
+  "zh": "这台设备上没有空间保存移调后的曲子。"
+ },
+ "vt.transpose.opening.text": {
+  "en": "Opening the score…",
+  "zh": "正在打开乐谱…"
+ },
+ "vt.transpose.original.text": {
+  "en": "Original key",
+  "zh": "原调"
+ },
+ "vt.transpose.preview.aria": {
+  "en": "Transposed violin part",
+  "zh": "移调后的小提琴分谱"
+ },
+ "vt.transpose.preview.title.text": {
+  "en": "Preview",
+  "zh": "预览"
+ },
+ "vt.transpose.remark.text": {
+  "en": "Transposed by Violin Toolkit",
+  "zh": "小提琴工具箱移调"
+ },
+ "vt.transpose.remarkdown.text": {
+  "en": "down {i}",
+  "zh": "下行{i}"
+ },
+ "vt.transpose.remarkup.text": {
+  "en": "up {i}",
+  "zh": "上行{i}"
+ },
+ "vt.transpose.save.button.text": {
+  "en": "Save as imported tune",
+  "zh": "保存为导入的曲目"
+ },
+ "vt.transpose.saved.text": {
+  "en": "Saved as “{t}”. It is in the tune list of the MIDI player, Fingerings and Play-along.",
+  "zh": "已保存为“{t}”，可以在 MIDI 播放器、指法谱和跟音练习的曲目列表里找到。"
+ },
+ "vt.transpose.semitones.text": {
+  "en": "{n} semitones",
+  "zh": "{n} 个半音"
+ },
+ "vt.transpose.single.text": {
+  "en": "Single sharps and flats only",
+  "zh": "只用单升降号"
+ },
+ "vt.transpose.sub.para.text": {
+  "en": "Move a tune to another key · preview",
+  "zh": "换个调 · 先预览"
+ },
+ "vt.transpose.tokey.text": {
+  "en": "To key",
+  "zh": "移到调"
+ },
+ "vt.transpose.up.text": {
+  "en": "Up",
+  "zh": "向上"
  },
  "vt.tuner.chromatic.button.text": {
   "en": "Chromatic",
