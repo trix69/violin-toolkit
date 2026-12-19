@@ -3419,12 +3419,12 @@
   (function () {
     var trSel = $('trSong'); if (!trSel) return;
     var trPages = $('trPages'), trMsg = $('trMsg'), trOrig = $('trOrig'), trKey = $('trKey'), trKeyDir = $('trKeyDir'), trInt = $('trInt'), trIntDir = $('trIntDir');
-    var trSingle = $('trSingle'), trSave = $('trSave'), trWarn = $('trWarn'), shownTr = false, last = null, timer = 0, forSong = null, note = '';   /* note: 'Saved as …', kept over the rebuild the save itself causes */
+    var trSave = $('trSave'), trWarn = $('trWarn'), shownTr = false, last = null, timer = 0, forSong = null, note = '';   /* note: 'Saved as …', kept over the rebuild the save itself causes */
     function mode() { var r = document.querySelector('input[name="trMode"]:checked'); return r ? r.value : 'key'; }
     function chosen() { return trPv ? trPv.orig : song; }   /* the tune chosen, not the preview standing in for it */
     function opts() {
       var song = chosen();
-      return { mode: mode(), from: song ? song.sf || 0 : 0, to: +trKey.value, dir: mode() === 'key' ? trKeyDir.value : trIntDir.value, int: +trInt.value, keys: true, single: trSingle.checked };   /* key signatures always move (Trix) */
+      return { mode: mode(), from: song ? song.sf || 0 : 0, to: +trKey.value, dir: mode() === 'key' ? trKeyDir.value : trIntDir.value, int: +trInt.value, keys: true, single: false };   /* key signatures always move; double sharps and flats where the key needs them (Trix: no single-only option) */
     }
     function fillKeys() {
       var song = chosen();
@@ -3495,7 +3495,7 @@
       later();
     };
     trSel.addEventListener('change', function () { note = ''; songSel.value = trSel.value; fgNote = ''; load(+songSel.value); });
-    [trKey, trKeyDir, trInt, trIntDir, trSingle].forEach(function (e) { e.addEventListener('change', function () { note = ''; later(); }); });
+    [trKey, trKeyDir, trInt, trIntDir].forEach(function (e) { e.addEventListener('change', function () { note = ''; later(); }); });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="trMode"]'), function (r) { r.addEventListener('change', function () { note = ''; later(); }); });
     /* picking in a list chooses its way too (as MuseScore's dialog does) */
     [[trKey, 'key'], [trKeyDir, 'key'], [trInt, 'int'], [trIntDir, 'int']].forEach(function (p) {
