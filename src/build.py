@@ -315,6 +315,7 @@ html[lang="zh-CN"] {
 .credits li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; overflow-wrap: anywhere; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: 400 13px/1.4 var(--font-body); color: var(--muted); }
 .credits li b { font: 600 15px var(--font-note); color: var(--fg); }
 .credits .cr-lic { color: var(--fg); }
+.credits a.cr-lic { justify-self: start; text-decoration: underline; text-underline-offset: 2px; }
 .segc.six { grid-template-columns: repeat(6, 1fr); }
 .segc.six button { padding: 0 2px; font-variant-numeric: tabular-nums; }
 .segc .a4more[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
@@ -639,6 +640,13 @@ SCORE_CREDITS = [
     ('Der Lindenbaum', 'Franz Schubert', 'Winterreise, D. 911 No. 5; OpenScore Lieder (scores/Schubert,_Franz/Winterreise,_D.911/05_Der_Lindenbaum/lc5016466.mxl, taken 2026-11-16), the voice part played by the violin, the piano as accompaniment', 'MusicXML: OpenScore (CC0 1.0)'),
 ]
 import html as _h
+def lic_url(t):   # the licence's own text, linked from the Score credits window (Trix, 2026-12-22); public domain: nothing to link
+    if 'CC0 1.0' in t: return 'https://creativecommons.org/publicdomain/zero/1.0/'
+    m = re.search(r'Attribution(?:[- ]Share ?Alike)? (\d\.\d)', t)
+    return m and 'https://creativecommons.org/licenses/%s/%s/' % ('by-sa' if re.search(r'Share ?Alike', t) else 'by', m.group(1))
+def _lic_html(t):
+    u = lic_url(t)
+    return ('<a class="cr-lic" translate="no" href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (u, _h.escape(t))) if u else '<span class="cr-lic" translate="no">%s</span>' % _h.escape(t)
 # CREDITS_HTML is made after MIDI_DEMOS below, in the dropdown's order (Trix)
 # the source line in the bottom-left footer of every Fingerings page (Trix): short form of the credits above
 SCORE_SOURCE = {
@@ -830,6 +838,7 @@ _qn, _qd = _qr.qr_svg_path('https://trix69.github.io/violin-toolkit/', 'Q')
 TV_LINKS = ['https://github.com/trix69/violin-toolkit/issues/new', 'https://github.com/trix69/violin-toolkit',
             'https://buymeacoffee.com/trinks', 'https://trix69.github.io/violin-toolkit/docs/privacy.html',
             'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk']
+TV_LINKS += sorted(set(filter(None, (lic_url(r[3]) for r in SCORE_CREDITS))))   # the Score credits' licence links
 _tv_qr = {}
 for _u in TV_LINKS:
     _n, _d = _qr.qr_svg_path(_u, 'M')
@@ -847,7 +856,7 @@ TUNE_CODES = {'twinkle.mxl': 'tw', 'ode.mid': 'od', 'minuets.mxl': 'mn', 'minuet
 _DEMO_ORDER = [t for f, t, c in MIDI_DEMOS]
 assert sorted(_DEMO_ORDER) == sorted(r[0] for r in SCORE_CREDITS), 'credits and dropdown differ: ' + str(set(_DEMO_ORDER) ^ set(r[0] for r in SCORE_CREDITS))
 SCORE_CREDITS = sorted(SCORE_CREDITS, key=lambda r: _DEMO_ORDER.index(r[0]))
-CREDITS_HTML = ''.join('<li><b>%s</b><span translate="no">%s</span><span translate="no">%s</span><span class="cr-lic" translate="no">%s</span></li>' % tuple(_h.escape(x) for x in r) for r in SCORE_CREDITS)
+CREDITS_HTML = ''.join('<li><b>%s</b><span translate="no">%s</span><span translate="no">%s</span>' % tuple(_h.escape(x) for x in r[:3]) + _lic_html(r[3]) + '</li>' for r in SCORE_CREDITS)
 assert set(TUNE_CODES) == set(f for f, t, c in MIDI_DEMOS), 'every built-in needs its QR code: ' + str(set(f for f, t, c in MIDI_DEMOS) ^ set(TUNE_CODES))
 assert len(set(TUNE_CODES.values())) == len(TUNE_CODES)
 _tune_qr = {}
@@ -1634,13 +1643,18 @@ nav_js = """(function () {
   document.addEventListener('i18n', function () { APP.fgLvSetUi(); });
   var credits = document.getElementById('credits'), credOpener = null;
   /* a content update's tune list carries each piece's credit (src/content.js): the list follows it, as plain text */
+  function licUrl(t) {   /* as lic_url() in build.py: the licence's own text; public domain has none */
+    if (/CC0 1\.0/.test(t)) return 'https://creativecommons.org/publicdomain/zero/1.0/';
+    var m = /Attribution(?:[- ]Share ?Alike)? (\d\.\d)/.exec(t);
+    return m ? 'https://creativecommons.org/licenses/' + (/Share ?Alike/.test(t) ? 'by-sa' : 'by') + '/' + m[1] + '/' : '';
+  }
   (function () {
     var T = window.VTContent && VTContent.tunes, ol = credits.querySelector('ol.credits');
     if (!T || !ol || !T.every(function (t) { return t.cr; })) return;
     ol.textContent = '';
     T.forEach(function (t) {
       var li = document.createElement('li');
-      t.cr.forEach(function (x, i) { var e = document.createElement(i ? 'span' : 'b'); e.textContent = x; if (i) e.setAttribute('translate', 'no'); if (i === 3) e.className = 'cr-lic'; li.appendChild(e); });
+      t.cr.forEach(function (x, i) { var u = i === 3 && licUrl(x), e = document.createElement(u ? 'a' : i ? 'span' : 'b'); e.textContent = x; if (i) e.setAttribute('translate', 'no'); if (i === 3) e.className = 'cr-lic'; if (u) { e.href = u; e.target = '_blank'; e.rel = 'noopener noreferrer'; } li.appendChild(e); });
       ol.appendChild(li);
     });
   })();
