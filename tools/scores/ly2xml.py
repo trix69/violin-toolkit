@@ -90,6 +90,15 @@ def tokenize(s):
         if k in ('wdur', 'oct', 'acc', 'word'): out.append(('word', mm.group('word'), mm.group('oct'), mm.group('acc'), mm.group('wdur'))); continue
         if k == 'other': continue   # lyrics, markup punctuation: never music
         out.append((k, mm.group(k)))
+    # "d 4." / "bes, 2." / "<a c'> 8": LilyPond allows a space before the duration (Rieding Op. 35 piano, 2026-12-22)
+    j = 0
+    while j + 1 < len(out):
+        a, b = out[j], out[j + 1]
+        if b[0] == 'num' and a[0] == 'word' and not a[4] and re.fullmatch(r'[a-g][a-z]{0,6}|[rRs]', a[1]):
+            out[j:j + 2] = [a[:4] + (b[1],)]
+        elif b[0] == 'num' and a[0] == 'chord' and a[1] == '>' and not a[2]:
+            out[j:j + 2] = [('chord', '>', b[1])]
+        j += 1
     return out
 
 
@@ -389,6 +398,10 @@ class P:
             return
         if c in ('omit', 'hide', 'undo'):   # \omit DynamicText: a grob, no music
             if self.peek()[0] in ('word', 'prop'): self.next()
+            return
+        if c == 'change':   # \change Staff = "LH": cross-staff notes stay in this part (Rieding piano, 2026-12-22)
+            self.next()
+            if self.peek() == ('p', '='): self.next(); self.next()
             return
         if c in ('context', 'new'):   # \context Staff [= name] music: the music, in this staff
             self.next()

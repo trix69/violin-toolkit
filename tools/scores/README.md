@@ -307,3 +307,15 @@ Mutopia #1295 (`stille_nacht.ly`, Steve Dunlop, Public Domain, SATB hymn tune, a
 `ly2xml.py abs.ly s.musicxml S --tempo 4.=52` (the edition's MIDI is crotchet 50, too slow), A/T/B with `--name`,
 `parts_merge.py` (soprano = violin, the rest accompaniment), `pack.py`. Against `stille_nacht.mid`: 173 of 173
 (onset, pitch) pairs, all four parts.
+
+## Rieding Op. 35, all three movements (2026-12-22): `ly2xml.py` per staff + `parts_merge.py`
+
+Source: Mutopia #1781, kept in `third_party/rieding-op35/` (already absolute pitches, no `rel2abs` needed).
+`cat ly/rieding_opus_35_violin.ly ly/rieding_opus_35_piano.ly > all.ly` (without the `\version` lines), then per
+movement `ly2xml.py all.ly part.musicxml violinOne --tempo 108 --name Violin` (likewise `pianoRHOne`, `pianoLHOne` as
+`Piano`; movement 2 `violinTwo …` with `--tempo 4.=44`, movement 3 `violinThree …` with `--tempo 108`),
+`parts_merge.py mOne.musicxml violinOne.musicxml pianoRHOne.musicxml pianoLHOne.musicxml`, then `pack.py`.
+`ly2xml.py` now also reads a space before a duration (`d 4.`, `bes, 2.`, `<es, es> 8`) and `\change Staff = "…"`
+(the notes stay in the part they are written in). Movement 1 replaces the python-ly conversion of 2026-11-15, which
+had dropped the down-bow in bar 9. Checked with an exact (onset, pitch) comparison against each track of the
+edition's MIDI; results in `third_party/rieding-op35/README.md`. Test: `tools/test/rieding.js`.
