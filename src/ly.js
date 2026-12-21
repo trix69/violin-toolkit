@@ -915,7 +915,7 @@
     x.push('<identification>');
     if (meta.composer) x.push('<creator type="composer">' + esc(meta.composer) + '</creator>');
     if (meta.rights) x.push('<rights>' + esc(meta.rights) + '</rights>');
-    x.push('<encoding><software>Violin Toolkit LilyPond import</software></encoding><miscellaneous><miscellaneous-field name="vt-solo">P1</miscellaneous-field><miscellaneous-field name="vt-source">' + esc(meta.source || '') + '</miscellaneous-field></miscellaneous></identification><part-list>');
+    x.push('<encoding><software>Violin Toolkit LilyPond import</software></encoding><miscellaneous><miscellaneous-field name="vtsolo">P1</miscellaneous-field><miscellaneous-field name="vtsource">' + esc(meta.source || '') + '</miscellaneous-field></miscellaneous></identification><part-list>');
     P.forEach(function (p, i) { x.push('<score-part id="P' + (i + 1) + '"><part-name>' + esc(p.R.name || 'Part ' + (i + 1)) + '</part-name></score-part>'); });
     x.push('</part-list>');
     var notes = 0;

@@ -354,9 +354,9 @@
     });
     var parts = kids(root, 'part');
     if (!parts.length) throw fail('This file has no notes.');
-    /* the part chosen as the violin when a LilyPond file was imported (src/ly.js): <miscellaneous-field name="vt-solo"> */
+    /* the part chosen as the violin when a LilyPond file was imported (src/ly.js): <miscellaneous-field name="vtsolo"> */
     var soloId = null;
-    Array.prototype.forEach.call(root.getElementsByTagName('miscellaneous-field'), function (f) { if (f.getAttribute('name') === 'vt-solo') soloId = f.textContent.trim(); });
+    Array.prototype.forEach.call(root.getElementsByTagName('miscellaneous-field'), function (f) { if (f.getAttribute('name') === 'vtsolo') soloId = f.textContent.trim(); });
     var modeKnown = false;   /* the score says major or minor (else the Fingerings pages name no key: Trix) */
     var order = playOrder(kids(parts[0], 'measure')), tempos = [], sig = null, sf = null, minor = false, tracks = [], seenTempo = {}, bars = [], ferm = [], tempoWords = [], tmarks = {}, textTempos = {};   /* tmarks: tick -> printed tempo change, for whichever part is the solo */   /* tick -> tempo entry; ferm: notes and rests under a fermata; tempoWords: rit./a tempo without a <sound> */
     parts.forEach(function (part, pi) {
