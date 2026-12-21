@@ -177,9 +177,21 @@
   function isZip(u8) { return u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 3 && u8[3] === 4; }
   /* the score inside a .mxl: META-INF/container.xml names it, else the first .musicxml / .xml; resolves to its bytes */
   function unzipScore(buf) {
+    var z;
+    try { z = zipList(buf); } catch (e) { return Promise.reject(fail('This MusicXML file could not be read.')); }
+    var files = z.files, read = z.read, dec = new TextDecoder();
+    var c = files['META-INF/container.xml'];
+    return (c ? read('META-INF/container.xml').then(function (b) { return dec.decode(b); }) : Promise.resolve('')).then(function (cx) {
+      var m = /full-path="([^"]+)"/.exec(cx), root = m && files[m[1]] ? m[1] : Object.keys(files).filter(function (k) { return !/^META-INF\//.test(k) && /\.(musicxml|xml)$/i.test(k); })[0];
+      if (!root) throw fail('This file has no score in it.');
+      return read(root);
+    });
+  }
+  /* a zip's entries: { files: { name: info }, read(name) -> Promise of the bytes }. Stored or deflated entries only */
+  function zipList(buf) {
     var u8 = new Uint8Array(buf), dv = new DataView(buf), files = {}, e = -1;
     for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
-    if (e < 0) return Promise.reject(fail('This MusicXML file could not be read.'));
+    if (e < 0) throw new Error('zip: no directory');
     var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), dec = new TextDecoder();
     for (var k = 0; k < n && p + 46 <= u8.length && dv.getUint32(p, true) === 0x02014b50; k++) {
       var nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
@@ -192,12 +204,7 @@
       if (f.method !== 8) return Promise.reject(fail('This MusicXML file could not be read.'));
       return inflate(data, f.full);
     }
-    var c = files['META-INF/container.xml'];
-    return (c ? read('META-INF/container.xml').then(function (b) { return dec.decode(b); }) : Promise.resolve('')).then(function (cx) {
-      var m = /full-path="([^"]+)"/.exec(cx), root = m && files[m[1]] ? m[1] : Object.keys(files).filter(function (k) { return !/^META-INF\//.test(k) && /\.(musicxml|xml)$/i.test(k); })[0];
-      if (!root) throw fail('This file has no score in it.');
-      return read(root);
-    });
+    return { files: files, read: read };
   }
   function kids(el, name) { var out = []; for (var c = el && el.firstElementChild; c; c = c.nextElementSibling) if (!name || c.nodeName === name) out.push(c); return out; }
   function kid(el, name) { for (var c = el && el.firstElementChild; c; c = c.nextElementSibling) if (c.nodeName === name) return c; return null; }
@@ -347,6 +354,9 @@
     });
     var parts = kids(root, 'part');
     if (!parts.length) throw fail('This file has no notes.');
+    /* the part chosen as the violin when a LilyPond file was imported (src/ly.js): <miscellaneous-field name="vt-solo"> */
+    var soloId = null;
+    Array.prototype.forEach.call(root.getElementsByTagName('miscellaneous-field'), function (f) { if (f.getAttribute('name') === 'vt-solo') soloId = f.textContent.trim(); });
     var modeKnown = false;   /* the score says major or minor (else the Fingerings pages name no key: Trix) */
     var order = playOrder(kids(parts[0], 'measure')), tempos = [], sig = null, sf = null, minor = false, tracks = [], seenTempo = {}, bars = [], ferm = [], tempoWords = [], tmarks = {}, textTempos = {};   /* tmarks: tick -> printed tempo change, for whichever part is the solo */   /* tick -> tempo entry; ferm: notes and rests under a fermata; tempoWords: rit./a tempo without a <sound> */
     parts.forEach(function (part, pi) {
@@ -512,7 +522,7 @@
       dynamics(notes, marks);
       if (notes.length) {
         var pr = {}, prs = {}; if (info.prog !== undefined) { pr[ch] = info.prog; prs[ch] = [info.prog]; }
-        tracks.push({ notes: notes, chans: 1, name: info.name || info.inst, label: info.name + ' ' + info.inst, prog: pr, progs: prs, marks: marks, deco: deco });
+        tracks.push({ notes: notes, chans: 1, name: info.name || info.inst, label: info.name + ' ' + info.inst, prog: pr, progs: prs, marks: marks, deco: deco, solo: part.getAttribute('id') === soloId });
       }
     });
     /* tempo words and ♩ = marks without a <sound tempo> of their own (Trix): a word's speed is for the felt beat, so x/2 is
@@ -667,6 +677,7 @@
       });
       if (byFirst >= 0) byName = byFirst;
       si = byName >= 0 ? byName : byProg >= 0 ? byProg : 0;
+      tracks.forEach(function (tr, i) { if (tr.solo) si = i; });   /* the part the user picked on import (LilyPond) */
       solo = tracks[si].notes; soloName = tracks[si].name; soloMarks = tracks[si].marks || null; soloDeco = tracks[si].deco || null;
       tracks.forEach(function (tr, i) { var nm = tr.name || 'Part ' + (i + 1); if (i !== si && accNames.indexOf(nm) < 0) accNames.push(nm); });   /* a name once: a piano's two hands are two parts both called Piano (Trix's Winter) */
       tracks.forEach(function (tr, i) { if (i !== si) acc = acc.concat(tr.notes); });
@@ -2111,6 +2122,10 @@
     msg.classList.toggle('err', !!err);
     msg.setAttribute('role', err ? 'alert' : 'status');
   }
+  function sayMore(list) {   /* sentences added after what the tune already says (LilyPond import: what was left out) */
+    list.forEach(function (t) { if (msg.childNodes.length) msg.appendChild(document.createTextNode(' ')); var sp = document.createElement('span'); sp.textContent = t; msg.appendChild(sp); });
+    if (list.length) { msg.hidden = false; msg.classList.remove('only-saved'); }
+  }
   /* which part is the violin and which play along (Trix): a flash over the score that fades, taking no room;
      also said once to screen readers (the score itself is hidden from them) */
   var partsEl = $('mpParts'), partsSr = $('mpPartsSr'), partsT = 0;
@@ -2406,7 +2421,7 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (shown && !full) settle(); });
   /* only MIDI and MusicXML files (Trix). iPhone / iPad Safari greys out types iOS does not know (.mxl), so there the
      picker shows every file and a wrong one is turned away here; the iPhone app has its own picker with just these */
-  var OK_EXT = /\.(mid|midi|musicxml|xml|mxl)$/i;
+  var OK_EXT = /\.(mid|midi|musicxml|xml|mxl|ly|ily|lyi|ly\.in|zip)$/i, LY_EXT = /\.(ly|ily|lyi|ly\.in)$/i;
   if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) fileIn.removeAttribute('accept');
   $('mpImport').addEventListener('click', function () {
     if (window.VTiOSApp && window.webkit && webkit.messageHandlers && webkit.messageHandlers.vt) { webkit.messageHandlers.vt.postMessage({ pick: true }); return; }
@@ -2425,9 +2440,119 @@
     rd.onerror = function () { console.error('MIDI import: read', rd.error); say('This file could not be read.', true); };   /* the reason, for the console (Hermes F16) */
     rd.readAsArrayBuffer(f);
   });
-  function importBytes(fname, raw) {
-      if (!OK_EXT.test(fname)) { say('Choose a MIDI or MusicXML file (.mid, .midi, .musicxml, .xml or .mxl).', true); return; }
-      var name = fname.replace(/\.(mid|midi|smf|musicxml|xml|mxl)$/i, ''), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  /* LilyPond (2026-12-22): a .ly file, or a zip of them (Mutopia's -lys.zip), is turned into MusicXML here on the
+     device by src/ly.js (no upload, no library); a zip with no .ly in it is read as a MusicXML .mxl. Several parts:
+     the user picks the violin (default: the one named or played as a violin). What could not be read is said */
+  function lyImport(fname, raw) {
+    var u8 = new Uint8Array(raw), zipped = isZip(u8);
+    var got = zipped ? (function () {
+      var z; try { z = zipList(raw); } catch (e) { return Promise.reject(fail(I18N.t('vt.midi.lyerr.read.error'))); }
+      var names = Object.keys(z.files).filter(function (k) { return /\.(ly|ily|lyi|ly\.in)$/i.test(k) && !/(^|\/)(__MACOSX|\.)/.test(k); });
+      if (!names.length) return null;   /* no LilyPond inside: a MusicXML zip */
+      var files = {};
+      return Promise.all(names.map(function (k) { return z.read(k).then(function (b) { files[k] = new TextDecoder().decode(b); }); })).then(function () { return files; });
+    })() : Promise.resolve((function () { var f = {}; f[fname] = new TextDecoder().decode(u8); return f; })());
+    if (got === null) return false;
+    got.then(function (files) {
+      var mains = lyMains(files), opts = [], missing = [], title = '';
+      mains.forEach(function (m) {
+        var sc;
+        try { sc = LY.scan(files, m); } catch (e) { console.error('LilyPond import: scan', m, e); return; }
+        sc.missing.forEach(function (x) { if (missing.indexOf(x) < 0) missing.push(x); });
+        if (!title) title = sc.title;
+        sc.scores.forEach(function (s, si) { s.staves.forEach(function (t, ti) { opts.push({ main: m, si: si, ti: ti, file: m, score: s.label, n: s.n, nScores: sc.scores.length, name: t.name, violin: t.violin }); }); });
+      });
+      if (!opts.length) {
+        if (missing.length) throw fail(I18N.t('vt.midi.lyerr.missing.error', { f: missing.join(', ') }));
+        throw fail(I18N.t('vt.midi.lyerr.nomusic.error'));
+      }
+      var def = 0; for (var i = 0; i < opts.length; i++) if (opts[i].violin) { def = i; break; }
+      return (opts.length > 1 ? askPart(opts, def, mains.length > 1) : Promise.resolve(opts[0])).then(function (o) {
+        if (!o) return;
+        var r;
+        try { r = LY.convert(files, o.main, o.si, o.ti); }
+        catch (e) {
+          if (e.lyKey === 'noMusic' || e.lyKey === 'noNotes') throw fail(missing.length ? I18N.t('vt.midi.lyerr.missing.error', { f: missing.join(', ') }) : I18N.t('vt.midi.lyerr.nomusic.error'));
+          console.error('LilyPond import: convert', e); throw fail(I18N.t('vt.midi.lyerr.read.error'));
+        }
+        var base = (zipped ? o.main.split('/').pop() : fname).replace(/\.(ly|ily|lyi|ly\.in)$/i, '');
+        var shown = r.title || base;   /* the piece's own title (with the movement's name when it has several) */
+        importBytes(zipped ? fname : base + '.ly', new TextEncoder().encode(r.xml).buffer, { name: shown, after: lySkipped(r.skipped) });
+      });
+    }).catch(function (e) { if (!e.mine) console.error('LilyPond import', e); say(e.mine ? e.message : I18N.t('vt.midi.lyerr.read.error'), true); });
+    return true;
+  }
+  /* the files that are pieces, not parts of one: those no other file includes, with music in them */
+  function lyMains(files) {
+    var names = Object.keys(files), inc = {};
+    function base(p) { return p.split('/').pop().toLowerCase(); }
+    names.forEach(function (n) { String(files[n]).replace(/\\include\s*"([^"]+)"/g, function (a, x) { inc[base(x)] = 1; return a; }); });
+    var top = names.filter(function (n) { return !inc[base(n)] && !/\.(ily|lyi)$/i.test(n); });
+    var withScore = top.filter(function (n) { return /\\(score|book)\b/.test(files[n]); });
+    var out = withScore.length ? withScore : top.length ? top : names;
+    /* the full score first (it brings the accompaniment), then violin parts, then the rest, each alphabetically */
+    function rank(n) { var b = base(n); return /score|partitur|full/.test(b) ? 0 : /vi?o?l|vn|violin|geige/.test(b) ? 1 : 2; }
+    return out.sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0); });
+  }
+  /* what the conversion left out, in plain words: one line, said under the tune */
+  function lySkipped(list) {
+    var zh = window.I18N && I18N.lang === 'zh', items = [];
+    list.forEach(function (x) {
+      var k = x[0], v = x[1];
+      if (k === 'missing') items.push(I18N.t('vt.midi.lyskip.missing.text', { f: v }));
+      else if (k === 'unknown') items.push(I18N.t('vt.midi.lyskip.unknown.text', { c: v }));
+      else if (k === 'contexts') items.push(I18N.t('vt.midi.lyskip.contexts.text', { c: v }));
+      else if (k === 'notANote') { if (!items.notes) { items.notes = []; items.push(null); items.ni = items.length - 1; } items.notes.push(v); }
+      else if (k === 'lang') items.push(I18N.t('vt.midi.lyskip.lang.text', { l: v }));
+      else if (k === 'unclosed') items.push(I18N.t('vt.midi.lyskip.unclosed.text'));
+    });
+    if (items.notes) items[items.ni] = I18N.t('vt.midi.lyskip.notanote.text', { w: items.notes.slice(0, 6).join(' ') + (items.notes.length > 6 ? ' …' : '') });
+    var out = [];
+    if (items.length) out.push(I18N.t('vt.midi.lyskip.intro.text') + ' ' + items.join(zh ? '；' : '; ') + (zh ? '。' : '.'));
+    list.forEach(function (x) {
+      if (x[0] === 'barChecks') out.push(I18N.t('vt.midi.lyskip.barchecks.text', { n: x[1], b: x[2] }));
+      if (x[0] === 'barNumbers') out.push(I18N.t('vt.midi.lyskip.barnumbers.text', { b: x[2] }));
+    });
+    return out;
+  }
+  /* which staff is the violin: a list grouped by file and piece; Escape, the backdrop and Cancel import nothing */
+  function askPart(opts, def, byFile) {
+    return new Promise(function (done) {
+      var box = $('lyAsk'), list = $('lyAskList'), go = $('lyAskGo'), keep = $('lyAskCancel'), back = document.activeElement, last = '';
+      list.textContent = '';
+      opts.forEach(function (o, i) {
+        var g = (byFile ? o.file.split('/').pop() : '') + (o.nScores > 1 ? (byFile ? ' · ' : '') + (o.score || I18N.t('vt.midi.lypick.piece.text', { n: o.n })) : '');
+        if (g && g !== last) { var h = document.createElement('div'); h.className = 'ly-group'; h.textContent = g; list.appendChild(h); }
+        last = g;
+        var lab = document.createElement('label'), inp = document.createElement('input'), sp = document.createElement('span');
+        lab.className = 'ly-opt'; inp.type = 'radio'; inp.name = 'lyPart'; inp.value = i; inp.checked = i === def;
+        sp.textContent = o.name; lab.appendChild(inp); lab.appendChild(sp); list.appendChild(lab);
+      });
+      function chosen() { var c = list.querySelector('input:checked'); return c ? opts[+c.value] : null; }
+      function end(o) {
+        box.hidden = true; window.removeEventListener('keydown', key, true);
+        go.removeEventListener('click', onGo); keep.removeEventListener('click', onKeep); box.removeEventListener('click', onBack);
+        try { back.focus(); } catch (e) {}
+        done(o);
+      }
+      function onGo() { end(chosen()); } function onKeep() { end(null); } function onBack(e) { if (e.target === box) end(null); }
+      function key(e) {
+        if (e.key === 'Escape') { e.stopPropagation(); end(null); }
+        else if (e.key === 'Tab') {   /* kept inside the window: the chosen option, Cancel, Import */
+          var ring = [list.querySelector('input:checked') || list.querySelector('input'), keep, go], at = ring.indexOf(document.activeElement);
+          e.stopPropagation(); e.preventDefault(); ring[(at + (e.shiftKey ? ring.length - 1 : 1) + ring.length) % ring.length].focus();
+        }
+      }
+      go.addEventListener('click', onGo); keep.addEventListener('click', onKeep); box.addEventListener('click', onBack);
+      box.hidden = false; window.addEventListener('keydown', key, true);
+      var sel = list.querySelector('input:checked'); if (sel) { sel.focus(); if (sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' }); }
+    });
+  }
+  function importBytes(fname, raw, ly) {   /* ly: from lyImport ({ name, after: sentences to add under the tune }) */
+      if (!OK_EXT.test(fname)) { say(I18N.t('vt.midi.choosefile.error'), true); return; }
+      if (!ly && (LY_EXT.test(fname) || /\.zip$/i.test(fname)) && lyImport(fname, raw)) return;
+      if (!ly && /\.zip$/i.test(fname) && !isZip(new Uint8Array(raw))) { say(I18N.t('vt.midi.lyerr.read.error'), true); return; }
+      var name = ly ? ly.name : fname.replace(/\.(mid|midi|smf|musicxml|xml|mxl|zip)$/i, ''), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       /* a file with the name of a kept import: replacing cannot be undone, so it is asked first (Trix, UX-PRINCIPLES):
          Replace or Cancel; Cancel leaves everything as it was */
       var old = kept.filter(function (k) { return k.fn ? k.fn === fname : k.name === name; }).map(function (k) { return k.id; });
@@ -2444,7 +2569,7 @@
            back, so a slip here gets one more try, the same as choosing it again, and is logged for a fix. The list
            moves to the new tune only once it is shown; if both tries fail it goes back to the tune still on screen,
            so choosing the new one is a real change (Hermes F18) */
-        try { load(i); songSel.value = i; }
+        try { load(i); songSel.value = i; if (ly && ly.after.length) sayMore(ly.after); }
         catch (e) {
           console.error('MIDI import: first load', e);
           try { load(i); songSel.value = i; }

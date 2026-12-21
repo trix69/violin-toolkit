@@ -31,7 +31,7 @@
 
 **MIDI 播放器**
 - 19 首内置曲目，从《小星星》到维瓦尔第《四季》，带伴奏（见[曲谱来源](docs/score-credits.md)）。
-- 可导入自己的 MIDI 或 MusicXML 文件：小提琴声部在指板上亮起，其他声部一起伴奏。
+- 可导入自己的 MIDI、MusicXML 或 [LilyPond](#lilypond-文件) 文件：小提琴声部在指板上亮起，其他声部一起伴奏。
 - 滚动乐谱，自动标注指法、把位、弓法和力度。预备拍、速度 50–150 %、循环、A–B 反复、混音（小提琴、伴奏、节拍器）、全屏。
 
 **指法谱**
@@ -49,6 +49,14 @@
   <img src="docs/pitch-check.gif" width="280" alt="音准检查：在 E 弦上拉 F，圆盘从偏低滑到绿色的准音位置，再到偏高并回来"><br>
   <sub>音准检查：偏低时在音符上方，偏高时在下方，音准时显示绿色圆环。</sub>
 </p>
+
+## LilyPond 文件
+
+MIDI 播放器可导入 LilyPond 乐谱（`.ly`，或装有它们的 zip，例如 Mutopia 的 `-lys.zip`）。转换在你的设备上完成，不上传任何内容。文件有多个声部时，由你选择哪个是小提琴，其他声部一起伴奏。
+
+可读取：`\relative`（含八度检查）和绝对音高、`\fixed`、`\transpose`；英、荷、德、意、西、加泰罗尼亚和弗拉芒语音名；`\key`、`\time`、`\clef`、`\partial`；时值、附点、连音线、圆滑线、休止符、整小节休止、和弦及 `q`；连音（`\tuplet`、`\times`、`\scaleDurations`）；反复（带 `\alternative` 的 volta、unfold、percent、tremolo）；装饰音；小节检查和 `\barNumberCheck`；力度、重音、断奏、颤音、延长号、上下弓、指法和弦号；变量、`\include`（同一 zip 中或一起选择的文件）、`\tag`、`\keepWithTag`、`\removeWithTag`；一个文件中的多首乐曲或多个乐章、谱表、谱表组、钢琴谱表和声部（`<< … \\ … >>`）。
+
+会略过并在导入后列出：Scheme 代码、歌词、和弦名称和数字低音、由文件自带 Scheme 函数定义的命令，以及不是音符的内容。在钢琴两行谱表之间换行的音符（`\change Staff`）留在原来所写的谱表上。
 
 ## 获取应用
 

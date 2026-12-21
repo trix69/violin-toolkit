@@ -731,6 +731,10 @@
   "en": "Switch to the fingerboard view",
   "zh": "切换到指板视图"
  },
+ "vt.midi.choosefile.error": {
+  "en": "Choose a MIDI, MusicXML or LilyPond file (.mid, .midi, .musicxml, .xml, .mxl, .ly, or a .zip of LilyPond files).",
+  "zh": "请选择 MIDI、MusicXML 或 LilyPond 文件（.mid、.midi、.musicxml、.xml、.mxl、.ly，或装有 LilyPond 文件的 .zip）。"
+ },
  "vt.midi.exitfullscreen.button.aria": {
   "en": "Exit full screen",
   "zh": "退出全屏"
@@ -750,6 +754,70 @@
  "vt.midi.fullscreen.button.title": {
   "en": "Full screen",
   "zh": "全屏"
+ },
+ "vt.midi.lyerr.missing.error": {
+  "en": "No notes were found. The music is in other files this one includes ({f}). Import the whole .zip of the piece (on Mutopia: the “.ly files” zip), or choose those files together with this one.",
+  "zh": "没有找到音符。音乐写在这个文件引用的其他文件里（{f}）。请导入这首曲子的整个 .zip（在 Mutopia 上是“.ly files”压缩包），或把这些文件和它一起选择。"
+ },
+ "vt.midi.lyerr.nomusic.error": {
+  "en": "No notes were found in this LilyPond file.",
+  "zh": "这个 LilyPond 文件里没有找到音符。"
+ },
+ "vt.midi.lyerr.read.error": {
+  "en": "This LilyPond file could not be read.",
+  "zh": "无法读取这个 LilyPond 文件。"
+ },
+ "vt.midi.lypick.import.button.text": {
+  "en": "Import",
+  "zh": "导入"
+ },
+ "vt.midi.lypick.intro.text": {
+  "en": "This LilyPond file has more than one part. The one you choose is shown and played as the violin; the other parts of the same piece play along.",
+  "zh": "这个 LilyPond 文件有不止一个声部。你选的声部会作为小提琴显示和演奏，同一乐曲的其他声部作为伴奏。"
+ },
+ "vt.midi.lypick.piece.text": {
+  "en": "Piece {n}",
+  "zh": "第 {n} 首"
+ },
+ "vt.midi.lypick.title.text": {
+  "en": "Which part is the violin?",
+  "zh": "哪个声部是小提琴？"
+ },
+ "vt.midi.lyskip.barchecks.text": {
+  "en": "Check the rhythm from bar {b}: bar checks (|) in the file that do not fall on a bar line: {n}.",
+  "zh": "请检查第 {b} 小节起的节奏：文件中没有落在小节线上的小节检查（|）：{n} 处。"
+ },
+ "vt.midi.lyskip.barnumbers.text": {
+  "en": "Check the rhythm before bar {b}: the bar numbers differ from the ones the file states.",
+  "zh": "请检查第 {b} 小节之前的节奏：小节编号与文件中标注的不同。"
+ },
+ "vt.midi.lyskip.contexts.text": {
+  "en": "staves without notes for the violin ({c})",
+  "zh": "不含小提琴音符的谱表（{c}）"
+ },
+ "vt.midi.lyskip.intro.text": {
+  "en": "Imported from LilyPond. Left out:",
+  "zh": "已从 LilyPond 导入。未包含："
+ },
+ "vt.midi.lyskip.lang.text": {
+  "en": "note names in “{l}” (read as Dutch note names)",
+  "zh": "“{l}”音名（按荷兰语音名读取）"
+ },
+ "vt.midi.lyskip.missing.text": {
+  "en": "the files {f}, which were not chosen with it",
+  "zh": "没有一起选择的文件 {f}"
+ },
+ "vt.midi.lyskip.notanote.text": {
+  "en": "words that are not notes ({w})",
+  "zh": "不是音符的词（{w}）"
+ },
+ "vt.midi.lyskip.unclosed.text": {
+  "en": "music after a { that is never closed",
+  "zh": "一个没有闭合的 { 之后的音乐"
+ },
+ "vt.midi.lyskip.unknown.text": {
+  "en": "commands this app does not know ({c})",
+  "zh": "本应用不认识的命令（{c}）"
  },
  "vt.midi.metronomevolume.aria": {
   "en": "Metronome volume",

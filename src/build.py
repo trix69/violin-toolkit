@@ -343,7 +343,13 @@ sub.oc { font-size: .7em; line-height: 0; vertical-align: -.25em; }   /* an octa
 .upd-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .15s linear; }
 .upd-pct { min-width: 3.2em; text-align: right; font: 600 15px var(--font-body, system-ui); font-variant-numeric: tabular-nums; }
 #fgWarn { z-index: 140; }
-#delAsk, #repAsk { z-index: 140; }
+#delAsk, #repAsk, #lyAsk { z-index: 140; }
+/* LilyPond import: which part is the violin (several staves or scores in the file) */
+.ly-list { margin: 12px 0 0; max-height: min(52vh, 420px); overflow-y: auto; display: grid; gap: 6px; }
+.ly-group { margin: 8px 0 2px; font: 600 13px var(--font-note); color: var(--muted); }
+.ly-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; font: 500 15px/1.3 var(--font-note); cursor: pointer; }
+.ly-opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.ly-opt:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 #extAsk { z-index: 160; }
 #tvQr { z-index: 210; }   /* above the privacy screen: its policy link shows here on a TV */
 .tvqr-code { width: 220px; height: 220px; margin: 14px auto 6px; padding: 10px; background: #fff; border-radius: 12px; }
@@ -792,6 +798,8 @@ MIDI_DEMOS = [('twinkle.mxl', 'Twinkle, Twinkle, Little Star', 'Traditional'),
               ('summer.mxl', 'Summer (L\'estate), 3rd movement', 'Antonio Vivaldi'),
               ('serenade.mxl', 'Serenade (K525), 1st movement', 'Wolfgang Amadeus Mozart')]
 midi_js = open(SP + 'midi.js').read()
+ly_js = open(SP + 'ly.js').read()   # LilyPond import, on the device (2026-12-22): read by midi.js
+assert '</script' not in ly_js.lower()
 assert midi_js.count('/*DEMOS*/[]') == 1
 # each tune: title, file name, a short hash of its bytes, and the bytes last ("b64"), so the Android app's build
 # (Android/wrapper/build.sh) can drop the bytes and fetch the tune from the website the first time it is played (Trix)
@@ -2770,6 +2778,17 @@ markup = f"""
     </div>
   </div>
 </div>
+<div class="sheet" id="lyAsk" role="dialog" aria-modal="true" aria-labelledby="lyAskTitle" aria-describedby="lyAskMsg" hidden>
+  <div class="sheet-card" tabindex="-1">
+    <h2 id="lyAskTitle" data-vt="vt.midi.lypick.title.text">Which part is the violin?</h2>
+    <p class="upd-msg" id="lyAskMsg" data-vt="vt.midi.lypick.intro.text">This LilyPond file has more than one part. The one you choose is shown and played as the violin; the other parts of the same piece play along.</p>
+    <div class="ly-list" id="lyAskList" role="radiogroup" aria-labelledby="lyAskTitle" translate="no"></div>
+    <div class="upd-row">
+      <button type="button" class="upd-later" id="lyAskCancel" data-vt="vt.common.cancel.button.text">Cancel</button>
+      <button type="button" class="sheet-done" id="lyAskGo" data-vt="vt.midi.lypick.import.button.text">Import</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="fgWarn" role="dialog" aria-modal="true" aria-labelledby="fgWarnTitle" aria-describedby="fgWarnMsg" hidden>
   <div class="sheet-card" id="fgWarnCard" tabindex="-1">
     <h2 id="fgWarnTitle" data-vt="vt.settings.importedpiece.title.text">Imported piece</h2>
@@ -2808,7 +2827,7 @@ nav_js = nav_js.replace('/*TVQR*/null', json.dumps(_tv_qr))
 doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --t- so they never clash with the fingerboard */\n' + t_tokens.strip() + '\n'
        + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- transpose ---- */\n' + trans_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
        + '\n' + init_js + markup
-       + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
+       + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + ly_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
 
 doc = copy_page(doc)
 assert doc.count(_DEMOS_LEAN) == 1

@@ -31,7 +31,7 @@ No account, no ads. Works offline. On the web, Android and iPhone.
 
 **MIDI player**
 - 19 built-in tunes from Twinkle to Vivaldi's Four Seasons, with accompaniment (see [Score credits](docs/score-credits.md)).
-- Import your own MIDI or MusicXML file: the violin part lights up on the fingerboard, the other parts play along.
+- Import your own MIDI, MusicXML or [LilyPond](#lilypond-files) file: the violin part lights up on the fingerboard, the other parts play along.
 - A scrolling score with automatic fingerings, positions, bowings and dynamics. Count-in, speed 50–150 %, loop, A–B repeat, mixer (violin, accompaniment, metronome), full screen.
 
 **Fingerings**
@@ -49,6 +49,14 @@ No account, no ads. Works offline. On the web, Android and iPhone.
   <img src="docs/pitch-check.gif" width="280" alt="Pitch Check: playing F on the E string, the disc slides from flat into the green in-tune ring, then sharp and back"><br>
   <sub>Pitch Check: above the note when flat, below when sharp, a green ring when in tune.</sub>
 </p>
+
+## LilyPond files
+
+The MIDI player imports LilyPond scores (`.ly`, or a zip of them such as Mutopia's `-lys.zip`). They are converted on your device; nothing is uploaded. If a file has several parts, you choose which one is the violin, and the others play along.
+
+Read: `\relative` (with octave checks) and absolute pitches, `\fixed`, `\transpose`; note names in English, Dutch, German, Italian, Spanish, Catalan and Flemish; `\key`, `\time`, `\clef`, `\partial`; durations, dots, ties, slurs, rests, whole-bar rests, chords and `q`; tuplets (`\tuplet`, `\times`, `\scaleDurations`); repeats (volta with `\alternative`, unfold, percent, tremolo); grace notes; bar checks and `\barNumberCheck`; dynamics, accents, staccato, trills, fermatas, up and down bows, fingerings and string numbers; variables, `\include` (files in the same zip, or chosen with it), `\tag`, `\keepWithTag`, `\removeWithTag`; several pieces or movements in one file, staves, staff groups, piano staves and voices (`<< … \\ … >>`).
+
+Left out, and listed after the import: Scheme code, lyrics, chord names and figured bass, commands defined by the file's own Scheme functions, and anything that is not a note. Notes that cross between piano staves (`\change Staff`) stay on the staff they were written in.
 
 ## Get it
 
@@ -90,6 +98,7 @@ This writes `dist/violin-toolkit.html` (not committed) and refreshes `index.html
 | `src/board.html` | Fingerboard, Pitch Check and the player's board |
 | `src/met.*` | Metronome |
 | `src/midi.*`, `src/fing.*` | MIDI player (MIDI and MusicXML reader, fingering planner, score) and Fingerings pages |
+| `src/ly.js` | LilyPond to MusicXML, on the device (tests: `tools/test/lilypond.js`, pieces in `third_party/lilypond-tests/`) |
 | `src/sym.*` | Symbols dictionary |
 | `src/midi/` | The built-in tunes (MusicXML / MIDI) |
 | `src/coach.*` | First-use tips |
