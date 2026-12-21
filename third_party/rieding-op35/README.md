@@ -23,12 +23,11 @@ In the MIDI and PDF files, no suffix is the 1st movement, `-1` the 2nd and `-2` 
 
 ## What Violin Toolkit made from them
 
-`src/midi/rieding35.mxl`, `rieding35_2.mxl` and `rieding35_3.mxl`: the three movements, violin and piano, converted
-to MusicXML by Violin Toolkit with `tools/scores/ly2xml.py` (2026-12-22; steps in `tools/scores/README.md`). Changes
-from the edition: a playback tempo added (crotchet = 108, dotted crotchet = 44, crotchet = 108); the piano's
-cross-staff notes stay in the hand that the source writes them in. These MusicXML files are shared under the same
-CC BY 3.0 licence, with this credit.
+`src/midi/rieding35.mxl`: the 1st movement, violin and piano, converted to MusicXML by Violin Toolkit with
+`tools/scores/ly2xml.py` (2026-12-22; steps in `tools/scores/README.md`). Only the 1st movement is a built-in tune
+(Trix, 2026-12-22); the files here hold all three movements, as Mutopia publishes them. Changes from the edition: a
+playback tempo added (crotchet = 108); the piano's cross-staff notes stay in the hand that the source writes them in.
+The MusicXML file is shared under the same CC BY 3.0 licence, with this credit.
 
-Checked against the edition's MIDI, note for note (pitch and time): violin 355 / 178 / 728 notes, all equal; piano
-equal except for the 3rd movement's written-out tremolos (bars 1–3 and 90–91), which the MIDI plays as held notes, and
-45 notes that the source moves to the other hand's staff (same sound). Bowing marks 1 / 4 / 7, as in the source.
+Checked against the edition's MIDI, note for note (pitch and time): violin 355 of 355 notes equal; piano equal except
+43 notes that the source moves to the other hand's staff (same sound). The 1 bowing mark in the source is kept.

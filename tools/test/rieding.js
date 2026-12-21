@@ -1,12 +1,10 @@
-// Rieding Op. 35, all three movements as built-ins (2026-12-22): order in the tune list, bars, violin notes, key, accompaniment,
-// bowing marks on the Fingerings pages, Chinese titles.  node tools/test/rieding.js dist/standalone.html
+// Rieding Op. 35, 1st movement (re-converted 2026-12-22; Trix: only the 1st movement as a built-in): bars, violin notes, key,
+// accompaniment, the bowing mark, Chinese title; the 2nd and 3rd movements are not in the list.  node tools/test/rieding.js dist/standalone.html
 const { open, tune, sleep } = require('./common');
 const file = process.argv[2] || 'dist/standalone.html';
 // expected: the Mutopia source (bars, notes = onsets in the edition's MIDI, bowings counted in the .ly)
 const MV = [
   { t: 'Concerto in B minor, Op. 35, 1st movement', zh: 'B 小调协奏曲（Op. 35）· 第一乐章', bars: 84, notes: 355, sf: 2, minor: true, bows: 1 },
-  { t: 'Concerto in B minor, Op. 35, 2nd movement', zh: 'B 小调协奏曲（Op. 35）· 第二乐章', bars: 50, notes: 178, sf: 1, minor: false, bows: 4 },
-  { t: 'Concerto in B minor, Op. 35, 3rd movement', zh: 'B 小调协奏曲（Op. 35）· 第三乐章', bars: 92, notes: 728, sf: 2, minor: true, bows: 7 },
 ];
 const SUP = t => t.replace('1st', '1ˢᵗ').replace('2nd', '2ⁿᵈ').replace('3rd', '3ʳᵈ');   // the list shows ordinals raised
 MV.forEach(m => { m.t = SUP(m.t); });
@@ -14,8 +12,8 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
 (async () => {
   let { b, p, errs } = await open(file, 'fingerings');
   const names = await p.evaluate(() => [...document.getElementById('fgSong').options].map(o => o.textContent));
-  const i0 = names.indexOf(MV[0].t); console.log('      list around it:', names.slice(Math.max(0, i0 - 1), i0 + 4).join(' / '));
-  ok(i0 >= 0 && names[i0 + 1] === MV[1].t && names[i0 + 2] === MV[2].t, 'the three movements follow each other in the tune list');
+  ok(names.includes(MV[0].t), 'the 1st movement is in the tune list');
+  ok(!names.some(n => /Op\. 35, (2|3)/.test(n) && /B minor/.test(n)), 'no 2nd or 3rd movement');
   for (const m of MV) {
     await tune(p, m.t);
     const s = await p.evaluate(() => {

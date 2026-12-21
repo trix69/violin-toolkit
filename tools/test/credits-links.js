@@ -13,10 +13,10 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   console.log('      rows', r.n, '| list rebuilt from content:', r.rebuilt);
   const want = t => /CC0 1\.0/.test(t) ? 'https://creativecommons.org/publicdomain/zero/1.0/' : (m => m ? 'https://creativecommons.org/licenses/' + (/Share ?Alike/.test(t) ? 'by-sa' : 'by') + '/' + m[1] + '/' : '')(/Attribution(?:[- ]Share ?Alike)? (\d\.\d)/.exec(t));
   const wrong = r.rows.filter(x => x.href !== want(x.t) || (x.href ? x.a !== 'A' || x.tgt !== '_blank' : x.a === 'A'));
-  ok(r.n >= 73 && !wrong.length, r.rows.filter(x => x.href).length + ' licence links, ' + r.rows.filter(x => !x.href).length + ' plain' + (wrong.length ? ' WRONG: ' + JSON.stringify(wrong.slice(0, 3)) : ''));
+  ok(r.n >= 71 && !wrong.length, r.rows.filter(x => x.href).length + ' licence links, ' + r.rows.filter(x => !x.href).length + ' plain' + (wrong.length ? ' WRONG: ' + JSON.stringify(wrong.slice(0, 3)) : ''));
   ok(r.rows.filter(x => !x.href).every(x => /^Public Domain$/.test(x.t)), 'only "Public Domain" rows are without a link');
   const rd = r.rows.filter(x => x.href === 'https://creativecommons.org/licenses/by/3.0/').length;
-  ok(rd >= 6, rd + ' rows link CC BY 3.0 (the three Rieding movements among them)');
+  ok(rd >= 4, rd + ' rows link CC BY 3.0 (Rieding Op. 35 among them)');
   await b.close(); errs.forEach(e => console.log('page error:', e)); bad += errs.length;
   console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
 })();
