@@ -56,7 +56,7 @@ MIDI 播放器可导入 LilyPond 乐谱（`.ly`，或装有它们的 zip，例�
 
 可读取：`\relative`（含八度检查）和绝对音高、`\fixed`、`\transpose`；英、荷、德、意、西、加泰罗尼亚和弗拉芒语音名；`\key`、`\time`、`\clef`、`\partial`；时值、附点、连音线、圆滑线、休止符、整小节休止、和弦及 `q`；连音（`\tuplet`、`\times`、`\scaleDurations`）；反复（带 `\alternative` 的 volta、unfold、percent、tremolo）；装饰音；小节检查和 `\barNumberCheck`；力度、重音、断奏、颤音、延长号、上下弓、指法和弦号；变量、`\include`（同一 zip 中或一起选择的文件）、`\tag`、`\keepWithTag`、`\removeWithTag`；一个文件中的多首乐曲或多个乐章、谱表、谱表组、钢琴谱表和声部（`<< … \\ … >>`）。
 
-也可读取：用 m4 制作的 `.ly.in` 模板（略过 m4 行；只把音乐存在变量里的文件，例如练习曲集，会列出每一首供选择），以及以 `.txt` 发送的乐谱（例如 `.ly.txt` 或 `.xml.txt`，有些聊天应用只能发送文本文件）。
+也可读取：用 m4 制作的 `.ly.in` 模板（略过 m4 行；只把音乐存在变量里的文件，例如练习曲集，会列出每一首供选择）。
 
 会略过并在导入后列出：Scheme 代码、歌词、和弦名称和数字低音、由文件自带 Scheme 函数定义的命令，以及不是音符的内容。在钢琴两行谱表之间换行的音符（`\change Staff`）留在原来所写的谱表上。
 

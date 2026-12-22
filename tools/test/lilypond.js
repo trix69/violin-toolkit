@@ -127,21 +127,15 @@ const { open, sleep } = require('./common');
   n = await p.evaluate(() => new Set(APP.mpNotes().map(x => x.b + '|' + x.m)).size);
   const parts = await p.evaluate(() => (APP.midiSong().accNames || []).length);
   ok(/Gigue/i.test(await sel()) && n === 244 && parts >= 2, 'imported "' + await sel() + '": ' + n + ' violin notes played (122 written, both halves repeated), ' + parts + ' parts play along');
-  // sent as .txt (RedNote on phones only sends .txt): the name without .txt, else the bytes decide
-  await put({ name: 'Franz_Wohlfahrt-opus_45.ly.in.txt', mimeType: 'text/plain', buffer: fs.readFileSync(T + 'wohlfahrt-op45.ly.in') });
+  // an m4 template: each study in the picker, one line each
+  await put(T + 'wohlfahrt-op45.ly.in');
   await wait(() => !document.getElementById('lyAsk').hidden);
   const wp = await p.evaluate(() => [...document.querySelectorAll('#lyAskList .ly-opt')].map(l => l.textContent));
-  ok(wp.length === 60 && wp[0] === 'Study I' && wp[46] === 'Study XLVII', '.ly.in.txt: picker with ' + wp.length + ' studies, first "' + wp[0] + '"');
+  ok(wp.length === 60 && wp[0] === 'Study I' && wp[46] === 'Study XLVII', '.ly.in: picker with ' + wp.length + ' studies, first "' + wp[0] + '"');
   await p.click('#lyAskGo');
   await wait(() => /Study I\b/.test(document.getElementById('mpSong').options[document.getElementById('mpSong').selectedIndex].textContent));
   n = await p.evaluate(() => APP.mpNotes().length);
   ok(/Study I\b/.test(await sel()) && n === 217, 'study I imported as "' + await sel() + '": ' + n + ' notes');
-  await put({ name: 'sj.txt', mimeType: 'text/plain', buffer: Buffer.from(sjX) });
-  await wait(() => /Soldier|sj/.test(document.getElementById('mpSong').options[document.getElementById('mpSong').selectedIndex].textContent) && APP.mpNotes().length > 0);
-  ok(await played() === viaXml, 'MusicXML sent as plain .txt: read as MusicXML, "' + await sel() + '"');
-  await put({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('shopping list') });
-  await sleep(800);
-  ok(/MIDI, MusicXML or LilyPond/.test(await msg()), 'a .txt that is no score: "' + await msg() + '"');
   // left out, in plain words
   await put({ name: 'odd.ly', mimeType: 'text/plain', buffer: Buffer.from('\\include "missing.ily"\n\\header { title = "Odd one" }\n\\relative c\'\' { \\time 3/4 c4 d e | \\fancyThing f2. | g4 xyz a | b2. }') });
   await wait(() => /Odd one/.test(document.getElementById('mpSong').options[document.getElementById('mpSong').selectedIndex].textContent));

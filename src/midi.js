@@ -2550,22 +2550,7 @@
       var sel = list.querySelector('input:checked'); if (sel) { sel.focus(); if (sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' }); }
     });
   }
-  /* a score sent as .txt (Trix, Dec 2026: RedNote on phones only sends .txt, so users add it: x.ly.in.txt, x.xml.txt):
-     the name without .txt if that is a score's, else what the bytes look like (zip, MIDI, MusicXML, LilyPond) */
-  function realName(fname, raw) {
-    if (!/\.txt$/i.test(fname)) return fname;
-    var bare = fname.replace(/(\.txt)+$/i, '');
-    if (OK_EXT.test(bare)) return bare;
-    var u8 = new Uint8Array(raw);
-    if (isZip(u8)) return bare + '.zip';
-    if (u8[0] === 0x4d && u8[1] === 0x54 && u8[2] === 0x68 && u8[3] === 0x64) return bare + '.mid';   /* MThd */
-    var head = new TextDecoder().decode(u8.subarray(0, 4096));
-    if (looksXml(u8) && /<score-(partwise|timewise)\b/.test(head)) return bare + '.musicxml';
-    if (/\\(version|relative|score|new\s+Staff|header|fixed)\b/.test(new TextDecoder().decode(u8.subarray(0, 200000)))) return bare + '.ly';
-    return fname;
-  }
   function importBytes(fname, raw, ly) {   /* ly: from lyImport ({ name, after: sentences to add under the tune }) */
-      if (!ly) fname = realName(fname, raw);
       if (!OK_EXT.test(fname)) { say(I18N.t('vt.midi.choosefile.error'), true); return; }
       if (!ly && (LY_EXT.test(fname) || /\.zip$/i.test(fname)) && lyImport(fname, raw)) return;
       if (!ly && /\.zip$/i.test(fname) && !isZip(new Uint8Array(raw))) { say(I18N.t('vt.midi.lyerr.read.error'), true); return; }
