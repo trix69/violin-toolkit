@@ -2689,7 +2689,7 @@ markup = f"""
     <p class="cr-note" data-vt="vt.settings.builtintuneseditionsthey.para.text">The built-in tunes and the editions they come from. The compositions are public domain; each edition is used under the licence shown.</p>
     <p class="cr-note" data-vt="vt.settings.fingeringspagesmade.para.text">Fingerings pages made from the built-in tunes carry the licence of their source, shown at the foot of each page; the fingerings and layout added by Violin Toolkit are released under CC0.</p>
     <ol class="credits">{CREDITS_HTML}</ol>
-    <p class="cr-note" data-vt="vt.settings.violinmodelcredit.para.text">The 3D violin in the MIDI player’s player’s view is based on “Violin” by Voldepreuss (sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046), licensed under CC BY 4.0. Violin Toolkit moved, scaled and simplified it.</p>
+    <p class="cr-note" data-vt="vt.settings.violinmodelcredit.para.text">The 3D violin in the MIDI player is based on “Violin” by Voldepreuss (sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046), licensed under CC BY 4.0. Violin Toolkit moved, scaled and simplified it.</p>
     <button type="button" class="sheet-done" id="creditsDone" data-vt="vt.settings.done.button.text">Done</button>
   </div>
 </div>

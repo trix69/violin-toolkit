@@ -855,10 +855,6 @@
   "en": "Half position",
   "zh": "半把位"
  },
- "vt.midi.pv.modelcredit.text": {
-  "en": "3D model: “Violin” by Voldepreuss (Sketchfab), CC BY 4.0",
-  "zh": "3D 模型：Voldepreuss 的“Violin”（Sketchfab），CC BY 4.0"
- },
  "vt.midi.pv.offline.text": {
   "en": "The 3D violin is a one-time download (about 1.5 MB). Connect to the internet and tap Try again. After that, it works offline too.",
   "zh": "3D 小提琴需要下载一次（约 1.5 MB）。请连接网络后点“重试”。下载后离线也能使用。"
@@ -1524,7 +1520,7 @@
   "zh": "在手机或平板上离线使用"
  },
  "vt.settings.violinmodelcredit.para.text": {
-  "en": "The 3D violin in the MIDI player’s player’s view is based on “Violin” by Voldepreuss (sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046), licensed under CC BY 4.0. Violin Toolkit moved, scaled and simplified it.",
+  "en": "The 3D violin in the MIDI player is based on “Violin” by Voldepreuss (sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046), licensed under CC BY 4.0. Violin Toolkit moved, scaled and simplified it.",
   "zh": "MIDI 播放器演奏者视角中的 3D 小提琴基于 Voldepreuss 的“Violin”（sketchfab.com/3d-models/violin-0162dea1b1044cd281c57af5e5fc2046），采用 CC BY 4.0 许可。Violin Toolkit 对其做了移动、缩放和简化。"
  },
  "vt.settings.violintoolkithasno.para.text": {

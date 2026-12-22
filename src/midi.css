@@ -282,8 +282,6 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .shell.mp-pv-on #mpFull { display: none; }
 #mpPv3Btn { position: absolute; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.25); border-radius: 10px; color: var(--fg); font-size: 14px; font-weight: 700; }   /* 2D / 3D, where the turn-sideways button is on the flat board (Trix) */
 .shell:not(.mp-pv-on) #mpPv3Btn, .shell:not([data-view="midi"]) #mpPv3Btn, #mpPv3Btn[hidden] { display: none; }
-.mp-pv-credit { position: absolute; left: 12px; bottom: 8px; right: 60px; margin: 0; font-size: 10px; line-height: 1.3; color: rgba(243,235,221,.6); text-shadow: 0 1px 2px rgba(0,0,0,.7); }   /* the 3D model's author (CC BY) */
-.mp-pv-credit[hidden] { display: none; }
 .mp-pv.turn { pointer-events: auto; touch-action: none; cursor: grab; }   /* the 3D violin turns and zooms (Trix) */
 .mp-pv.turn:active { cursor: grabbing; }
 .mp-pv-reset { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border-radius: 10px; pointer-events: auto; color: var(--fg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }

@@ -4990,7 +4990,7 @@
      the bridge (the part that sounds), the next note a faint ring. A canvas over the flat board (which still plays the
      notes); bar, string, finger, position and name in the corner. Not in full screen (the flat board there). */
   var pvUser = { yaw: 0, pitch: 0, zoom: 1, px: 0, py: 0 }, pvReset = null;   /* the 3D violin turned and zoomed by the player (Trix) */
-  var pvCredit = null, pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
+  var pvOn = false, pvBox = null, pvCv = null, pvHud = null, pvBtn = $('mpPvBtn'), pvHudKey = '', pvCol = null, pvKeyS = '';
   pvOn = true; try { pvOn = localStorage.getItem('violin-midi-pv') !== 'off'; } catch (e) {}   /* the player's view is the default (Trix) */
   var PV_MARK = 0.2, PV_LEN = 328, PV_FB = 270, PV_BRIDGE = 328, PV_END = 328;   /* PV_END: as far as the picture draws the strings (the eye is above the board's end) */   /* mm: string length, fingerboard, nut to bridge */
   function pvN(si, midi) {   /* semitones above the open string with Settings > Intonation, as the flat board places it (Trix) */
@@ -5352,8 +5352,6 @@
     pvBox = document.createElement('div'); pvBox.className = 'mp-pv'; pvBox.id = 'mpPv'; pvBox.setAttribute('aria-hidden', 'true');
     pvCv = document.createElement('canvas'); pvHud = document.createElement('div'); pvHud.className = 'mp-pv-hud';
     pvBox.appendChild(pvCv); pvBox.appendChild(pvHud);
-    pvCredit = document.createElement('p'); pvCredit.className = 'mp-pv-credit'; pvCredit.hidden = true; pvCredit.setAttribute('translate', 'no');
-    pvCredit.textContent = I18N.t('vt.midi.pv.modelcredit.text'); pvBox.appendChild(pvCredit);
     pvReset = document.createElement('button'); pvReset.type = 'button'; pvReset.className = 'mp-loop mp-pv-reset'; pvReset.hidden = true;
     pvReset.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
     pvReset.addEventListener('click', function (e) { e.stopPropagation(); pvTurn(0, 0, 1, true); });
@@ -5436,7 +5434,6 @@
     $('mpPv3Txt').textContent = to3 ? '3D' : '2D';
     var tip = to3 ? I18N.t('vt.midi.pv.showmodel.button.title') : I18N.t('vt.midi.pv.showdrawn.button.title');
     pv3Btn.title = tip; pv3Btn.setAttribute('aria-label', tip);
-    if (pvCredit) pvCredit.hidden = !(pvLive() && pv3On());
     if (pv3Card || pv3.why || pv3.fetching) pv3Msg();
   }
   pv3Btn.addEventListener('click', function () {
@@ -5485,7 +5482,7 @@
   stageEl.parentNode.insertBefore(pvBtn, stageEl.nextSibling);
   window.addEventListener('resize', function () { if (shown) pvPlace(); });
   /* the theme's string colours */
-  document.addEventListener('i18n', function () { pvHudKey = ''; if (pvCredit) pvCredit.textContent = I18N.t('vt.midi.pv.modelcredit.text'); if (shown) pvPlace(); if (pvLive()) pvDraw(); });
+  document.addEventListener('i18n', function () { pvHudKey = ''; if (shown) pvPlace(); if (pvLive()) pvDraw(); });
   if (window.matchMedia) { var pvMq = matchMedia('(prefers-color-scheme: dark)'); if (pvMq.addEventListener) pvMq.addEventListener('change', function () { pvCol = null; if (pvLive()) pvDraw(); }); }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
