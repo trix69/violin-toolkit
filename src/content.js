@@ -45,8 +45,12 @@
       && num(APPV) >= num(p.app) && texts(p.text) && copies(p.copy) && (p.pp == null || /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(p.pp))
       && (p.tunes == null || (Array.isArray(p.tunes) && p.tunes.length > 0 && p.tunes.length < 500 && p.tunes.every(tune))));
   }
+  /* the iPhone app is fully offline (Trix, 2026-12-23, for the China mainland ICP exemption): no content updates; its
+     tunes and words come only with an app update. A pack kept by an older version is dropped */
+  var OFFLINE_APP = !!window.VTOffline;   /* set inside the iPhone app's page by iOS/prepare_web.sh */
   var pack = null;
-  try {
+  if (OFFLINE_APP) try { localStorage.removeItem(KEY); localStorage.removeItem(NEXT); } catch (e) {}
+  if (!OFFLINE_APP) try {
     var ls = localStorage, nx = ls.getItem(NEXT);
     if (nx) { ls.removeItem(NEXT); try { if (ok(JSON.parse(nx))) ls.setItem(KEY, nx); } catch (e) {} }   /* downloaded last time: used from this launch */
     var p = JSON.parse(ls.getItem(KEY) || 'null');
@@ -111,7 +115,7 @@
     tunes: pack && pack.tunes ? pack.tunes : null,   /* null: the list built into the app */
     /* the version check's version.json (build.py): a higher content number fetches content.json, kept for the next launch */
     check: function (j, url) {
-      if (fetching || !j || typeof j.content !== 'number') return;
+      if (OFFLINE_APP || fetching || !j || typeof j.content !== 'number') return;
       var have = cur.v;
       try { var n = JSON.parse(localStorage.getItem(NEXT) || 'null'); if (n && n.v > have) have = n.v; } catch (e) {}
       if (j.content <= have) return;

@@ -180,7 +180,16 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if let i = CommandLine.arguments.firstIndex(of: "-hash"), i + 1 < CommandLine.arguments.count,
            let u = URL(string: page.absoluteString + "#" + CommandLine.arguments[i + 1]) { start = u }   /* test hook: open a tool directly */
         #endif
-        web.loadFileURL(start, allowingReadAccessTo: page.deletingLastPathComponent())
+        /* fully offline (Trix, 2026-12-23, China mainland ICP exemption): WebKit blocks every http/https load the page
+           might start (fetch, images, scripts, styles), so nothing reaches the internet; the page is a file in the app.
+           Only the App Store lookup (Apple's server, Swift above) goes out. Outside links the user taps still open in
+           Safari (decidePolicyFor, before any load). The page loads once the rule is in place */
+        let rules = #"[{"trigger":{"url-filter":"^https?://"},"action":{"type":"block"}},{"trigger":{"url-filter":"^wss?://"},"action":{"type":"block"}}]"#   /* WebKit's rule regex has no | */
+        WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "vt-offline", encodedContentRuleList: rules) { [weak self] list, err in
+            guard let self = self else { return }
+            if let list = list { self.web.configuration.userContentController.add(list) } else { NSLog("VT offline rule failed: %@", String(describing: err)) }
+            self.web.loadFileURL(start, allowingReadAccessTo: page.deletingLastPathComponent())
+        }
         #if DEBUG
         if let i = CommandLine.arguments.firstIndex(of: "-link"), i + 1 < CommandLine.arguments.count, let u = URL(string: CommandLine.arguments[i + 1]) {   /* test hook: a link arriving at start (0 s) and again later (6 s) */
             openLink(u)

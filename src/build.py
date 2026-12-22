@@ -1879,6 +1879,13 @@ nav_js = """(function () {
       });
     }
     function newer() {
+      /* the iPhone app asks only Apple's App Store (Trix, 2026-12-23: fully offline otherwise, for the China mainland ICP
+         exemption; window.VTOffline, set in its page by iOS/prepare_web.sh): no version service, so no usage count, no
+         forced update and no policy date from the site. Without the flag (older iPhone builds, tests) as before: */
+      if (IOSAPP && window.VTOffline) return storeVersion().then(function (v) {
+        if (!v) throw new Error('offline');
+        return num(v) > num(btn.dataset.version) ? { version: v, build: 'appstore-' + v } : null;
+      });
       if (IOSAPP) return Promise.all([versionJson().catch(function () { return null; }), storeVersion()]).then(function (r) {
         var j = r[0], a = j && j.appstore, v = r[1] && (!a || num(r[1]) >= num(a)) ? r[1] : a || r[1];   /* the higher of Apple's answer and version.json's: Apple's lookup can lag a day after approval (2026-12-06), the site's number is set at once */
         if (j && j.pp && APP.ppRemote) APP.ppRemote(j.pp);
@@ -2138,6 +2145,9 @@ nav_js = """(function () {
      site is noticed without an extra request. #pp=reset in the address clears the acceptance for this visit
      (for testing; not a visible control). If storage is unavailable the screen shows once per launch. */
   var PPV = document.documentElement.getAttribute('data-pp') || '';
+  /* the fully offline iPhone app (window.VTOffline, iOS/prepare_web.sh) has its own summary: it goes online only to
+     ask the App Store for a newer version (Trix, 2026-12-23) */
+  if (window.VTOffline) I18N.put(document.getElementById('ppText'), 'vt.settings.ppiphoneoffline.para.text');
   /* the content pack's date (published without an app release, src/publish_content.py): a newer one counts from the
      launch that uses that content, together with its summary wording (Trix, 2026-12-14) */
   if (window.VTContent && VTContent.pp > PPV) PPV = VTContent.pp;

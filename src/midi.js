@@ -2278,6 +2278,7 @@
      changed, it does not play until the app is updated. Offline (or no list yet) the saved copy plays. One fetch per visit */
   var fpList = null;
   function siteHashes() {
+    if (window.VTOffline) return Promise.resolve(null);   /* the iPhone app is offline (every tune is inside it; iOS/prepare_web.sh) */
     /* at most 6 s (Hermes F74): a request that neither answers nor fails counts as offline, so the saved tune plays; the
        next visit asks again */
     if (!fpList) fpList = Promise.race([
@@ -2301,6 +2302,7 @@
       return;
     }
     if (s.have) { prepDemo(s); return; }
+    if (window.VTOffline) { s.err = OFFLINE; s.failed = true; if (+songSel.value === i) load(i); return; }   /* offline app: never downloads (all tunes are inside) */
     if (navigator.onLine === false) { s.err = OFFLINE; s.failed = true; if (+songSel.value === i) load(i); return; }   /* no request that can only fail */
     s.fetching = true;
     fetch(DEMO_URL + encodeURIComponent(d.f), { cache: 'no-cache' }).catch(function (e) {
@@ -5109,6 +5111,8 @@
     pv3.state = 'loading';
     pv3Db('readonly', function (s) { return s.get('violin'); }).catch(function () { return null; }).then(function (rec) {
       if (rec && rec.h === PV3_H && rec.buf) return rec.buf;
+      /* the iPhone app has the model inside its page (iOS/prepare_web.sh sets window.VTPV3, base64) and never downloads it */
+      if (window.VTOffline) { if (window.VTPV3) { var b = fromB64(window.VTPV3); window.VTPV3 = null; return b; } throw new Error('offline'); }
       if (navigator.onLine === false) throw new Error('offline');
       pv3.fetching = true; pv3Msg();
       return fetch(PV3_URL + 'violin.vtv', { cache: 'no-cache' }).then(function (r) {

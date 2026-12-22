@@ -1363,6 +1363,10 @@
   "en": "Pitch names",
   "zh": "音名"
  },
+ "vt.settings.ppiphoneoffline.para.text": {
+  "en": "Violin Toolkit has no accounts and no cookies. Your settings, practice time, the strings you log and imported tunes stay on this device. The microphone (tuner, Pitch Check, Play-along) is analysed on this device as you play and never recorded. The iPhone app works fully offline: every built-in tune and the 3D violin come inside the app. It goes online only to ask Apple's App Store whether a newer version of the app exists; nothing about you is sent and nothing is counted. Links that leave the app, such as Report an issue, open your browser only after you confirm. Report an issue fills in the app version and a random number made on this device, which you can delete before posting.",
+  "zh": "小提琴工具箱没有账号，不使用 Cookie。你的设置、练习时间、你记录的琴弦以及导入的曲目都只存在这台设备上。麦克风（调音器、音准检查、跟音练习）的声音只在这台设备上即时分析，从不录音。iPhone 应用完全离线运行：所有内置曲目和 3D 小提琴都已包含在应用里。它只会向苹果的 App Store 查询是否有新版本，不发送任何关于你的信息，也不做任何统计。通往应用外部的链接（例如“报告问题”）要在你确认后才会打开浏览器。“报告问题”会预先填好应用版本和在这台设备上生成的一个随机数，发布前可以删掉。"
+ },
  "vt.settings.practicetime.title.text": {
   "en": "Practice time",
   "zh": "练习时间"
