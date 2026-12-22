@@ -56,6 +56,8 @@ The MIDI player imports LilyPond scores (`.ly`, or a zip of them such as Mutopia
 
 Read: `\relative` (with octave checks) and absolute pitches, `\fixed`, `\transpose`; note names in English, Dutch, German, Italian, Spanish, Catalan and Flemish; `\key`, `\time`, `\clef`, `\partial`; durations, dots, ties, slurs, rests, whole-bar rests, chords and `q`; tuplets (`\tuplet`, `\times`, `\scaleDurations`); repeats (volta with `\alternative`, unfold, percent, tremolo); grace notes; bar checks and `\barNumberCheck`; dynamics, accents, staccato, trills, fermatas, up and down bows, fingerings and string numbers; variables, `\include` (files in the same zip, or chosen with it), `\tag`, `\keepWithTag`, `\removeWithTag`; several pieces or movements in one file, staves, staff groups, piano staves and voices (`<< … \\ … >>`).
 
+Also read: `.ly.in` templates made with m4 (the m4 lines are skipped; a file that only stores its music in variables, such as a book of studies, offers each piece to choose from), and scores sent as `.txt` (for example `.ly.txt` or `.xml.txt`, as chat apps that only send text files require).
+
 Left out, and listed after the import: Scheme code, lyrics, chord names and figured bass, commands defined by the file's own Scheme functions, and anything that is not a note. Notes that cross between piano staves (`\change Staff`) stay on the staff they were written in.
 
 ## Get it

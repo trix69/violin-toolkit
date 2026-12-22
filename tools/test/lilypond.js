@@ -61,6 +61,25 @@ console.log('   ' + exact + ' of ' + pieces + ' scores note-for-note equal');
 // the parts a reader picks from (no MIDI needed): printed scores, violin flagged
 const sp = LY.scan(L.lyFiles(T + 'spring-lys.zip'), 'spring-lys/spring-score.ly');
 ok(sp.scores.length === 3 && sp.scores[0].staves[0].violin && /Principale/.test(sp.scores[0].staves[0].name), 'Spring printed score: 3 movements, first part "' + sp.scores[0].staves[0].name + '" marked violin');
+// an m4 template (.ly.in) with no \score of its own: Wohlfahrt Op. 45 (a RedNote user, Dec 2026). Before: only the 7
+// bowing patterns kept as \score variables were found (14 bars). Now each study is offered, named after its
+// variable; bar counts as the file's own "%% n" bar notes (study LX: its \partial 8 pickup is bar 1)
+const W = { 'wohlfahrt-op45.ly.in': fs.readFileSync(T + 'wohlfahrt-op45.ly.in', 'utf8') };
+const ws = LY.scan(W, 'wohlfahrt-op45.ly.in');
+ok(ws.scores.length === 60 && ws.scores[0].label === 'Study I' && ws.scores[59].label === 'Study LX', 'Wohlfahrt .ly.in: ' + ws.scores.length + ' studies offered (' + ws.scores[0].label + ' … ' + ws.scores[59].label + ')');
+const wBars = { 0: 28, 1: 27, 27: 24, 46: 54, 51: 44, 59: 67 }, wOff = [];
+let wWarn = 0, wM4 = 0;
+ws.scores.forEach((sc, i) => {
+  const r = LY.convert(W, 'wohlfahrt-op45.ly.in', i, 0);
+  if (r.skipped.some(k => k[0] === 'barChecks' || k[0] === 'barNumbers' || k[0] === 'unclosed')) wWarn++;
+  if (i in wBars && r.bars !== wBars[i]) wOff.push(sc.label + ' ' + r.bars + '≠' + wBars[i]);
+  if (!i) wM4 = (r.skipped.find(k => k[0] === 'm4') || [])[1];
+});
+ok(!wWarn && !wOff.length && wM4 === 10, 'Wohlfahrt: all 60 convert, ' + wWarn + ' with rhythm warnings; bar counts of I, II, XXVIII, XLVII, LII, LX ' + (wOff.length ? 'off: ' + wOff.join(', ') : 'as the file') + '; ' + wM4 + ' m4 calls left out');
+const sv = LY.scan({ 'a.ly': 'pat = \\score { \\relative c\'\' { c4 d e f } }\nmel = \\relative c\'\' { g4 a b c | d1 }\n\\pat' }, 'a.ly');
+ok(sv.scores.length === 1, 'a \\score in a variable plays only where it is used: ' + sv.scores.length + ' score');
+const sf = LY.scan({ 'a.ly': 'mk = #(define-music-function (parser location m) (ly:music?) #{ $m #})\n\\score { \\relative c\'\' { c4 d e f } }' }, 'a.ly');
+ok(sf.scores.length === 1, 'a Scheme function right before a \\score (Reger sonata) does not swallow it: ' + sf.scores.length + ' score');
 // honest errors: what was left out is listed, nothing throws
 const odd = LY.convert({ 'a.ly': '\\version "2.24.0"\n\\include "missing.ily"\n\\relative c\'\' { \\time 3/4 c4 d e | \\fancyThing f2. | g4 xyz a | b2. }' }, 'a.ly', 0, 0);
 ok(odd.skipped.some(k => k[0] === 'missing' && /missing\.ily/.test(k[1])) && odd.skipped.some(k => k[0] === 'unknown' && /fancyThing/.test(k[1])) && odd.skipped.some(k => k[0] === 'notANote' && k[1] === 'xyz') && odd.bars === 4,
@@ -108,6 +127,21 @@ const { open, sleep } = require('./common');
   n = await p.evaluate(() => new Set(APP.mpNotes().map(x => x.b + '|' + x.m)).size);
   const parts = await p.evaluate(() => (APP.midiSong().accNames || []).length);
   ok(/Gigue/i.test(await sel()) && n === 244 && parts >= 2, 'imported "' + await sel() + '": ' + n + ' violin notes played (122 written, both halves repeated), ' + parts + ' parts play along');
+  // sent as .txt (RedNote on phones only sends .txt): the name without .txt, else the bytes decide
+  await put({ name: 'Franz_Wohlfahrt-opus_45.ly.in.txt', mimeType: 'text/plain', buffer: fs.readFileSync(T + 'wohlfahrt-op45.ly.in') });
+  await wait(() => !document.getElementById('lyAsk').hidden);
+  const wp = await p.evaluate(() => [...document.querySelectorAll('#lyAskList .ly-opt')].map(l => l.textContent));
+  ok(wp.length === 60 && wp[0] === 'Study I' && wp[46] === 'Study XLVII', '.ly.in.txt: picker with ' + wp.length + ' studies, first "' + wp[0] + '"');
+  await p.click('#lyAskGo');
+  await wait(() => /Study I\b/.test(document.getElementById('mpSong').options[document.getElementById('mpSong').selectedIndex].textContent));
+  n = await p.evaluate(() => APP.mpNotes().length);
+  ok(/Study I\b/.test(await sel()) && n === 217, 'study I imported as "' + await sel() + '": ' + n + ' notes');
+  await put({ name: 'sj.txt', mimeType: 'text/plain', buffer: Buffer.from(sjX) });
+  await wait(() => /Soldier|sj/.test(document.getElementById('mpSong').options[document.getElementById('mpSong').selectedIndex].textContent) && APP.mpNotes().length > 0);
+  ok(await played() === viaXml, 'MusicXML sent as plain .txt: read as MusicXML, "' + await sel() + '"');
+  await put({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('shopping list') });
+  await sleep(800);
+  ok(/MIDI, MusicXML or LilyPond/.test(await msg()), 'a .txt that is no score: "' + await msg() + '"');
   // left out, in plain words
   await put({ name: 'odd.ly', mimeType: 'text/plain', buffer: Buffer.from('\\include "missing.ily"\n\\header { title = "Odd one" }\n\\relative c\'\' { \\time 3/4 c4 d e | \\fancyThing f2. | g4 xyz a | b2. }') });
   await wait(() => /Odd one/.test(document.getElementById('mpSong').options[document.getElementById('mpSong').selectedIndex].textContent));

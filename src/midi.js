@@ -2460,7 +2460,7 @@
         try { sc = LY.scan(files, m); } catch (e) { console.error('LilyPond import: scan', m, e); return; }
         sc.missing.forEach(function (x) { if (missing.indexOf(x) < 0) missing.push(x); });
         if (!title) title = sc.title;
-        sc.scores.forEach(function (s, si) { s.staves.forEach(function (t, ti) { opts.push({ main: m, si: si, ti: ti, file: m, score: s.label, n: s.n, nScores: sc.scores.length, name: t.name, violin: t.violin }); }); });
+        sc.scores.forEach(function (s, si) { s.staves.forEach(function (t, ti) { opts.push({ main: m, si: si, ti: ti, file: m, score: s.label, n: s.n, nScores: sc.scores.length, nStaves: s.staves.length, name: t.name, violin: t.violin }); }); });
       });
       if (!opts.length) {
         if (missing.length) throw fail(I18N.t('vt.midi.lyerr.missing.error', { f: missing.join(', ') }));
@@ -2522,11 +2522,13 @@
       list.textContent = '';
       opts.forEach(function (o, i) {
         var g = (byFile ? o.file.split('/').pop() : '') + (o.nScores > 1 ? (byFile ? ' · ' : '') + (o.score || I18N.t('vt.midi.lypick.piece.text', { n: o.n })) : '');
+        var one = g && o.nStaves === 1;   /* a piece with one staff (60 studies in one file): one line, the piece's name */
+        if (one) g = '';
         if (g && g !== last) { var h = document.createElement('div'); h.className = 'ly-group'; h.textContent = g; list.appendChild(h); }
         last = g;
         var lab = document.createElement('label'), inp = document.createElement('input'), sp = document.createElement('span');
         lab.className = 'ly-opt'; inp.type = 'radio'; inp.name = 'lyPart'; inp.value = i; inp.checked = i === def;
-        sp.textContent = o.name; lab.appendChild(inp); lab.appendChild(sp); list.appendChild(lab);
+        sp.textContent = one ? (byFile ? o.file.split('/').pop() + ' · ' : '') + (o.score || I18N.t('vt.midi.lypick.piece.text', { n: o.n })) : o.name; lab.appendChild(inp); lab.appendChild(sp); list.appendChild(lab);
       });
       function chosen() { var c = list.querySelector('input:checked'); return c ? opts[+c.value] : null; }
       function end(o) {
@@ -2548,7 +2550,22 @@
       var sel = list.querySelector('input:checked'); if (sel) { sel.focus(); if (sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' }); }
     });
   }
+  /* a score sent as .txt (Trix, Dec 2026: RedNote on phones only sends .txt, so users add it: x.ly.in.txt, x.xml.txt):
+     the name without .txt if that is a score's, else what the bytes look like (zip, MIDI, MusicXML, LilyPond) */
+  function realName(fname, raw) {
+    if (!/\.txt$/i.test(fname)) return fname;
+    var bare = fname.replace(/(\.txt)+$/i, '');
+    if (OK_EXT.test(bare)) return bare;
+    var u8 = new Uint8Array(raw);
+    if (isZip(u8)) return bare + '.zip';
+    if (u8[0] === 0x4d && u8[1] === 0x54 && u8[2] === 0x68 && u8[3] === 0x64) return bare + '.mid';   /* MThd */
+    var head = new TextDecoder().decode(u8.subarray(0, 4096));
+    if (looksXml(u8) && /<score-(partwise|timewise)\b/.test(head)) return bare + '.musicxml';
+    if (/\\(version|relative|score|new\s+Staff|header|fixed)\b/.test(new TextDecoder().decode(u8.subarray(0, 200000)))) return bare + '.ly';
+    return fname;
+  }
   function importBytes(fname, raw, ly) {   /* ly: from lyImport ({ name, after: sentences to add under the tune }) */
+      if (!ly) fname = realName(fname, raw);
       if (!OK_EXT.test(fname)) { say(I18N.t('vt.midi.choosefile.error'), true); return; }
       if (!ly && (LY_EXT.test(fname) || /\.zip$/i.test(fname)) && lyImport(fname, raw)) return;
       if (!ly && /\.zip$/i.test(fname) && !isZip(new Uint8Array(raw))) { say(I18N.t('vt.midi.lyerr.read.error'), true); return; }

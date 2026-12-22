@@ -161,6 +161,28 @@
   function anyPitch(w) { for (var k in LANGS) if (LANGS[k](w)) return true; return false; }
   function is(t, k, v) { return t && t[0] === k && (v === undefined || t[1] === v); }
 
+  /* m4 templates (.ly.in, e.g. Wohlfahrt Op. 45 from a RedNote user, Dec 2026): define(`…', `…'), foreach(…) and the like
+     make the scores when the file is built; we cannot run them, so each call is taken out whole (m4 quotes are ` … ').
+     Only calls at the start of a line whose first argument is m4-quoted, so LilyPond text is never touched */
+  var M4 = /(^|\n)[ \t]*(define|undefine|foreach|forloop|include|sinclude|divert|ifdef|ifelse|changequote|pushdef|popdef)\(\s*`/g;
+  function dropM4(t, info) {
+    var out = '', last = 0, m;
+    M4.lastIndex = 0;
+    while ((m = M4.exec(t))) {
+      var a = m.index + m[1].length, i = t.indexOf('(', a) + 1, pd = 0, qd = 0;
+      for (; i < t.length; i++) {
+        var c = t[i];
+        if (c === '`') qd++;
+        else if (c === "'" && qd) qd--;
+        else if (!qd && c === '(') pd++;
+        else if (!qd && c === ')') { if (!pd) break; pd--; }
+      }
+      if (i >= t.length) break;   /* unbalanced: leave the rest as it is */
+      out += t.slice(last, a) + ' '; last = i + 1; M4.lastIndex = last;
+      info.m4 = (info.m4 || 0) + 1;
+    }
+    return out + t.slice(last);
+  }
   /* ---- reading the files: includes resolved, language, header, variables, scores */
   function baseName(p) { return String(p).replace(/\\/g, '/').split('/').pop(); }
   function load(files, main) {
@@ -175,7 +197,7 @@
     }
     var total = 0;
     function expand(name, depth) {
-      var text = stripComments(String(files[name]).replace(/^﻿/, ''));
+      var text = dropM4(stripComments(String(files[name]).replace(/^﻿/, '')), info);
       return text.replace(/\\include\s*"([^"]+)"/g, function (all, inc) {
         var b = baseName(inc).toLowerCase(), lm = /^([a-z]+)\.ly$/.exec(b);
         if (lm && LANGS[lm[1]] && !byName[b]) { if (!lang) lang = lm[1]; return ' '; }
@@ -197,8 +219,12 @@
     text = text.replace(/\\set\s+(?:Score\.)?Timing\.measurePosition\s*=\s*#\(ly:make-moment\s+(-?\d+)\s*[\s\/]\s*(\d+)[^)]*\)/g, function (a, n, d) { return ' \\vtMpos "' + n + '/' + d + '" '; });
     text = text.replace(/\\barNumberCheck\s*#\s*(\d+)/g, ' \\vtBarNum "$1" ');   /* the engraver's own bar number: checked in build() */
     var oldRel = /ly:set-option\s+'old-relative/.test(text);
+    /* names given a \score in the file itself (before Scheme is dropped: "f = #(define-music-function …)" followed by a
+       \score would otherwise look like "f = \score", and the Reger sonata's 1st movement was lost that way) */
+    var scoreNames = {}, sm, SN = /(^|[\s}])([A-Za-z][A-Za-z_-]*)\s*=\s*\\score\s*\{/g;
+    while ((sm = SN.exec(text))) scoreNames[sm[2]] = 1;
     text = dropScheme(text, info).replace(/([\d.])\s*\*\s*(?=\d)/g, '$1*');
-    return { toks: tokenize(text), lang: langOk ? (lang || 'nederlands') : 'nederlands', badLang: langOk ? null : lang, missing: missing, scheme: info.scheme, oldRel: oldRel };
+    return { toks: tokenize(text), lang: langOk ? (lang || 'nederlands') : 'nederlands', badLang: langOk ? null : lang, missing: missing, scheme: info.scheme, m4: info.m4 || 0, oldRel: oldRel, scoreNames: scoreNames };
   }
 
   /* the end of the brace block / << >> starting at k (index after the closing token) */
@@ -264,9 +290,13 @@
     return h;
   }
 
+  function varLabel(n) {   /* studyXLVII -> Study XLVII, violinOne -> Violin One, Etude_3 -> Etude 3 */
+    var w = n.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }
   /* top level: headers, variables, scores (a file with no \score: its top-level music is one) */
-  function structure(toks) {
-    var vars = {}, own = {}, scores = [], head = {}, loose = [], i = 0;
+  function structure(toks, scoreNames) {
+    var vars = {}, own = {}, scores = [], head = {}, loose = [], i = 0, at = {}, scoreVar = {};
     function scoreBody(a, b) {   /* inside \score { }: its header, its music; \layout \midi dropped */
       var sh = {}, music = [], lay = false, mid = false;
       for (var k = a; k < b;) {
@@ -286,10 +316,14 @@
         if (/^\\(paper|layout|midi)$/.test(t[1]) && t[0] === 'cmd' && is(toks[k + 1], 'p', '{')) { k = blockEnd(toks, k + 1); continue; }
         if ((is(t, 'cmd', '\\book') || is(t, 'cmd', '\\bookpart')) && is(toks[k + 1], 'p', '{')) { var eb = blockEnd(toks, k + 1); walk(k + 2, eb - 1, false); k = eb; continue; }
         if (is(t, 'cmd', '\\score') && is(toks[k + 1], 'p', '{')) { var es = blockEnd(toks, k + 1); var sb = scoreBody(k + 2, es - 1); sb.vars = Object.assign({}, vars); scores.push(sb); k = es; continue; }   /* variables as they stand here: a later file may redefine them */
+        if (t[0] === 'cmd' && scoreVar[t[1].slice(1)]) { scores.push(scoreVar[t[1].slice(1)]); k++; continue; }   /* \myScore: a \score kept in a variable, used here */
         if ((t[0] === 'word' || t[0] === 'str') && is(toks[k + 1], 'p', '=')) {   /* name = value */
           var nm = t[0] === 'str' ? t[1].slice(1, -1) : t[1], v0 = k + 2, v = toks[v0];
+          if (is(v, 'cmd', '\\score') && is(toks[v0 + 1], 'p', '{') && scoreNames && scoreNames[nm]) {   /* name = \score { … }: a score only where it is used (Wohlfahrt's bowing patterns are never used without m4) */
+            var es0 = blockEnd(toks, v0 + 1), sv = scoreBody(v0 + 2, es0 - 1); sv.vars = Object.assign({}, vars); scoreVar[nm] = sv; own[nm] = 1; k = es0; continue;
+          }
           if (v && (is(v, 'p', '{') || is(v, 'sim', '<<') || (v[0] === 'cmd' && /^\\(relative|fixed|transpose|new|context|times|tuplet|repeat|grace|chordmode|lyricmode|drummode|figuremode|chords|lyrics|addlyrics|notemode|tag|keepWithTag|removeWithTag)$/.test(v[1])) || (v[0] === 'cmd' && vars[v[1].slice(1)]))) {
-            var ev = exprEnd(toks, v0, vars); vars[nm] = toks.slice(v0, ev); k = ev; continue;
+            var ev = exprEnd(toks, v0, vars); vars[nm] = toks.slice(v0, ev); at[nm] = [v0, ev]; k = ev; continue;
           }
           own[nm] = 1;   /* defined by the file itself (Scheme, markup, a number): not an unknown command when used */
           if (v && (v[0] === 'word' || v[0] === 'str') && is(toks[v0 + 1], 'p', '=')) { k = v0; continue; }   /* its value was Scheme (dropped): the next word starts the next definition */
@@ -305,6 +339,12 @@
     }
     walk(0, toks.length, true);
     if (!scores.length && loose.length) scores.push({ head: {}, music: loose, vars: vars });
+    if (!scores.length) {   /* only variables (a template made by m4 or a script, or a file meant to be included): each piece of music
+                               no other variable uses is offered as a score, named after its variable */
+      var used = {};
+      Object.keys(vars).forEach(function (n) { vars[n].forEach(function (x) { if (x[0] === 'cmd' && x[1].slice(1) !== n && vars[x[1].slice(1)]) used[x[1].slice(1)] = 1; }); });
+      Object.keys(at).forEach(function (n) { if (!used[n]) scores.push({ head: { piece: varLabel(n) }, music: [at[n]], vars: vars, fromVar: true }); });
+    }
     return { vars: vars, scores: scores, head: head, own: own };
   }
 
@@ -1033,7 +1073,7 @@
 
   /* ---- the public part */
   function prepare(files, main, which) {   /* which 'midi': the scores LilyPond writes MIDI files for, in order (tests compare with those) */
-    var L = load(files, main), st = structure(L.toks), skippedCtx = {}, scores = [];
+    var L = load(files, main), st = structure(L.toks, L.scoreNames), skippedCtx = {}, scores = [];
     OWN = st.own; OLDREL = L.oldRel;
     var printed = st.scores.filter(function (sc) { return which === 'midi' ? sc.midi : !sc.midiOnly; });
     (printed.length || which === 'midi' ? printed : st.scores).forEach(function (sc, i) {
@@ -1075,6 +1115,7 @@
     if (pr.L.missing.length) skipped.push(['missing', pr.L.missing.join(', ')]);
     if (pr.L.badLang) skipped.push(['lang', pr.L.badLang]);
     if (pr.L.scheme) skipped.push(['scheme', pr.L.scheme]);
+    if (pr.L.m4) skipped.push(['m4', pr.L.m4]);   /* m4 template calls taken out (not said to the user: the pieces are offered instead) */
     var unk = [], ctx = {};
     Object.keys(notes).forEach(function (k) {
       var kind = k.split(':')[0], what = k.slice(kind.length + 1);

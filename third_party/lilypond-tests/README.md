@@ -19,6 +19,7 @@ key signatures, and bar count. See the test for the known differences (grace not
 | `Blake_op2_no_1-lys.zip` | Benjamin Blake, Duett op. 2 no. 1 (violin and viola) | Huw Richards | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [zip](https://www.mutopiaproject.org/ftp/BlakeB/Blake_op_2/Blake_op2_no_1/Blake_op2_no_1-lys.zip) |
 | `romanze-lys.zip` | Ferdinand Laub, Romanze for violin and piano | Felix Janda | Public Domain | [zip](https://www.mutopiaproject.org/ftp/LaubF/O7/romanze/romanze-lys.zip) |
 | `bach-bwv1041-part-violin-solo-lys.zip` | Bach, Violin Concerto no. 1 BWV 1041, violin solo | Federico Bruni and Javier Ruiz-Alma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [zip](https://www.mutopiaproject.org/ftp/BachJS/BWV1041/bach-bwv1041-part-violin-solo/bach-bwv1041-part-violin-solo-lys.zip) |
+| `wohlfahrt-op45.ly.in` | Franz Wohlfahrt, Sixty Studies op. 45 (ed. Gaston Blay) | Philipp Büttgenbach (2016) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | sent by a user as `.ly.in.txt` (2026-12-22); an m4 template, no MIDI: checked against the file's own bar numbers |
 
 The MIDI files in `midi/` come from the same Mutopia folders (the `.mid` or `-mids.zip` next to each source),
 under the same licence as their piece. The Rieding concerto used for the built-in tune has its own folder,
