@@ -55,11 +55,16 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             reply(v)
         }.resume()
     }
-    /* MIDI player Import (Trix): a picker that offers only MIDI and MusicXML files (.mid .midi .musicxml .xml .mxl);
-       .mxl / .musicxml are declared in Info.plist (UTImportedTypeDeclarations) so iOS knows them */
+    /* MIDI player Import (Trix): a picker that offers only MIDI, MusicXML and LilyPond files (.mid .midi .musicxml .xml
+       .mxl .ly .ily .lyi .ly.in .zip); .mxl / .musicxml / .ly (.ily .lyi) / .in are declared in Info.plist
+       (UTImportedTypeDeclarations) so iOS knows them; the page reads LilyPond itself (src/ly.js) */
+    private func scoreTypes() -> [UTType] {
+        var types: [UTType] = [.midi, .xml, .zip]
+        for e in ["mid", "midi", "mxl", "musicxml", "xml", "ly", "ily", "lyi", "in", "zip"] { if let t = UTType(filenameExtension: e), !types.contains(t) { types.append(t) } }
+        return types
+    }
     private func pickScore() {
-        var types: [UTType] = [.midi, .xml]
-        for e in ["mid", "midi", "mxl", "musicxml", "xml"] { if let t = UTType(filenameExtension: e), !types.contains(t) { types.append(t) } }
+        let types = scoreTypes()
         let p = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
         p.delegate = self
         p.allowsMultipleSelection = false
@@ -171,6 +176,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         var start = page
         if let f = pendingHash, let u = URL(string: page.absoluteString + "#" + f) { start = u; pendingHash = nil }   /* opened by a link */
         #if DEBUG
+        if CommandLine.arguments.contains("-types") { NSLog("VT types %@", scoreTypes().map { $0.identifier + "(" + ($0.isDynamic ? "dyn" : "ok") + ")" }.joined(separator: " ")) }   /* test hook */
         if let i = CommandLine.arguments.firstIndex(of: "-hash"), i + 1 < CommandLine.arguments.count,
            let u = URL(string: page.absoluteString + "#" + CommandLine.arguments[i + 1]) { start = u }   /* test hook: open a tool directly */
         #endif

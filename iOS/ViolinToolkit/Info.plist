@@ -117,6 +117,46 @@
 				</array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>LilyPond</string>
+			<key>UTTypeIdentifier</key>
+			<string>org.lilypond.source</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>ly</string>
+					<string>ily</string>
+					<string>lyi</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>text/x-lilypond</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>LilyPond template</string>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.trix69.violintoolkit.template-in</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>in</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>
