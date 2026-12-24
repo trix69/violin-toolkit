@@ -330,3 +330,10 @@ violin = the Canto line (32 bars), piano = the left hand (bass, then the bar's c
 8a lines say); the right hand doubles the voice and is left out, as is the 6-bar piano ending. `conf.py`: 3/8, B-flat
 major, bars 1-32 repeated, dotted crotchet = 54, f/p as printed at bars 17, 21, 25, 29.
 `python3 -I mendelssohn/build.py santa_lucia ../../src/midi/santa_lucia.mxl`
+
+## Jingle Bells, added 2026-12-25
+
+No open file of the familiar version exists (IMSLP: the 1857 first edition has the older chorus; typeset ones are brass/choir or
+NC-licensed; nothing on Mutopia), so we wrote it, as Twinkle (Trix's choice): `jingle_bells/tokens.txt` (written by a short
+script, kept as the source) = the melody as commonly sung, G major, 4/4, 32 bars; piano = our bass + chord (root, chord,
+fifth, chord). `python3 -I mendelssohn/build.py jingle_bells ../../src/midi/jingle_bells.mxl`. CC0 1.0.

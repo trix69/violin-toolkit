@@ -637,6 +637,7 @@ SCORE_CREDITS = [
     ("Soldier's Joy", 'Traditional', "Mutopia Project no. 510 (fiddle tune for violin and guitar chords, transcribed by ear), the melody; converted to MusicXML by Violin Toolkit; crotchet = 120 (the edition's MIDI)", 'Public Domain'),
     ('The Holly and the Ivy', 'Traditional', "Mutopia Project no. 644 (carol), the melody; converted to MusicXML by Violin Toolkit; crotchet = 120 (the edition's MIDI)", 'Public Domain'),
     ('Silent Night (Stille Nacht)', 'Franz Xaver Gruber', "Mutopia Project no. 1295 (hymn tune for four voices, typeset by Steve Dunlop), the soprano played by the violin with alto, tenor and bass as accompaniment; converted to MusicXML by Violin Toolkit; dotted crotchet = 52 (set by Violin Toolkit)", 'Public Domain'),
+    ('Jingle Bells', 'James Lord Pierpont', 'The melody as commonly sung today (The One Horse Open Sleigh, 1857); engraved by Violin Toolkit, 2026, with our own simple piano accompaniment', 'CC0 1.0'),
     ('Home! Sweet Home!', 'Henry Rowley Bishop', "Mutopia Project no. 435 (song for voice and piano), the voice part played by the violin with the piano as accompaniment; converted to MusicXML by Violin Toolkit; crotchet = 90 (the edition's MIDI)", 'Public Domain'),
     ('Santa Lucia', 'Teodoro Cottrau', "Barcarola napoletana, 1849; from the edition Naples: T. Cottrau, ca. 1872, plate 16182 (IMSLP #318686, scan): the voice part played by the violin, the piano's left hand as accompaniment (its right hand doubles the voice); engraved by Violin Toolkit, 2026, played twice; dotted crotchet = 54 (set by Violin Toolkit)", 'Public Domain (edition); our engraving CC0 1.0'),
     ('Heidenröslein', 'Franz Schubert', 'Op. 3 No. 3, D. 257; OpenScore Lieder (scores/Schubert,_Franz/Op.3/3_Heidenröslein,_D.257/lc30321236.mxl, taken 2026-11-16), the voice part played by the violin, the piano as accompaniment; the voice part written an octave lower (the transcription notates it an octave up under an octave treble clef)', 'MusicXML: OpenScore (CC0 1.0)'),
@@ -721,6 +722,7 @@ SCORE_SOURCE = {
     'soldiers_joy.mxl': 'Mutopia Project #510, melody, MusicXML by Violin Toolkit · Public Domain',
     'holly_ivy.mxl': 'Mutopia Project #644, melody, MusicXML by Violin Toolkit · Public Domain',
     'silent_night.mxl': 'Mutopia Project #1295 (typeset by Steve Dunlop), MusicXML by Violin Toolkit · Public Domain',
+    'jingle_bells.mxl': 'Engraved by Violin Toolkit, 2026, with our piano accompaniment · CC0 1.0',
     'home_sweet_home.mxl': 'Mutopia Project #435, voice part played by the violin, MusicXML by Violin Toolkit · Public Domain',
     'santa_lucia.mxl': 'Cottrau edition ca. 1872 (IMSLP #318686), voice part played by the violin, engraved by Violin Toolkit · Public Domain',
     'schubert_heidenroeslein.mxl': 'OpenScore Lieder (Op. 3 No. 3, D. 257), the voice part played by the violin · CC0 1.0',
@@ -734,6 +736,7 @@ MIDI_DEMOS = [('twinkle.mxl', 'Twinkle, Twinkle, Little Star', 'Traditional'),
               ('soldiers_joy.mxl', "Soldier's Joy", 'Traditional'),
               ('holly_ivy.mxl', 'The Holly and the Ivy', 'Traditional'),
               ('silent_night.mxl', 'Silent Night (Stille Nacht)', 'Franz Xaver Gruber'),
+              ('jingle_bells.mxl', 'Jingle Bells', 'James Lord Pierpont'),
               ('home_sweet_home.mxl', 'Home! Sweet Home!', 'Henry Rowley Bishop'),
               ('santa_lucia.mxl', 'Santa Lucia', 'Teodoro Cottrau'),
               ('minuets.mxl', 'Minuets in G major and G minor, BWV Anh. 114–115', 'Christian Petzold (formerly attributed to J. S. Bach)'),
@@ -855,7 +858,7 @@ TUNE_CODES = {'twinkle.mxl': 'tw', 'ode.mid': 'od', 'minuets.mxl': 'mn', 'minuet
               'ave_maria.mxl': 'am', 'gounod_ave_maria.mxl': 'gm', 'standchen.mxl': 'st', 'cygne.mxl': 'sw', 'meditation.mxl': 'me', 'massenet_elegie.mxl': 'el', 'humoresque.mxl': 'hu',
               'habanera.mxl': 'hb', 'porunacabeza.mxl': 'pc', 'valse.mxl': 'va', 'mountain_king.mid': 'mk', 'little_swans.mxl': 'ls', 'brahms_wiegenlied.mxl': 'wg', 'faure_reve.mxl': 'ar', 'haydn_emperor.mxl': 'he', 'tchaikovsky_cantabile.mxl': 'tq', 'dvorak_american.mxl': 'da', 'borodin_nocturne.mxl': 'bn', 'canon.mxl': 'cn',
               'rv356.mxl': 'rv', 'bach1043.mxl': 'b4', 'bach1041.mxl': 'b1', 'bach1042.mxl': 'b2', 'romance.mxl': 'ro', 'romance40.mxl': 'r4', 'rieding35.mxl': 'ri', 'mendelssohn.mxl': 'mc', 'tchaikovsky35.mxl': 'tc', 'beethoven61.mxl': 'bc',
-              'hungarian5.mxl': 'hd', 'campanella.mxl': 'lc', 'paganini24.mxl': 'p4', 'handel361_1.mxl': 'h1', 'handel361_2.mxl': 'h2', 'handel361_3.mxl': 'h3', 'handel361_4.mxl': 'h4', 'handel370_1.mxl': 'f1', 'handel370_2.mxl': 'f2', 'handel370_3.mxl': 'f3', 'handel370_4.mxl': 'f4', 'eccles_1.mxl': 'e1', 'eccles_2.mxl': 'e2', 'eccles_3.mxl': 'e3', 'eccles_4.mxl': 'e4', 'greensleeves.mxl': 'gs', 'soldiers_joy.mxl': 'sj', 'holly_ivy.mxl': 'hi', 'silent_night.mxl': 'sn', 'home_sweet_home.mxl': 'hs', 'santa_lucia.mxl': 'sl', 'schubert_heidenroeslein.mxl': 'hr', 'schubert_an_die_musik.mxl': 'dm', 'schubert_forelle.mxl': 'fo', 'schubert_lindenbaum.mxl': 'lb', 'csardas.mxl': 'cs', 'bach1006_gavotte.mxl': 'bg', 'bach1003_andante.mxl': 'ba', 'bach1001_adagio.mxl': 'bd', 'bach1006_preludio.mxl': 'bp', 'cancan.mxl': 'cc', 'spring.mxl': 'sp', 'autumn.mxl': 'au', 'winter.mxl': 'wi',
+              'hungarian5.mxl': 'hd', 'campanella.mxl': 'lc', 'paganini24.mxl': 'p4', 'handel361_1.mxl': 'h1', 'handel361_2.mxl': 'h2', 'handel361_3.mxl': 'h3', 'handel361_4.mxl': 'h4', 'handel370_1.mxl': 'f1', 'handel370_2.mxl': 'f2', 'handel370_3.mxl': 'f3', 'handel370_4.mxl': 'f4', 'eccles_1.mxl': 'e1', 'eccles_2.mxl': 'e2', 'eccles_3.mxl': 'e3', 'eccles_4.mxl': 'e4', 'greensleeves.mxl': 'gs', 'soldiers_joy.mxl': 'sj', 'holly_ivy.mxl': 'hi', 'silent_night.mxl': 'sn', 'home_sweet_home.mxl': 'hs', 'jingle_bells.mxl': 'jb', 'santa_lucia.mxl': 'sl', 'schubert_heidenroeslein.mxl': 'hr', 'schubert_an_die_musik.mxl': 'dm', 'schubert_forelle.mxl': 'fo', 'schubert_lindenbaum.mxl': 'lb', 'csardas.mxl': 'cs', 'bach1006_gavotte.mxl': 'bg', 'bach1003_andante.mxl': 'ba', 'bach1001_adagio.mxl': 'bd', 'bach1006_preludio.mxl': 'bp', 'cancan.mxl': 'cc', 'spring.mxl': 'sp', 'autumn.mxl': 'au', 'winter.mxl': 'wi',
               'winter_largo.mxl': 'wl', 'summer.mxl': 'su', 'serenade.mxl': 'se'}
 # the Score credits window lists the tunes in the same order as the tune dropdown (Trix, 2026-11-17)
 _DEMO_ORDER = [t for f, t, c in MIDI_DEMOS]
