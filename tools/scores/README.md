@@ -328,7 +328,7 @@ file, so it was read bar by bar from 3000 px renders (`pdfpng.swift`, `staffline
 `pitchguide2.swift`; page 2 is skewed, so zoomed crops were read against the visible lines). `santa_lucia/tokens.txt`:
 violin = the Canto line (32 bars), piano = the left hand (bass, then the bar's chord twice, the chords an octave up as the
 8a lines say); the right hand doubles the voice and is left out, as is the 6-bar piano ending. `conf.py`: 3/8, B-flat
-major, bars 1-32 repeated, dotted crotchet = 54, f/p as printed at bars 17, 21, 25, 29.
+major, bars 1-32 repeated, dotted crotchet = 46 (was 54), f/p as printed at bars 17, 21, 25, 29.
 `python3 -I mendelssohn/build.py santa_lucia ../../src/midi/santa_lucia.mxl`
 
 ## Jingle Bells, added 2026-12-25

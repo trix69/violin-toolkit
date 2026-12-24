@@ -8,7 +8,7 @@ PROG = [41, 1]
 CLEF = [('G', 2), ('F', 4)]
 KEY = lambda b: -2; MODE = 'major'
 TIME = (3, 8)
-TEMPO = {1: ('Barcarola', 81)}   # dotted crotchet 54
+TEMPO = {1: ('Barcarola', 69)}   # dotted crotchet 46 (was 54; Trix: too fast)
 FWD = {1}; BWD = {32}; LAST = 32
 TITLE = 'Santa Lucia'; COMPOSER = 'Teodoro Cottrau'; EXTRA_CREATORS = []
 RIGHTS = 'Public domain (Naples: T. Cottrau, ca.1872, IMSLP #318686); transcribed by Violin Toolkit 2026, CC0 1.0'
