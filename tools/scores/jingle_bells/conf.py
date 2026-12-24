@@ -6,7 +6,7 @@ PROG = [41, 1]
 CLEF = [('G', 2), ('F', 4)]
 KEY = lambda b: 1; MODE = 'major'
 TIME = (4, 4)
-TEMPO = {1: ('Allegro', 112)}
+TEMPO = {1: ('Allegro', 144)}
 FWD = set(); BWD = set(); LAST = 32
 TITLE = 'Jingle Bells'; COMPOSER = 'James Lord Pierpont'; EXTRA_CREATORS = []
 RIGHTS = 'Melody public domain (Pierpont, 1857); this setting by Violin Toolkit 2026, CC0 1.0'
