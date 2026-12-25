@@ -4238,9 +4238,15 @@
   });
   function paSay(text) { paWarn.textContent = text; paWarn.hidden = !text; }
   function paBegin(sound) {
-    if (!APP.board.prime()) return;   /* inside the tap: the sound engine may start (iPhone) */
+    /* iPhone (Trix, 2026-12-26: the take heard nothing): the audio session to play-and-record BEFORE the sound engine starts, as
+       Pitch Check and the Tuner do. A context already running in 'playback' (the tune played before) gets silence from the
+       microphone after the switch, so then a fresh one (APP.renew closes the old at the next start) */
+    var micOn = false; for (var mk in APP.mics) if (APP.mics[mk]) micOn = true;
+    if (!micOn && navigator.audioSession && navigator.audioSession.type !== 'play-and-record') APP.audioGen++;
+    APP.mic('pa', true);
+    if (!APP.board.prime()) { APP.mic('pa', false); return; }   /* inside the tap: the sound engine may start (iPhone) */
     var au = APP.board.audio(), ctx = au && au.ctx;
-    if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { paSay('The microphone is not available.'); return; }
+    if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { APP.mic('pa', false); paSay('The microphone is not available.'); return; }
     paLiveReset();
     var T = paTake = { state: 'starting', sound: sound, ctx: ctx, f0: -1, next: -1, fr: ASSESS.framer(ctx.sampleRate, window.yin, { peaks: song.notes.some(function (n, i) { return i && !n.grace && !song.notes[i - 1].grace && Math.abs(n.t - song.notes[i - 1].t) < 1e-4; }) }), quietSince: 0, warned: false, ctxGo: 0, recEnd: 0 };
     paRes = null; paBrowse = null; paClearTints(); paSay(''); paCardClose(); paUi();
