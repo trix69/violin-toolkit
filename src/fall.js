@@ -133,7 +133,7 @@
       if (n.si < 0 || n.si > 3 || n.t > at || n.e < at - 0.3 * sp) return;
       var after = (at - n.e) / sp; if (after > 0.25) return;
       var l = after > 0 ? 1 - after / 0.25 : 1; lit[n.si] = Math.max(lit[n.si], l);
-      if (o.playing && (n.e - n.t) / sp >= 0.25) shake[n.si] = Math.max(shake[n.si], 5 * mm * l * (0.6 + 0.4 * Math.exp(-(at - n.t) / sp * 2.5)));
+      if (o.playing && (n.e - n.t) / sp >= 0.25) shake[n.si] = Math.max(shake[n.si], 2.5 * mm * l *   /* half the VR panel's swing (Trix, 2026-12-26) */ (0.6 + 0.4 * Math.exp(-(at - n.t) / sp * 2.5)));
     });
     var swing = Math.sin(at / sp * 2 * Math.PI * 10), N = 24;
     for (var g = 0; g < 4; g++) {
