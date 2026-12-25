@@ -38,6 +38,16 @@
         hand: n.half ? 0 : n.hand == null ? -1 : n.hand, harm: !!n.harm, alter: g[0], out: g[1], grace: !!n.grace,
         dot: /staccat|spiccato/.test(art), pz: !!n.pz, left: /stopped/.test(art), acc: (n.art || []).indexOf('accent') >= 0, strong: (n.art || []).indexOf('strong-accent') >= 0 };   /* two kinds, drawn apart on purpose (Trix, 2026-12-26): > and ^ */
     });
+    /* as long as written, not as the file sounds it (Trix, 2026-12-26: a MIDI file's notes cut short left big gaps): a note held to the
+       next one as the score shows it (a short breath is no rest) meets it; a rest after it, or staccato, pizzicato, a grace: its own */
+    var ns = song.notes;
+    tiles.forEach(function (d, i) {
+      var n = ns[i]; if (d.grace || d.dot || d.pz || n.b == null || !song.beatSec) return;
+      var j = i + 1; while (j < ns.length && ns[j].b <= n.b + 1e-6) j++;
+      var wl = n.full || n.len || 0, we = wl > 0 ? sec(n.b + wl) : d.e;
+      if (j < ns.length && n.b + wl >= ns[j].b - 1e-3) we = ns[j].t;   /* written up to the next note: to its start */
+      if (we > d.e) d.e = we;
+    });
     /* the hand's positions in turn: an open string leaves the hand where it is */
     var runs = [];
     tiles.forEach(function (n) {
