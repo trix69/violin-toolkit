@@ -259,18 +259,17 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-nm-o { font-size: 9px; }   /* the octave number: smaller and lowered (D4) */
 /* Player's view (Trix, 2026-12-14): the neck as seen from the chin, a canvas over the flat board (midi.js pvDraw);
    its button above Full screen on the board's right edge */
-/* the view switch (Trix, 2026-12-26): waterfall, player's view, fingerboard, one above the other on the board's right; the one
-   showing highlighted; the player's view shows 3D or 2D while it is on and a second tap changes it */
-.mp-views { position: absolute; z-index: 4; display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); box-shadow: 0 2px 8px rgba(0,0,0,.28); }
-.mp-views .mp-vw { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; background: transparent; color: var(--fg); font: 700 14px/1 inherit; cursor: pointer; }
-.mp-views .mp-vw svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.mp-views .mp-vw[aria-checked="true"] { background: var(--accent); color: var(--on-accent); }
-.mp-views .mp-vw:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#mpPvBtn .mp-vw-dim { display: none; font-size: 14px; font-weight: 700; }
-#mpPvBtn.dim .mp-vw-dim { display: block; } #mpPvBtn.dim .i-pv { display: none; }
-.shell:not([data-view="midi"]) .mp-views, .shell.mp-fs .mp-views { display: none; }
-/* full screen only by turning a phone sideways (Trix, 2026-12-26): no button for it in the player */
-.shell[data-view="midi"]:not(.mp-fs) #mpFull { display: none !important; }
+.mp-views { display: flex; gap: 2px; }
+.mp-vw { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 9px; display: grid; place-items: center; background: transparent; color: var(--sc-ink); cursor: pointer; }
+.mp-vw svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mp-vw[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.mp-vw:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mp-vwmore { width: 22px; }
+.mp-vwmore svg { width: 16px; height: 16px; transition: transform .15s; }
+.mp-tools.open .mp-vwmore svg { transform: scaleX(-1); }
+.mp-tools:not(.open) .mp-views { display: none; }
+.shell:not([data-view="midi"]) .mp-views, .shell:not([data-view="midi"]) .mp-vw, .shell:not([data-view="midi"]) .mp-tsep,
+.shell.mp-fs .mp-views, .shell.mp-fs .mp-vw, .shell.mp-fs .mp-tsep { display: none; }
 .mp-pv { position: absolute; z-index: 3; overflow: hidden; border-radius: 14px; pointer-events: none; }
 .mp-pv[hidden], .shell:not([data-view="midi"]) .mp-pv { display: none; }
 .mp-pv canvas { display: block; position: relative; }
@@ -294,7 +293,8 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-wf canvas { display: block; }
 .shell.mp-wf-on:not(.mp-fs) #view-board .stage { visibility: hidden; }
 .shell.mp-wf-on #mpFull { display: none; }
-
+#mpPv3Btn { position: absolute; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.25); border-radius: 10px; color: var(--fg); font-size: 14px; font-weight: 700; }   /* 2D / 3D, where the turn-sideways button is on the flat board (Trix) */
+.shell:not(.mp-pv-on) #mpPv3Btn, .shell:not([data-view="midi"]) #mpPv3Btn, #mpPv3Btn[hidden] { display: none; }
 .mp-pv.turn { pointer-events: auto; touch-action: none; cursor: grab; }   /* the 3D violin turns and zooms (Trix) */
 .mp-pv.turn:active { cursor: grabbing; }
 .mp-pv-reset { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border-radius: 10px; pointer-events: auto; color: var(--fg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }

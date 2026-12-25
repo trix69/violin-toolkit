@@ -5412,28 +5412,32 @@
     pvBox.addEventListener('wheel', function (e) { if (!pv3On()) return; e.preventDefault(); pvTurn(0, 0, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   }
   function pvLive() { return pvOn && shown && !full && !paOn && !wfOn; }
-  /* the view switch (Trix, 2026-12-26): waterfall, player's view, fingerboard; the one showing highlighted. The player's view
-     shows 3D or 2D while it is on (what is drawn), and a second tap changes it; the titles say what a tap does */
-  var vwBox = $('mpViews'), bdBtn = $('mpBoardBtn');
+  /* the views on the score (Trix, 2026-12-26): folded, the player's view beside Fingerings; the arrow opens the waterfall and the
+     fingerboard. The view showing highlighted. The player's view tapped again goes back to the view before it */
+  var vwTools = $('mpTools'), vwMore = $('mpVwMore'), bdBtn = $('mpBoardBtn'), vwBack = 'board';
   function vwMode() { return wfOn ? 'wf' : pvOn ? 'pv' : 'board'; }
+  function vwFold(open) { vwTools.classList.toggle('open', open); vwMore.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  function vwGo(m) {
+    var was = vwMode(); vwFold(false); if (m === was) return;
+    if (m === 'pv') vwBack = was;
+    if (m === 'wf') { if (pvOn) { pvOn = false; try { localStorage.setItem('violin-midi-pv', 'off'); } catch (e) {} } wfSet(true); return; }
+    if (wfOn) { wfOn = false; try { localStorage.setItem('violin-midi-wf', 'off'); } catch (e) {} }
+    pvSet(m === 'pv');
+  }
   function pvUi() {
-    var m = vwMode(), can3 = pv3.state !== 'off';
-    var wfBtn = $('mpWfBtn');   /* the waterfall's section comes later in this file */
-    [[wfBtn, 'wf'], [pvBtn, 'pv'], [bdBtn, 'board']].forEach(function (x) { x[0].setAttribute('aria-checked', m === x[1] ? 'true' : 'false'); });
-    pvBtn.classList.toggle('dim', m === 'pv'); $('mpPv3Txt').textContent = pv3Shows() ? '3D' : '2D';
-    var tw = I18N.t('vt.midi.waterfall.button.title'), tb = I18N.t('vt.midi.boardview.button.title');
-    var tp = m !== 'pv' || !can3 ? I18N.t('vt.midi.playerview.button.title') : pv3Shows() ? I18N.t('vt.midi.pv.showdrawn.button.title') : I18N.t('vt.midi.pv.showmodel.button.title');
-    wfBtn.title = tw; wfBtn.setAttribute('aria-label', tw); bdBtn.title = tb; bdBtn.setAttribute('aria-label', tb); pvBtn.title = tp; pvBtn.setAttribute('aria-label', tp + (m === 'pv' ? ' (' + $('mpPv3Txt').textContent + ')' : ''));
+    var m = vwMode(), wb = $('mpWfBtn');
+    [[wb, 'wf', 'vt.midi.waterfall.button.title'], [pvBtn, 'pv', 'vt.midi.playerview.button.title'], [bdBtn, 'board', 'vt.midi.boardview.button.title']].forEach(function (x) {
+      var t = I18N.t(x[2]); x[0].title = t; x[0].setAttribute('aria-label', t); x[0].setAttribute('aria-pressed', m === x[1] ? 'true' : 'false');
+    });
     shellEl.classList.toggle('mp-pv-on', pvLive());
     if (pvBox) pvBox.hidden = !pvLive();
   }
   function pvPlace() {
     wfPlace();
     pvUi();
-    var b = vwBox.style;
-    if (full) { b.display = 'none'; return; }
-    b.display = '';
-    b.left = (stageEl.offsetLeft + stageEl.offsetWidth - vwBox.offsetWidth - 8) + 'px'; b.top = (stageEl.offsetTop + stageEl.offsetHeight - vwBox.offsetHeight - 8) + 'px';   /* bottom right, where the turn-sideways button was */
+    if (full) return;
+    var b3 = pv3Btn.style;   /* 2D / 3D: in the corner the turn-sideways button has on the flat board */
+    b3.left = (stageEl.offsetLeft + stageEl.offsetWidth - 46) + 'px'; b3.top = (stageEl.offsetTop + stageEl.offsetHeight - 46) + 'px';
     pv3Ui();
     if (!pvLive()) return;
     pvMake(); if (pv3Want) pv3Start();
@@ -5446,16 +5450,21 @@
   }
   function pv3Coach() { if (APP.coach && shown && pvLive() && pv3On()) APP.coach.maybe('midi:pv3'); }   /* the 3D violin's tour, the first time it shows (Trix) */
   APP.pv3Coach = pv3Coach;
-  function pv3Ui() {   /* the player's view button shows what is drawn, 3D or 2D (offline without the 3D file: 2D) */
-    pvUi();
+  var pv3Btn = $('mpPv3Btn'); stageEl.parentNode.insertBefore(pv3Btn, stageEl.nextSibling);   /* placed over the board, as the view button */
+  function pv3Ui() {   /* the button shows the one it switches to, as the view button does; hidden where 3D cannot be drawn */
+    var to3 = !pv3Shows();   /* offline without the 3D file the drawn violin shows: the button offers 3D (Trix) */
+    pv3Btn.hidden = pv3.state === 'off';
+    $('mpPv3Txt').textContent = to3 ? '3D' : '2D';
+    var tip = to3 ? I18N.t('vt.midi.pv.showmodel.button.title') : I18N.t('vt.midi.pv.showdrawn.button.title');
+    pv3Btn.title = tip; pv3Btn.setAttribute('aria-label', tip);
     if (pv3Card || pv3.why || pv3.fetching) pv3Msg();
   }
-  function pv3Flip() {
+  pv3Btn.addEventListener('click', function () {
     pv3Want = !pv3Shows(); try { localStorage.setItem('violin-midi-pv3', pv3Want ? '3d' : '2d'); } catch (e) {}
     pv3.key = ''; pv3.why = '';
     if (pv3Want && pv3.state === 'failed') pv3.tried = 0;   /* asked for 3D: try the download again now */
     pv3Msg(); pvPlace();
-  }
+  });
   /* the 3D violin's message (Trix): offline and not downloaded yet, or the download failed; a note while it downloads */
   var pv3Card = null, pv3Note = null;
   function pv3Msg() {
@@ -5491,18 +5500,12 @@
     if (shown) appCall('rotate', !on && !wfOn);   /* the phone apps turn sideways only for the fingerboard */
     pvPlace();
   }
-  pvBtn.addEventListener('click', function () {   /* on already: 3D <-> 2D; else the player's view */
-    if (vwMode() === 'pv') { if (pv3.state !== 'off') pv3Flip(); return; }
-    wfOn = false; try { localStorage.setItem('violin-midi-wf', 'off'); } catch (e) {} pvSet(true);
-  });
-  bdBtn.addEventListener('click', function () { if (vwMode() === 'board') return; wfOn = false; try { localStorage.setItem('violin-midi-wf', 'off'); } catch (e) {} pvSet(false); });
-  vwBox.addEventListener('keydown', function (e) {   /* arrows move through the three, as a radio group */
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) < 0) return;
-    e.preventDefault(); var o = [wfBtn, pvBtn, bdBtn], i = o.indexOf(document.activeElement); if (i < 0) i = 0;
-    var nx = o[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 2)) % 3]; nx.click(); nx.focus();
-  });
+  pvBtn.addEventListener('click', function () { vwGo(vwMode() === 'pv' ? vwBack : 'pv'); });
+  bdBtn.addEventListener('click', function () { vwGo('board'); });
+  vwMore.addEventListener('click', function () { vwFold(!vwTools.classList.contains('open')); });
+  vwTools.addEventListener('pointerdown', function (e) { e.stopPropagation(); });   /* not a tap on the score */
+  document.addEventListener('pointerdown', function (e) { if (!vwTools.contains(e.target)) vwFold(false); });
   if (APP.onTemper) APP.onTemper.push(function () { if (pvLive()) pvDraw(); });   /* Equal / Just moves the notes, as on the flat board */
-  stageEl.parentNode.insertBefore(vwBox, stageEl.nextSibling);
   window.addEventListener('resize', function () { if (shown) pvPlace(); });
   /* the theme's string colours */
   document.addEventListener('i18n', function () { pvHudKey = ''; if (shown) pvPlace(); if (pvLive()) pvDraw(); });
@@ -5539,7 +5542,7 @@
     };
     wfBox.addEventListener('pointerup', up); wfBox.addEventListener('pointercancel', up);
   }
-  function wfUi() { if (vwBox) pvUi(); }
+  function wfUi() { pvUi(); }
   function wfPlace() {
     var live = wfLive();
     shellEl.classList.toggle('mp-wf-on', live);
@@ -5558,7 +5561,7 @@
     if (shown && !paOn) appCall('rotate', !pvOn && !on);
     pvPlace();
   }
-  wfBtn.addEventListener('click', function () { if (!wfOn) wfSet(true); });
+  wfBtn.addEventListener('click', function () { vwGo('wf'); });
   document.addEventListener('i18n', wfUi);
   if (window.matchMedia) { var wfMq = matchMedia('(prefers-color-scheme: dark)'); if (wfMq.addEventListener) wfMq.addEventListener('change', function () { wfDirty(); }); }
   var wfLastAt = NaN;
@@ -5573,7 +5576,7 @@
     var at = wfView !== null ? wfView : counting && countBar > 0 ? pos - (countBase - countBeat) / countBar * countSecs * speed : pos;
     if (!wfNeed && at === wfLastAt && !playing && !counting) return;
     wfNeed = false; wfLastAt = at;
-    FALL.draw(wfCv, wfData, at, { inset: paOn ? 0 : 62, speed: speed, playing: playing || counting, col: pvColours(), bg: pvBg(), res: paOn && paRes && !paRes.empty && !paTake ? paNoteSt : null });
+    FALL.draw(wfCv, wfData, at, { inset: 0, speed: speed, playing: playing || counting, col: pvColours(), bg: pvBg(), res: paOn && paRes && !paRes.empty && !paTake ? paNoteSt : null });
   }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */

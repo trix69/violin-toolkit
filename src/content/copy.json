@@ -143,6 +143,14 @@
   "en": "Time signature",
   "zh": "拍号"
  },
+ "vt.coach.midi.fullscreen.tip": {
+  "en": "A bigger score and the whole fingerboard. On a phone, just turn it sideways.",
+  "zh": "更大的乐谱和完整的指板。手机上只要横过来即可。"
+ },
+ "vt.coach.midi.fullscreen.title.text": {
+  "en": "Full screen",
+  "zh": "全屏"
+ },
  "vt.coach.midi.importown.tip": {
   "en": "Add a MIDI or MusicXML file. The violin part lights up and the other parts play along.",
   "zh": "添加 MIDI 或 MusicXML 文件。小提琴声部会亮起，其他声部一起伴奏。"
@@ -176,8 +184,8 @@
   "zh": "播放并跟着看"
  },
  "vt.coach.midi.views.tip": {
-  "en": "Waterfall, the player's view or the fingerboard: the highlighted one is showing. Tap the player's view again to switch between 3D and 2D. On a phone, turn it sideways for full screen.",
-  "zh": "瀑布、演奏者视角或指板：高亮的就是当前视图。再点一次演奏者视角，可在 3D 和 2D 之间切换。手机横过来即可全屏。"
+  "en": "The violin as you see it while playing, or the fingerings on pages. The arrow opens the waterfall and the fingerboard. The highlighted one is showing.",
+  "zh": "演奏时看到的小提琴，或分页的指法谱。箭头可打开瀑布和指板。高亮的就是当前视图。"
  },
  "vt.coach.midi.views.title.text": {
   "en": "Views",
@@ -260,8 +268,8 @@
   "zh": "你手中的小提琴"
  },
  "vt.coach.playerview.switch.tip": {
-  "en": "Tap this button again to switch between the 3D violin and a simpler drawn one. The 3D violin downloads once and then works offline too.",
-  "zh": "再点一次这个按钮，在 3D 小提琴和较简单的绘制小提琴之间切换。3D 小提琴只需下载一次，之后离线也能使用。"
+  "en": "Switch between the 3D violin and a simpler drawn one. The 3D violin downloads once and then works offline too.",
+  "zh": "在 3D 小提琴和较简单的绘制小提琴之间切换。3D 小提琴只需下载一次，之后离线也能使用。"
  },
  "vt.coach.playerview.switch.title.text": {
   "en": "3D or drawn",
@@ -919,9 +927,9 @@
   "en": "Vibrato on long notes",
   "zh": "长音揉弦"
  },
- "vt.midi.views.aria": {
-  "en": "View",
-  "zh": "视图"
+ "vt.midi.views.more.title": {
+  "en": "More views",
+  "zh": "更多视图"
  },
  "vt.midi.violinvolume.aria": {
   "en": "Violin volume",

@@ -36,7 +36,7 @@
       var g = sign(song, n), art = (n.art || []).join(' ');
       return { i: i, t: n.t, e: Math.max(n.e, n.t + 0.04), si: n.si == null ? -1 : n.si, fg: n.fg == null ? -1 : n.fg,
         hand: n.half ? 0 : n.hand == null ? -1 : n.hand, harm: !!n.harm, alter: g[0], out: g[1], grace: !!n.grace,
-        dot: /staccat|spiccato/.test(art), pz: !!n.pz, left: /stopped/.test(art), acc: /accent/.test(art) };
+        dot: /staccat|spiccato/.test(art), pz: !!n.pz, left: /stopped/.test(art), acc: (n.art || []).indexOf('accent') >= 0, strong: (n.art || []).indexOf('strong-accent') >= 0 };   /* two kinds, drawn apart on purpose (Trix, 2026-12-26): > and ^ */
     });
     /* the hand's positions in turn: an open string leaves the hand where it is */
     var runs = [];
@@ -180,9 +180,14 @@
       var mx = x + Math.min(11.8 * mm, half - 4);
       if (n.left) { c.fillRect(mx - 3.2 * mm, ny - 0.7, 6.4 * mm, 1.4); c.fillRect(mx - 0.7, ny - 3.2 * mm, 1.4, 6.4 * mm); }
       else if (n.pz) { c.font = '700 ' + Math.round(10 * mm / 1.5 + 4) + 'px system-ui, -apple-system, sans-serif'; c.fillText('pz', mx, ny); }
-      var both = n.dot && n.acc && !n.left && !n.pz, low = n.left || n.pz;
+      var acc = n.acc || n.strong, both = n.dot && acc && !n.left && !n.pz, low = n.left || n.pz;
       if (n.dot) { c.beginPath(); c.arc(both ? mx - 4 * mm : mx, ny - (low ? 6.2 * mm : 0), low || both ? 1.6 * mm : 2.2 * mm, 0, Math.PI * 2); c.fill(); }
-      if (n.acc) { var ax = mx + (both ? 2 * mm : 0), ay = ny + (low ? 6.2 * mm : 0); c.strokeStyle = wh; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ax - 3.4 * mm, ay - 2.4 * mm); c.lineTo(ax + 3.4 * mm, ay); c.lineTo(ax - 3.4 * mm, ay + 2.4 * mm); c.stroke(); }
+      if (acc) {   /* an accent >, a strong accent (marcato) ^, bolder, as the VR panel */
+        var ax = mx + (both ? 2 * mm : 0), ay = ny + (low ? 6.2 * mm : 0); c.strokeStyle = wh; c.beginPath();
+        if (n.strong) { c.lineWidth = 2.1; c.moveTo(ax - 2.4 * mm, ay + 2.6 * mm); c.lineTo(ax, ay - 2.6 * mm); c.lineTo(ax + 2.4 * mm, ay + 2.6 * mm); }
+        else { c.lineWidth = 1.4; c.moveTo(ax - 3.4 * mm, ay - 2.4 * mm); c.lineTo(ax + 3.4 * mm, ay); c.lineTo(ax - 3.4 * mm, ay + 2.4 * mm); }
+        c.stroke();
+      }
       if (n.out) { c.font = '700 ' + (size - 1) + 'px system-ui, -apple-system, sans-serif'; c.fillText(n.alter > 0 ? '♯' : n.alter < 0 ? '♭' : '♮', x - Math.min(12 * mm, half - 3), ny); }
     });
     /* slurs: thin and white, from the first note's foot to the last one's head, along the left of the lanes they use */
