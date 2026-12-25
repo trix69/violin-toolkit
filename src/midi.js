@@ -1950,6 +1950,7 @@
     }
 
     if (pvOn) pvDraw();
+    wfDraw();
   }
 
   /* ---------- playing ---------- */
@@ -2809,7 +2810,7 @@
   /* the board fits below the app bar, the score and the controls */
   function topH() {
     var a = document.querySelector('.appbar'), h = (a ? a.offsetHeight + 10 : 0) + top.offsetHeight + 20 + Math.max(0, bar.offsetHeight - 64);
-    if (paOn && paView === 'live') { var v = document.getElementById('view-playalong'); if (v) h += v.offsetHeight + 12; }   /* Play-along's own bar above, the pill below: the board fits the window as in the player (Trix) */
+    if (paOn && paView !== 'pages') { var v = document.getElementById('view-playalong'); if (v) h += v.offsetHeight + 12; }   /* Play-along's own bar above, the pill below: the board fits the window as in the player (Trix) */
     return h;
   }   /* + the board's own margin and padding */
   function reach() {   /* semitones above the open string, on the string the board plays each note on */
@@ -2960,7 +2961,7 @@
     if (side === wasSide) return;
     wasSide = side;
     if (!shown || !phone()) return;
-    if (side && !full && !pvOn) setFull(true, true);   /* not from the player's view: turning sideways is the fingerboard's (Trix) */
+    if (side && !full && !pvOn && !wfOn) setFull(true, true);   /* not from the player's view: turning sideways is the fingerboard's (Trix) */
     else if (!side && full) setFull(false);
   }
   fsCheck();
@@ -4134,7 +4135,7 @@
   var paBrowse = null, paDrag = null, paDragMoved = false;   /* Live, a result showing: the strip dragged by hand (Trix) */
   var paFloatEl = $('paFloat'), paLent, paFloatHome = paFloatEl.parentNode, paFloatNext = paFloatEl.nextSibling;
   var paView = 'pages', paRes = null, paSaved = null, paRaf = 0, paShowMode = 'both', paShowEl = $('paShow');   /* the switch is gone (Trix): pitch and timing marks always show together */
-  try { paView = localStorage.getItem('violin-pa-view') === 'live' ? 'live' : 'pages'; } catch (e) {}
+  try { var pv0 = localStorage.getItem('violin-pa-view'); paView = pv0 === 'live' || pv0 === 'fall' ? pv0 : 'pages'; } catch (e) {}   /* fall: the waterfall over the fingerboard, otherwise as Live (Trix, 2026-12-26) */
   var paSeg = $('paSeg'), paRec = $('paRec'), paRecTxt = $('paRecTxt'), paTime = $('paTime'), paLvl = $('paLvl'), paMeter = $('paMeter');
   var paFill = $('paFill'), paTicks = $('paTicks'), paPage = $('paPage'), paBarNow = $('paBarNow'), paHp = $('paHp'), paWarn = $('paWarn');
   var paNeedle = $('paNeedle'), paNName = $('paNName'), paPin = $('paPin'), paNCents = $('paNCents'), paResEl = $('paRes'), paGate = $('paGate');
@@ -4142,17 +4143,17 @@
   var PA_CAP = 'class PaCap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}' +
     'process(i){var x=i[0]&&i[0][0];if(!x)return true;for(var k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===1024){this.port.postMessage({f:currentFrame+k+1-1024,x:this.b},[this.b.buffer]);this.b=new Float32Array(1024);this.n=0}}return true}}' +
     'registerProcessor("pa-cap",PaCap);';
-  APP.paShows = function (n) { return paView === 'live' ? n === 'midi' || n === 'board' : n === 'fingering'; };
+  APP.paShows = function (n) { return paView !== 'pages' ? n === 'midi' || n === 'board' : n === 'fingering'; };
   function paZh() { return window.I18N && I18N.lang === 'zh'; }
   function paLayout() {
     ['midi', 'board', 'fingering'].forEach(function (n) { var v = document.getElementById('view-' + n); if (v) v.hidden = !APP.paShows(n); });
     Array.prototype.forEach.call(paSeg.children, function (b) { b.setAttribute('aria-checked', b.dataset.v === paView ? 'true' : 'false'); });
-    if (paView === 'live') { fgShown = false; shown = true; fit(); }
+    if (paView !== 'pages') { fgShown = false; shown = true; fit(); }
     else { shown = false; fgShown = true; fgOptions(); if (fgDirty) fgRender(); fgSys = -1; fgHead(true); }
-    paRetint(); paUi(); paFitLive();
+    paRetint(); paUi(); paFitLive(); wfPlace();
   }
   var paLiveH = -1;
-  function paFitLive() { if (!paOn || paView !== 'live' || !shown) return; var h = $('view-playalong').offsetHeight; if (h !== paLiveH) { paLiveH = h; fit(); } }   /* the needle, a result: Play-along's top changes height, the board refits */
+  function paFitLive() { if (!paOn || paView === 'pages' || !shown) return; var h = $('view-playalong').offsetHeight; if (h !== paLiveH) { paLiveH = h; fit(); } }   /* the needle, a result: Play-along's top changes height, the board refits */
   paSeg.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.dataset.v === paView) return;
     paView = b.dataset.v;   /* a change of view only: the take goes on */
@@ -4174,7 +4175,7 @@
   });
   paSeg.addEventListener('keydown', function (e) {   /* arrow keys between the two, as a radio group */
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault(); paSeg.querySelector('[data-v="' + (paView === 'pages' ? 'live' : 'pages') + '"]').click(); paSeg.querySelector('[aria-checked="true"]').focus();
+    var vo = ['pages', 'live', 'fall']; e.preventDefault(); paSeg.querySelector('[data-v="' + vo[(vo.indexOf(paView) + (e.key === 'ArrowRight' ? 1 : 2)) % 3] + '"]').click(); paSeg.querySelector('[aria-checked="true"]').focus();
   });
   /* the record control: Start (a dot), Stop (a square) while a take runs, Start again (a dot) after one; never resume */
   function paUi() {
@@ -4188,7 +4189,7 @@
     paHp.hidden = !rec || busy;
     var hpTxt = $('paHpTxt'); if (hpTxt && paTake) I18N.put(hpTxt, paTake.sound ? 'vt.playalong.headphonesonlymicrophone.text' : 'vt.playalong.nosoundmicrophone.text');
     paNeedle.hidden = !(rec && !busy);   /* the pitch needle during a take, in both views (Trix); Live has no page / bar line */
-    var live = paView === 'live', mic = document.querySelector('#pa .pa-mic');
+    var live = paView !== 'pages', mic = document.querySelector('#pa .pa-mic');
     $('pa').classList.toggle('live', live); $('view-playalong').classList.toggle('pa-live', live); paFloatEl.classList.toggle('live', live); paFloatEl.hidden = !!(rec || busy) || full;   /* not during a take: the speed must stay put */
     /* Pages: the controls sit at the top of the pages and stay there while they scroll (Trix); Live keeps the pill at the bottom */
     if (!live) { if (paFloatEl.nextSibling !== fgPages) fgPages.parentNode.insertBefore(paFloatEl, fgPages); }
@@ -4453,6 +4454,7 @@
     return g;
   }
   function paClearTints() {
+    paNoteSt = null; wfDirty();
     Array.prototype.forEach.call(document.querySelectorAll('.pa-tint, .pa-nm, .pa-tr, .pa-wrong, .pa-sh, .pa-bt'), function (el) { el.remove(); });
     Array.prototype.forEach.call(document.querySelectorAll('.mp-n.pa-p'), function (g) { g.classList.remove('pa-p', 'pa-ok', 'pa-amber', 'pa-red', 'pa-miss'); g.removeAttribute('data-pabar'); });
   }
@@ -4744,6 +4746,7 @@
           st[k] = { kind: kind, time: r.missed ? null : tk(r), played: r.chord && r.pick !== k ? null : played, c: kind === 'np' ? 0 : kind === 'na' || r.missed ? null : r.cents,   /* a double stop with no pitch: its timing stem, at the written height, no head */ t0: r.missed ? null : r.timing, t1: r.missed ? null : r.exit }; barOf[k] = bi; paResOf[k] = r; });
       });
     });
+    paNoteSt = st; wfDirty();
     /* each bar's colour as a heat map (Trix): every note's deviation — pitch in red-band units (|cents| / 25) plus start in
        red-band units (|ms| / its red limit), each capped at 2; a missed note 4; a double stop with no pitch its start twice; a
        chord's notes each with the chord's start — averaged per bar; then within this take the worst bar is red, the best green
@@ -4879,7 +4882,7 @@
     for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2; if (xAt(mid) < x) lo = mid; else hi = mid; }
     return (lo + hi) / 2;
   }
-  function paCanBrowse() { return paOn && paRes && !paRes.empty && !paTake && paView === 'live' && song && xAt; }
+  function paCanBrowse() { return paOn && paRes && !paRes.empty && !paTake && paView !== 'pages' && song && xAt; }
   scoreEl.addEventListener('pointerdown', function (e) {
     if (!paCanBrowse()) return;
     paDrag = { x: e.clientX, beat: paBrowse != null ? paBrowse : song.toBeat(pos), id: e.pointerId }; paDragMoved = false;
@@ -5408,7 +5411,7 @@
     pvBox.addEventListener('pointerup', up); pvBox.addEventListener('pointercancel', up);
     pvBox.addEventListener('wheel', function (e) { if (!pv3On()) return; e.preventDefault(); pvTurn(0, 0, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   }
-  function pvLive() { return pvOn && shown && !full && !paOn; }
+  function pvLive() { return pvOn && shown && !full && !paOn && !wfOn; }
   function pvUi() {
     /* the button names the view it switches to (Trix: a way back to the fingerboard) */
     var tip = pvOn ? I18N.t('vt.midi.boardview.button.title') : I18N.t('vt.midi.playerview.button.title');   /* icon only (Trix); the name is in the title */
@@ -5418,6 +5421,7 @@
     if (pvBox) pvBox.hidden = !pvLive();
   }
   function pvPlace() {
+    wfPlace();
     pvUi();
     var b = pvBtn.style;
     if (full) { b.display = 'none'; return; }
@@ -5484,16 +5488,91 @@
   });
   function pvSet(on) {
     pvOn = on; try { localStorage.setItem('violin-midi-pv', on ? 'on' : 'off'); } catch (e) {}
-    if (shown) appCall('rotate', !on);   /* the phone apps turn sideways only for the fingerboard */
+    if (shown) appCall('rotate', !on && !wfOn);   /* the phone apps turn sideways only for the fingerboard */
     pvPlace();
   }
-  pvBtn.addEventListener('click', function () { pvSet(!pvOn); });
+  pvBtn.addEventListener('click', function () { if (wfOn) { wfSet(false); pvSet(!pvOn); return; } pvSet(!pvOn); });   /* from the waterfall: to the view the icon shows */
   if (APP.onTemper) APP.onTemper.push(function () { if (pvLive()) pvDraw(); });   /* Equal / Just moves the notes, as on the flat board */
   stageEl.parentNode.insertBefore(pvBtn, stageEl.nextSibling);
   window.addEventListener('resize', function () { if (shown) pvPlace(); });
   /* the theme's string colours */
   document.addEventListener('i18n', function () { pvHudKey = ''; if (shown) pvPlace(); if (pvLive()) pvDraw(); });
   if (window.matchMedia) { var pvMq = matchMedia('(prefers-color-scheme: dark)'); if (pvMq.addEventListener) pvMq.addEventListener('change', function () { pvCol = null; if (pvLive()) pvDraw(); }); }
+
+  /* ---------- the waterfall (Trix, 2026-12-26: the VR app's falling notes in the MIDI player and Play-along; drawn by
+     src/fall.js). Over the board as the player's view is; the MIDI player's own button turns it on and off, Play-along has it
+     as a third view. Paused, a drag moves through the music (the player: it starts from there). After a take each tile shows
+     its result: pitch as its colour, timing as a stripe beside it */
+  var wfOn = false; try { wfOn = localStorage.getItem('violin-midi-wf') === 'on'; } catch (e) {}
+  var wfBox = null, wfCv = null, wfBtn = $('mpWfBtn'), wfData = null, wfSig = '', wfView = null, paNoteSt = null, wfNeed = true;
+  function wfLive() { return !!song && shown && !full && (paOn ? paView === 'fall' : wfOn); }
+  function wfDirty() { wfNeed = true; if (wfBox && !wfBox.hidden) wfDraw(); }
+  function wfMake() {
+    if (wfBox) return;
+    wfBox = document.createElement('div'); wfBox.className = 'mp-wf'; wfBox.id = 'mpWf'; wfBox.setAttribute('aria-hidden', 'true'); wfBox.hidden = true;
+    wfCv = document.createElement('canvas'); wfBox.appendChild(wfCv);
+    stageEl.parentNode.insertBefore(wfBox, stageEl.nextSibling);
+    var y0 = null, from = 0, id = null;
+    wfBox.addEventListener('pointerdown', function (e) {
+      if (playing || counting || paTake || !wfData) return;
+      id = e.pointerId; y0 = e.clientY; from = wfView !== null ? wfView : pos;
+      try { wfBox.setPointerCapture(id); } catch (err) {}
+    });
+    wfBox.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id || y0 === null) return;
+      wfView = Math.max(0, Math.min(song.end, from + (e.clientY - y0) * FALL.secPerPx(wfCv, wfData)));   /* down: on in the music, the tiles falling past the line as they do while it plays */
+      wfDraw();
+    });
+    var up = function (e) {
+      if (e.pointerId !== id) return; id = null; y0 = null;
+      if (wfView !== null && !paOn) { var t = wfView; wfView = null; seekTo(t); }   /* the player starts from there */
+    };
+    wfBox.addEventListener('pointerup', up); wfBox.addEventListener('pointercancel', up);
+  }
+  function wfUi() {
+    if (!wfBtn) return;
+    var t = I18N.t('vt.midi.waterfall.button.title'); wfBtn.title = t; wfBtn.setAttribute('aria-label', t);
+    wfBtn.setAttribute('aria-pressed', wfOn ? 'true' : 'false');
+  }
+  function wfPlace() {
+    var live = wfLive();
+    shellEl.classList.toggle('mp-wf-on', live);
+    wfUi();
+    if (wfBtn) {
+      var b = wfBtn.style;
+      if (full || paOn) b.display = 'none';
+      else { b.display = ''; b.left = (stageEl.offsetLeft + stageEl.offsetWidth - wfBtn.offsetWidth - 10) + 'px'; b.top = (stageEl.offsetTop + stageEl.offsetHeight - 150) + 'px'; }
+    }
+    if (!live) { if (wfBox) wfBox.hidden = true; return; }
+    wfMake();
+    var W = stageEl.offsetWidth, H = Math.max(240, stageEl.offsetHeight), dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    wfBox.hidden = false;
+    wfBox.style.left = stageEl.offsetLeft + 'px'; wfBox.style.top = stageEl.offsetTop + 'px'; wfBox.style.width = W + 'px'; wfBox.style.height = H + 'px';
+    if (wfCv.width !== Math.round(W * dpr) || wfCv.height !== Math.round(H * dpr)) { wfCv.width = Math.round(W * dpr); wfCv.height = Math.round(H * dpr); }
+    wfCv.style.width = W + 'px'; wfCv.style.height = H + 'px';
+    wfNeed = true; wfDraw();
+  }
+  function wfSet(on) {
+    wfOn = on; try { localStorage.setItem('violin-midi-wf', on ? 'on' : 'off'); } catch (e) {}
+    if (shown && !paOn) appCall('rotate', !pvOn && !on);
+    pvPlace();
+  }
+  if (wfBtn) { stageEl.parentNode.insertBefore(wfBtn, stageEl.nextSibling); wfBtn.addEventListener('click', function () { wfSet(!wfOn); }); }
+  document.addEventListener('i18n', wfUi);
+  if (window.matchMedia) { var wfMq = matchMedia('(prefers-color-scheme: dark)'); if (wfMq.addEventListener) wfMq.addEventListener('change', function () { wfDirty(); }); }
+  var wfLastAt = NaN;
+  function wfDraw() {
+    if (!wfBox || wfBox.hidden || !wfCv || !song || !window.FALL) return;
+    /* the notes again when the tune or its fingering changes */
+    var ns = song.notes, sig = ns.length + ':' + (song.end || 0);
+    for (var i = 0; i < ns.length; i += 7) sig += ',' + ns[i].si + '.' + ns[i].fg + '.' + ns[i].hand;
+    if (sig !== wfSig || !wfData) { wfSig = sig; wfData = FALL.build(song); wfNeed = true; }
+    if (playing || counting) wfView = null;
+    var at = wfView !== null ? wfView : pos;
+    if (!wfNeed && at === wfLastAt && !playing && !counting) return;
+    wfNeed = false; wfLastAt = at;
+    FALL.draw(wfCv, wfData, at, { inset: paOn ? 0 : 50, col: pvColours(), bg: pvBg(), res: paOn && paRes && !paRes.empty && !paTake ? paNoteSt : null });
+  }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
   function pvNotes() {   /* the next note: the very next one ahead (Trix, 2026-12-14: D then D again shows the dashed circle
@@ -5926,7 +6005,7 @@
       }).join('');
   }
   APP.views.midi = {
-    show: function () { bg = false; appCall('rotate', !pvOn); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full && !pvOn) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
+    show: function () { bg = false; appCall('rotate', !pvOn && !wfOn); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full && !pvOn && !wfOn) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
     hide: function () {
       partsOff();   /* the Violin/Accompaniment note leaves with its tool (Hermes F122: it lay over the Tuner) */
       setFull(false); appCall('rotate', false); shown = false; setMixOpen(false); setABOpen(false);   /* A–B too (Hermes F47) */

@@ -805,6 +805,8 @@ MIDI_DEMOS = [('twinkle.mxl', 'Twinkle, Twinkle, Little Star', 'Traditional'),
               ('serenade.mxl', 'Serenade (K525), 1st movement', 'Wolfgang Amadeus Mozart')]
 midi_js = open(SP + 'midi.js').read()
 ly_js = open(SP + 'ly.js').read()   # LilyPond import, on the device (2026-12-22): read by midi.js
+fall_js = open(SP + 'fall.js').read()   # the waterfall (2026-12-26): drawn for midi.js
+assert '</script' not in fall_js.lower()
 assert '</script' not in ly_js.lower()
 assert midi_js.count('/*DEMOS*/[]') == 1
 # each tune: title, file name, a short hash of its bytes, and the bytes last ("b64"), so the Android app's build
@@ -2843,7 +2845,7 @@ nav_js = nav_js.replace('/*TVQR*/null', json.dumps(_tv_qr))
 doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --t- so they never clash with the fingerboard */\n' + t_tokens.strip() + '\n'
        + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- transpose ---- */\n' + trans_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
        + '\n' + init_js + markup
-       + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + ly_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
+       + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + ly_js + '</script>\n<script>\n' + fall_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
 
 doc = copy_page(doc)
 assert doc.count(_DEMOS_LEAN) == 1

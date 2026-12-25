@@ -923,6 +923,10 @@
   "en": "Violin volume",
   "zh": "小提琴音量"
  },
+ "vt.midi.waterfall.button.title": {
+  "en": "Waterfall",
+  "zh": "瀑布"
+ },
  "vt.playalong.analysing.aria": {
   "en": "Analysing…",
   "zh": "正在分析…"
@@ -1062,6 +1066,10 @@
  "vt.playalong.view.aria": {
   "en": "View",
   "zh": "视图"
+ },
+ "vt.playalong.waterfall.button.text": {
+  "en": "Waterfall",
+  "zh": "瀑布"
  },
  "vt.settings.accept.button.text": {
   "en": "Accept",
