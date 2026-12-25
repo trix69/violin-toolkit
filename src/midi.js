@@ -5520,7 +5520,7 @@
     });
     wfBox.addEventListener('pointermove', function (e) {
       if (e.pointerId !== id || y0 === null) return;
-      wfView = Math.max(0, Math.min(song.end, from + (e.clientY - y0) * FALL.secPerPx(wfCv, wfData)));   /* down: on in the music, the tiles falling past the line as they do while it plays */
+      wfView = Math.max(0, Math.min(song.end, from + (e.clientY - y0) * FALL.secPerPx(wfCv, wfData, speed)));   /* down: on in the music, the tiles falling past the line as they do while it plays */
       wfDraw();
     });
     var up = function (e) {
@@ -5571,7 +5571,7 @@
     var at = wfView !== null ? wfView : pos;
     if (!wfNeed && at === wfLastAt && !playing && !counting) return;
     wfNeed = false; wfLastAt = at;
-    FALL.draw(wfCv, wfData, at, { inset: paOn ? 0 : 50, col: pvColours(), bg: pvBg(), res: paOn && paRes && !paRes.empty && !paTake ? paNoteSt : null });
+    FALL.draw(wfCv, wfData, at, { inset: paOn ? 0 : 50, speed: speed, playing: playing || counting, col: pvColours(), bg: pvBg(), res: paOn && paRes && !paRes.empty && !paTake ? paNoteSt : null });
   }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */

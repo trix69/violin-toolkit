@@ -1,6 +1,9 @@
 /* The waterfall (Trix, 2026-12-26: from the VR app's falling notes, NoteFall.cs, for the MIDI player and Play-along).
    Four lanes, G D A E, in the strings' colours; each note a tile as long as it lasts, falling to a cream line at 90 % of
-   the height: its lower end touches the line as it starts, goes on over it and loses its colour below it.
+   the height: its lower end touches the line as it starts, goes on over it and loses its colour below it. As the VR panel
+   now (its R199-R207): time as it passes (half speed, tiles twice as long), lanes tinted with their string's colour, the
+   sounding string lit in its colour and swinging (notes of 0.25 s or more), the sounding tile in a cream border, its number
+   kept at the panel's foot while a long note goes out below, thin white slurs, faint bar lines.
      the finger: its number at the tile's lower end, 0 an open string;
      the position: a ribbon on the right, a grey, lighter the higher, a Roman numeral for each (half position counts as I),
        with a line across the lanes where the hand moves;
@@ -13,7 +16,7 @@
   var NT = [0, 2, 4, 5, 7, 9, 11], SH = [3, 0, 4, 1, 5, 2, 6], FL = [6, 2, 5, 1, 4, 0, 3];
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
   var PLACES = ['#626262', '#858585', '#A6A6A6', '#BABABA', '#CACACA', '#D8D8D8', '#E4E4E4', '#EFEFEF', '#FAFAFA'];   /* greys, lighter the higher: colour is the strings' (Trix) */
-  var GONE = '#7E8481', CREAM = '#F1E6CF', RES = { ok: '#23963a', amber: '#d68a00', red: '#d23b2f', miss: '#9a9a9a', na: '#9a9a9a', np: '#9a9a9a' };
+  var GONE = '#7E8481', RES = { ok: '#23963a', amber: '#d68a00', red: '#d23b2f', miss: '#9a9a9a', na: '#9a9a9a', np: '#9a9a9a' };
 
   /* its sharp or flat as the score spells it (a MIDI file: as the key's names do), and whether it leaves the key signature there */
   function sign(song, n) {
@@ -60,105 +63,148 @@
       (n.slur || []).forEach(function (x) { if (x.t === 'start') open[x.n] = i; });
     });
     var bars = (song.bars || []).map(function (b) { return sec(b.beat); });
-    var beats = song.bars && song.bars.length ? song.bars[song.bars.length - 1].beat : 0;
-    var beat = beats > 0 && song.beatSec ? (sec(beats) - sec(0)) / beats : 0.5;
-    return { tiles: tiles, runs: runs, hairs: hp, louds: dy, slurs: sl, bars: bars, ahead: Math.max(2.5, Math.min(8, 8 * (beat || 0.5))) };
+    return { tiles: tiles, runs: runs, hairs: hp, louds: dy, slurs: sl, bars: bars };
   }
 
   function rr(c, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
     c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r);
     c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
   }
+  /* colours: '#rrggbb' mixed and made see-through */
+  function rgb(h) { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0]; }
+  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return '#' + [0, 1, 2].map(function (i) { return ('0' + Math.round(x[i] + (y[i] - x[i]) * t).toString(16)).slice(-2); }).join(''); }
+  function alpha(h, a) { var x = rgb(h); return 'rgba(' + x[0] + ',' + x[1] + ',' + x[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; }
 
-  /* the panel's measures, for drawing and for dragging */
-  function frame(W, H, d, inset) {
-    var pad = 8, top = 30, low = H - pad, left = 30, right = 34 + (inset || 0);   /* inset: room on the right for the player's buttons */
+  /* the panel's measures, as the VR panel's (NoteFall.cs, in its millimetres): the line a tenth of the lanes above their foot,
+     about 2.9 s of playing above it; time as it passes, so at half speed the tiles are twice as long (VR, Trix 2026-12-26) */
+  var AHEAD = 2.9;
+  function frame(W, H, inset) {
+    var top = 30, low = H - 8, left = 30, right = 34 + (inset || 0);   /* inset: room on the right for the player's buttons */
     var f = { W: W, H: H, top: top, low: low, hit: low - 0.1 * (low - top), x0: left, lw: (W - left - right) / 4, rx: W - right + 6 };
-    f.pxs = (f.hit - top) / d.ahead;
+    f.pxs = (f.hit - top) / AHEAD; f.mm = Math.max(1.1, Math.min(2.2, f.lw / 43));   /* px a real second; px a VR millimetre (lanes 43 mm there) */
     return f;
   }
 
   function draw(cv, d, at, o) {
     var dpr = cv.width / (parseFloat(cv.style.width) || cv.width || 1), W = cv.width / dpr, H = cv.height / dpr, c = cv.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var F = frame(W, H, d, o.inset), y = function (t) { return F.hit - (t - at) * F.pxs; }, from = at - (F.low - F.hit) / F.pxs - 0.1, to = at + (F.hit - F.top) / F.pxs + 0.1;
-    var res = o.res, col = o.col;
-    c.fillStyle = o.bg; c.fillRect(0, 0, W, H);
-    /* the lanes, their letters at the top */
-    var LET = ['G', 'D', 'A', 'E'];
+    var F = frame(W, H, o.inset), mm = F.mm, sp = Math.max(0.1, o.speed || 1), y = function (t) { return F.hit - (t - at) / sp * F.pxs; };
+    var from = at - (F.low - F.hit) / F.pxs * sp - 0.05, to = at + (F.hit - F.top) / F.pxs * sp + 0.05;
+    var res = o.res, col = o.col, bg = o.bg, LET = ['G', 'D', 'A', 'E'];
+    var laneX = function (s) { return F.x0 + F.lw * (s + 0.5); }, tw = Math.min(F.lw * 0.825, 35.5 * mm * 1.2), half = tw / 2;
+    var faded = mix('#ffffff', bg, 0.45);   /* white once a note is over */
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(0,0,0,.13)'; c.fillRect(0, 0, W, F.top);   /* the header, a shade darker */
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (var s = 0; s < 4; s++) {
-      var lx = F.x0 + s * F.lw;
-      c.fillStyle = 'rgba(255,255,255,.04)'; if (s % 2 === 0) c.fillRect(lx, F.top, F.lw, F.low - F.top);
-      c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(lx + F.lw / 2, F.top); c.lineTo(lx + F.lw / 2, F.low); c.stroke();
-      c.fillStyle = col[s]; c.font = '700 16px system-ui, -apple-system, sans-serif'; c.fillText(LET[s], lx + F.lw / 2, 15);
+    for (var s = 0; s < 4; s++) {   /* each lane tinted with its string's colour; its letter at the top */
+      c.fillStyle = mix(bg, col[s], 0.13); c.fillRect(F.x0 + s * F.lw + 1, F.top, F.lw - 2, F.low - F.top);
+      c.fillStyle = mix(col[s], '#ffffff', 0.35); c.font = '700 16px system-ui, -apple-system, sans-serif'; c.fillText(LET[s], laneX(s), 15);
     }
+    c.fillStyle = 'rgba(44,53,48,.55)'; c.fillRect(F.rx, F.top, 22, F.low - F.top);   /* the ribbon's track */
     c.save(); c.beginPath(); c.rect(0, F.top, W, F.low - F.top); c.clip();
-    /* bar lines */
-    c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1;
-    d.bars.forEach(function (t) { if (t < from || t > to) return; var yy = Math.round(y(t)) + 0.5; c.beginPath(); c.moveTo(F.x0, yy); c.lineTo(F.x0 + 4 * F.lw, yy); c.stroke(); });
-    /* the hand's positions: the ribbon on the right, a line across the lanes where the hand moves */
-    d.runs.forEach(function (r, i) {
-      if (r.e < from || r.t > to) return;
-      var y0 = y(r.t), y1 = y(r.e), h = Math.max(1, Math.min(y0, F.low) - Math.max(y1, F.top)), hand = Math.max(0, Math.min(8, r.hand));
-      c.fillStyle = PLACES[hand]; c.fillRect(F.rx, Math.max(y1, F.top), 22, h);
-      if (h > 16) { c.fillStyle = hand >= 1 ? '#1C1C1C' : '#fff'; c.font = '700 11px system-ui, -apple-system, sans-serif'; c.fillText(ROMAN[hand], F.rx + 11, Math.max(Math.min(y0, F.low) - 10, Math.max(y1, F.top) + 8)); }
-      if (i > 0) { c.strokeStyle = 'rgba(241,230,207,.45)'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(F.x0, y0); c.lineTo(F.rx + 22, y0); c.stroke(); c.setLineDash([]); }
-    });
-    /* hairpins and dynamics, on the left */
-    c.strokeStyle = 'rgba(241,230,207,.8)'; c.lineWidth = 1.4;
+    /* bar lines, faint (VR R207: 12 %) */
+    c.fillStyle = 'rgba(237,230,211,.12)';
+    d.bars.forEach(function (t) { if (t < from || t > to) return; c.fillRect(F.x0, Math.round(y(t)) - 0.5, 4 * F.lw, 1); });
+    /* hairpins: after a letter on the same beat; their point where they start louder or end softer */
+    var lx = 14;
+    c.strokeStyle = '#EDE6D3'; c.lineWidth = 1.1;
     d.hairs.forEach(function (h) {
       if (h.e < from || h.t > to) return;
-      var y0 = y(h.t), y1 = y(h.e), cx = 14, narrow = h.up ? y0 : y1, wide = h.up ? y1 : y0;
-      c.beginPath(); c.moveTo(cx - 7, wide); c.lineTo(cx, narrow); c.lineTo(cx + 7, wide); c.stroke();
+      var s0 = y(h.t) - 2; d.louds.forEach(function (l) { if (Math.abs(l.t - h.t) < 0.02) s0 -= 12.5 * mm; });
+      var s1 = y(h.e) + 2; if (s1 >= s0) return;
+      var op = 4.2 * mm, narrow = h.up ? s0 : s1, wide = h.up ? s1 : s0;
+      c.beginPath(); c.moveTo(lx - op, wide); c.lineTo(lx, narrow); c.lineTo(lx + op, wide); c.stroke();
     });
-    c.fillStyle = CREAM; c.font = 'italic 700 13px Georgia, "Times New Roman", serif';
-    d.louds.forEach(function (l) { if (l.t < from || l.t > to) return; c.fillText(l.s, 14, y(l.t) - 8); });
+    c.font = 'italic 700 13px Georgia, "Times New Roman", serif';
+    d.louds.forEach(function (l) { if (l.t < from || l.t > to) return; c.fillStyle = l.t < at ? faded : '#ffffff'; c.fillText(l.s, lx, y(l.t) - 6.5 * mm); });
+    /* the hand: the ribbon in greys, a numeral at the foot of each, a light grey line across where the hand moves */
+    d.runs.forEach(function (r, i) {
+      if (r.e < from || r.t > to) return;
+      var hand = Math.max(0, Math.min(8, r.hand)), yb = Math.min(F.low, y(r.t) - 1), yt = Math.max(F.top, y(r.e) + 1);
+      if (yb - yt > 1) { c.fillStyle = PLACES[hand]; rr(c, F.rx + 1, yt, 20, yb - yt, 4); c.fill(); }
+      if (yb - yt > 28) { c.fillStyle = hand >= 1 ? '#1C1C1C' : '#ffffff'; c.font = '700 11px system-ui, -apple-system, sans-serif'; c.fillText(ROMAN[hand], F.rx + 11, yb - 11); }
+      if (i > 0 && r.t > from) { c.fillStyle = 'rgba(208,208,208,.9)'; c.fillRect(F.x0, y(r.t) - 1, F.rx + 1 - F.x0, 2); }
+    });
+    /* the strings, under the tiles: one that sounds is bright in its colour with a glow; a note of a quarter second or more
+       also swings it (10 a second, fixed at both ends) inside a pale spindle, as on the 3D violin; it fades over 0.25 s after */
+    var lit = [0, 0, 0, 0], shake = [0, 0, 0, 0];
+    d.tiles.forEach(function (n) {
+      if (n.si < 0 || n.si > 3 || n.t > at || n.e < at - 0.3 * sp) return;
+      var after = (at - n.e) / sp; if (after > 0.25) return;
+      var l = after > 0 ? 1 - after / 0.25 : 1; lit[n.si] = Math.max(lit[n.si], l);
+      if (o.playing && (n.e - n.t) / sp >= 0.25) shake[n.si] = Math.max(shake[n.si], 5 * mm * l * (0.6 + 0.4 * Math.exp(-(at - n.t) / sp * 2.5)));
+    });
+    var swing = Math.sin(at / sp * 2 * Math.PI * 10), N = 24;
+    for (var g = 0; g < 4; g++) {
+      var x = laneX(g);
+      if (lit[g] <= 0) { c.fillStyle = 'rgba(233,240,235,.2)'; c.fillRect(x - 0.6, F.top, 1.2, F.low - F.top); continue; }
+      var sc = mix(col[g], '#ffffff', 0.25), k, u;
+      c.fillStyle = alpha(sc, 0.3 * lit[g]); c.beginPath();   /* the spindle */
+      for (k = 0; k <= N; k++) { u = k / N; c.lineTo(x - shake[g] * Math.sin(u * Math.PI), F.low - (F.low - F.top) * u); }
+      for (k = N; k >= 0; k--) { u = k / N; c.lineTo(x + shake[g] * Math.sin(u * Math.PI), F.low - (F.low - F.top) * u); }
+      c.fill();
+      c.save(); c.shadowColor = alpha(sc, 0.5 * lit[g]); c.shadowBlur = 5 * mm * 1.6;
+      c.strokeStyle = mix('#5E6863', sc, lit[g]); c.lineWidth = 2.2; c.beginPath();
+      for (k = 0; k <= N; k++) { u = k / N; c.lineTo(x + shake[g] * Math.sin(u * Math.PI) * swing, F.low - (F.low - F.top) * u); }
+      c.stroke(); c.restore();
+    }
     /* the tiles */
-    var lane = function (si) { return F.x0 + si * F.lw; };
     d.tiles.forEach(function (n) {
       if (n.si < 0 || n.si > 3 || n.e < from || n.t > to) return;
-      var y0 = y(n.t), y1 = y(n.e), x = lane(n.si) + F.lw * 0.15, w = F.lw * 0.7, h = Math.max(n.grace ? 5 : 8, y0 - y1 - 2), yt = y0 - h;
-      var r = res && res[n.i], fill = r ? RES[r.kind] || RES.na : col[n.si];
-      function body(colour, hollow) {
-        rr(c, x, yt, w, h, 5);
-        if (hollow) { c.lineWidth = 2.5; c.strokeStyle = colour; c.stroke(); }
-        else { c.fillStyle = colour; c.fill(); }
-      }
-      if (r) body(fill, n.harm);
-      else {   /* the string's colour above the line, grey below it */
-        c.save(); c.beginPath(); c.rect(0, 0, W, F.hit); c.clip(); body(fill, n.harm); c.restore();
-        c.save(); c.beginPath(); c.rect(0, F.hit, W, H); c.clip(); body(GONE, n.harm); c.restore();
-      }
-      if (r && r.time) { c.fillStyle = RES[r.time]; rr(c, x - 5, yt, 4, h, 2); c.fill(); }   /* the timing stripe, left of the tile */
+      var x = laneX(n.si), sounds = n.t <= at + 0.01 && n.e > at, over = n.e <= at, r = res && res[n.i];
+      var D = function (q) { return over && !r ? mix(q, bg, 0.45) : q; };
+      var base = r ? RES[r.kind] || RES.na : over ? GONE : col[n.si];
+      var yb = Math.min(F.low, y(n.t) - 0.6 * mm), yt = Math.max(F.top, Math.min(y(n.e) + 1.0 * mm, Math.max(yb, y(n.t)) - 6 * mm));
+      if (yb - yt <= 0) return;
+      if (n.grace) yt = Math.max(yt, yb - 6);
+      if (sounds && !r) { c.fillStyle = '#EDE6D3'; rr(c, x - half - 3, yt - 3, tw + 6, yb - yt + 3, 7); c.fill(); }   /* the one sounding: a cream border */
+      var body = function (b0, b1, q, cut) {   /* b0 top, b1 bottom; cut: its lower end is the line, straight across */
+        if (b1 - b0 <= 0) return;
+        c.fillStyle = q; rr(c, x - half, b0, tw, b1 - b0, 6); c.fill(); if (cut) c.fillRect(x - half, b1 - Math.min(7, b1 - b0), tw, Math.min(7, b1 - b0));
+        if (!n.harm || yb - yt <= 8) return;   /* a harmonic: hollow */
+        var h0 = b0 + 3, h1 = cut ? b1 : b1 - 3; if (h1 <= h0) return;
+        c.fillStyle = mix('#2C3530', q, 0.1); rr(c, x - half + 3, h0, tw - 6, h1 - h0, 4); c.fill(); if (cut) c.fillRect(x - half + 3, h1 - Math.min(5, h1 - h0), tw - 6, Math.min(5, h1 - h0));
+      };
+      body(yt, yb, sounds && !n.harm && !r ? mix(base, '#ffffff', 0.12) : base, false);
+      if (sounds && !r && yb > F.hit) body(Math.max(yt, F.hit), yb, GONE, yt < F.hit);   /* grey as far as it has passed the line */
+      if (r && r.time) { c.fillStyle = RES[r.time]; rr(c, x - half - 6, yt, 4, yb - yt, 2); c.fill(); }   /* Play-along: the timing stripe */
       if (n.grace) return;
-      /* the finger at the lower end, and its marks */
-      var ty = y0 - 10, cx = x + w / 2, past = !r && ty > F.hit, ink = n.harm ? (past ? GONE : fill) : '#fff';
-      c.font = '700 14px system-ui, -apple-system, sans-serif'; c.fillStyle = ink;
-      if (h >= 14 && n.fg >= 0) c.fillText(String(n.fg), cx, ty);
-      if (n.harm && h >= 24) { c.lineWidth = 1.4; c.strokeStyle = ink; c.beginPath(); c.arc(cx, ty - 13, 3, 0, Math.PI * 2); c.stroke(); }
-      c.font = '700 12px system-ui, -apple-system, sans-serif';
-      if (n.out && h >= 14) c.fillText(n.alter > 0 ? '♯' : n.alter < 0 ? '♭' : '♮', cx - 11, ty);
-      if (h >= 14 && (n.pz || n.left)) { c.font = '700 10px system-ui, -apple-system, sans-serif'; c.fillText(n.left ? '+' : 'pz', cx + 13, ty); }
-      else if (n.dot && h >= 14) { c.beginPath(); c.arc(cx + 11, ty, 2, 0, Math.PI * 2); c.fill(); }
-      if (n.acc && h >= 30) { c.lineWidth = 1.5; c.strokeStyle = ink; c.beginPath(); c.moveTo(cx - 5, ty - 17); c.lineTo(cx + 5, ty - 14); c.lineTo(cx - 5, ty - 11); c.stroke(); }
+      /* its number at the lower end (the panel's foot while a long note goes out below), in the middle of a short tile */
+      var hgt = yb - yt, ny = hgt < 19.5 * mm ? (yt + yb) / 2 : yb - 10.2 * mm;
+      if (ny < F.top + 6 || ny > F.low - 6) return;
+      var size = Math.max(12, Math.min(18, hgt * 0.6)), wh = D('#ffffff');
+      c.fillStyle = wh; c.font = '700 ' + size + 'px system-ui, -apple-system, sans-serif';
+      if (n.fg >= 0) c.fillText(String(n.fg), x, ny);
+      if (n.harm) { c.strokeStyle = D('#EDE6D3'); c.lineWidth = 1.4; c.beginPath(); if (ny - yt > 17 * mm) c.arc(x, ny - 12.5 * mm, 2.5 * mm, 0, Math.PI * 2); else if (!n.out) c.arc(x - half + 7 * mm, ny - 3 * mm, 2.2 * mm, 0, Math.PI * 2); c.stroke(); }
+      var mx = x + Math.min(11.8 * mm, half - 4);
+      if (n.left) { c.fillRect(mx - 3.2 * mm, ny - 0.7, 6.4 * mm, 1.4); c.fillRect(mx - 0.7, ny - 3.2 * mm, 1.4, 6.4 * mm); }
+      else if (n.pz) { c.font = '700 ' + Math.round(10 * mm / 1.5 + 4) + 'px system-ui, -apple-system, sans-serif'; c.fillText('pz', mx, ny); }
+      var both = n.dot && n.acc && !n.left && !n.pz, low = n.left || n.pz;
+      if (n.dot) { c.beginPath(); c.arc(both ? mx - 4 * mm : mx, ny - (low ? 6.2 * mm : 0), low || both ? 1.6 * mm : 2.2 * mm, 0, Math.PI * 2); c.fill(); }
+      if (n.acc) { var ax = mx + (both ? 2 * mm : 0), ay = ny + (low ? 6.2 * mm : 0); c.strokeStyle = wh; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ax - 3.4 * mm, ay - 2.4 * mm); c.lineTo(ax + 3.4 * mm, ay); c.lineTo(ax - 3.4 * mm, ay + 2.4 * mm); c.stroke(); }
+      if (n.out) { c.font = '700 ' + (size - 1) + 'px system-ui, -apple-system, sans-serif'; c.fillText(n.alter > 0 ? '♯' : n.alter < 0 ? '♭' : '♮', x - Math.min(12 * mm, half - 3), ny); }
     });
-    /* slurs: a cream curve along the left of their notes */
-    c.strokeStyle = 'rgba(241,230,207,.85)'; c.lineWidth = 1.6;
+    /* slurs: thin and white, from the first note's foot to the last one's head, along the left of the lanes they use */
     d.slurs.forEach(function (p) {
-      var a = d.tiles[p[0]], b = d.tiles[p[1]]; if (!a || !b || a.si < 0 || b.si < 0 || b.e < from || a.t > to) return;
-      var ln = Math.min(a.si, b.si); for (var k = p[0]; k <= p[1]; k++) if (d.tiles[k].si >= 0) ln = Math.min(ln, d.tiles[k].si);
-      var x = lane(ln) + F.lw * 0.1, y0 = y(a.t) - 3, y1 = y(d.tiles[p[1]].e) + 3, bow = Math.min(14, F.lw * 0.25);
-      c.beginPath(); c.moveTo(x + 3, y0); c.bezierCurveTo(x - bow, y0 - (y0 - y1) * 0.2, x - bow, y1 + (y0 - y1) * 0.2, x + 3, y1); c.stroke();
+      var a = d.tiles[p[0]], b = d.tiles[p[1]]; if (!a || !b || a.si < 0 || b.si < 0) return;
+      var y0 = y(a.t) - 1.6 * mm, y1 = y(b.e) + 2 * mm; if (y1 > F.low || y0 < F.top || y0 - y1 < 2) { if (y0 < F.top - 2 || y1 > F.low + 2 || y0 - y1 < 2) return; }
+      var ln = 4; for (var k = p[0]; k <= p[1]; k++) if (d.tiles[k].si >= 0 && d.tiles[k].si < ln) ln = d.tiles[k].si;
+      var xm = laneX(ln) - half - 3 * mm, xa = laneX(a.si) - half + 2.4 * mm, xb = laneX(b.si) - half + 2.4 * mm, hh = Math.min(7 * mm, (y0 - y1) / 2), M = 7;
+      c.strokeStyle = b.e <= at ? mix('#ffffff', bg, 0.6) : '#ffffff'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(xa, y0);
+      for (var q = 1; q <= 2 * M + 1; q++) {
+        var u = (q <= M ? q : 2 * M + 1 - q) / M * Math.PI / 2;
+        c.lineTo((q <= M ? xa : xb) + (xm - (q <= M ? xa : xb)) * Math.sin(u), q <= M ? y0 - hh * (1 - Math.cos(u)) : y1 + hh * (1 - Math.cos(u)));
+      }
+      c.stroke();
     });
     c.restore();
     /* the line */
-    c.fillStyle = CREAM; c.fillRect(F.x0 - 4, F.hit - 1.5, 4 * F.lw + 8, 3);
+    c.fillStyle = '#EDE6D3'; c.fillRect(6, F.hit - 0.6, W - 12, 2.2);
   }
 
   /* seconds of the song per pixel dragged, for the panel as it is now */
-  function secPerPx(cv, d) { var dpr = cv.width / (parseFloat(cv.style.width) || cv.width || 1); return 1 / frame(cv.width / dpr, cv.height / dpr, d).pxs; }
+  function secPerPx(cv, d, speed) { var dpr = cv.width / (parseFloat(cv.style.width) || cv.width || 1); return (speed || 1) / frame(cv.width / dpr, cv.height / dpr).pxs; }
 
   window.FALL = { build: build, draw: draw, secPerPx: secPerPx };
 })();
