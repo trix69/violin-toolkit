@@ -16,6 +16,7 @@
   var NT = [0, 2, 4, 5, 7, 9, 11], SH = [3, 0, 4, 1, 5, 2, 6], FL = [6, 2, 5, 1, 4, 0, 3];
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
   var PLACES = ['#626262', '#858585', '#A6A6A6', '#BABABA', '#CACACA', '#D8D8D8', '#E4E4E4', '#EFEFEF', '#FAFAFA'];   /* greys, lighter the higher: colour is the strings' (Trix) */
+  var WORD = { ok: '#5BD37A', amber: '#F2B33D', red: '#F0675A' };   /* Perfect, Good, Sharp / Flat */
   var GONE = '#7E8481', RES = { ok: '#23963a', amber: '#d68a00', red: '#d23b2f', miss: '#9a9a9a', na: '#9a9a9a', np: '#9a9a9a' };
 
   /* its sharp or flat as the score spells it (a MIDI file: as the key's names do), and whether it leaves the key signature there */
@@ -199,6 +200,12 @@
         c.stroke();
       }
       if (n.out) { c.font = '700 ' + (size - 1) + 'px system-ui, -apple-system, sans-serif'; c.fillText(n.alter > 0 ? '♯' : n.alter < 0 ? '♭' : '♮', x - Math.min(12 * mm, half - 3), ny); }
+      var wr = o.words && o.words[n.i];   /* after a take: how it was heard, in a word over its number, where the tile has room */
+      var ws = Math.max(10, Math.min(14, tw / 5.2)), wy = ny - size / 2 - ws * 0.85;
+      if (wr && WORD[wr.kind] && wy - ws / 2 > yt + 2 && wy > F.top + 6 && !(n.harm && ny - yt > 17 * mm)) {
+        c.save(); c.font = '800 ' + ws + 'px system-ui, -apple-system, sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(20,26,23,.75)';
+        var wt = o.word(wr.kind, wr.c); c.strokeText(wt, x, wy); c.fillStyle = WORD[wr.kind]; c.fillText(wt, x, wy); c.restore();
+      }
     });
     /* slurs: thin and white, from the first note's foot to the last one's head, along the left of the lanes they use */
     d.slurs.forEach(function (p) {
@@ -216,16 +223,16 @@
     c.restore();
     /* the line */
     c.fillStyle = '#EDE6D3'; c.fillRect(6, F.hit - 0.6, W - 12, 2.2);
-    /* Play-along, while playing (Trix, 2026-12-26): Perfect or Good rises from the line on the note's string and fades; a miss has
-       no word, its tile's colour says it. The streak of Perfect and Good in a row in the corner */
+    /* Play-along, while playing (Trix, 2026-12-26, as the VR panel): the word just over the line while its note sounds (age 0), floating
+       up and fading after; the streak (after the take: its best) in the corner */
     c.textAlign = 'center'; c.textBaseline = 'middle';
     (o.pops || []).forEach(function (p) {
       if (p.si < 0 || p.si > 3 || p.age < 0 || p.age >= 1) return;
-      var a = p.age < 0.15 ? p.age / 0.15 : 1 - (p.age - 0.15) / 0.85, sz = Math.round(Math.max(13, Math.min(20, F.lw * 0.3)) * (p.kind === 'ok' ? 1.12 : 1));
+      var a = 1 - p.age * p.age, sz = Math.round(Math.max(13, Math.min(20, F.lw * 0.3)) * (p.kind === 'ok' ? 1.12 : 1));
       c.save(); c.globalAlpha = Math.max(0, a); c.font = '800 ' + sz + 'px system-ui, -apple-system, sans-serif';
-      var px = laneX(p.si), py = F.hit - 14 - p.age * 26;
+      var px = laneX(p.si), py = F.hit - 14 - p.age * 30;
       c.lineWidth = 4; c.strokeStyle = 'rgba(20,26,23,.85)'; c.strokeText(p.text, px, py);
-      c.fillStyle = p.kind === 'ok' ? '#5BD37A' : '#F2B33D'; c.fillText(p.text, px, py); c.restore();
+      c.fillStyle = WORD[p.kind] || WORD.red; c.fillText(p.text, px, py); c.restore();
     });
     if (o.streak) {
       c.font = '700 14px system-ui, -apple-system, sans-serif'; c.textAlign = 'right';

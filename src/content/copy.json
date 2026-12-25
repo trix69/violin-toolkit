@@ -979,6 +979,10 @@
   "en": "I'm using headphones — start",
   "zh": "已戴耳机，开始"
  },
+ "vt.playalong.judge.flat.text": {
+  "en": "Flat",
+  "zh": "偏低"
+ },
  "vt.playalong.judge.good.text": {
   "en": "Good",
   "zh": "不错"
@@ -986,6 +990,10 @@
  "vt.playalong.judge.perfect.text": {
   "en": "Perfect!",
   "zh": "完美！"
+ },
+ "vt.playalong.judge.sharp.text": {
+  "en": "Sharp",
+  "zh": "偏高"
  },
  "vt.playalong.live.button.text": {
   "en": "Live",
@@ -1070,6 +1078,10 @@
  "vt.playalong.stop.text": {
   "en": "Stop",
   "zh": "停止"
+ },
+ "vt.playalong.streak.best.text": {
+  "en": "Best: {n} in a row",
+  "zh": "最佳：连续 {n} 个"
  },
  "vt.playalong.streak.text": {
   "en": "{n} in a row",

@@ -1,6 +1,6 @@
 // The waterfall (Trix, 2026-12-26): the MIDI player's button and Play-along's third view. Checks: it shows over the board,
 // tiles in the strings' colours fall with the music, a drag while paused moves the player, the button turns it off again,
-// Play-along's Waterfall view records, and after a take the tiles take the result's colours (green when in tune).
+// Play-along's Waterfall view records, and after a take the result shows in words on the tiles (Perfect when in tune).
 // usage: NODE_PATH=~/tools/playwright/node_modules node tools/test/waterfall.js dist/standalone.html
 const pw = require('playwright'), path = require('path');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -62,10 +62,11 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
   ok(await p.evaluate(() => APP.paState().take === 'rec'), 'a take records in the Waterfall view');
   await p.click('#paRec');
   for (let i = 0; i < 40 && await p.evaluate(() => !APP.paState().result || APP.paState().take); i++) await sleep(500);
-  /* the result, made perfect: the tiles turn green */
+  /* the result, made perfect: Perfect in words on the tiles, which keep their strings' colours (as the VR panel) */
   const n = await p.evaluate(() => { const R = APP.paState().result; let k = 0; R.bars.forEach(b => b.notes.forEach(r => { r.missed = false; r.cents = 0; r.timing = 0; r.exit = 0; delete r.each; delete r.noPitch; k++; })); APP.paRedraw(); return k; });
+  await p.evaluate(() => { const s = document.getElementById('mpSeek'); s.value = 0; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); });   /* back to the notes played */
   await sleep(500);
-  ok(n > 0 && await count('#23963a') > 50, 'after a take: in-tune tiles green (' + n + ' notes)');
+  ok(n > 0 && await count('#5BD37A') > 20 && await count('#23963a') < 5, 'after a take: Perfect in words, the tiles not recoloured (' + n + ' notes, ' + await count('#5BD37A') + ' px)');
   await p.focus('#paSeg [aria-checked="true"]'); await p.keyboard.press('ArrowLeft'); await sleep(300);
   ok(await p.evaluate(() => APP.paState().view) === 'live', 'arrow keys move through the three views');
   ok(!errs.length, 'no page errors ' + JSON.stringify(errs));

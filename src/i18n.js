@@ -235,7 +235,8 @@
     ['#posbar', P],
     ['#labels', { '1st': '一', '2nd': '二', '3rd': '三', '4th': '四', 'finger': '指', '1st finger': '一指', '2nd finger': '二指', '3rd finger': '三指', '4th finger': '四指',
                   'open': '空弦', 'above': '高于', 'below': '低于', 'harm.': '泛音', 'octave': '八度' }],
-    ['#ttl-strings, .launch-btn[data-view="strings"], .tab[data-view="strings"]', { 'Strings': '琴弦' }]   /* the String Tracker; elsewhere Strings = 弦号 */
+    ['#ttl-strings, .launch-btn[data-view="strings"], .tab[data-view="strings"]', { 'Strings': '琴弦' }],   /* the String Tracker; elsewhere Strings = 弦号 */
+    ['#mpWf', { 'Sharp': '偏高', 'Flat': '偏低' }]   /* the waterfall's word on a note heard too high or too low (drawn from copy.json keys); elsewhere ♯ ♭ */
   ];
   var Q = { major: '大调', minor: '小调' };
   var T = { Equal: '平均律', Just: '纯律', 'Pyth.': '五度' };   /* Settings > Intonation, in the fingerboard subtitle; 五度 is short so it keeps one line (Settings says 五度相生律) */

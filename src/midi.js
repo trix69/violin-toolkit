@@ -4961,7 +4961,7 @@
     }
   };
   APP.mpNotes = function () { return song ? song.notes : null; };   /* tests */
-  APP.paState = function () { return { take: paTake ? paTake.state : null, view: paView, result: paRes, mute: paMute, live: paLive, streak: paStreak, pops: paPops.length }; };   /* tests */
+  APP.paState = function () { return { take: paTake ? paTake.state : null, view: paView, result: paRes, mute: paMute, live: paLive, streak: paStreak, best: paBest, pops: paOn && song ? paWords().length : 0 }; };   /* tests */
   /* swipe between the tools (Trix): MIDI player, Fingerings and Play-along side by side, in that order; a swipe left on the
      player opens Fingerings, a swipe right on Fingerings opens the player, sliding in like a page, round in a loop. From the fingerboard
      too (Trix; in the player it only shows notes, a press plays nothing). Not from a slider, a list, an open panel, full screen, zoomed pages that scroll
@@ -5526,35 +5526,43 @@
      src/fall.js). Over the board as the player's view is; the MIDI player's own button turns it on and off, Play-along has it
      as a third view. Paused, a drag moves through the music (the player: it starts from there). After a take each tile shows
      its result: pitch as its colour, timing as a stripe beside it */
-  /* Play-along on the waterfall, while playing (Trix, 2026-12-26): each note judged on its pitch as it passes the line, from what the
-     microphone heard of it (the median): within IN_TUNE cents Perfect (green), within RED Good (amber), beyond red, nothing heard grey.
-     Only Perfect and Good get a word; a miss is its colour only (the microphone can miss a note well played; many players are children).
-     Timing is left to the result after the take, which replaces these colours */
-  var paLive = null, paLiveC = {}, paLiveK = 0, paPops = [], paStreak = 0;
-  function paLiveReset() { paLive = {}; paLiveC = {}; paLiveK = 0; paPops = []; paStreak = 0; }
+  /* Play-along on the waterfall (Trix, 2026-12-26, as the VR panel): the response in words only, the tiles keep their strings'
+     colours. Each note is judged on its pitch from the median of the cents heard of it: within IN_TUNE Perfect, within RED Good,
+     beyond Sharp or Flat; nothing heard: no word. The word sits just over the line while the note sounds, then floats up and fades
+     over 0.6 s; one a lane, the newest. A streak of Perfect and Good in a row from 3; after the take its best, and the analysed
+     result in the same words on the tiles */
+  var paLive = null, paLiveC = {}, paLiveK = 0, paStreak = 0, paBest = 0;
+  function paLiveReset() { paLive = {}; paLiveC = {}; paLiveK = 0; paStreak = 0; paBest = 0; }
+  function paWord(kind, c) { return I18N.t(kind === 'ok' ? 'vt.playalong.judge.perfect.text' : kind === 'amber' ? 'vt.playalong.judge.good.text' : c > 0 ? 'vt.playalong.judge.sharp.text' : 'vt.playalong.judge.flat.text'); }
   function paLiveJudge() {
     if (!paLive || !paTake || paTake.state !== 'rec') return;
-    var ns = song.notes, now = performance.now();
+    var ns = song.notes;
     for (var k = paLiveK; k < ns.length && ns[k].t <= pos; k++) {
       if (paLive[k]) { if (k === paLiveK) paLiveK++; continue; }
       var n = ns[k], s = paLiveC[k];
       if (n.grace) { paLive[k] = { kind: 'skip' }; continue; }
       var done = pos >= n.e - 0.02, enough = s && s.length >= 6 && pos >= n.t + Math.min(0.3, (n.e - n.t) * 0.6);
       if (!done && !enough) continue;
-      var kind;
-      if (!s || s.length < 3) {   /* nothing of it heard: with another note starting together (a double stop) its answer, else grey */
+      if (!s || s.length < 3) {   /* nothing of it heard: with another note starting together (a double stop) its answer, else none */
         var tw = null; for (var j = Math.max(0, k - 3); j < Math.min(ns.length, k + 4); j++) if (j !== k && Math.abs(ns[j].t - n.t) < 1e-4 && paLive[j] && paLive[j].kind !== 'skip') tw = paLive[j];
         if (!tw && !done) continue;
-        paLive[k] = tw ? { kind: tw.kind } : { kind: 'miss' }; if (!tw) paStreak = 0; continue;
+        paLive[k] = tw ? { kind: tw.kind, c: tw.c, twin: true } : { kind: 'miss' }; if (!tw) paStreak = 0; continue;
       }
-      var a = s.slice().sort(function (x, y) { return x - y; }), med = Math.abs(a[a.length >> 1]);
-      kind = med <= ASSESS.IN_TUNE ? 'ok' : med <= ASSESS.RED ? 'amber' : 'red';
-      paLive[k] = { kind: kind };
-      if (kind === 'red') { paStreak = 0; continue; }
-      paStreak++;
-      paPops = paPops.filter(function (p) { return now - p.at < 250; });   /* fast passages: the latest only, nearly */
-      paPops.push({ si: n.si == null ? -1 : n.si, kind: kind, at: now, text: I18N.t(kind === 'ok' ? 'vt.playalong.judge.perfect.text' : 'vt.playalong.judge.good.text') });
+      var a = s.slice().sort(function (x, y) { return x - y; }), med = a[a.length >> 1], kind = Math.abs(med) <= ASSESS.IN_TUNE ? 'ok' : Math.abs(med) <= ASSESS.RED ? 'amber' : 'red';
+      paLive[k] = { kind: kind, c: med };
+      if (kind === 'red') paStreak = 0; else paBest = Math.max(paBest, ++paStreak);
     }
+  }
+  function paWords(tnow) {   /* the words at the line: per lane the newest judged note, while it sounds and 0.6 s after */
+    var out = [], ns = song.notes; if (!paLive) return out;
+    for (var g = 0; g < 4; g++) for (var k = Math.min(ns.length - 1, paLiveK + 8); k >= Math.max(0, paLiveK - 40); k--) {
+      var n = ns[k], r = paLive[k]; if (n.si !== g || n.t > pos) continue;
+      var after = Math.max(0, (pos - n.e) / speed) / 0.6; if (after >= 1) break;
+      if (!r) { if ((pos - n.t) / speed > 0.15) break; continue; }   /* not judged yet: the word before is not this note's */
+      if (r.kind === 'skip' || r.twin) continue; if (r.kind === 'miss') break;
+      out.push({ si: g, kind: r.kind, text: paWord(r.kind, r.c), age: after }); break;
+    }
+    return out;
   }
   var countBar = 0, countSecs = 0;   /* the count-in's length in beats and in seconds as played */
   var wfOn = false; try { wfOn = localStorage.getItem('violin-midi-wf') === 'on'; } catch (e) {}
@@ -5615,12 +5623,12 @@
     if (playing || counting) wfView = null;
     /* counting in: already falling, the first notes reaching the line as the count ends (Trix, 2026-12-26) */
     var at = wfView !== null ? wfView : counting && countBar > 0 ? pos - (countBase - countBeat) / countBar * countSecs * speed : pos;
-    var live = paOn && !!paTake && paTake.state === 'rec', tnow = performance.now(); if (live) paLiveJudge();
+    var live = paOn && !!paTake && paTake.state === 'rec', done = paOn && !paTake && !!paRes && !paRes.empty; if (live) paLiveJudge();
     if (!wfNeed && at === wfLastAt && !playing && !counting) return;
     wfNeed = false; wfLastAt = at;
-    FALL.draw(wfCv, wfData, at, { inset: 0, speed: speed, playing: playing || counting, col: pvColours(), bg: pvBg(), res: !paOn ? null : paTake ? paLive : paRes && !paRes.empty ? paNoteSt : null,
-      pops: live ? paPops.map(function (p) { return { si: p.si, kind: p.kind, text: p.text, age: (tnow - p.at) / 650 }; }) : null,
-      streak: live && paStreak >= 3 ? I18N.t('vt.playalong.streak.text', { n: paStreak }) : '' });
+    FALL.draw(wfCv, wfData, at, { inset: 0, speed: speed, playing: playing || counting, col: pvColours(), bg: pvBg(), res: null, words: done ? paNoteSt : null, word: paWord,
+      pops: live ? paWords() : null,
+      streak: live ? (paStreak >= 3 ? I18N.t('vt.playalong.streak.text', { n: paStreak }) : '') : done && paBest >= 3 ? I18N.t('vt.playalong.streak.best.text', { n: paBest }) : '' });
   }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */

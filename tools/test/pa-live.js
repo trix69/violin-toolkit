@@ -26,7 +26,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   }
   const L = seen.live || {};
   ok(L[0] && L[0].kind === 'ok' && L[1] && L[1].kind === 'ok', 'the Ds: Perfect ' + JSON.stringify([L[0], L[1]]));
-  ok(L[2] && L[2].kind === 'red' && L[3] && L[3].kind === 'red', 'the As against D: red ' + JSON.stringify([L[2], L[3]]));
+  ok(L[2] && L[2].kind === 'red' && L[3] && L[3].kind === 'red', 'the As against D: red (heard as Sharp: D wraps to +500 cents) ' + JSON.stringify([L[2], L[3]]));
   ok(words >= 1, 'a word shown (' + words + ')');
   ok(seen.streak === 0, 'the streak broken by the red notes');
   await p.click('#paRec');
