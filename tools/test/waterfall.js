@@ -22,12 +22,12 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
   ok(await p.$eval('#mpWfBtn', e => e.getAttribute('aria-pressed')) === 'false', 'off at first');
   /* the views on the score (Trix, 2026-12-26): folded = the player's view + Fingerings; the arrow opens the waterfall and the fingerboard */
   const st = () => p.evaluate(() => ({ open: document.getElementById('mpTools').classList.contains('open'), wf: document.getElementById('mpWfBtn').offsetParent ? 'shown' : 'none', on: ['mpWfBtn', 'mpPvBtn', 'mpBoardBtn'].filter(i => document.getElementById(i).getAttribute('aria-pressed') === 'true').join(), full: getComputedStyle(document.getElementById('mpFull')).display, cur: document.getElementById('mpVwCur').dataset.m, p3: getComputedStyle(document.getElementById('mpPv3Btn')).display }));
-  let s0 = await st(); ok(!s0.open && s0.wf === 'none' && s0.on === 'mpPvBtn' && s0.cur === 'pv' && s0.p3 !== 'none', 'folded: one button showing the player view, 2D/3D on the board ' + JSON.stringify(s0));
+  let s0 = await st(); ok(!s0.open && s0.wf === 'none' && s0.on === 'mpPvBtn' && s0.cur === 'wf' && s0.p3 !== 'none', 'folded: in the player view the button offers the waterfall, 2D/3D on the board ' + JSON.stringify(s0));
   await p.click('#mpVwMore'); await sleep(200); await p.click('#mpBoardBtn'); await sleep(400);
   s0 = await st(); ok(!s0.open && s0.on === 'mpBoardBtn' && s0.full !== 'none' && s0.p3 === 'none', 'fingerboard: folded again, highlighted, the rotate button there ' + JSON.stringify(s0));
   /* the loop (Trix, 2026-12-26): fingerboard, player's view, waterfall, fingerboard */
   const seq = []; for (let i = 0; i < 3; i++) { await p.click('#mpVwCur'); await sleep(500); const q = await st(); seq.push(q.on + '/' + q.cur); }
-  ok(seq.join() === 'mpPvBtn/pv,mpWfBtn/wf,mpBoardBtn/board', 'one button goes round: ' + seq.join());
+  ok(seq.join() === 'mpPvBtn/wf,mpWfBtn/board,mpBoardBtn/pv', 'each tap goes to the view the button showed, which then offers the next: ' + seq.join());
   await p.click('#mpVwCur'); await sleep(300); await p.click('#mpVwCur'); await sleep(500);
   ok((await st()).on === 'mpWfBtn', 'and on to the waterfall again');
   const vis = await p.evaluate(() => ({ box: !document.getElementById('mpWf').hidden, stage: getComputedStyle(document.querySelector('#view-board .stage')).visibility, pressed: document.getElementById('mpWfBtn').getAttribute('aria-pressed'), saved: localStorage.getItem('violin-midi-wf') }));

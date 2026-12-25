@@ -184,8 +184,8 @@
   "zh": "播放并跟着看"
  },
  "vt.coach.midi.views.tip": {
-  "en": "Tap to go round the views: fingerboard, the violin as you see it while playing, waterfall. The arrow shows all three to pick one. Beside it, the fingerings on pages.",
-  "zh": "点一下依次切换视图：指板、演奏时看到的小提琴、瀑布。箭头可显示全部三个，直接选择。旁边是分页的指法谱。"
+  "en": "Tap to switch to the view this button shows: fingerboard, the violin as you see it while playing, or waterfall. The arrow shows all three, the one on screen highlighted. Beside it, the fingerings on pages.",
+  "zh": "点一下切换到按钮上显示的视图：指板、演奏时看到的小提琴或瀑布。箭头可显示全部三个，当前视图高亮。旁边是分页的指法谱。"
  },
  "vt.coach.midi.views.title.text": {
   "en": "Views",
