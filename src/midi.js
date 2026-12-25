@@ -4138,6 +4138,7 @@
   var paSeg = $('paSeg'), paRec = $('paRec'), paRecTxt = $('paRecTxt'), paTime = $('paTime'), paLvl = $('paLvl'), paMeter = $('paMeter');
   var paFill = $('paFill'), paTicks = $('paTicks'), paPage = $('paPage'), paBarNow = $('paBarNow'), paHp = $('paHp'), paWarn = $('paWarn');
   var paNeedle = $('paNeedle'), paNName = $('paNName'), paPin = $('paPin'), paNCents = $('paNCents'), paResEl = $('paRes'), paGate = $('paGate');
+  var paCapCtx = null;   /* the audio context the capture module is loaded into (it registers once per context) */
   var PA_CAP = 'class PaCap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}' +
     'process(i){var x=i[0]&&i[0][0];if(!x)return true;for(var k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===1024){this.port.postMessage({f:currentFrame+k+1-1024,x:this.b},[this.b.buffer]);this.b=new Float32Array(1024);this.n=0}}return true}}' +
     'registerProcessor("pa-cap",PaCap);';
@@ -4252,15 +4253,20 @@
         if (f > T.next && f - T.next < ctx.sampleRate) T.fr.push(new Float32Array(f - T.next));   /* a dropped block: silence keeps the clock */
         T.fr.push(x); T.next = f + x.length;
       }
-      var ready = ctx.audioWorklet && window.AudioWorkletNode
-        ? ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([PA_CAP], { type: 'application/javascript' }))).then(function () {
-            var n = new AudioWorkletNode(ctx, 'pa-cap'); n.port.onmessage = function (e) { feed(e.data.f, e.data.x); }; return n;
-          })
-        : Promise.resolve().then(function () {   /* older browsers: a script processor */
-            var n = ctx.createScriptProcessor(1024, 1, 1);
-            n.onaudioprocess = function (e) { feed(Math.round(e.playbackTime * ctx.sampleRate), new Float32Array(e.inputBuffer.getChannelData(0))); };
-            return n;
-          });
+      function scriptNode() {   /* older browsers: a script processor */
+        var n = ctx.createScriptProcessor(1024, 1, 1);
+        n.onaudioprocess = function (e) { feed(Math.round(e.playbackTime * ctx.sampleRate), new Float32Array(e.inputBuffer.getChannelData(0))); };
+        return n;
+      }
+      function workletNode() { var n = new AudioWorkletNode(ctx, 'pa-cap'); n.port.onmessage = function (e) { feed(e.data.f, e.data.x); }; return n; }
+      /* the capture module: a blob: URL first; pages opened from a file (the iPhone app) refuse blob: worklets
+         ("cross-origin"), so then a data: URL, then a script processor (Trix, 2026-12-25: Play-along said the microphone was not available) */
+      var ready = paCapCtx === ctx ? Promise.resolve().then(workletNode)
+        : ctx.audioWorklet && window.AudioWorkletNode
+        ? ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([PA_CAP], { type: 'application/javascript' })))
+            .catch(function () { return ctx.audioWorklet.addModule('data:application/javascript;charset=utf-8,' + encodeURIComponent(PA_CAP)); })
+            .then(function () { paCapCtx = ctx; return workletNode(); }, scriptNode)
+        : Promise.resolve().then(scriptNode);
       return ready.then(function (node) {
         if (paTake !== T) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         T.node = node; T.src.connect(node); node.connect(T.sink);
