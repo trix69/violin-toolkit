@@ -42,7 +42,7 @@
       { sel: '#mpSong', title: 'vt.coach.midi.picktune.title.text', text: 'vt.coach.midi.picktune.tip' },
       { sel: '#mpSeek, #mpTime, #mpLoop, #mpAB, #mpStart, #mpSlower, #mpPlay, #mpFaster, .mp-speed', title: 'vt.coach.midi.playfollowalong.title.text', text: 'vt.coach.midi.playfollowalong.tip' },
       { sel: '#mpMix', title: 'vt.coach.midi.mixer.title.text', text: 'vt.coach.midi.mixer.tip' },
-      { sel: '#mpFull', title: 'vt.coach.midi.fullscreen.title.text', text: 'vt.coach.midi.fullscreen.tip' },
+      { sel: '#mpViews', title: 'vt.coach.midi.views.title.text', text: 'vt.coach.midi.views.tip' },   /* was Full screen: now only by turning a phone (Trix, 2026-12-26) */
       { sel: '#mpImport', title: 'vt.coach.midi.importown.title.text', text: 'vt.coach.midi.importown.tip' }
     ],
     /* Fingerings (Trix, 2026-11-13): shown only when the page opens with nothing playing (see maybe()) */
@@ -66,8 +66,8 @@
     'midi:pv3': [
       { sel: '#mpPv', title: 'vt.coach.playerview.see.title.text', text: 'vt.coach.playerview.see.tip' },
       { sel: '#mpPv', title: 'vt.coach.playerview.turn.title.text', text: 'vt.coach.playerview.turn.tip' },
-      { sel: '#mpPv3Btn', title: 'vt.coach.playerview.switch.title.text', text: 'vt.coach.playerview.switch.tip' },
-      { sel: '#mpPvBtn', title: 'vt.coach.playerview.board.title.text', text: 'vt.coach.playerview.board.tip' }
+      { sel: '#mpPvBtn', title: 'vt.coach.playerview.switch.title.text', text: 'vt.coach.playerview.switch.tip' },
+      { sel: '#mpBoardBtn', title: 'vt.coach.playerview.board.title.text', text: 'vt.coach.playerview.board.tip' }
     ],
     /* the level button for those who saw the Fingerings tour before it had this step: once, on their next visit */
     'fingering:levels': [

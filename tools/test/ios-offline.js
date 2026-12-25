@@ -36,7 +36,7 @@ const { tune, sleep } = require('./common');
   await p.evaluate(() => { location.hash = 'midi'; }); await sleep(1500);
   r.autoAsk = await p.evaluate(() => !document.getElementById('upd').hidden);   // the automatic check found 1.99 at Apple
   await p.evaluate(() => { const l = document.getElementById('updLater'); if (l && !document.getElementById('upd').hidden) l.click(); }); await sleep(500);
-  if (!(await p.evaluate(() => document.getElementById('mpPvBtn').classList.contains('to-board')))) await p.click('#mpPvBtn');   // the player's view, unless already on
+  if (!(await p.evaluate(() => document.getElementById('mpPvBtn').getAttribute('aria-checked') === 'true'))) await p.click('#mpPvBtn');   // the player's view, unless already on
   await sleep(5000);
   r.pv3 = await p.evaluate(() => !!document.querySelector('canvas.mp-pv3'));
   r.pv3Log = logs.filter(t => /3D violin/.test(t));

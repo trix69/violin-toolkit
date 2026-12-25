@@ -19,9 +19,19 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
     let n = 0; for (let i = 0; i < d.length; i += 16) if (Math.abs(d[i] - R) < 12 && Math.abs(d[i + 1] - G) < 12 && Math.abs(d[i + 2] - B) < 12) n++; return n;
   }, hex);
   const colD = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--d').trim());
-  ok(await p.$eval('#mpWfBtn', e => e.getAttribute('aria-pressed')) === 'false', 'off at first');
+  const sw = () => p.evaluate(() => ['mpWfBtn', 'mpPvBtn', 'mpBoardBtn'].map(i => document.getElementById(i).getAttribute('aria-checked') === 'true' ? 1 : 0).join('') + ' ' + document.getElementById('mpPv3Txt').textContent + ' ' + getComputedStyle(document.getElementById('mpFull')).display);
+  /* the view switch (Trix, 2026-12-26): one highlighted; no full-screen button in the player */
+  if ((await sw()).startsWith('010')) { await p.click('#mpBoardBtn'); await sleep(300); }
+  ok((await sw()).startsWith('001 ') && (await sw()).endsWith('none'), 'switch: the fingerboard highlighted, no full-screen button (' + await sw() + ')');
+  await p.click('#mpPvBtn'); await sleep(600); const s1 = await sw();
+  ok(s1.startsWith('010 '), "switch: the player's view highlighted, showing " + s1.split(' ')[1]);
+  await p.click('#mpPvBtn'); await sleep(600); const s2 = await sw();
+  ok(s2.startsWith('010 ') && s2.split(' ')[1] !== s1.split(' ')[1], 'a second tap: 3D <-> 2D (' + s1.split(' ')[1] + ' -> ' + s2.split(' ')[1] + ')');
+  await p.click('#mpPvBtn'); await sleep(400);
+  await p.click('#mpBoardBtn'); await sleep(400);
+  ok((await sw()).startsWith('001 '), 'back to the fingerboard');
   await p.click('#mpWfBtn'); await sleep(500);
-  const vis = await p.evaluate(() => ({ box: !document.getElementById('mpWf').hidden, stage: getComputedStyle(document.querySelector('#view-board .stage')).visibility, pressed: document.getElementById('mpWfBtn').getAttribute('aria-pressed'), saved: localStorage.getItem('violin-midi-wf') }));
+  const vis = await p.evaluate(() => ({ box: !document.getElementById('mpWf').hidden, stage: getComputedStyle(document.querySelector('#view-board .stage')).visibility, pressed: document.getElementById('mpWfBtn').getAttribute('aria-checked'), saved: localStorage.getItem('violin-midi-wf') }));
   ok(vis.box && vis.stage === 'hidden' && vis.pressed === 'true' && vis.saved === 'on', 'button: the waterfall over the board ' + JSON.stringify(vis));
   ok(/^#[0-9a-f]{6}$/i.test(colD) && await count(colD) > 50, 'Twinkle: D-string tiles in the D colour ' + colD);
   const shot = () => p.evaluate(() => document.querySelector('#mpWf canvas').toDataURL().length + ':' + document.querySelector('#mpWf canvas').toDataURL().slice(-60));
@@ -34,13 +44,19 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
   await p.mouse.move(r[0], r[1]); await p.mouse.down(); await p.mouse.move(r[0], r[1] + 300, { steps: 6 }); await p.mouse.up(); await sleep(400);
   const t1 = await p.evaluate(() => document.getElementById('mpSeek').value);
   ok(+t1 > +t0, 'drag moves the player on (' + t0 + ' -> ' + t1 + ')');
-  await p.click('#mpPvBtn'); await sleep(400);
-  ok(await p.evaluate(() => document.getElementById('mpWf').hidden && localStorage.getItem('violin-midi-wf') === 'off'), 'the view button leaves the waterfall');
+  await p.click('#mpBoardBtn'); await sleep(400);
+  ok(await p.evaluate(() => document.getElementById('mpWf').hidden && localStorage.getItem('violin-midi-wf') === 'off'), 'the fingerboard button leaves the waterfall');
+  /* counting in: the waterfall already falls, the first note reaching the line as the count ends */
+  await p.click('#mpWfBtn'); await p.click('#mpStart'); await sleep(300);
+  const c0 = await shot(); await p.click('#mpPlay'); await sleep(900); const c1 = await shot();
+  const counting = await p.evaluate(() => !document.getElementById('mpCount').hidden);
+  ok(counting && c0 !== c1, 'tiles fall during the count-in');
+  await p.click('#mpPlay'); await sleep(300); await p.click('#mpBoardBtn'); await sleep(300);
   /* Play-along: the third view */
   await p.evaluate(() => document.getElementById('switchTool').click()); await sleep(500);
   await p.click('.launch-btn[data-view="playalong"]'); await sleep(1500);
   await p.click('#paSeg [data-v="fall"]'); await sleep(600);
-  const pv = await p.evaluate(() => ({ view: APP.paState().view, box: !document.getElementById('mpWf').hidden, btn: getComputedStyle(document.getElementById('mpWfBtn')).display, saved: localStorage.getItem('violin-pa-view') }));
+  const pv = await p.evaluate(() => ({ view: APP.paState().view, box: !document.getElementById('mpWf').hidden, btn: getComputedStyle(document.getElementById('mpViews')).display, saved: localStorage.getItem('violin-pa-view') }));
   ok(pv.view === 'fall' && pv.box && pv.btn === 'none' && pv.saved === 'fall', 'Play-along: Waterfall view ' + JSON.stringify(pv));
   await p.click('#paRec'); await sleep(400); await p.click('#paMute'); await sleep(5000);
   ok(await p.evaluate(() => APP.paState().take === 'rec'), 'a take records in the Waterfall view');
