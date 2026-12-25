@@ -206,6 +206,22 @@
     c.restore();
     /* the line */
     c.fillStyle = '#EDE6D3'; c.fillRect(6, F.hit - 0.6, W - 12, 2.2);
+    /* Play-along, while playing (Trix, 2026-12-26): Perfect or Good rises from the line on the note's string and fades; a miss has
+       no word, its tile's colour says it. The streak of Perfect and Good in a row in the corner */
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    (o.pops || []).forEach(function (p) {
+      if (p.si < 0 || p.si > 3 || p.age < 0 || p.age >= 1) return;
+      var a = p.age < 0.15 ? p.age / 0.15 : 1 - (p.age - 0.15) / 0.85, sz = Math.round(Math.max(13, Math.min(20, F.lw * 0.3)) * (p.kind === 'ok' ? 1.12 : 1));
+      c.save(); c.globalAlpha = Math.max(0, a); c.font = '800 ' + sz + 'px system-ui, -apple-system, sans-serif';
+      var px = laneX(p.si), py = F.hit - 14 - p.age * 26;
+      c.lineWidth = 4; c.strokeStyle = 'rgba(20,26,23,.85)'; c.strokeText(p.text, px, py);
+      c.fillStyle = p.kind === 'ok' ? '#5BD37A' : '#F2B33D'; c.fillText(p.text, px, py); c.restore();
+    });
+    if (o.streak) {
+      c.font = '700 14px system-ui, -apple-system, sans-serif'; c.textAlign = 'right';
+      c.lineWidth = 4; c.strokeStyle = 'rgba(20,26,23,.85)'; c.strokeText(o.streak, W - 10, F.top + 14);
+      c.fillStyle = '#EDE6D3'; c.fillText(o.streak, W - 10, F.top + 14); c.textAlign = 'center';
+    }
   }
 
   /* seconds of the song per pixel dragged, for the panel as it is now */

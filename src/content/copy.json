@@ -975,6 +975,14 @@
   "en": "I'm using headphones — start",
   "zh": "已戴耳机，开始"
  },
+ "vt.playalong.judge.good.text": {
+  "en": "Good",
+  "zh": "不错"
+ },
+ "vt.playalong.judge.perfect.text": {
+  "en": "Perfect!",
+  "zh": "完美！"
+ },
  "vt.playalong.live.button.text": {
   "en": "Live",
   "zh": "实时"
@@ -1058,6 +1066,10 @@
  "vt.playalong.stop.text": {
   "en": "Stop",
   "zh": "停止"
+ },
+ "vt.playalong.streak.text": {
+  "en": "{n} in a row",
+  "zh": "连续 {n} 个"
  },
  "vt.playalong.timingfar.text": {
   "en": "more than 1/5 of a beat off (past 240 ms)",

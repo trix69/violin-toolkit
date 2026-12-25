@@ -4241,6 +4241,7 @@
     if (!APP.board.prime()) return;   /* inside the tap: the sound engine may start (iPhone) */
     var au = APP.board.audio(), ctx = au && au.ctx;
     if (!ctx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { paSay('The microphone is not available.'); return; }
+    paLiveReset();
     var T = paTake = { state: 'starting', sound: sound, ctx: ctx, f0: -1, next: -1, fr: ASSESS.framer(ctx.sampleRate, window.yin, { peaks: song.notes.some(function (n, i) { return i && !n.grace && !song.notes[i - 1].grace && Math.abs(n.t - song.notes[i - 1].t) < 1e-4; }) }), quietSince: 0, warned: false, ctxGo: 0, recEnd: 0 };
     paRes = null; paBrowse = null; paClearTints(); paSay(''); paCardClose(); paUi();
     APP.mic('pa', true);
@@ -4313,12 +4314,13 @@
   function paHeard(f, rms) {
     if (!f || rms <= ASSESS.GATE) { APP.board.heard(null); paNeedle.classList.add('quiet'); paNName.textContent = '\u00a0'; paNCents.textContent = '\u00a0'; paPin.style.left = '50%'; return; }
     paNeedle.classList.remove('quiet');
-    var due = null, ns = song.notes;
-    for (var k = Math.max(0, ni - 4); k < ns.length && ns[k].t <= pos + 0.02; k++) if (ns[k].e > pos - 0.05 && !ns[k].grace) due = ns[k];
+    var due = null, ns = song.notes, dk = -1;
+    for (var k = Math.max(0, ni - 4); k < ns.length && ns[k].t <= pos + 0.02; k++) if (ns[k].e > pos - 0.05 && !ns[k].grace) { due = ns[k]; dk = k; }
     var m = 69 + 12 * Math.log(f / (APP.a4 || 440)) / Math.LN2;
     if (!due) { APP.board.heard({ m: m, cents: 99, si: -1 }); paNName.textContent = APP.board.name(Math.round(m)); paNCents.textContent = '—'; paPin.style.left = '50%'; return; }
     var c = 1200 * Math.log(f / APP.board.hz(due.m, due.si, due.fg === 0)) / Math.LN2;
     while (c > 600) c -= 1200; while (c < -600) c += 1200;
+    if (paTake && paTake.state === 'rec' && pos >= due.t + 0.04) (paLiveC[dk] = paLiveC[dk] || []).push(c);   /* the waterfall's live answer (a moment after the start: not the bow's attack) */
     APP.board.heard({ m: due.m + c / 100, cents: c, si: due.si });
     paNName.textContent = APP.board.name(due.m);
     paNCents.textContent = (c >= 0 ? '+' : '−') + Math.abs(Math.round(c)) + ' ¢';
@@ -4953,7 +4955,7 @@
     }
   };
   APP.mpNotes = function () { return song ? song.notes : null; };   /* tests */
-  APP.paState = function () { return { take: paTake ? paTake.state : null, view: paView, result: paRes, mute: paMute }; };   /* tests */
+  APP.paState = function () { return { take: paTake ? paTake.state : null, view: paView, result: paRes, mute: paMute, live: paLive, streak: paStreak, pops: paPops.length }; };   /* tests */
   /* swipe between the tools (Trix): MIDI player, Fingerings and Play-along side by side, in that order; a swipe left on the
      player opens Fingerings, a swipe right on Fingerings opens the player, sliding in like a page, round in a loop. From the fingerboard
      too (Trix; in the player it only shows notes, a press plays nothing). Not from a slider, a list, an open panel, full screen, zoomed pages that scroll
@@ -5515,6 +5517,36 @@
      src/fall.js). Over the board as the player's view is; the MIDI player's own button turns it on and off, Play-along has it
      as a third view. Paused, a drag moves through the music (the player: it starts from there). After a take each tile shows
      its result: pitch as its colour, timing as a stripe beside it */
+  /* Play-along on the waterfall, while playing (Trix, 2026-12-26): each note judged on its pitch as it passes the line, from what the
+     microphone heard of it (the median): within IN_TUNE cents Perfect (green), within RED Good (amber), beyond red, nothing heard grey.
+     Only Perfect and Good get a word; a miss is its colour only (the microphone can miss a note well played; many players are children).
+     Timing is left to the result after the take, which replaces these colours */
+  var paLive = null, paLiveC = {}, paLiveK = 0, paPops = [], paStreak = 0;
+  function paLiveReset() { paLive = {}; paLiveC = {}; paLiveK = 0; paPops = []; paStreak = 0; }
+  function paLiveJudge() {
+    if (!paLive || !paTake || paTake.state !== 'rec') return;
+    var ns = song.notes, now = performance.now();
+    for (var k = paLiveK; k < ns.length && ns[k].t <= pos; k++) {
+      if (paLive[k]) { if (k === paLiveK) paLiveK++; continue; }
+      var n = ns[k], s = paLiveC[k];
+      if (n.grace) { paLive[k] = { kind: 'skip' }; continue; }
+      var done = pos >= n.e - 0.02, enough = s && s.length >= 6 && pos >= n.t + Math.min(0.3, (n.e - n.t) * 0.6);
+      if (!done && !enough) continue;
+      var kind;
+      if (!s || s.length < 3) {   /* nothing of it heard: with another note starting together (a double stop) its answer, else grey */
+        var tw = null; for (var j = Math.max(0, k - 3); j < Math.min(ns.length, k + 4); j++) if (j !== k && Math.abs(ns[j].t - n.t) < 1e-4 && paLive[j] && paLive[j].kind !== 'skip') tw = paLive[j];
+        if (!tw && !done) continue;
+        paLive[k] = tw ? { kind: tw.kind } : { kind: 'miss' }; if (!tw) paStreak = 0; continue;
+      }
+      var a = s.slice().sort(function (x, y) { return x - y; }), med = Math.abs(a[a.length >> 1]);
+      kind = med <= ASSESS.IN_TUNE ? 'ok' : med <= ASSESS.RED ? 'amber' : 'red';
+      paLive[k] = { kind: kind };
+      if (kind === 'red') { paStreak = 0; continue; }
+      paStreak++;
+      paPops = paPops.filter(function (p) { return now - p.at < 250; });   /* fast passages: the latest only, nearly */
+      paPops.push({ si: n.si == null ? -1 : n.si, kind: kind, at: now, text: I18N.t(kind === 'ok' ? 'vt.playalong.judge.perfect.text' : 'vt.playalong.judge.good.text') });
+    }
+  }
   var countBar = 0, countSecs = 0;   /* the count-in's length in beats and in seconds as played */
   var wfOn = false; try { wfOn = localStorage.getItem('violin-midi-wf') === 'on'; } catch (e) {}
   var wfBox = null, wfCv = null, wfBtn = $('mpWfBtn'), wfData = null, wfSig = '', wfView = null, paNoteSt = null, wfNeed = true;
@@ -5574,9 +5606,12 @@
     if (playing || counting) wfView = null;
     /* counting in: already falling, the first notes reaching the line as the count ends (Trix, 2026-12-26) */
     var at = wfView !== null ? wfView : counting && countBar > 0 ? pos - (countBase - countBeat) / countBar * countSecs * speed : pos;
+    var live = paOn && !!paTake && paTake.state === 'rec', tnow = performance.now(); if (live) paLiveJudge();
     if (!wfNeed && at === wfLastAt && !playing && !counting) return;
     wfNeed = false; wfLastAt = at;
-    FALL.draw(wfCv, wfData, at, { inset: 0, speed: speed, playing: playing || counting, col: pvColours(), bg: pvBg(), res: paOn && paRes && !paRes.empty && !paTake ? paNoteSt : null });
+    FALL.draw(wfCv, wfData, at, { inset: 0, speed: speed, playing: playing || counting, col: pvColours(), bg: pvBg(), res: !paOn ? null : paTake ? paLive : paRes && !paRes.empty ? paNoteSt : null,
+      pops: live ? paPops.map(function (p) { return { si: p.si, kind: p.kind, text: p.text, age: (tnow - p.at) / 650 }; }) : null,
+      streak: live && paStreak >= 3 ? I18N.t('vt.playalong.streak.text', { n: paStreak }) : '' });
   }
 
   /* the notes to show: those sounding (or, at rest, the ones just played), and the next one */
