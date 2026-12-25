@@ -68,7 +68,7 @@
       { sel: '#mpPv', title: 'vt.coach.playerview.see.title.text', text: 'vt.coach.playerview.see.tip' },
       { sel: '#mpPv', title: 'vt.coach.playerview.turn.title.text', text: 'vt.coach.playerview.turn.tip' },
       { sel: '#mpPv3Btn', title: 'vt.coach.playerview.switch.title.text', text: 'vt.coach.playerview.switch.tip' },
-      { sel: '#mpPvBtn', title: 'vt.coach.playerview.board.title.text', text: 'vt.coach.playerview.board.tip' }
+      { sel: '#mpVwCur', title: 'vt.coach.playerview.board.title.text', text: 'vt.coach.playerview.board.tip' }
     ],
     /* the level button for those who saw the Fingerings tour before it had this step: once, on their next visit */
     'fingering:levels': [

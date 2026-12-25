@@ -267,7 +267,8 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 .mp-vwmore { width: 22px; }
 .mp-vwmore svg { width: 16px; height: 16px; transition: transform .15s; }
 .mp-tools.open .mp-vwmore svg { transform: scaleX(-1); }
-.mp-tools:not(.open) .mp-views { display: none; }
+.mp-tools:not(.open) .mp-views, .mp-tools.open .mp-vwcur { display: none; }
+.mp-vwcur { background: var(--accent); color: var(--on-accent); }   /* the view showing; a tap goes on to the next (Trix, 2026-12-26) */
 .shell:not([data-view="midi"]) .mp-views, .shell:not([data-view="midi"]) .mp-vw, .shell:not([data-view="midi"]) .mp-tsep,
 .shell.mp-fs .mp-views, .shell.mp-fs .mp-vw, .shell.mp-fs .mp-tsep { display: none; }
 .mp-pv { position: absolute; z-index: 3; overflow: hidden; border-radius: 14px; pointer-events: none; }

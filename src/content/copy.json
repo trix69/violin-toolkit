@@ -184,8 +184,8 @@
   "zh": "播放并跟着看"
  },
  "vt.coach.midi.views.tip": {
-  "en": "The violin as you see it while playing, or the fingerings on pages. The arrow opens the waterfall and the fingerboard. The highlighted one is showing.",
-  "zh": "演奏时看到的小提琴，或分页的指法谱。箭头可打开瀑布和指板。高亮的就是当前视图。"
+  "en": "Tap to go round the views: fingerboard, the violin as you see it while playing, waterfall. The arrow shows all three to pick one. Beside it, the fingerings on pages.",
+  "zh": "点一下依次切换视图：指板、演奏时看到的小提琴、瀑布。箭头可显示全部三个，直接选择。旁边是分页的指法谱。"
  },
  "vt.coach.midi.views.title.text": {
   "en": "Views",
@@ -252,12 +252,12 @@
   "zh": "影子音符"
  },
  "vt.coach.playerview.board.tip": {
-  "en": "Tap here for the flat fingerboard view again.",
-  "zh": "点这里回到平面指板视图。"
+  "en": "Tap here for the waterfall, and once more for the flat fingerboard.",
+  "zh": "点这里换到瀑布，再点一次回到平面指板。"
  },
  "vt.coach.playerview.board.title.text": {
-  "en": "Back to the fingerboard",
-  "zh": "回到指板"
+  "en": "Change the view",
+  "zh": "切换视图"
  },
  "vt.coach.playerview.see.tip": {
   "en": "This is the violin seen from where you play. The note sounding now lights up on its string, and a dashed circle shows where the next note goes. The text in the top-left corner gives the key, the position, and the string, finger and note.",
@@ -930,6 +930,10 @@
  "vt.midi.views.more.title": {
   "en": "More views",
   "zh": "更多视图"
+ },
+ "vt.midi.views.next.title": {
+  "en": "Next: {view}",
+  "zh": "下一个：{view}"
  },
  "vt.midi.violinvolume.aria": {
   "en": "Violin volume",

@@ -5414,14 +5414,13 @@
     pvBox.addEventListener('wheel', function (e) { if (!pv3On()) return; e.preventDefault(); pvTurn(0, 0, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   }
   function pvLive() { return pvOn && shown && !full && !paOn && !wfOn; }
-  /* the views on the score (Trix, 2026-12-26): folded, the player's view beside Fingerings; the arrow opens the waterfall and the
-     fingerboard. The view showing highlighted. The player's view tapped again goes back to the view before it */
-  var vwTools = $('mpTools'), vwMore = $('mpVwMore'), bdBtn = $('mpBoardBtn'), vwBack = 'board';
+  /* the views on the score (Trix, 2026-12-26): folded, one button beside Fingerings showing the view on screen, highlighted; a tap goes
+     round them: fingerboard, player's view, waterfall, fingerboard again. The arrow opens all three to pick one */
+  var vwTools = $('mpTools'), vwMore = $('mpVwMore'), bdBtn = $('mpBoardBtn'), vwCur = $('mpVwCur'), VW_NEXT = { board: 'pv', pv: 'wf', wf: 'board' };
   function vwMode() { return wfOn ? 'wf' : pvOn ? 'pv' : 'board'; }
   function vwFold(open) { vwTools.classList.toggle('open', open); vwMore.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   function vwGo(m) {
     var was = vwMode(); vwFold(false); if (m === was) return;
-    if (m === 'pv') vwBack = was;
     if (m === 'wf') { if (pvOn) { pvOn = false; try { localStorage.setItem('violin-midi-pv', 'off'); } catch (e) {} } wfSet(true); return; }
     if (wfOn) { wfOn = false; try { localStorage.setItem('violin-midi-wf', 'off'); } catch (e) {} }
     pvSet(m === 'pv');
@@ -5430,7 +5429,10 @@
     var m = vwMode(), wb = $('mpWfBtn');
     [[wb, 'wf', 'vt.midi.waterfall.button.title'], [pvBtn, 'pv', 'vt.midi.playerview.button.title'], [bdBtn, 'board', 'vt.midi.boardview.button.title']].forEach(function (x) {
       var t = I18N.t(x[2]); x[0].title = t; x[0].setAttribute('aria-label', t); x[0].setAttribute('aria-pressed', m === x[1] ? 'true' : 'false');
+      if (m === x[1] && vwCur.dataset.m !== m) { vwCur.innerHTML = x[0].innerHTML; vwCur.dataset.m = m; }
     });
+    var nx = { wf: 'vt.midi.waterfall.button.title', pv: 'vt.midi.playerview.button.title', board: 'vt.midi.boardview.button.title' }[VW_NEXT[m]];
+    var tc = I18N.t('vt.midi.views.next.title', { view: I18N.t(nx) }); vwCur.title = tc; vwCur.setAttribute('aria-label', tc);
     shellEl.classList.toggle('mp-pv-on', pvLive());
     if (pvBox) pvBox.hidden = !pvLive();
   }
@@ -5502,7 +5504,8 @@
     if (shown) appCall('rotate', !on && !wfOn);   /* the phone apps turn sideways only for the fingerboard */
     pvPlace();
   }
-  pvBtn.addEventListener('click', function () { vwGo(vwMode() === 'pv' ? vwBack : 'pv'); });
+  pvBtn.addEventListener('click', function () { vwGo('pv'); });
+  vwCur.addEventListener('click', function () { vwGo(VW_NEXT[vwMode()]); });
   bdBtn.addEventListener('click', function () { vwGo('board'); });
   vwMore.addEventListener('click', function () { vwFold(!vwTools.classList.contains('open')); });
   vwTools.addEventListener('pointerdown', function (e) { e.stopPropagation(); });   /* not a tap on the score */
