@@ -35,6 +35,17 @@ const shots = process.argv[3];
     ok(await p.evaluate(() => APP.paState().view) === 'fall' && s.up && !s.fs && s.rot === 'rotate false', 'Play-along waterfall: upright ' + JSON.stringify(s)); }
   await p.evaluate(() => { APP.show('tuner'); }); await sleep(1200); s = await st();
   ok(!s.up, 'another tool: not drawn turned ' + JSON.stringify(s));
+  /* Hermes F150: straight into Play-along's Live while sideways (from another tool): full screen, as the player's fingerboard */
+  await p.evaluate(() => APP.show('playalong')); await sleep(1500);
+  for (let i = 0; i < 3 && await p.evaluate(() => APP.paState().view) !== 'live'; i++) { await p.evaluate(() => { if (APP.paState().view === 'pages') document.querySelector('#paSeg [data-v="live"]').click(); else document.getElementById('mpVwCur').click(); }); await sleep(700); }
+  await p.evaluate(() => APP.show('tuner')); await sleep(1200);
+  await p.evaluate(() => APP.show('playalong')); await sleep(2000); s = await st();
+  ok(await p.evaluate(() => APP.paState().view) === 'live' && s.fs && !s.up && s.rot === 'rotate true', 'from the Tuner straight into Play-along Live sideways: full screen ' + await p.evaluate(() => APP.paState().view) + JSON.stringify(s));
+  await p.evaluate(() => { APP.setFull ? 0 : 0; document.querySelector('#paSeg [data-v="pages"]') && document.querySelector('#paSeg [data-v="pages"]').click(); }); await sleep(700);
+  await p.evaluate(() => APP.show('tuner')); await sleep(1200);
+  await p.evaluate(() => APP.show('playalong')); await sleep(2000); s = await st();
+  const v2 = await p.evaluate(() => APP.paState().view);
+  ok(v2 !== 'pages' || (!s.fs && s.up), 'and into Pages (' + v2 + ') sideways: still upright ' + JSON.stringify(s));
   ok(errs.length === 0, 'no page errors ' + JSON.stringify(errs));
   await b.close(); console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })();

@@ -6,7 +6,7 @@
    node tools/test/pa-chords.js dist/standalone.html "<tune title regex>" [secs] [roll|noroll] [drop]   (drop: the top note of each double stop not played) */
 const pw = require('playwright'), path = require('path');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const file = process.argv[2], re = process.argv[3] || 'Andante', secs = +(process.argv[4] || 30), roll = process.argv[5] !== 'noroll', drop = process.argv[6] === 'drop';
+const file = process.argv[2], re = process.argv[3] || 'Andante, BWV 1003', secs = +(process.argv[4] || 30), roll = process.argv[5] !== 'noroll', drop = process.argv[6] === 'drop';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 const ERR = [0, 17, 0, -6, 38, 0, -38, 0, 17, -6, 0];
 (async () => {
@@ -67,7 +67,7 @@ const ERR = [0, 17, 0, -6, 38, 0, -38, 0, 17, -6, 0];
       const L = R.live[k] || { kind: '?' }, played = !!R.played[k];
       const octUp = R.ns[k].m - Math.min(...g.map(j => R.ns[j].m)) >= 12 && g.some(j => (R.ns[k].m - R.ns[j].m) % 12 === 0 && j !== k), others = octUp || R.ns.some((o, j) => !o.grace && g.indexOf(j) < 0 && o.t < R.ns[k].e && o.e > R.ns[k].t + 0.1);   /* an octave's upper note, or another voice sounding with it: a note left out may be heard from those (known) */
       if (!played && others) { tally[sz][2]++; ks.push(L.c !== undefined ? L.kind : null); return; }
-      if (!L.c && L.c !== 0) { tally[sz][2]++; if (played && !(sz >= 3 && roll) && L.kind !== 'none') wrong.push(k + ' ' + R.ns[k].m + ' ' + L.kind + ' (played)'); if (!played) {} ks.push(L.kind === 'miss' ? 'red' : null); return; }
+      if (!L.c && L.c !== 0) { tally[sz][2]++; if (process.env.NOWORD && sz === 2) console.log('  no word: note ' + k + ' m' + R.ns[k].m + ' t ' + R.ns[k].t.toFixed(2) + ' len ' + (R.ns[k].e - R.ns[k].t).toFixed(2) + ' with ' + g.filter(j => j !== k).map(j => R.ns[j].m) + ' kind ' + L.kind + ' played ' + played + ' others ' + others); if (played && !(sz >= 3 && roll) && L.kind !== 'none') wrong.push(k + ' ' + R.ns[k].m + ' ' + L.kind + ' (played)'); if (!played) {} ks.push(L.kind === 'miss' ? 'red' : null); return; }
       const ek = R.uk[k], w = word(ERR[ek % ERR.length]); if (g.length > 1 && !split) { uni[1]++; if (L.kind === w) uni[0]++; } if (L.kind === w && played) tally[sz][0]++; else { tally[sz][1]++; wrong.push('note ' + k + ' m' + R.ns[k].m + ' size ' + g.length + ' err ' + ERR[ek % ERR.length] + ' with ' + g.filter(j => j !== k).map(j => R.ns[j].m) + ' got ' + L.kind + ' ' + Math.round(L.c) + (played ? '' : ' (not played)')); }
       ks.push(L.kind);
     });

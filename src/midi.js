@@ -5019,7 +5019,9 @@
     if (pdf && on) fgRowEl.appendChild(pdf); else if (pdf && fgPdfHome.parentNode) fgPdfHome.parentNode.insertBefore(pdf, fgPdfHome.nextSibling);
   }
   APP.views.playalong = {
-    show: function () { paRowUp(true); paOn = true; bg = false; appCall('rotate', false); paLayout(); paTickMarks(); if (paRes) paShowResult(); },
+    show: function () { paRowUp(true); paOn = true; bg = false; appCall('rotate', false); paLayout(); paTickMarks(); if (paRes) paShowResult();
+      if (paView === 'live' && phone() && innerWidth > innerHeight && !full) setFull(true, true);   /* entered sideways on Live: full screen, as the player's fingerboard (Hermes F150) */
+    },
     hide: function () {
       partsOff();   /* the Violin/Accompaniment note leaves with its tool (Hermes F122: it lay over the Tuner) */
       if (paTake) paStop();   /* leaving the tool ends the take (the analysis still runs) */
