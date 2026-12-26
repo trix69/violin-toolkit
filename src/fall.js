@@ -85,6 +85,8 @@
   /* colours: '#rrggbb' mixed and made see-through */
   function rgb(h) { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0]; }
   function mix(a, b, t) { var x = rgb(a), y = rgb(b); return '#' + [0, 1, 2].map(function (i) { return ('0' + Math.round(x[i] + (y[i] - x[i]) * t).toString(16)).slice(-2); }).join(''); }
+  /* a tile's colour by its finger: the string's own colour for the 4th, darker the nearer the open string (Trix, 2026-12-26) */
+  function shade(h, fg) { return fg >= 0 && fg < 4 ? mix(h, '#000000', (4 - fg) * 0.09) : h; }
   function alpha(h, a) { var x = rgb(h); return 'rgba(' + x[0] + ',' + x[1] + ',' + x[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; }
 
   /* the panel's measures, as the VR panel's (NoteFall.cs, in its millimetres): the line a tenth of the lanes above their foot,
@@ -165,7 +167,7 @@
       if (n.si < 0 || n.si > 3 || n.e < from || n.t > to) return;
       var x = laneX(n.si), sounds = n.t <= at + 0.01 && n.e > at, over = n.e <= at, r = res && res[n.i];
       var D = function (q) { return over && !r ? mix(q, bg, 0.45) : q; };
-      var base = r ? RES[r.kind] || RES.na : over ? GONE : col[n.si];
+      var base = r ? RES[r.kind] || RES.na : over ? GONE : shade(col[n.si], n.fg);
       var yb = Math.min(F.low, y(n.t) - 0.6 * mm), yt = Math.max(F.top, Math.min(y(n.e) + 1.0 * mm, Math.max(yb, y(n.t)) - 6 * mm));
       if (yb - yt <= 0) return;
       if (n.grace) yt = Math.max(yt, yb - 6);
