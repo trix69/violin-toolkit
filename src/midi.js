@@ -797,13 +797,28 @@
       /* a double stop or chord is bowed on neighbouring strings, never across a skipped one (Trix: Caprice 24's octaves
          lit the D and E strings): of the runs of neighbouring strings that hold every note (high note on the higher
          string), the one with the lowest hand position */
-      var run = -1, runH = Infinity;
-      if (unit.length > 1 && unit.length <= 4) for (var top = 3; top >= unit.length - 1; top--) {
-        var h = 0;
-        for (var u = 0; u < unit.length && h < Infinity; u++) { var k = unit[u].m - OPEN[top - u]; h = k < 0 || k > 19 ? Infinity : Math.max(h, k); }
-        if (h < runH) { runH = h; run = top; }
+      var runOf = function (un) {
+        var run = -1, runH = Infinity;
+        if (un.length > 1 && un.length <= 4) for (var top = 3; top >= un.length - 1; top--) {
+          var h = 0;
+          for (var u = 0; u < un.length && h < Infinity; u++) { var k = un[u].m - OPEN[top - u]; h = k < 0 || k > 19 ? Infinity : Math.max(h, k); }
+          if (h < runH) { runH = h; run = top; }
+        }
+        return run;
+      };
+      /* how far the hand must open: the stopped notes' span on their strings (a tenth, 9, is the most a hand holds) */
+      var spanOf = function (un, run) { var ks = un.map(function (n, u) { return n.m - OPEN[run - u]; }).filter(function (k) { return k > 0; }); return ks.length ? Math.max.apply(null, ks) - Math.min.apply(null, ks) : 0; };
+      var run = runOf(unit), twins = null;
+      /* two voices on one pitch inside a chord (Hermes F147: Gavotte en Rondeau's C#5 in both voices pushed the A onto the G
+         string, a stretch no hand makes): one note, both voices on its string, when that makes the chord playable. Not a
+         two-note unison: that is two strings on purpose */
+      if (run >= 0 && unit.length >= 3 && spanOf(unit, run) > 9) {
+        var one = unit.filter(function (n, u) { return !unit.slice(0, u).some(function (o) { return o.m === n.m; }); });
+        var r1 = one.length < unit.length ? runOf(one) : -1;
+        if (r1 >= 0 && spanOf(one, r1) <= 9) { run = r1; twins = one; }
       }
-      if (run >= 0) unit.forEach(function (n, u) { n.si = run - u; });
+      if (twins) { twins.forEach(function (n, u) { n.si = run - u; }); unit.forEach(function (n) { if (twins.indexOf(n) < 0) n.si = twins.filter(function (o) { return o.m === n.m; })[0].si; }); }
+      else if (run >= 0) unit.forEach(function (n, u) { n.si = run - u; });
       else unit.forEach(function (n, u) {
         /* a single note, or a chord no run of strings can hold: within the octave first (lowest position); a double
            stop's lower note goes up the next string down */
@@ -920,7 +935,13 @@
     var a = Math.min.apply(null, ns), z = POS_S.indexOf(a);
     if (z < 0) z = POS_S.indexOf(a + 1);
     if (z < 0) z = POS_S.length - 1;
-    return { z: z, f: function (k) { return Math.min(4, 1 + Math.round((k - a) * 3 / 5)); } };
+    /* past a tenth no hand holds the chord (Hermes F147: Caprice 24's B4 + E6, an 11th): it is played broken, so a note
+       more than a tenth above the lowest gets the finger of its own position, not a 4th finger stretched further */
+    return { z: z, f: function (k) {
+      if (k - a <= 9) return Math.min(4, 1 + Math.round((k - a) * 3 / 5));
+      for (var i = 0; i < POS.length; i++) if (k >= POS[i][0] && k <= POS[i][0] + POS[i][1]) { var d = k - POS[i][0]; return d <= 1 ? 1 : d <= 3 ? 2 : d <= 5 ? 3 : 4; }
+      return 4;
+    } };
   }
   function fingers(unit) {
     var h = handFrame(unit);
