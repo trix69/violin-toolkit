@@ -35,7 +35,7 @@
     var sec = function (b) { return song.beatSec ? song.beatSec(b) : 0; };
     var tiles = song.notes.map(function (n, i) {
       var g = sign(song, n), art = (n.art || []).join(' ');
-      return { i: i, t: n.t, e: Math.max(n.e, n.t + 0.04), si: n.si == null ? -1 : n.si, fg: n.fg == null ? -1 : n.fg,
+      return { i: i, t: n.t, e: Math.max(n.e, n.t + 0.04), si: n.si == null ? -1 : n.si, fg: n.fg == null ? -1 : n.fg, m: n.m,
         hand: n.half ? 0 : n.hand == null ? -1 : n.hand, harm: !!n.harm, alter: g[0], out: g[1], grace: !!n.grace,
         dot: /staccat|spiccato/.test(art), pz: !!n.pz, left: /stopped/.test(art), acc: (n.art || []).indexOf('accent') >= 0, strong: (n.art || []).indexOf('strong-accent') >= 0 };   /* two kinds, drawn apart on purpose (Trix, 2026-12-26): > and ^ */
     });
@@ -85,8 +85,14 @@
   /* colours: '#rrggbb' mixed and made see-through */
   function rgb(h) { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0]; }
   function mix(a, b, t) { var x = rgb(a), y = rgb(b); return '#' + [0, 1, 2].map(function (i) { return ('0' + Math.round(x[i] + (y[i] - x[i]) * t).toString(16)).slice(-2); }).join(''); }
-  /* a tile's colour by its finger: the string's own colour for the 4th, darker the nearer the open string (Trix, 2026-12-26) */
-  function shade(h, fg) { return fg >= 0 && fg < 4 ? mix(h, '#000000', (4 - fg) * 0.09) : h; }
+  /* a tile's colour by how far up the string it is (Trix, 2026-12-26): the first-position fingers 9 % apart, the string's own
+     colour for the 4th (a fifth up), darker toward the open string; a semitone between two of them (low 2, G♯ on the D string)
+     the colour halfway between; a little lighter above the 4th; a harmonic (it sounds far above its stop) by its finger */
+  var OPENM = [55, 62, 69, 76], DARK = [0.36, 0.315, 0.27, 0.225, 0.18, 0.09, 0.045, 0];   /* by semitones: 0 1 2 3 4 5 6 7 */
+  function shade(h, n) {
+    var st = n.harm || n.m == null ? (n.fg < 0 ? 7 : [0, 2, 4, 5, 7][Math.min(4, n.fg)]) : n.m - OPENM[n.si];
+    return st < 7 ? mix(h, '#000000', DARK[Math.max(0, st)]) : mix(h, '#ffffff', Math.min(0.24, (st - 7) * 0.03));
+  }
   function alpha(h, a) { var x = rgb(h); return 'rgba(' + x[0] + ',' + x[1] + ',' + x[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; }
 
   /* the panel's measures, as the VR panel's (NoteFall.cs, in its millimetres): the line a tenth of the lanes above their foot,
@@ -167,7 +173,7 @@
       if (n.si < 0 || n.si > 3 || n.e < from || n.t > to) return;
       var x = laneX(n.si), sounds = n.t <= at + 0.01 && n.e > at, over = n.e <= at, r = res && res[n.i];
       var D = function (q) { return over && !r ? mix(q, bg, 0.45) : q; };
-      var base = r ? RES[r.kind] || RES.na : over ? GONE : shade(col[n.si], n.fg);
+      var base = r ? RES[r.kind] || RES.na : over ? GONE : shade(col[n.si], n);
       var yb = Math.min(F.low, y(n.t) - 0.6 * mm), yt = Math.max(F.top, Math.min(y(n.e) + 1.0 * mm, Math.max(yb, y(n.t)) - 6 * mm));
       if (yb - yt <= 0) return;
       if (n.grace) yt = Math.max(yt, yb - 6);

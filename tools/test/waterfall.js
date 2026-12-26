@@ -32,10 +32,11 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
   ok((await st()).on === 'mpWfBtn', 'and on to the waterfall again');
   const vis = await p.evaluate(() => ({ box: !document.getElementById('mpWf').hidden, stage: getComputedStyle(document.querySelector('#view-board .stage')).visibility, pressed: document.getElementById('mpWfBtn').getAttribute('aria-pressed'), saved: localStorage.getItem('violin-midi-wf') }));
   ok(vis.box && vis.stage === 'hidden' && vis.pressed === 'true' && vis.saved === 'on', 'button: the waterfall over the board ' + JSON.stringify(vis));
-  /* tiles darker the nearer the open string (Trix, 2026-12-26): the D colour itself for the 4th finger, 9 % darker each finger down */
+  /* tiles darker the nearer the open string (Trix, 2026-12-26): the D colour itself a fifth up, the fingers 9 % apart, a semitone between two halfway */
+  const DARK = [0.36, 0.315, 0.27, 0.225, 0.18, 0.09, 0.045, 0];
   const dark = (hex, t) => '#' + [1, 3, 5].map(i => ('0' + Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t)).toString(16)).slice(-2)).join('');
-  const shades = []; for (let f = 0; f <= 4; f++) shades.push(await count(dark(colD, (4 - f) * 0.09)));
-  ok(/^#[0-9a-f]{6}$/i.test(colD) && Math.max(...shades) > 50, 'Twinkle: D-string tiles in the D colour, by finger 0-4 ' + colD + ' ' + shades.join('/'));
+  const shades = []; for (let k = 0; k <= 7; k++) shades.push(await count(dark(colD, DARK[k])));
+  ok(/^#[0-9a-f]{6}$/i.test(colD) && Math.max(...shades) > 50, 'Twinkle: D-string tiles in the D colour, by semitone 0-7 ' + colD + ' ' + shades.join('/'));
   const shot = () => p.evaluate(() => document.querySelector('#mpWf canvas').toDataURL().length + ':' + document.querySelector('#mpWf canvas').toDataURL().slice(-60));
   const before = await shot();
   await p.click('#mpPlay'); await sleep(6500); await p.click('#mpPlay'); await sleep(300);
