@@ -4135,7 +4135,9 @@
   var paBrowse = null, paDrag = null, paDragMoved = false;   /* Live, a result showing: the strip dragged by hand (Trix) */
   var paFloatEl = $('paFloat'), paLent, paFloatHome = paFloatEl.parentNode, paFloatNext = paFloatEl.nextSibling;
   var paView = 'pages', paRes = null, paSaved = null, paRaf = 0, paShowMode = 'both', paShowEl = $('paShow');   /* the switch is gone (Trix): pitch and timing marks always show together */
-  try { var pv0 = localStorage.getItem('violin-pa-view'); paView = pv0 === 'live' || pv0 === 'fall' ? pv0 : 'pages'; } catch (e) {}   /* fall: the waterfall over the fingerboard, otherwise as Live (Trix, 2026-12-26) */
+  try { var pv0 = localStorage.getItem('violin-pa-view'); paView = pv0 === 'live' || pv0 === 'pv' || pv0 === 'fall' ? pv0 : 'pages'; } catch (e) {}
+  var paSub = paView === 'pages' ? 'live' : paView;   /* Live's own view (Trix, 2026-12-26): the score's three view buttons pick it, as in the player: live = the fingerboard, pv = the player's view, fall = the waterfall */
+  try { var ps0 = localStorage.getItem('violin-pa-sub'); if (paView === 'pages' && (ps0 === 'live' || ps0 === 'pv' || ps0 === 'fall')) paSub = ps0; } catch (e) {}   /* fall: the waterfall over the fingerboard, otherwise as Live (Trix, 2026-12-26) */
   var paSeg = $('paSeg'), paRec = $('paRec'), paRecTxt = $('paRecTxt'), paTime = $('paTime'), paLvl = $('paLvl'), paMeter = $('paMeter');
   var paFill = $('paFill'), paTicks = $('paTicks'), paPage = $('paPage'), paBarNow = $('paBarNow'), paHp = $('paHp'), paWarn = $('paWarn');
   var paNeedle = $('paNeedle'), paNName = $('paNName'), paPin = $('paPin'), paNCents = $('paNCents'), paResEl = $('paRes'), paGate = $('paGate');
@@ -4147,7 +4149,7 @@
   function paZh() { return window.I18N && I18N.lang === 'zh'; }
   function paLayout() {
     ['midi', 'board', 'fingering'].forEach(function (n) { var v = document.getElementById('view-' + n); if (v) v.hidden = !APP.paShows(n); });
-    Array.prototype.forEach.call(paSeg.children, function (b) { b.setAttribute('aria-checked', b.dataset.v === paView ? 'true' : 'false'); });
+    Array.prototype.forEach.call(paSeg.children, function (b) { b.setAttribute('aria-checked', (b.dataset.v === 'pages') === (paView === 'pages') ? 'true' : 'false'); });
     if (paView !== 'pages') { fgShown = false; shown = true; fit(); }
     else { shown = false; fgShown = true; fgOptions(); if (fgDirty) fgRender(); fgSys = -1; fgHead(true); }
     paRetint(); paUi(); paFitLive(); wfPlace();
@@ -4155,8 +4157,8 @@
   var paLiveH = -1;
   function paFitLive() { if (!paOn || paView === 'pages' || !shown) return; var h = $('view-playalong').offsetHeight; if (h !== paLiveH) { paLiveH = h; fit(); } }   /* the needle, a result: Play-along's top changes height, the board refits */
   paSeg.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || b.dataset.v === paView) return;
-    paView = b.dataset.v;   /* a change of view only: the take goes on */
+    var b = e.target.closest('button'); if (!b || (b.dataset.v === 'pages') === (paView === 'pages')) return;
+    paView = b.dataset.v === 'pages' ? 'pages' : paSub;   /* a change of view only: the take goes on; Live comes back in the view it had */
     if (paView === 'pages' && full) setFull(false);   /* full screen is Live's only: Pages leaves it (Trix; Hermes F94) */
     try { localStorage.setItem('violin-pa-view', paView); } catch (err) {}
     if (paOn) paLayout();
@@ -4175,7 +4177,7 @@
   });
   paSeg.addEventListener('keydown', function (e) {   /* arrow keys between the two, as a radio group */
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    var vo = ['pages', 'live', 'fall']; e.preventDefault(); paSeg.querySelector('[data-v="' + vo[(vo.indexOf(paView) + (e.key === 'ArrowRight' ? 1 : 2)) % 3] + '"]').click(); paSeg.querySelector('[aria-checked="true"]').focus();
+    e.preventDefault(); paSeg.querySelector('[data-v="' + (paView === 'pages' ? 'live' : 'pages') + '"]').click(); paSeg.querySelector('[aria-checked="true"]').focus();
   });
   /* the record control: Start (a dot), Stop (a square) while a take runs, Start again (a dot) after one; never resume */
   function paUi() {
@@ -4869,7 +4871,7 @@
   [fgPages, scoreEl].forEach(function (el) {
     if (!el) return;
     el.addEventListener('click', function (e) {   /* a tap on a marked note (or its timing background) opens its card; any other tap does nothing */
-      if (!paOn) return;
+      if (!paOn || (e.target.closest && e.target.closest('#mpTools'))) return;   /* the view buttons and Fingerings on the score still work */
       if (paDragMoved) { paDragMoved = false; e.stopImmediatePropagation(); e.preventDefault(); return; }   /* the end of a drag is not a tap */
       var t = e.target.closest && e.target.closest('[data-pabar]');
       if (!t && el === scoreEl && paRes) {   /* the strip's notes take no pointer: the marked note nearest the tap, within 24 px */
@@ -5419,14 +5421,19 @@
     pvBox.addEventListener('pointerup', up); pvBox.addEventListener('pointercancel', up);
     pvBox.addEventListener('wheel', function (e) { if (!pv3On()) return; e.preventDefault(); pvTurn(0, 0, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   }
-  function pvLive() { return pvOn && shown && !full && !paOn && !wfOn; }
+  function pvLive() { return (paOn ? paView === 'pv' : pvOn && !wfOn) && shown && !full; }   /* Play-along Live has the player's view too (Trix, 2026-12-26) */
   /* the views on the score (Trix, 2026-12-26): folded, one button beside Fingerings showing the next view, not highlighted; a tap goes
      to it: fingerboard, player's view, waterfall, fingerboard again. The arrow opens all three, the one showing highlighted */
   var vwTools = $('mpTools'), vwMore = $('mpVwMore'), bdBtn = $('mpBoardBtn'), vwCur = $('mpVwCur'), VW_NEXT = { board: 'pv', pv: 'wf', wf: 'board' };
-  function vwMode() { return wfOn ? 'wf' : pvOn ? 'pv' : 'board'; }
+  function vwMode() { if (paOn) return paView === 'fall' ? 'wf' : paView === 'pv' ? 'pv' : 'board'; return wfOn ? 'wf' : pvOn ? 'pv' : 'board'; }
   function vwFold(open) { vwTools.classList.toggle('open', open); vwMore.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   function vwGo(m) {
     var was = vwMode(); vwFold(false); if (m === was) return;
+    if (paOn) {   /* Play-along keeps its own choice, apart from the player's */
+      paView = paSub = m === 'wf' ? 'fall' : m === 'pv' ? 'pv' : 'live';
+      try { localStorage.setItem('violin-pa-view', paView); localStorage.setItem('violin-pa-sub', paSub); } catch (e) {}
+      paLayout(); pvPlace(); return;
+    }
     if (m === 'wf') { if (pvOn) { pvOn = false; try { localStorage.setItem('violin-midi-pv', 'off'); } catch (e) {} } wfSet(true); return; }
     if (wfOn) { wfOn = false; try { localStorage.setItem('violin-midi-wf', 'off'); } catch (e) {} }
     pvSet(m === 'pv');

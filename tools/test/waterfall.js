@@ -55,9 +55,17 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
   /* Play-along: the third view */
   await p.evaluate(() => document.getElementById('switchTool').click()); await sleep(500);
   await p.click('.launch-btn[data-view="playalong"]'); await sleep(1500);
-  await p.click('#paSeg [data-v="fall"]'); await sleep(600);
-  const pv = await p.evaluate(() => ({ view: APP.paState().view, box: !document.getElementById('mpWf').hidden, btn: getComputedStyle(document.getElementById('mpVwCur')).display, saved: localStorage.getItem('violin-pa-view') }));
-  ok(pv.view === 'fall' && pv.box && pv.btn === 'none' && pv.saved === 'fall', 'Play-along: Waterfall view ' + JSON.stringify(pv));
+  ok(await p.evaluate(() => document.querySelectorAll('#paSeg button').length) === 2, 'Play-along: Pages | Live only, the views are on the score');
+  await p.click('#paSeg [data-v="live"]'); await sleep(600);
+  const mine = await p.evaluate(() => [localStorage.getItem('violin-midi-wf'), localStorage.getItem('violin-midi-pv')]);
+  ok((await st()).cur === 'pv' && await p.evaluate(() => APP.paState().view) === 'live', 'Play-along Live: the fingerboard, the button offers the player\'s view ' + JSON.stringify(await st()));
+  await p.click('#mpVwCur'); await sleep(600);
+  const pp = await p.evaluate(() => ({ view: APP.paState().view, pv: !!document.querySelector('.mp-pv') && !document.querySelector('.mp-pv').hidden, wf: !document.getElementById('mpWf').hidden }));
+  ok(pp.view === 'pv' && pp.pv && !pp.wf && (await st()).cur === 'wf', 'Play-along: the player\'s view ' + JSON.stringify(pp));
+  await p.click('#mpVwCur'); await sleep(600);
+  const pv = await p.evaluate(() => ({ view: APP.paState().view, box: !document.getElementById('mpWf').hidden, pvbox: !!document.querySelector('.mp-pv') && !document.querySelector('.mp-pv').hidden, saved: localStorage.getItem('violin-pa-view') }));
+  ok(pv.view === 'fall' && pv.box && !pv.pvbox && pv.saved === 'fall' && (await st()).cur === 'board', 'Play-along: Waterfall view ' + JSON.stringify(pv));
+  ok(JSON.stringify(mine) === JSON.stringify(await p.evaluate(() => [localStorage.getItem('violin-midi-wf'), localStorage.getItem('violin-midi-pv')])), 'the player\'s own view is left alone');
   await p.click('#paRec'); await sleep(400); await p.click('#paMute'); await sleep(5000);
   ok(await p.evaluate(() => APP.paState().take === 'rec'), 'a take records in the Waterfall view');
   await p.click('#paRec');
@@ -68,7 +76,9 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); i
   await sleep(500);
   ok(n > 0 && await count('#5BD37A') > 20 && await count('#23963a') < 5, 'after a take: Perfect in words, the tiles not recoloured (' + n + ' notes, ' + await count('#5BD37A') + ' px)');
   await p.focus('#paSeg [aria-checked="true"]'); await p.keyboard.press('ArrowLeft'); await sleep(300);
-  ok(await p.evaluate(() => APP.paState().view) === 'live', 'arrow keys move through the three views');
+  ok(await p.evaluate(() => APP.paState().view) === 'pages', 'arrow keys: Live to Pages');
+  await p.click('#paSeg [data-v="live"]'); await sleep(500);
+  ok(await p.evaluate(() => APP.paState().view) === 'fall', 'Live comes back as the waterfall it was');
   ok(!errs.length, 'no page errors ' + JSON.stringify(errs));
   await b.close();
   console.log(fail ? fail + ' failed' : 'all passed'); process.exit(fail ? 1 : 0);
