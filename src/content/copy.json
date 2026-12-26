@@ -751,6 +751,10 @@
   "en": "Exit full screen",
   "zh": "退出全屏"
  },
+ "vt.midi.fingerings.button.aria": {
+  "en": "Fingerings: this tune on pages, as a PDF",
+  "zh": "指法谱：把这首曲子排成页面，导出 PDF"
+ },
  "vt.midi.frombar.text": {
   "en": "From bar (A)",
   "zh": "从第几小节（A）"
@@ -1014,6 +1018,10 @@
  "vt.playalong.pages.button.text": {
   "en": "Pages",
   "zh": "谱页"
+ },
+ "vt.playalong.pages.fg.title": {
+  "en": "Pages: this take on the music",
+  "zh": "谱页：在乐谱上看这次演奏"
  },
  "vt.playalong.pitch.button.text": {
   "en": "Pitch",

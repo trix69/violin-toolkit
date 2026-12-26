@@ -271,6 +271,7 @@ html.mp-fs-on, html.mp-fs-on body { overflow: hidden; }
 /* folded: the view a tap goes to, not highlighted; only the opened row highlights the one showing (Trix, 2026-12-26) */
 .shell:not([data-view="midi"]):not([data-view="playalong"]) .mp-views, .shell:not([data-view="midi"]):not([data-view="playalong"]) .mp-vw, .shell:not([data-view="midi"]):not([data-view="playalong"]) .mp-tsep,
 .shell.mp-fs .mp-views, .shell.mp-fs .mp-vw, .shell.mp-fs .mp-tsep { display: none; }
+.shell[data-view="playalong"] .mp-vwmore, .shell[data-view="playalong"] .mp-views { display: none; }   /* Play-along: two views, the one button swaps them (Trix, 2026-12-26) */
 .mp-pv { position: absolute; z-index: 3; overflow: hidden; border-radius: 14px; pointer-events: none; }
 .mp-pv[hidden], .shell:not([data-view="midi"]) .mp-pv { display: none; }
 .mp-pv canvas { display: block; position: relative; }
