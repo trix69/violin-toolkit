@@ -475,7 +475,7 @@
               if (ties.indexOf('start') < 0) delete tie[mm]; return;
             }
             var bm = kids(el, 'beam').filter(function (b) { return (b.getAttribute('number') || '1') === '1'; })[0];
-            var n = { m: mm, t0: t0, t1: t1, sb: tk(from), xb: bm ? bm.textContent.trim() : 'none', ch: ch, v: 90, pz: pz, wsp: ['CDEFGAB'.indexOf(txt(pt, 'step')), Math.round(+txt(pt, 'alter') || 0), +txt(pt, 'octave')] }, tech   /* sb: where it is written (a grace note may delay its sound); xb: the score's beam */ = el.getElementsByTagName('technical')[0];
+            var n = { m: mm, t0: t0, t1: t1, sb: tk(from), xb: bm ? bm.textContent.trim() : 'none', ch: ch, v: 90, pz: pz, vo: txt(el, 'voice') || '1', wsp: ['CDEFGAB'.indexOf(txt(pt, 'step')), Math.round(+txt(pt, 'alter') || 0), +txt(pt, 'octave')] }, tech   /* sb: where it is written (a grace note may delay its sound); xb: the score's beam */ = el.getElementsByTagName('technical')[0];
             if (tech) {   /* written fingering (0 = open), open-string mark, string number (1 = E) */
               /* the finger written plainly; one in brackets ("(3) 2": an alternative) only if it is the only one */
               var fe = kid(tech, 'fingering'), se = kid(tech, 'string'), ft = fe ? fe.textContent : '';
@@ -764,7 +764,7 @@
       var t = toSec(n.t0), e = toSec(Math.max(n.t1, n.t0 + 1));
       /* a short break before the next note, like a bow change (Trix: notes sounded too long and ran together) */
       var sb = n.sb !== undefined ? n.sb : n.t0;
-      return { m: n.m, t: t, e: n.grace ? e : e - Math.min(0.05, (e - t) * 0.15), b: sb / tpq, own: (n.t1 - sb) / tpq, xb: n.xb, gi: n.gi, gn: n.gn, gs: n.gs, gty: n.gty, gsl: n.gsl, xfg: n.xfg, xs: n.xs, harm: n.harm, pz: n.pz, art: n.art, trem: n.trem, tup: n.tup, tn: n.tn, wl: n.wl, oacc: n.oacc, wsp: n.wsp, slur: n.slur, vel: n.v || 80, grace: n.grace };
+      return { m: n.m, t: t, e: n.grace ? e : e - Math.min(0.05, (e - t) * 0.15), b: sb / tpq, own: (n.t1 - sb) / tpq, xb: n.xb, gi: n.gi, gn: n.gn, gs: n.gs, gty: n.gty, gsl: n.gsl, xfg: n.xfg, xs: n.xs, harm: n.harm, pz: n.pz, art: n.art, trem: n.trem, tup: n.tup, tn: n.tn, wl: n.wl, oacc: n.oacc, wsp: n.wsp, vo: n.vo, slur: n.slur, vel: n.v || 80, grace: n.grace };
     }).filter(function (n) { return n.m >= 55; });   /* below the G string: left out */
     if (!notes.length) throw fail('Every note in this file is below the violin’s G string.');
     /* whole empty bars before the first note are skipped (Trix): the song starts in the bar of its first note */
@@ -945,6 +945,8 @@
     cross: 1, skip: 2.5,          /* string crossing; per extra string skipped */
     slurCross: 0.6,               /* extra for a crossing inside a slur */
     shift: 2.2, shiftStep: 0.5,   /* a shift, plus per position moved */
+    slide: 2.5,                   /* one finger for a semitone on one string, on fast notes, under a held note: a slide (Summer's C#-D, 2026-12-26) */
+    overHeld: 12,                 /* crossing over a string a held note sounds on (from one side of it to the other) */
     shiftHard: 2,                 /* x: on fast notes or inside a slur */
     shiftEasy: 0.3,               /* x: after or on an open string, after a rest or a long note */
     drone: 2                      /* an open-string note that comes back every other note (a drone, bariolage: Bagpipes) */
@@ -1047,6 +1049,13 @@
       slurDepth = Math.max(0, slurDepth); inSlur[q] = slurDepth > 0;
     });
     var NP = POS_S.length;
+    function held(q) {   /* notes of another voice (MusicXML) written to sound on past unit q's start: their strings */
+      var n0 = units[q][0], out = [];
+      if (!n0.vo) return out;
+      for (var z = q - 1; z >= 0 && z >= q - 64; z--) units[z].forEach(function (h) { if (h.vo && h.vo !== n0.vo && h.si >= 0 && !h.grace && h.b + h.own > n0.b + 1e-3 && out.indexOf(h.si) < 0) out.push(h.si); });
+      return out;
+    }
+    var heldC = []; function heldAt(q) { return heldC[q] || (heldC[q] = held(q)); }
     /* states per unit: {si, p, fg, c, n}; an open string keeps the hand where it is (one state per position) */
     var states = units.map(function (un, q) {
       var top = un.reduce(function (a, b) { return b.m > a.m ? b : a; });
@@ -1057,6 +1066,13 @@
         return [{ si: top.si, p: !stopped || top.harm ? -1 : handFrame(un).z, fg: top.fg, c: 0, fixed: true }];
       }
       var w = waysFor(top);
+      /* a string a held note is still sounding on is not free (Trix, 2026-12-26: Summer bars 51-52, the open D held
+         under the quavers, which were fingered on the D string): the moving notes go on another string */
+      var busy = heldAt(q);
+      if (busy.length) {   /* and a string next to it: the two are bowed together, a double stop */
+        var wf = w.filter(function (s) { return busy.indexOf(s.si) < 0 && busy.every(function (h) { return Math.abs(h - s.si) === 1; }); });
+        if (wf.length) w = wf;
+      }
       if (!w.length) return [{ si: top.si, p: -1, fg: top.fg, c: 0, fixed: true }];   /* out of reach: as before */
       var next = units[q + 1], dur = top.e - top.t, last = !next;
       var res = [];
@@ -1079,6 +1095,8 @@
         var ds = Math.abs(a.si - b.si);
         c += FG_COST.cross + (ds - 1) * FG_COST.skip + (inSlur[q] ? FG_COST.slurCross : 0);
       }
+      if (a.si >= 0 && b.si >= 0) heldAt(q + 1).forEach(function (h) { if ((a.si - h) * (b.si - h) < 0) c += FG_COST.overHeld; });
+      if (a.fg > 0 && a.fg === b.fg && a.si === b.si && Math.abs(A.m - B.m) === 1 && B.t - A.t < 0.3 && heldAt(q + 1).length) c += FG_COST.slide;   /* only under a held note for now: elsewhere it would refinger 37 tunes (asked Trix) */
       var pa = a.p, pb = b.p;
       if (pa >= 0 && pb >= 0 && pa !== pb) {
         var gap = B.t - A.e, ioi = B.t - A.t, sh = FG_COST.shift + FG_COST.shiftStep * Math.abs(pa - pb);
