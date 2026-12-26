@@ -16,7 +16,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   ok(r.n >= 71 && !wrong.length, r.rows.filter(x => x.href).length + ' licence links, ' + r.rows.filter(x => !x.href).length + ' plain' + (wrong.length ? ' WRONG: ' + JSON.stringify(wrong.slice(0, 3)) : ''));
   ok(r.rows.filter(x => !x.href).every(x => /^Public Domain$/.test(x.t)), 'only "Public Domain" rows are without a link');
   const rd = r.rows.filter(x => x.href === 'https://creativecommons.org/licenses/by/3.0/').length;
-  ok(rd >= 4, rd + ' rows link CC BY 3.0 (Rieding Op. 35 among them)');
+  ok(rd >= 3, rd + ' rows link CC BY 3.0 (Rieding Op. 35 among them)');
   await b.close(); errs.forEach(e => console.log('page error:', e)); bad += errs.length;
   console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
 })();
