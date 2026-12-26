@@ -2956,7 +2956,7 @@
       }
     } catch (e) {}
     window.scrollTo(0, 0);
-    if (!on && phone() && innerWidth > innerHeight) setUp(window.orientation === -90 ? 90 : -90);   /* phone turned counter-clockwise (90): its top is on the left */
+    if (!on && phone() && innerWidth > innerHeight && !pvOn && !(wfOn && !paOn)) setUp(window.orientation === -90 ? 90 : -90);   /* phone turned counter-clockwise (90): its top is on the left */
     if (on && upRot) setUp(0);
     fsCheck();
     scroll();
@@ -5564,9 +5564,14 @@
   window.addEventListener('online', function () {   /* back online with the message up: download now */
     if (pv3.why && pv3Want) { pv3.why = ''; pv3.tried = 0; pv3Msg(); if (pvLive()) pvPlace(); }
   });
+  /* the screen held or drawn sideways is the fingerboard's alone (Trix, 2026-12-26: "only allow ... rotating during the fingerboard view";
+     the player's view and the waterfall are never locked sideways): leaving it for them ends full screen and its lock, and a page drawn
+     turned goes back upright */
+  function boardOnlyTurn() { if (full) setFull(false); if (upRot) setUp(0); }
   function pvSet(on) {
     pvOn = on; try { localStorage.setItem('violin-midi-pv', on ? 'on' : 'off'); } catch (e) {}
     if (shown) appCall('rotate', !on && !wfOn);   /* the phone apps turn sideways only for the fingerboard */
+    if (on) boardOnlyTurn();
     pvPlace();
   }
   pvBtn.addEventListener('click', function () { vwGo('pv'); });
@@ -5681,6 +5686,7 @@
   function wfSet(on) {
     wfOn = on; try { localStorage.setItem('violin-midi-wf', on ? 'on' : 'off'); } catch (e) {}
     if (shown && !paOn) appCall('rotate', !pvOn && !on);
+    if (on && !paOn) boardOnlyTurn();
     pvPlace();
   }
   wfBtn.addEventListener('click', function () { vwGo('wf'); });
