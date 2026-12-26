@@ -1387,9 +1387,9 @@
        or flats, where nothing else would show it. Returns [markup, width] */
     function keySig(f, prev, x) {
       var g = '', k = 0, sh = f >= 0, ps = prev >= 0, keep = keyAccOf(f), j;
-      if (!f) for (j = 0; j < Math.abs(prev); j++) if (keep[(ps ? SHARP_K : FLAT_K)[j]] !== (ps ? 1 : -1)) g += APP.accSvg('n', x + 2 + 10.5 * k++, yOf((ps ? SHARP_P : FLAT_P)[j]), S);
+      if (!f) for (j = 0; j < Math.min(7, Math.abs(prev)); j++) if (keep[(ps ? SHARP_K : FLAT_K)[j]] !== (ps ? 1 : -1)) g += APP.accSvg('n', x + 2 + 10.5 * k++, yOf((ps ? SHARP_P : FLAT_P)[j]), S);
       if (k && f) k += 0.4;
-      for (j = 0; j < Math.abs(f); j++) g += APP.accSvg(sh ? '#' : 'b', x + 2 + 10.5 * k++, yOf((sh ? SHARP_P : FLAT_P)[j]), S);
+      for (j = 0; j < Math.min(7, Math.abs(f)); j++) g += APP.accSvg(sh ? '#' : 'b', x + 2 + 10.5 * k++, yOf((sh ? SHARP_P : FLAT_P)[j]), S);
       return ['<g class="acc key">' + g + '</g>', k * 10.5];
     }
     var out = [], x = 40;
@@ -3476,7 +3476,8 @@
     all('accidental').forEach(function (e) { e.parentNode.removeChild(e); });   /* the old key's; the score works out its own */
     if (keys && iv.d) all('key').forEach(function (k) {
       var f = one(k, 'fifths'); if (!f) return;
-      f.textContent = String(+f.textContent + iv.d);
+      var nf = +f.textContent + iv.d; if (nf > 7) nf -= 12; else if (nf < -7) nf += 12;   /* past 7 sharps or flats: the same key spelled the other way (Hermes F148) */
+      f.textContent = String(nf);
       var c = one(k, 'cancel'); if (c) k.removeChild(c);
     });
     if (!keys) all('key').forEach(function (k) { var c = one(k, 'cancel'); if (c) k.removeChild(c); });
@@ -3547,7 +3548,7 @@
     }
     return I18N.t('vt.transpose.remark.text') + (parts.length ? (zh ? '：' : ': ') + parts.join(zh ? '，' : ', ') : '');
   }
-  APP.trTest = { plan: trPlan, note: trNote, bytes: trBytes, state: function () { return { live: !!trPv, sf: song ? song.sf : null, pos: pos, playing: playing || counting }; } };   /* tests */
+  APP.trTest = { plan: trPlan, note: trNote, bytes: trBytes, xml: trXml, state: function () { return { live: !!trPv, sf: song ? song.sf : null, pos: pos, playing: playing || counting }; } };   /* tests */
   /* the Transpose preview played (Trix): while the Transpose page shows a preview, the player's song is the transposed
      one, so its play, speed and loop work on it; the tune chosen comes back on leaving, on a new preview or a new tune */
   var trPv = null;   /* { orig: the chosen tune's song, sg: the preview's } */
@@ -3580,9 +3581,12 @@
       trKey.textContent = '';
       var f0 = song ? Math.max(-7, Math.min(7, song.sf || 0)) : 0;
       /* every key but the original itself (Trix); its enharmonic twin (G♭ / F♯) stays, a real change of spelling */
-      for (var f = -7; f <= 7; f++) { if (f === f0) continue; var o = document.createElement('option'); o.value = f; o.textContent = trKeyName(f, mn, zh); trKey.appendChild(o); }
+      /* a piece that changes key: no target that would put any of its keys past 7 sharps or flats (Hermes F148) */
+      var kss = [f0]; if (song && song.bars) song.bars.forEach(function (b) { if (b.ks !== null && b.ks !== undefined && kss.indexOf(b.ks) < 0) kss.push(b.ks); });
+      var fits = function (f) { return kss.every(function (k) { return Math.abs(k + f - f0) <= 7; }); };
+      for (var f = -7; f <= 7; f++) { if (f === f0 || !fits(f)) continue; var o = document.createElement('option'); o.value = f; o.textContent = trKeyName(f, mn, zh); trKey.appendChild(o); }
       /* first shown: a whole tone up (G -> A), or down when that key has more than 7 sharps */
-      trKey.value = v !== '' && forSong === song && +v !== f0 ? v : String(f0 + 2 <= 7 ? f0 + 2 : f0 - 2);
+      trKey.value = v !== '' && forSong === song && +v !== f0 && fits(+v) ? v : [f0 + 2, f0 - 2].filter(function (f) { return f >= -7 && f <= 7 && fits(f); }).map(String)[0] || (trKey.options[0] ? trKey.options[0].value : '');
       var iv = trInt.value; trInt.textContent = '';
       TR_INT.forEach(function (t, i) { var o = document.createElement('option'); o.value = i; o.textContent = I18N.t(t[2]); trInt.appendChild(o); });
       trInt.value = iv !== '' ? iv : '2';
@@ -5571,6 +5575,11 @@
   vwMore.addEventListener('click', function () { vwFold(!vwTools.classList.contains('open')); });
   vwTools.addEventListener('pointerdown', function (e) { e.stopPropagation(); });   /* not a tap on the score */
   document.addEventListener('pointerdown', function (e) { if (!vwTools.contains(e.target)) vwFold(false); });
+  /* Escape, and so a TV's Back (APP.back sends Escape), closes the open row first (Hermes F149; Trix, 2026-12-15: Back closes a window or menu first) */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !vwTools.classList.contains('open')) return;
+    e.preventDefault(); e.stopPropagation(); var inRow = vwTools.contains(document.activeElement); vwFold(false); if (inRow && vwMore.offsetParent) vwMore.focus();
+  }, true);
   if (APP.onTemper) APP.onTemper.push(function () { if (pvLive()) pvDraw(); });   /* Equal / Just moves the notes, as on the flat board */
   window.addEventListener('resize', function () { if (shown) pvPlace(); });
   /* the theme's string colours */
