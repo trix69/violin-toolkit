@@ -2930,6 +2930,23 @@
     } else st.width = st.height = st.transform = '';
     if (shown) { fit(); setTimeout(fit, 0); }
   }
+  function sideTurn() {   /* the quarter turn that keeps the page upright on a phone on its side: turned counter-clockwise (90), its top is on the left */
+    var o = window.orientation; if (o === undefined && screen.orientation) o = screen.orientation.angle === 270 ? -90 : screen.orientation.angle;
+    return o === -90 ? 90 : -90;
+  }
+  /* sideways is the fingerboard's alone (Trix, 2026-12-26: "only allow ... rotating during the fingerboard view. Other view like 3D or
+     waterfall do not allow locked rotate"; "same as play along"): the player's view, the waterfall and Play-along's Pages stay upright. The
+     phone apps hold them upright themselves (rotate false); a browser cannot, so the page is drawn turned against the phone, as after
+     full screen is left sideways. Back on the fingerboard while sideways: full screen, as turning the phone there does */
+  function turnOk() { return paOn ? paView === 'live' : !pvOn && !wfOn; }
+  var upHold = false;
+  function holdUpright() {
+    if (!phone() || !(shown || paOn)) return;
+    if (innerWidth <= innerHeight) { upHold = false; return; }
+    if (turnOk()) { if (upHold) { upHold = false; setUp(0); if (shown && !full) setFull(true, true); } return; }
+    if (full) setFull(false);
+    if (!upRot) setUp(sideTurn()); upHold = true;
+  }
   var fsAuto = false;   /* entered by turning the phone: no lock, so turning it upright again can leave */
   /* fit now and again while the screen settles: a phone turning, or the browser going full screen, reports its new
      size late (Trix: turned into full screen on an iPhone, the board did not fill the width) */
@@ -2956,7 +2973,7 @@
       }
     } catch (e) {}
     window.scrollTo(0, 0);
-    if (!on && phone() && innerWidth > innerHeight && !pvOn && !(wfOn && !paOn)) setUp(window.orientation === -90 ? 90 : -90);   /* phone turned counter-clockwise (90): its top is on the left */
+    if (!on && phone() && innerWidth > innerHeight) setUp(sideTurn());   /* phone turned counter-clockwise (90): its top is on the left */
     if (on && upRot) setUp(0);
     fsCheck();
     scroll();
@@ -2979,11 +2996,11 @@
     if (side === wasSide) return;
     wasSide = side;
     if (!shown || !phone()) return;
-    if (side && !full && !pvOn && !wfOn) setFull(true, true);   /* not from the player's view: turning sideways is the fingerboard's (Trix) */
+    if (side && !full && turnOk()) setFull(true, true);   /* not from the player's view: turning sideways is the fingerboard's (Trix) */
     else if (!side && full) setFull(false);
   }
   fsCheck();
-  function onResize() { turned(); fsCheck(); if (full && shown) refitSoon(); }
+  function onResize() { turned(); fsCheck(); holdUpright(); if (full && shown) refitSoon(); }
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', function () { setTimeout(onResize, 250); });
   if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (full && shown) refitSoon(); });
@@ -4175,6 +4192,7 @@
     if (paView !== 'pages') { fgShown = false; shown = true; fit(); }
     else { shown = false; fgShown = true; fgOptions(); if (fgDirty) fgRender(); fgSys = -1; fgHead(true); }
     paRetint(); paUi(); paFitLive(); wfPlace();
+    if (paOn) { appCall('rotate', paView === 'live'); holdUpright(); }   /* the phone apps turn only for Live's fingerboard */
   }
   var paLiveH = -1;
   function paFitLive() { if (!paOn || paView === 'pages' || !shown) return; var h = $('view-playalong').offsetHeight; if (h !== paLiveH) { paLiveH = h; fit(); } }   /* the needle, a result: Play-along's top changes height, the board refits */
@@ -5005,6 +5023,7 @@
     hide: function () {
       partsOff();   /* the Violin/Accompaniment note leaves with its tool (Hermes F122: it lay over the Tuner) */
       if (paTake) paStop();   /* leaving the tool ends the take (the analysis still runs) */
+      if (full) setFull(false); if (upRot) setUp(0); upHold = false;   /* the next tool upright */
       paRowUp(false); paOn = false; paBrowse = null; cancelAnimationFrame(paRaf); APP.board.heard(null); paClearTints(); paCardClose();   /* the browsed place is let go: the player follows the music again (Hermes F87) */
         /* the take's marks belong to Play-along: not on the Fingerings pages or their PDF (Hermes F84); back when it shows again */
       shown = false; fgShown = false; setMixOpen(false); setABOpen(false);
@@ -5564,14 +5583,10 @@
   window.addEventListener('online', function () {   /* back online with the message up: download now */
     if (pv3.why && pv3Want) { pv3.why = ''; pv3.tried = 0; pv3Msg(); if (pvLive()) pvPlace(); }
   });
-  /* the screen held or drawn sideways is the fingerboard's alone (Trix, 2026-12-26: "only allow ... rotating during the fingerboard view";
-     the player's view and the waterfall are never locked sideways): leaving it for them ends full screen and its lock, and a page drawn
-     turned goes back upright */
-  function boardOnlyTurn() { if (full) setFull(false); if (upRot) setUp(0); }
   function pvSet(on) {
     pvOn = on; try { localStorage.setItem('violin-midi-pv', on ? 'on' : 'off'); } catch (e) {}
     if (shown) appCall('rotate', !on && !wfOn);   /* the phone apps turn sideways only for the fingerboard */
-    if (on) boardOnlyTurn();
+    holdUpright();
     pvPlace();
   }
   pvBtn.addEventListener('click', function () { vwGo('pv'); });
@@ -5686,7 +5701,7 @@
   function wfSet(on) {
     wfOn = on; try { localStorage.setItem('violin-midi-wf', on ? 'on' : 'off'); } catch (e) {}
     if (shown && !paOn) appCall('rotate', !pvOn && !on);
-    if (on && !paOn) boardOnlyTurn();
+    if (!paOn) holdUpright();
     pvPlace();
   }
   wfBtn.addEventListener('click', function () { vwGo('wf'); });
@@ -6141,10 +6156,10 @@
       }).join('');
   }
   APP.views.midi = {
-    show: function () { bg = false; appCall('rotate', !pvOn && !wfOn); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full && !pvOn && !wfOn) setFull(true, true); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
+    show: function () { bg = false; appCall('rotate', !pvOn && !wfOn); shown = true; fit(); if (phone() && innerWidth > innerHeight && !full && !pvOn && !wfOn) setFull(true, true); holdUpright(); },   /* the phone apps turn only in the MIDI player (Trix) */   /* opened on a phone held sideways: full screen (Trix) */
     hide: function () {
       partsOff();   /* the Violin/Accompaniment note leaves with its tool (Hermes F122: it lay over the Tuner) */
-      setFull(false); appCall('rotate', false); shown = false; setMixOpen(false); setABOpen(false);   /* A–B too (Hermes F47) */
+      setFull(false); if (upRot) setUp(0); upHold = false; appCall('rotate', false); shown = false; setMixOpen(false); setABOpen(false);   /* A–B too (Hermes F47) */
       pvUi();
       if (APP.nextView === 'fingering') { bg = true; return; }   /* the music goes on into Fingerings, playing or paused where it is (Trix) */
       pause(); APP.board.player(false);
