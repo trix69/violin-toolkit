@@ -337,3 +337,7 @@ No open file of the familiar version exists (IMSLP: the 1857 first edition has t
 NC-licensed; nothing on Mutopia), so we wrote it, as Twinkle (Trix's choice): `jingle_bells/tokens.txt` (written by a short
 script, kept as the source) = the melody as commonly sung, G major, 4/4, 32 bars; piano = our bass + chord (root, chord,
 fifth, chord). `python3 -I mendelssohn/build.py jingle_bells ../../src/midi/jingle_bells.mxl`. CC0 1.0.
+
+Summer bars 51-54 (2026-12-26): the held D of `SoloDown` (`d2. ~ | d ~ | d ~ | d`) is left out of summer.mxl (Trix: "impossible
+to be played on one violin" with the quavers); the four voice-2 notes and their `<backup>` removed with a zipfile edit, the
+quavers (voice 1) unchanged.
