@@ -10,7 +10,7 @@ In-app browsers (WeChat, QQ, Weibo, ...) can't open the stores or download an AP
 hint to open it in the browser. No cookies, no tracking, no outside scripts. ?stay shows the page without
 redirecting; ?cn=1 / ?cn=0 force the China choice on or off (both for testing).
 """
-import os, sys, json, html, importlib.util
+import os, sys, json, html, shutil, importlib.util
 
 SRC = os.path.dirname(os.path.abspath(__file__)) + '/'
 ROOT = os.path.dirname(SRC.rstrip('/')) + '/'
@@ -82,6 +82,10 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
 .qr p { margin: 0; color: var(--mute); font-size: .85rem; }
 .lang { margin-top: 16px; font-size: .85rem; }
 .lang a { color: var(--mute); }
+.vr { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }   /* Violin Toolkit VR teaser + trailer (Trix, 2026-12-27) */
+.vr h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.vr p { color: var(--mute); margin: 0 0 12px; font-size: .95rem; }
+.vr video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; margin: 0 0 10px; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -95,11 +99,16 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     <a class="btn" id="ios" href="__APPSTORE__"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span id="iosT">App Store<small>iPhone · iPad</small></span></a>
     <a class="btn" id="play" href="__PLAY__"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 2.6 13.6 12l-9.4 9.4c-.4-.2-.7-.7-.7-1.3V3.9c0-.6.3-1.1.7-1.3zm10.4 10.4 2.6 2.6-11.1 6.4 8.5-9zm3.9-3.6 2.7 1.6c.8.5.8 1.6 0 2l-2.7 1.6-2.9-2.6 2.9-2.6zM6.1 2 17.2 8.4 14.6 11 6.1 2z"/></svg><span id="playT">Google Play<small>Android</small></span></a>
     <a class="btn" id="apk" href="__APK__" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM4 18h16v2H4z"/></svg><span id="apkT">Android APK<small>Direct download</small></span></a>
-    <span class="btn off" id="vr" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm1.5 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg><span id="vrT">Meta Quest<small>Violin Toolkit VR · Coming soon</small></span></span>
     <a class="btn" id="web" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3zm.8 2h3a15.7 15.7 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9C8.9 5.3 8.4 6.6 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.6 14.6 0 0 1 0-4h4.6a14.6 14.6 0 0 1 0 4zm.3 5.9c.6-1.2 1-2.5 1.3-3.9h3a8 8 0 0 1-4.3 3.9zm1.7-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4z"/></svg><span id="webT">Use in the browser<small>Same app, works offline</small></span></a>
   </div>
   <p class="status" id="status" role="status"></p>
   <div class="qr" id="qr" hidden>__QR__<p id="qrT">Scan with your phone</p></div>
+  <section class="vr" aria-labelledby="vrH">
+    <h2 id="vrH">Coming soon: Violin Toolkit VR</h2>
+    <p id="vrP">Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights.</p>
+    <video id="vrV" controls playsinline preload="none" poster="vr-trailer.jpg" aria-label="Violin Toolkit VR trailer"><source src="vr-trailer.mp4" type="video/mp4"></video>
+    <span class="btn off" id="vr" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm1.5 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg><span id="vrT">Meta Quest<small>Violin Toolkit VR · Coming soon</small></span></span>
+  </section>
   <p class="lang"><a href="#" id="lang">中文</a></p>
 </main>
 <script>
@@ -111,7 +120,8 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   function playUrl(L) { return PLAY + (L === 'zh' ? '&hl=zh_CN' : '&hl=en'); }
   var T = {
     en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
-      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>', vr: 'Meta Quest<small>Violin Toolkit VR · Coming soon</small>',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>', vr: 'Meta Quest<small>Violin Toolkit VR · Coming soon</small>', vrH: 'Coming soon: Violin Toolkit VR', vrV: 'Violin Toolkit VR trailer',
+      vrP: 'Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights.',
       web: 'Use in the browser<small>Same app, works offline</small>', qr: 'Scan with your phone', lang: '中文',
       goIos: 'Opening the App Store…', goPlay: 'Opening Google Play…',
       inapp: '<b>Open this page in your browser</b>This app’s browser can’t open the App Store or download apps. Tap ··· or the menu at the top right and choose “Open in browser”.',
@@ -123,7 +133,8 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnAnd: '<b>Most Android phones in China have no Google Play</b>Download the app directly (APK). It may take a moment to start.',
       cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
     zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。免费、离线可用、无广告。',
-      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>', vr: 'Meta Quest<small>小提琴工具箱 VR · 即将上线</small>',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>', vr: 'Meta Quest<small>小提琴工具箱 VR · 即将上线</small>', vrH: '即将推出：小提琴工具箱 VR', vrV: '小提琴工具箱 VR 宣传视频',
+      vrP: '拿起自己的小提琴，换个地方练琴。戴上头显，你的小提琴、双手和琴弓都清晰可见，谱架、下落的音符和整个场景就在身边：音乐厅、清晨的湖面、北极光下的雪橇。',
       web: '在浏览器中使用<small>功能相同，可离线使用</small>', qr: '用手机扫码', lang: 'English',
       goIos: '正在打开 App Store…', goPlay: '正在打开 Google Play…',
       inapp: '<b>请在浏览器中打开本页</b>当前应用内的浏览器无法打开应用商店或下载应用。请点右上角“···”，选择“在浏览器打开”。',
@@ -153,7 +164,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     var t = T[L]; document.documentElement.lang = L === 'zh' ? 'zh-CN' : 'en';
     document.title = (L === 'zh' ? '下载' : 'Get ') + t.name;
     $('name').textContent = t.name; $('tag').textContent = t.tag; $('qrT').textContent = t.qr; $('lang').textContent = t.lang;
-    $('iosT').innerHTML = t.ios; $('playT').innerHTML = t.play; $('apkT').innerHTML = t.apk; $('webT').innerHTML = t.web; $('vrT').innerHTML = t.vr;
+    $('iosT').innerHTML = t.ios; $('playT').innerHTML = t.play; $('apkT').innerHTML = t.apk; $('webT').innerHTML = t.web; $('vrT').innerHTML = t.vr; $('vrH').textContent = t.vrH; $('vrP').textContent = t.vrP; $('vrV').setAttribute('aria-label', t.vrV);
     var note = '', order = ['ios', 'play', 'apk', 'web'], main = null;
     $('apk').hidden = true;
     if (ios && cn) { note = t.cnIos; order = ['web', 'ios']; main = 'web'; $('webT').innerHTML = t.cnIosWeb; $('iosT').innerHTML = t.cnIosStore; }
@@ -167,7 +178,6 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     var box = document.querySelector('.btns');
     ['ios', 'play', 'apk', 'web'].forEach(function (id) { $(id).hidden = order.indexOf(id) < 0; $(id).classList.toggle('main', id === main); });
     order.forEach(function (id) { box.appendChild($(id)); });
-    box.appendChild($('vr'));   /* Violin Toolkit VR (Trix, 2026-12-27): shown on every device, greyed until it is on the Meta store */
     if (!PLAY_LIVE) { $('playT').innerHTML = t.playSoon; $('play').classList.remove('main'); }
     $('ios').setAttribute('href', appUrl(L));
     $('play').classList.toggle('off', !PLAY_LIVE);
@@ -194,6 +204,8 @@ def build():
             .replace('__QR__', qr_svg(URL)).replace('__PLAYLIVE__', 'true' if PLAY_LIVE else 'false').replace('__NOINDEX__', '<meta name="robots" content="noindex">\n' if TEST else ''))
     assert '__' not in page.replace('__proto__', ''), 'unfilled placeholder'
     open(OUT + 'index.html', 'w', encoding='utf-8').write(page)
+    for f in ('vr-trailer.mp4', 'vr-trailer.jpg'):   # 720p web copy of the VR store trailer (src/get/)
+        shutil.copyfile(SRC + 'get/' + f, OUT + f)
     open(OUT + 'qr.svg', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n' + qr_svg(URL, 1024))
     print('get page:', URL)
 
