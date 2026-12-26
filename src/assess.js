@@ -174,10 +174,28 @@
     return out;
   }
 
-  /* one note of a double stop from the kept peaks: per frame, its harmonics 1-4 that no other note of the chord shares (within
-     70 cents of any of their first 5), each matched to the strongest peak within 70 cents; the frame's reading is their
-     level-weighted mean in cents; the note's frames between a and b */
+  /* one note of a double stop or chord from the kept peaks (Trix, 2026-12-26: "Double stop should have 2 perfect or 2 goods ... Chord
+     should have 3 or 4"), as the VR app measures it. Per frame, its harmonics 1-4 at least 120 cents from any of the other notes'
+     first 6 (a neighbour out of tune came within the old 70: in a major seventh 38 sharp read as 31 flat), each matched to the
+     strongest peak within 70 cents; the frame's reading is their level-weighted mean in cents. A frame counts only if a harmonic
+     of its own sounds, one of its 1-4 that is none of the others' first 10 (a note left out was read from the other's 6th or
+     8th); with no such harmonic (an octave's upper note) that test is skipped. Two strings on one pitch (within 30 cents) are one
+     note. No harmonic 120 cents clear (a semitone): the old way, 70 cents from the others' first 5 (chordCentsWas) */
   function chordCents(fr, a, b, hzs, i) {
+    var me = hzs[i], off = function (x, y) { return Math.abs(1200 * Math.log(x / y) / Math.LN2); }, others = hzs.filter(function (o, j) { return j !== i && off(o, me) > 30; });
+    if (!others.length) return [];
+    var hs = [], own = [], out = [], near = function (t, n) { var d = 1e9; others.forEach(function (o) { for (var h2 = 1; h2 <= n; h2++) d = Math.min(d, off(h2 * o, t)); }); return d; };
+    for (var h = 1; h <= 4; h++) if (h * me < 4800) { if (near(h * me, 6) >= 120) hs.push(h); if (near(h * me, 10) >= 70) own.push(h); }
+    for (var q = lowerBound(fr.pt, a), end = lowerBound(fr.pt, b); q < end; q++) {
+      var pk = fr.pk[q], top = -Infinity, sw = 0, sc = 0; for (var z = 1; z < pk.length; z += 2) if (pk[z - 1] > 0 && pk[z] > top) top = pk[z];
+      var peak = function (t) { var best = null; for (var y = 0; y < pk.length; y += 2) if (pk[y] > 0 && pk[y + 1] > top - 6.9 && off(pk[y], t) < 70 && (!best || pk[y + 1] > best[1])) best = [1200 * Math.log(pk[y] / t) / Math.LN2, pk[y + 1]]; return best; };   /* within ~30 dB of the frame's loudest */
+      if (own.length && !own.some(function (h3) { return peak(h3 * me); })) continue;
+      if (!hs.length) { out = out.concat(chordCentsWas({ pt: [fr.pt[q]], pk: [pk] }, fr.pt[q] - 1, fr.pt[q] + 1, [me].concat(others), 0)); continue; }
+      hs.forEach(function (h3) { var p = peak(h3 * me); if (p) { var w = Math.exp(p[1] - top) * h3; sw += w; sc += w * p[0]; } }); if (sw > 0) out.push(sc / sw);   /* higher harmonics read cents more finely */
+    }
+    return out;
+  }
+  function chordCentsWas(fr, a, b, hzs, i) {   /* the measure before: harmonics 1-4 not within 70 cents of the others' first 5 */
     var out = [], i0 = lowerBound(fr.pt, a), i1 = lowerBound(fr.pt, b), hs = [];
     for (var h = 1; h <= 4; h++) {
       var tg = h * hzs[i], clash = false;
@@ -193,9 +211,9 @@
         for (var z2 = 0; z2 < pk.length; z2 += 2) {
           if (!(pk[z2] > 0)) continue;
           var c = 1200 * Math.log(pk[z2] / tg2) / Math.LN2;
-          if (Math.abs(c) < 70 && pk[z2 + 1] > top - 6.9 && (!best || pk[z2 + 1] > best[1])) best = [c, pk[z2 + 1]];   /* within ~30 dB of the frame's loudest */
+          if (Math.abs(c) < 70 && pk[z2 + 1] > top - 6.9 && (!best || pk[z2 + 1] > best[1])) best = [c, pk[z2 + 1]];
         }
-        if (best) { var w = Math.exp(best[1] - top) * h2; sw += w; sc += w * best[0]; }   /* higher harmonics read cents more finely */
+        if (best) { var w = Math.exp(best[1] - top) * h2; sw += w; sc += w * best[0]; }
       });
       if (sw > 0) out.push(sc / sw);
     }
@@ -441,6 +459,6 @@
     };
   }
 
-  root.ASSESS = { framer: framer, onsets: onsets, events: events, align: align, analyse: analyse, job: job, summarise: summarise, median: median,
+  root.ASSESS = { framer: framer, onsets: onsets, events: events, align: align, analyse: analyse, job: job, summarise: summarise, chordCents: chordCents, median: median,
     WIN: WIN, HOP: HOP, GATE: GATE, IN_TUNE: IN_TUNE, IN_TIME: IN_TIME, AMBER: AMBER, RED: RED };
 })(typeof window !== 'undefined' ? window : module.exports);

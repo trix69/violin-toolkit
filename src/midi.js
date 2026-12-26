@@ -4337,7 +4337,31 @@
   }
   /* live: the note due (lit on the board by the player, on its string and finger) against the note heard (Pitch
      Check's disc on that string, and a needle over ±50 cents); a pitch with no note due: a disc alone */
+  /* the notes of a double stop or chord, each heard on its own (Trix, 2026-12-26: "Double stop should have 2 perfect or 2 goods, or 1 good,
+     1 perfect over the finish line. Chord should have 3 or 4"): one pitch detector cannot read two notes at once, so each is measured
+     at its own harmonics as the take's analysis does (ASSESS.chordCents), from the spectrum frames the take keeps for a tune with
+     double stops (about every 21 ms). A frame's window is 85 ms long: for the first 0.1 s of a note (or 40 % of it, if shorter) it
+     still holds the note before. Two strings on one pitch: the pitch detector's reading goes to each (paHeard) */
+  function paMates(k) {   /* the notes starting with note k (it included), graces left out; null if it has none */
+    var ns = song.notes, n = ns[k], g = []; if (!n || n.grace) return null;
+    for (var j = Math.max(0, k - 8); j < Math.min(ns.length, k + 9); j++) if (!ns[j].grace && Math.abs(ns[j].t - n.t) < 1e-4) g.push(j);
+    return g.length > 1 ? g : null;
+  }
+  function paSplit(g) { return !!g && g.some(function (k) { return Math.round(song.notes[k].m) !== Math.round(song.notes[g[0]].m); }); }   /* notes at different pitches */
+  function paChord() {
+    var T = paTake; if (!T || T.state !== 'rec' || !T.fr || !T.fr.pk) return;
+    var fr = T.fr, from = T.pkK || 0, ns = song.notes, dk = -1, g; T.pkK = fr.pk.length; if (from >= fr.pk.length) return;
+    for (var k = Math.max(0, ni - 8); k < ns.length && ns[k].t <= pos + 0.02; k++) if (ns[k].e > pos && !ns[k].grace) dk = k;
+    if (dk < 0 || !paSplit(g = paMates(dk))) return;
+    var due = ns[dk]; if ((pos - due.t) / speed < Math.min(0.1, (due.e - due.t) / speed * 0.4)) return;
+    var hz = g.map(function (j) { return APP.board.hz(ns[j].m, ns[j].si, ns[j].fg === 0); });
+    for (var q = from; q < fr.pk.length; q++) g.forEach(function (j, i) {
+      if (ns[j].e <= pos) return;
+      var c = ASSESS.chordCents(fr, fr.pt[q] - 1e-6, fr.pt[q] + 1e-6, hz, i); if (c.length) (paLiveC[j] = paLiveC[j] || []).push(c[0]);
+    });
+  }
   function paHeard(f, rms) {
+    paChord();
     if (!f || rms <= ASSESS.GATE) { APP.board.heard(null); paNeedle.classList.add('quiet'); paNName.textContent = '\u00a0'; paNCents.textContent = '\u00a0'; paPin.style.left = '50%'; return; }
     paNeedle.classList.remove('quiet');
     var due = null, ns = song.notes, dk = -1;
@@ -4346,7 +4370,11 @@
     if (!due) { APP.board.heard({ m: m, cents: 99, si: -1 }); paNName.textContent = APP.board.name(Math.round(m)); paNCents.textContent = '—'; paPin.style.left = '50%'; return; }
     var c = 1200 * Math.log(f / APP.board.hz(due.m, due.si, due.fg === 0)) / Math.LN2;
     while (c > 600) c -= 1200; while (c < -600) c += 1200;
-    if (paTake && paTake.state === 'rec' && pos >= due.t + 0.04) (paLiveC[dk] = paLiveC[dk] || []).push(c);   /* the waterfall's live answer (a moment after the start: not the bow's attack) */
+    if (paTake && paTake.state === 'rec' && pos >= due.t + 0.04) {   /* the waterfall's live answer (a moment after the start: not the bow's attack) */
+      var mates = paMates(dk);
+      if (!mates) (paLiveC[dk] = paLiveC[dk] || []).push(c);
+      else if (!paSplit(mates)) mates.forEach(function (j) { (paLiveC[j] = paLiveC[j] || []).push(c); });   /* a unison on two strings: to each; notes at different pitches are measured by paChord */
+    }
     APP.board.heard({ m: due.m + c / 100, cents: c, si: due.si });
     paNName.textContent = APP.board.name(due.m);
     paNCents.textContent = (c >= 0 ? '+' : '−') + Math.abs(Math.round(c)) + ' ¢';
@@ -4981,7 +5009,7 @@
     }
   };
   APP.mpNotes = function () { return song ? song.notes : null; };   /* tests */
-  APP.paState = function () { return { take: paTake ? paTake.state : null, view: paView, result: paRes, mute: paMute, live: paLive, streak: paStreak, best: paBest, pops: paOn && song ? paWords().length : 0 }; };   /* tests */
+  APP.paState = function () { return { pos: pos, speed: speed, take: paTake ? paTake.state : null, view: paView, result: paRes, mute: paMute, live: paLive, streak: paStreak, best: paBest, pops: paOn && song ? paWords().length : 0 }; };   /* tests */
   /* swipe between the tools (Trix): MIDI player, Fingerings and Play-along side by side, in that order; a swipe left on the
      player opens Fingerings, a swipe right on Fingerings opens the player, sliding in like a page, round in a loop. From the fingerboard
      too (Trix; in the player it only shows notes, a press plays nothing). Not from a slider, a list, an open panel, full screen, zoomed pages that scroll
@@ -5558,8 +5586,8 @@
      beyond Sharp or Flat; nothing heard: no word. The word sits just over the line while the note sounds, then floats up and fades
      over 0.6 s; one a lane, the newest. A streak of Perfect and Good in a row from 3; after the take its best, and the analysed
      result in the same words on the tiles */
-  var paLive = null, paLiveC = {}, paLiveK = 0, paStreak = 0, paBest = 0;
-  function paLiveReset() { paLive = {}; paLiveC = {}; paLiveK = 0; paStreak = 0; paBest = 0; }
+  var paLive = null, paLiveC = {}, paLiveK = 0, paStreak = 0, paBest = 0, paGrp = {};
+  function paLiveReset() { paLive = {}; paLiveC = {}; paLiveK = 0; paStreak = 0; paBest = 0; paGrp = {}; }
   function paWord(kind, c) { return I18N.t(kind === 'ok' ? 'vt.playalong.judge.perfect.text' : kind === 'amber' ? 'vt.playalong.judge.good.text' : c > 0 ? 'vt.playalong.judge.sharp.text' : 'vt.playalong.judge.flat.text'); }
   function paLiveJudge() {
     if (!paLive || !paTake || paTake.state !== 'rec') return;
@@ -5568,25 +5596,34 @@
       if (paLive[k]) { if (k === paLiveK) paLiveK++; continue; }
       var n = ns[k], s = paLiveC[k];
       if (n.grace) { paLive[k] = { kind: 'skip' }; continue; }
-      var done = pos >= n.e - 0.02, enough = s && s.length >= 6 && pos >= n.t + Math.min(0.3, (n.e - n.t) * 0.6);
+      var g = paMates(k), split = paSplit(g), done = pos >= n.e - 0.02, enough = s && s.length >= (split ? 4 : 6) && pos >= n.t + Math.min(0.3, (n.e - n.t) * 0.6);
       if (!done && !enough) continue;
-      if (!s || s.length < 3) {   /* nothing of it heard: with another note starting together (a double stop) its answer, else none */
-        var tw = null; for (var j = Math.max(0, k - 3); j < Math.min(ns.length, k + 4); j++) if (j !== k && Math.abs(ns[j].t - n.t) < 1e-4 && paLive[j] && paLive[j].kind !== 'skip') tw = paLive[j];
-        if (!tw && !done) continue;
-        paLive[k] = tw ? { kind: tw.kind, c: tw.c, twin: true } : { kind: 'miss' }; if (!tw) paStreak = 0; continue;
+      if (!s || s.length < (split ? 2 : 3)) {   /* nothing of it heard: a note of a double stop or chord whose partner was heard (an octave's upper note
+          has no harmonic of its own), or one too short for the spectrum to read, gets no word and leaves the streak as it is; else missed */
+        if (!done) continue;
+        var heard = split && g.some(function (j) { return j !== k && paLiveC[j] && paLiveC[j].length >= 2; }), brief = split && (n.e - n.t) / speed < 0.2;
+        paLive[k] = heard || brief ? { kind: 'none' } : { kind: 'miss' }; if (!heard && !brief) paCount(n, 'red'); continue;
       }
       var a = s.slice().sort(function (x, y) { return x - y; }), med = a[a.length >> 1], kind = Math.abs(med) <= ASSESS.IN_TUNE ? 'ok' : Math.abs(med) <= ASSESS.RED ? 'amber' : 'red';
-      paLive[k] = { kind: kind, c: med };
-      if (kind === 'red') paStreak = 0; else paBest = Math.max(paBest, ++paStreak);
+      paLive[k] = { kind: kind, c: med }; paCount(n, kind);
     }
   }
+  /* the streak: a double stop or chord adds one, however many notes; one of its notes sharp or flat (or missed) ends it, and that chord does
+     not raise the best */
+  function paCount(n, kind) {
+    var key = n.t.toFixed(4), gr = paGrp[key];
+    if (kind === 'red') { if (gr && gr.added) { paBest = Math.max(gr.before, paBest === gr.best ? gr.before : paBest); } paStreak = 0; paGrp[key] = { broke: true }; return; }
+    if (gr) return;
+    paGrp[key] = { added: true, before: paBest }; paBest = Math.max(paBest, ++paStreak); paGrp[key].best = paBest;
+  }
+
   function paWords(tnow) {   /* the words at the line: per lane the newest judged note, while it sounds and 0.6 s after */
     var out = [], ns = song.notes; if (!paLive) return out;
     for (var g = 0; g < 4; g++) for (var k = Math.min(ns.length - 1, paLiveK + 8); k >= Math.max(0, paLiveK - 40); k--) {
       var n = ns[k], r = paLive[k]; if (n.si !== g || n.t > pos) continue;
       var after = Math.max(0, (pos - n.e) / speed) / 0.6; if (after >= 1) break;
       if (!r) { if ((pos - n.t) / speed > 0.15) break; continue; }   /* not judged yet: the word before is not this note's */
-      if (r.kind === 'skip' || r.twin) continue; if (r.kind === 'miss') break;
+      if (r.kind === 'skip') continue; if (r.kind === 'miss' || r.kind === 'none') break;
       out.push({ si: g, kind: r.kind, text: paWord(r.kind, r.c), age: after }); break;
     }
     return out;
