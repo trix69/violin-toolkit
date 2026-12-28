@@ -1596,6 +1596,24 @@
       var joins = ok && cur && prev && !prev.nt.grace && Math.floor(f.nt.b / unit + 1e-6) === Math.floor(prev.nt.b / unit + 1e-6) && Math.abs(prev.nt.b + prev.len - f.nt.b) < 0.02 && f.nt.b > prev.nt.b + 1e-6;
       if (joins) cur.push(k); else { cur = ok ? [k] : null; if (cur) groups.push(cur); }
     });
+    /* 4/4 with no beams written: two beats of plain quavers in the same half bar are one group of four, as engravers
+       and LilyPond beam them (Trix, a RedNote user's Wohlfahrt: pairs looked wrong); semiquavers stay by the beat */
+    if (!xmlBeams && sg.sig.num === 4 && sg.sig.den === 4) (function () {
+      var bs = sg.bars || [];
+      function barStart(b) {   /* [start, length] of the bar a beat is in */
+        for (var i = bs.length - 1; i >= 0; i--) if (bs[i].beat <= b + 1e-6) return [bs[i].beat, bs[i + 1] ? bs[i + 1].beat - bs[i].beat : 4];
+        var pk = sg.pick || 0; if (b < pk - 1e-6) return [pk - 4, 4];
+        return [pk + Math.floor((b - pk) / 4 + 1e-6) * 4, 4];
+      }
+      function quavers(g) { return g.length === 2 && g.every(function (k) { return Math.abs(inf[k].len - 0.5) < 0.02 && !inf[k].nt.grace; }); }
+      for (var i = 0; i + 1 < groups.length; i++) {
+        var a = groups[i], c = groups[i + 1], b0 = inf[a[0]].nt.b, br = barStart(b0), rel = b0 - br[0];
+        if (Math.abs(br[1] - 4) > 1e-6 || !quavers(a) || !quavers(c)) continue;
+        if (Math.abs(rel) > 0.02 && Math.abs(rel - 2) > 0.02) continue;
+        if (Math.abs(inf[c[0]].nt.b - b0 - 1) > 0.02 || Math.abs(inf[a[1]].nt.b + inf[a[1]].len - inf[c[0]].nt.b) > 0.02) continue;
+        groups.splice(i, 2, a.concat(c));
+      }
+    })();
     /* notes under one slur, not beamed, share a stem direction (Trix: a slurred A-B had one stem up, one down):
        up when they sit below the middle line on average; beamed groups set their own below */
     (function () {
