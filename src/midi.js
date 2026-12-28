@@ -1578,7 +1578,9 @@
       f.members.slice().sort(function (a, b) { return inf[a].y - inf[b].y; }).forEach(function (j) { last = Math.max(inf[j].y + 4, last + 11); inf[j].fy = last; });
     });
     var unit = sg.sig.den === 8 && sg.sig.num % 3 === 0 ? 1.5 : 1, groups = [], cur = null;
-    var xmlBeams = sg.notes.some(function (n) { return n.xb !== undefined; });   /* MusicXML: its own beams (Trix: Winter's 8 quavers under one) */
+    /* MusicXML: its own beams (Trix: Winter's 8 quavers under one). A file with no <beam> at all (every LilyPond import,
+       many files from the web) is beamed by the beat like MIDI: before, each quaver had its own flag (a RedNote user, Wohlfahrt) */
+    var xmlBeams = sg.notes.some(function (n) { return n.xb !== undefined && n.xb !== 'none'; });
     heads.forEach(function (k, hi) {
       if (xmlBeams) {
         var bt = inf[k].members.map(function (j) { return inf[j].nt.xb; }).filter(function (v) { return v && v !== 'none'; })[0];
