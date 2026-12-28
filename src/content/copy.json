@@ -2687,6 +2687,10 @@
   "en": "Down",
   "zh": "向下"
  },
+ "vt.transpose.duplicate.text": {
+  "en": "“{t}” is already in your song list.",
+  "zh": "曲目列表中已有“{t}”。"
+ },
  "vt.transpose.fingersnote.para.text": {
   "en": "Fingerings written in the score are left out; Violin Toolkit works them out again for the new key.",
   "zh": "乐谱里原有的指法不会保留，小提琴工具箱会按新调重新标指法。"
@@ -2755,6 +2759,10 @@
   "en": "Interval",
   "zh": "音程"
  },
+ "vt.transpose.isoriginal.text": {
+  "en": "This is the original key. Choose “{t}” in the song list instead.",
+  "zh": "这是原调。请直接在曲目列表中选择“{t}”。"
+ },
  "vt.transpose.key.aria": {
   "en": "Key",
   "zh": "调"
@@ -2770,6 +2778,22 @@
  "vt.transpose.noroom.text": {
   "en": "There is no room on this device to keep the transposed tune.",
   "zh": "这台设备上没有空间保存移调后的曲子。"
+ },
+ "vt.transpose.octdown.text": {
+  "en": "{k}, an octave lower",
+  "zh": "{k}，低八度"
+ },
+ "vt.transpose.octsdown.text": {
+  "en": "{k}, {n} octaves lower",
+  "zh": "{k}，低{n}个八度"
+ },
+ "vt.transpose.octsup.text": {
+  "en": "{k}, {n} octaves higher",
+  "zh": "{k}，高{n}个八度"
+ },
+ "vt.transpose.octup.text": {
+  "en": "{k}, an octave higher",
+  "zh": "{k}，高八度"
  },
  "vt.transpose.opening.text": {
   "en": "Opening the score…",

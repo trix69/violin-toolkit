@@ -3633,15 +3633,75 @@
       var song = chosen();
       return { mode: mode(), from: song ? song.sf || 0 : 0, to: +trKey.value, dir: mode() === 'key' ? trKeyDir.value : trIntDir.value, int: +trInt.value, keys: true, single: trSingle.checked };   /* key signatures always move (Trix) */
     }
+    /* which piece a tune is a version of (Trix: no duplicate copies). trFam(s): { id, title, f: the first original's key,
+       net: semitones away from it, or null when that can't be known }. An original's id: 'b:' + file for a built-in,
+       'k:' + its saved id for an import (two imports with one title stay apart), 't:' + title when only the title is
+       known. Each new copy keeps oid / ot / ok / net in its tr; copies saved before have none, so their names are
+       followed back (the key suffix taken off, in English or Chinese) and their tr.se added up */
+    function trRec(s) { return s && s.kept ? kept.filter(function (k) { return k.id === s.kept; })[0] || null : null; }
+    function trIsCopy(s) { var r = trRec(s); return !!(r && r.tr); }
+    function trId(s) { return s.demo ? 'b:' + s.demo.f : s.kept ? 'k:' + s.kept : 't:' + s.title; }
+    function trShown(s) {   /* its name in the song list now (a built-in in the current language) */
+      if (s.kept) return s.title;
+      var o = songSel.querySelector('option[value="' + songs.indexOf(s) + '"]');
+      return o ? o.textContent : s.title;
+    }
+    var trSuffix = null;
+    function trBase(name) {   /* "X (E major)" / "X（E 大调）" -> "X"; null when the name has no key suffix */
+      if (!trSuffix) { trSuffix = {}; for (var f = -7; f <= 7; f++) [false, true].forEach(function (mn) { [false, true].forEach(function (zh) { trSuffix[trKeyName(f, mn, zh)] = 1; }); }); }
+      var m = /^(.*?)\s*[(（]([^()（）]*)[)）]$/.exec(name || '');
+      return m && trSuffix[m[2].split(/\s*[,，]\s*/)[0]] ? m[1] : null;   /* "(A major, an octave lower)" too */
+    }
+    function trNamed(t) { return songs.filter(function (x) { return x.title === t || trShown(x) === t; })[0] || null; }
+    function trFam(s, depth) {
+      var rec = trRec(s);
+      if (!rec || !rec.tr) return { id: trId(s), title: trShown(s), f: s === songs[+songSel.value] && song ? song.sf || 0 : undefined, net: 0 };
+      var tr = rec.tr;
+      if (tr.oid) return { id: tr.oid, title: tr.ot, f: tr.ok, net: typeof tr.net === 'number' ? tr.net : null };
+      if (typeof tr.of === 'string' && typeof tr.net === 'number') {   /* kept by the VR app's own version of this (tr.of = title, tr.root = key) */
+        var h = trNamed(tr.of); return { id: h && !trIsCopy(h) ? trId(h) : 't:' + tr.of, title: tr.of, f: tr.root, net: tr.net };
+      }
+      var t = trBase(rec.name), P = t === null ? null : trNamed(t);
+      if (t === null) return { id: null, title: rec.name, f: undefined, net: null };
+      if (P && (depth || 0) < 12) {
+        if (!trIsCopy(P)) return { id: trId(P), title: trShown(P), f: tr.from, net: tr.se };
+        var F = trFam(P, (depth || 0) + 1);
+        return { id: F.id, title: F.title, f: F.f, net: F.net === null ? null : F.net + tr.se };
+      }
+      /* the one it was made from is gone: the original (its key is this copy's from), or a copy between (unknown) */
+      for (var n = 0, u = t; n < 12; n++) {
+        var b = trBase(u); if (b === null) break; u = b;
+      }
+      if (u === t) return { id: 't:' + t, title: t, f: tr.from, net: tr.se };
+      var O = trNamed(u);
+      return { id: O && !trIsCopy(O) ? trId(O) : 't:' + u, title: u, f: undefined, net: null };
+    }
+    function trHere(id) {   /* the original, when it is still in the song list */
+      return id ? songs.filter(function (x) { return !trIsCopy(x) && trId(x) === id; })[0] || null : null;
+    }
+    /* the copy already in the list that this one would be again: same piece, key and pitch (an octave away is another) */
+    function trSame(s0, F, se, to) {
+      if (!F.id || F.net === null) return null;
+      return songs.filter(function (x) {
+        if (x === s0) return false; var r = trRec(x); if (!r || !r.tr) return false;
+        if ((r.tr.km === false ? r.tr.from : r.tr.to) !== to) return false;
+        var G = trFam(x); return G.id === F.id && G.net !== null && G.net === F.net + se;
+      })[0] || null;
+    }
+    function trHome() {   /* the first original's key, when the chosen tune is a copy and its original is still in the list */
+      var s0 = songs[+songSel.value]; if (!s0 || !trIsCopy(s0)) return null;
+      var F = trFam(s0), h = trHere(F.id);
+      return h && F.f !== undefined ? { f: F.f, title: trShown(h) } : null;
+    }
     function fillKeys() {
-      var song = chosen();
+      var song = chosen(), home = trHome();
       var zh = I18N.lang === 'zh', v = trKey.value, mn = !!(song && song.minor);
       trKey.textContent = '';
       var f0 = song ? Math.max(-7, Math.min(7, song.sf || 0)) : 0;
       /* every key but the original itself (Trix); its enharmonic twin (G♭ / F♯) stays, a real change of spelling */
       /* a piece that changes key: no target that would put any of its keys past 7 sharps or flats (Hermes F148) */
       var kss = [f0]; if (song && song.bars) song.bars.forEach(function (b) { if (b.ks !== null && b.ks !== undefined && kss.indexOf(b.ks) < 0) kss.push(b.ks); });
-      var fits = function (f) { return kss.every(function (k) { return Math.abs(k + f - f0) <= 7; }); };
+      var fits = function (f) { return !(home && f === home.f) && kss.every(function (k) { return Math.abs(k + f - f0) <= 7; }); };
       for (var f = -7; f <= 7; f++) { if (f === f0 || !fits(f)) continue; var o = document.createElement('option'); o.value = f; o.textContent = trKeyName(f, mn, zh); trKey.appendChild(o); }
       /* first shown: a whole tone up (G -> A), or down when that key has more than 7 sharps */
       trKey.value = v !== '' && forSong === song && +v !== f0 && fits(+v) ? v : [f0 + 2, f0 - 2].filter(function (f) { return f >= -7 && f <= 7 && fits(f); }).map(String)[0] || (trKey.options[0] ? trKey.options[0].value : '');
@@ -3679,14 +3739,26 @@
       var to = o.keys ? (song.sf || 0) + t.iv.d : (song.sf || 0);
       var tr = { from: song.sf || 0, to: to, minor: !!song.minor, km: !!o.keys, st: t.iv.st, se: t.iv.se, src: '' };
       var otitle = s0.kept ? s0.title : (songSel.options[songSel.selectedIndex] || {}).textContent || s0.title;
-      var name = t.iv.se === 0 && t.iv.st === 0 ? otitle : otitle + (zh ? '（' + trKeyName(to, tr.minor, zh) + '）' : ' (' + trKeyName(to, tr.minor, zh) + ')');
+
       if (s0.kept) { var rec = kept.filter(function (f) { return f.id === s0.kept; })[0]; tr.src = rec && rec.tr ? rec.tr.src : (rec && rec.fn) || s0.title; }
       else tr.src = s0.demo && s0.demo.s || '';
+      /* no duplicates (Trix): not the first original's key while it is in the list (choose it instead), and not a version
+         already there. The preview and Play still work; only Save is off */
+      var F = trFam(s0), H = trHere(F.id), back = !!H && F.f !== undefined && to === F.f, dup = back ? null : trSame(s0, F, t.iv.se, to);
+      tr.oid = F.id || undefined; tr.ot = H ? trShown(H) : F.title; tr.ok = F.f; tr.net = F.net === null ? undefined : F.net + t.iv.se;
+      /* the name: the key, and how many octaves from the closest version of it (from the first original when that is known):
+         two versions in one key an octave apart get two names, so saving one never replaces the other (Trix) */
+      var kname = trKeyName(to, tr.minor, zh), net = F.net === null ? t.iv.se : F.net + t.iv.se, near = ((net % 12) + 12) % 12, oct;
+      if (near > 6) near -= 12; oct = (net - near) / 12;
+      if (oct) kname = I18N.t(Math.abs(oct) === 1 ? (oct < 0 ? 'vt.transpose.octdown.text' : 'vt.transpose.octup.text') : (oct < 0 ? 'vt.transpose.octsdown.text' : 'vt.transpose.octsup.text'), { k: kname, n: Math.abs(oct) });
+      var name = t.iv.se === 0 && t.iv.st === 0 ? otitle : otitle + (zh ? '（' + kname + '）' : ' (' + kname + ')');
       say2(note);
       var warn = [];
       if (sg.low) warn.push(I18N.t('vt.transpose.low.text', { n: sg.low }));
       var hiN = sg.notes.filter(function (n) { return n.m > 100; }).length;   /* above E7 */
       if (hiN) warn.push(I18N.t('vt.transpose.high.text', { n: hiN }));
+      if (back) warn.unshift(I18N.t('vt.transpose.isoriginal.text', { t: trShown(H) }));
+      else if (dup && !note) warn.unshift(I18N.t('vt.transpose.duplicate.text', { t: trShown(dup) }));   /* not for the copy just saved: "Saved as …" */
       trWarn.hidden = !warn.length; trWarn.textContent = warn.join(' ');
       var K = PG_K, D = PG_DRAWN, H = SYS_H, B;
       try { B = fgBuild(sg, name, [tr.src || (zh ? '小提琴工具箱' : 'Violin Toolkit'), trRemark(tr, zh)].filter(Boolean), false); }
@@ -3696,7 +3768,7 @@
       if (shownTr) trEnter(sg);
       last = { t: t, tr: tr, name: name, xml: t.xml, sg: sg };
       APP.trUi();   /* Play on, now there is a preview */
-      trSave.disabled = t.iv.se === 0 && t.iv.st === 0 && !!o.keys;
+      trSave.disabled = back || !!dup || t.iv.se === 0 && t.iv.st === 0 && !!o.keys;
     }
     function later() { forSong = chosen(); ui(); if (!shownTr) return; clearTimeout(timer); timer = setTimeout(build, 30); }
     APP.trSync = function () {
