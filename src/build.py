@@ -469,8 +469,7 @@ launch_css = '''
 .launch {
   position: fixed; inset: 0; z-index: 100;
   display: grid; place-items: center; padding: 20px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  background: var(--bg);
   color: var(--fg); font-family: var(--font-note);
   overflow-y: auto;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
@@ -479,6 +478,7 @@ launch_css = '''
 .launch[hidden] { display: none; }
 /* the page under the start screen stays still (Trix, iPhone: the fingerboard scrolled behind it): no page scroll while it is open, and its own scroll does not hand over */
 html:has(#launch:not([hidden])), html:has(#launch:not([hidden])) body { overflow: hidden; }
+html:has(#launch:not([hidden])) .shell, html.booting .shell { visibility: hidden; }   /* and nothing of the tool behind shows through (Trix): it appears when a tool is chosen */
 .launch { overscroll-behavior: contain; }
 .tab.launch-set { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); }   /* Settings, so the language can be changed before choosing */
 /* on wide screens, over the app bar's own gear (the right end of the 720px column) rather than at the window's edge */
@@ -2178,6 +2178,7 @@ nav_js = """(function () {
   APP.openLaunch = function () { if (APP.coach) APP.coach.interrupt(); openLaunch(true, document.getElementById('switchTool')); };
   APP.launchState = function () { return launch.hidden ? '' : launch.classList.contains('switching') ? 'switching' : 'start'; };
   if (!map[h]) openLaunch();
+  document.documentElement.classList.remove('booting');
 
   /* Privacy policy (Trix): its version is its date (src/PP_VERSION, stamped into this page as data-pp). Before the
      app is used, and again whenever that date is newer than the one accepted, a screen asks for agreement: it sits
@@ -2338,6 +2339,7 @@ nav_js = """(function () {
 """
 
 init_js = '''<script>
+document.documentElement.classList.add('booting');   /* the tools stay out of sight until the start screen (or the tool in the link) is up (Trix) */
 /* CSS color-mix() needs Chrome 111 / Safari 16.2. Older Android WebViews (the app runs from Android 7) don't know it, and as
    it is always written with var(), each such declaration resets instead of being skipped: staff lines and ledger lines vanished,
    backgrounds turned see-through (RedNote user, 2026-12-11). There, each color-mix(in srgb, A p%, B q%) becomes its heavier
