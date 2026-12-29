@@ -1,5 +1,5 @@
 // Full screen button in the header (Trix 2026-12-29): NODE_PATH=~/tools/playwright/node_modules node tools/test/fullscreen.js dist/standalone.html
-// Shown from 390 px wide on every page (en/zh) clear of the title, hidden below; toggles the browser's full screen and its label.
+// In full screen the page's column fills the width (Trix). Shown from 390 px wide on every page (en/zh) clear of the title, hidden below; toggles the browser's full screen and its label.
 const { chromium } = require('playwright'); const innerW381 = w => w <= 389; const { open } = require('./common'); const path = require('path');
 (async () => {
   const b = await chromium.launch(); const url = 'file://' + path.resolve(process.argv[2]);
@@ -25,8 +25,11 @@ const { chromium } = require('playwright'); const innerW381 = w => w <= 389; con
   }
   // toggle
   const { b: b2, p } = await open(process.argv[2], 'tuner');
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(400);
   await p.click('#fullScreen'); await p.waitForTimeout(500);
   console.log('on', await p.evaluate(() => [!!document.fullscreenElement, document.getElementById('fullScreen').getAttribute('aria-pressed'), document.getElementById('fullScreen').getAttribute('aria-label')]));
+  console.log('wide', await p.evaluate(() => { const sh = document.querySelector('.shell').getBoundingClientRect().width, g = document.getElementById('openSettings').getBoundingClientRect().right; document.getElementById('switchTool').click(); return new Promise(r => setTimeout(() => { const l = document.querySelector('.tab.launch-set').getBoundingClientRect().right; r((sh > 1300 ? 'column fills ' : 'COLUMN NARROW ') + Math.round(sh) + (Math.abs(l - g) < 2 ? ', start-screen gear over the bar gear' : ', GEAR OFF ' + Math.round(l) + ' vs ' + Math.round(g))); }, 500)); }));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.click('#fullScreen'); await p.waitForTimeout(500);
   console.log('off', await p.evaluate(() => [!!document.fullscreenElement, document.getElementById('fullScreen').getAttribute('aria-pressed'), document.getElementById('fullScreen').getAttribute('aria-label')]));
 
