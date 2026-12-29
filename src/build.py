@@ -132,7 +132,7 @@ chrome_css = '''
 ''' + body_rule + '''
 body[data-view="tuner"] { background: var(--t-bg); color: var(--t-fg); }
 .shell { max-width: 720px; margin: 0 auto; }
-html.vt-fs .shell { max-width: none; }   /* full screen (Trix): the whole screen, not the 720 px column */
+html.page-full .shell { max-width: none; }   /* full screen (Trix): the whole screen, not the 720 px column */
 .skip { position: absolute; left: 12px; top: -60px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 600 15px var(--font-note); text-decoration: none; }
 .skip:focus { top: 12px; }
 #main:focus { outline: none; }
@@ -478,7 +478,7 @@ launch_css = '''
 .tab.launch-set { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); }   /* Settings, so the language can be changed before choosing */
 /* on wide screens, over the app bar's own gear (the right end of the 720px column) rather than at the window's edge */
 @media (min-width: 481px) { .tab.launch-set { top: calc(env(safe-area-inset-top, 0px) + 15px); right: max(calc(env(safe-area-inset-right, 0px) + 12px), calc((100% - 720px) / 2)); } }
-@media (min-width: 481px) { html.vt-fs .tab.launch-set { right: calc(env(safe-area-inset-right, 0px) + 16px); } }   /* full screen: the column is the whole width */
+@media (min-width: 481px) { html.page-full .tab.launch-set { right: calc(env(safe-area-inset-right, 0px) + 16px); } }   /* full screen: the column is the whole width */
 .launch-card { width: min(100%, 720px); text-align: center; outline: none; }
 .launch h2 { margin: 0; font: 700 clamp(30px, 6vw, 44px)/1.1 var(--font-display); letter-spacing: -0.02em; }
 .launch-sub { margin: 8px 0 22px; font: 400 14px var(--font-mono); letter-spacing: .04em; color: var(--muted); }
@@ -2155,7 +2155,7 @@ nav_js = """(function () {
     function sync() {
       var on = !!el();
       fb.setAttribute('aria-pressed', on ? 'true' : 'false');
-      de.classList.toggle('vt-fs', on);   /* the page's column widens to the screen (Trix) */
+      de.classList.toggle('page-full', on);   /* the page's column widens to the screen (Trix) */
       window.dispatchEvent(new Event('resize'));
       I18N.put(fb, on ? 'vt.common.exitfullscreen.button.aria' : 'vt.common.fullscreen.button.aria', null, 'aria');
       I18N.put(fb, on ? 'vt.common.exitfullscreen.button.title' : 'vt.common.fullscreen.button.title', null, 'title');
