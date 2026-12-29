@@ -50,6 +50,8 @@ const MIN = 'Minuet in G major, BWV Anh. 116', TAG = ' [imported]';
     await int(2, 'down'); s = await st();
     ok(!s.save && (zh ? s.warn.includes('这是原调。请直接在曲目列表中选择“' + MINs + '”。') : s.warn.includes('This is the original key. Choose “' + MIN + '” in the song list instead.')), 'A copy down a major 2nd: Save off, "' + s.warn + '"');
     ok(await playable(), 'original key: the preview still plays');
+    // 3b. the A copy an octave up or down (by interval): still A major, already in the list as this copy: Save off (Trix 2026-12-29)
+    for (const d of ['up', 'down']) { await int(13, d); s = await st(); ok(!s.save && /already|已有/.test(s.warn), 'A copy an octave ' + d + ': Save off, "' + s.warn.slice(0, 60) + '"'); }
     // 4. the A copy -> C (up a minor 3rd, total +5), saved; the C copy (copy of a copy) back to G (down a 4th): Save off
     await key(0, 'up'); s = await st(); ok(s.save, 'A copy -> C: Save on'); await save();
     ok(await pick(MINs + T + A + Q + T + C + Q + tag), 'chose the copy of a copy (C)');
