@@ -104,10 +104,10 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   <p class="status" id="status" role="status"></p>
   <div class="qr" id="qr" hidden>__QR__<p id="qrT">Scan with your phone</p></div>
   <section class="vr" aria-labelledby="vrH">
-    <h2 id="vrH">Coming soon: Violin Toolkit VR</h2>
+    <h2 id="vrH">New: Violin Toolkit VR</h2>
     <p id="vrP">Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights.</p>
     <video id="vrV" controls playsinline preload="none" poster="vr-trailer.jpg" aria-label="Violin Toolkit VR trailer"><source src="vr-trailer.mp4" type="video/mp4"></video>
-    <span class="btn off" id="vr" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm1.5 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg><span id="vrT">Meta Quest<small>Violin Toolkit VR · Coming soon</small></span></span>
+    <a class="btn" id="vr" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm1.5 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg><span id="vrT">Meta Quest<small>Violin Toolkit VR · Meta Horizon Store</small></span></a>
   </section>
   <p class="lang"><a href="#" id="lang">中文</a></p>
 </main>
@@ -120,7 +120,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   function playUrl(L) { return PLAY + (L === 'zh' ? '&hl=zh_CN' : '&hl=en'); }
   var T = {
     en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
-      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>', vr: 'Meta Quest<small>Violin Toolkit VR · Coming soon</small>', vrH: 'Coming soon: Violin Toolkit VR', vrV: 'Violin Toolkit VR trailer',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>', vr: 'Meta Quest<small>Violin Toolkit VR · Meta Horizon Store</small>', vrH: 'New: Violin Toolkit VR', vrV: 'Violin Toolkit VR trailer',
       vrP: 'Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights.',
       web: 'Use in the browser<small>Same app, works offline</small>', qr: 'Scan with your phone', lang: '中文',
       goIos: 'Opening the App Store…', goPlay: 'Opening Google Play…',
@@ -133,7 +133,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnAnd: '<b>Most Android phones in China have no Google Play</b>Download the app directly (APK). It may take a moment to start.',
       cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
     zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。免费、离线可用、无广告。',
-      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>', vr: 'Meta Quest<small>小提琴工具箱 VR · 即将上线</small>', vrH: '即将推出：小提琴工具箱 VR', vrV: '小提琴工具箱 VR 宣传视频',
+      ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>', vr: 'Meta Quest<small>小提琴工具箱 VR · Meta Horizon 商店</small>', vrH: '全新上线：小提琴工具箱 VR', vrV: '小提琴工具箱 VR 宣传视频',
       vrP: '拿起自己的小提琴，换个地方练琴。戴上头显，你的小提琴、双手和琴弓都清晰可见，谱架、下落的音符和整个场景就在身边：音乐厅、清晨的湖面、北极光下的雪橇。',
       web: '在浏览器中使用<small>功能相同，可离线使用</small>', qr: '用手机扫码', lang: 'English',
       goIos: '正在打开 App Store…', goPlay: '正在打开 Google Play…',
