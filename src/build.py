@@ -279,6 +279,11 @@ html[lang="zh-CN"] {
 .appbar h1 .ttl-ico svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* ---- settings sheet ---- */
 .tab-set { margin-left: 2px; }
+/* full screen (a RedNote user, Trix 2026-12-29): the browser's own, where it has one; the icon flips when on */
+#fullScreen svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#fullScreen .fs-out, #fullScreen[aria-pressed="true"] .fs-in { display: none; }
+#fullScreen[aria-pressed="true"] .fs-out { display: inline; }
+@media (max-width: 389px) { #fullScreen { display: none; } }   /* no room beside "Fingerboard" under 390 px; a phone's player goes full screen when turned */
 .sheet {
   position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 20px;
   background: rgba(8, 14, 11, .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
@@ -2137,6 +2142,28 @@ nav_js = """(function () {
   }
   /* switch tool (Trix): back to the start screen to pick another tool; Escape returns to this one */
   document.getElementById('switchTool').addEventListener('click', function () { if (APP.coach) APP.coach.interrupt(); openLaunch(true, this); });
+  /* full screen (Trix 2026-12-29, a RedNote user: the 3D views want the whole screen): the browser's own full screen of
+     the page; shown only where the browser has it (not iPhone Safari) and not in the phone apps, which are full already */
+  (function () {
+    var fb = document.getElementById('fullScreen'), de = document.documentElement;
+    var app = !!(window.VTApp || window.VTiOSApp || window.VTQuest || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.vt));
+    if (app || !(document.fullscreenEnabled || document.webkitFullscreenEnabled) || !(de.requestFullscreen || de.webkitRequestFullscreen)) return;
+    fb.hidden = false;
+    function el() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function sync() {
+      var on = !!el();
+      fb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      I18N.put(fb, on ? 'vt.common.exitfullscreen.button.aria' : 'vt.common.fullscreen.button.aria', null, 'aria');
+      I18N.put(fb, on ? 'vt.common.exitfullscreen.button.title' : 'vt.common.fullscreen.button.title', null, 'title');
+    }
+    fb.addEventListener('click', function () {
+      try {
+        var r = el() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (de.requestFullscreen || de.webkitRequestFullscreen).call(de);
+        if (r && r.catch) r.catch(function () {});
+      } catch (e) {}
+    });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, sync); });
+  })();
   /* the Android app's Back key (APP.back, below): the start screen as a page to go back to, and whether it is the first one */
   APP.openLaunch = function () { if (APP.coach) APP.coach.interrupt(); openLaunch(true, document.getElementById('switchTool')); };
   APP.launchState = function () { return launch.hidden ? '' : launch.classList.contains('switching') ? 'switching' : 'start'; };
@@ -2397,6 +2424,7 @@ head = f"""<title>Violin Toolkit</title>
 ICON_BOARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11"/><path d="M8.4 3.5L7.2 21M10.8 3.5l-.5 17.5M13.2 3.5l.5 17.5M15.6 3.5L16.8 21" opacity=".7"/><path d="M7.7 11h8.6M7.3 17h9.4" opacity=".7"/><circle cx="10.8" cy="7.3" r="1.3" fill="currentColor"/><circle cx="15.6" cy="14" r="1.3" fill="currentColor"/></svg>'
 ICON_MET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 3h5.6l3.4 18H5.8z"/><path d="M12 17.5L15.6 6.5"/><circle cx="14.2" cy="10.6" r="1.2" fill="currentColor"/><path d="M8 21h8" opacity=".0"/></svg>'
 ICON_SWITCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>'
+ICON_FULL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>'
 ICON_SET = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
 ICON_SYM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5c3-1.2 6-1 8.5.8 2.5-1.8 5.5-2 8.5-.8v13.2c-3-1.2-6-1-8.5.8-2.5-1.8-5.5-2-8.5-.8z"/><path d="M12 6.3v13.2"/><path d="M16.2 9v5.2"/><ellipse cx="15.2" cy="14.4" rx="1.3" ry="1" fill="currentColor"/></svg>'
 ICON_STR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3v18M11 3v18M13.5 3v18M16 3v18"/><path d="M6 16.5h12.5"/><path d="M4 21h16"/></svg>'
@@ -2459,6 +2487,7 @@ markup = f"""
       <button type="button" class="tab" data-view="symbols" aria-label="Symbols" title="Symbols" data-vt-title="vt.common.symbols.button.title" data-vt-aria="vt.common.symbols.button.aria">{ICON_SYM}</button>
 {PA_TAB}
       <button type="button" class="tab" id="switchTool" aria-label="Switch tool" title="Switch tool" aria-haspopup="dialog" data-vt-title="vt.common.switchtool.button.title" data-vt-aria="vt.common.switchtool.button.aria">{ICON_SWITCH}</button>
+      <button type="button" class="tab" id="fullScreen" hidden aria-pressed="false" aria-label="Full screen" title="Full screen" data-vt-title="vt.common.fullscreen.button.title" data-vt-aria="vt.common.fullscreen.button.aria">{ICON_FULL}</button>
       <button type="button" class="tab tab-set" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog" data-vt-title="vt.common.settings.button.title" data-vt-aria="vt.common.settings.button.aria">{ICON_SET}</button>
     </nav>
   </header>

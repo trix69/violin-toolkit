@@ -367,6 +367,14 @@
   "en": "Equal",
   "zh": "平均律"
  },
+ "vt.common.exitfullscreen.button.aria": {
+  "en": "Exit full screen",
+  "zh": "退出全屏"
+ },
+ "vt.common.exitfullscreen.button.title": {
+  "en": "Exit full screen",
+  "zh": "退出全屏"
+ },
  "vt.common.export.button.text": {
   "en": "Export",
   "zh": "导出"
@@ -410,6 +418,14 @@
  "vt.common.fullfingerings.button.text": {
   "en": "Full fingerings",
   "zh": "全部指法"
+ },
+ "vt.common.fullscreen.button.aria": {
+  "en": "Full screen",
+  "zh": "全屏"
+ },
+ "vt.common.fullscreen.button.title": {
+  "en": "Full screen",
+  "zh": "全屏"
  },
  "vt.common.gotit.button.text": {
   "en": "Got it",
