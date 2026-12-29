@@ -477,6 +477,9 @@ launch_css = '''
   animation: launch-in .25s ease-out;
 }
 .launch[hidden] { display: none; }
+/* the page under the start screen stays still (Trix, iPhone: the fingerboard scrolled behind it): no page scroll while it is open, and its own scroll does not hand over */
+html:has(#launch:not([hidden])), html:has(#launch:not([hidden])) body { overflow: hidden; }
+.launch { overscroll-behavior: contain; }
 .tab.launch-set { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); }   /* Settings, so the language can be changed before choosing */
 /* on wide screens, over the app bar's own gear (the right end of the 720px column) rather than at the window's edge */
 @media (min-width: 481px) { .tab.launch-set { top: calc(env(safe-area-inset-top, 0px) + 15px); right: max(calc(env(safe-area-inset-right, 0px) + 12px), calc((100% - 720px) / 2)); } }
