@@ -3745,8 +3745,6 @@
       /* no duplicates (Trix): not the first original's key while it is in the list (choose it instead), and not a version
          already there. The preview and Play still work; only Save is off */
       var F = trFam(s0), H = trHere(F.id), back = !!H && F.f !== undefined && to === F.f, dup = back ? null : trSame(s0, F, t.iv.se, to);
-      /* a copy moved by octaves stays in its own key: that key is already in the list as this copy (Trix 2026-12-29) */
-      if (!back && !dup && trIsCopy(s0) && to === (song.sf || 0)) dup = s0;
       tr.oid = F.id || undefined; tr.ot = H ? trShown(H) : F.title; tr.ok = F.f; tr.net = F.net === null ? undefined : F.net + t.iv.se;
       /* the name: the key, and how many octaves from the closest version of it (from the first original when that is known):
          two versions in one key an octave apart get two names, so saving one never replaces the other (Trix) */
