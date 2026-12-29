@@ -2631,8 +2631,8 @@ markup = f"""
     <a class="howto-btn" id="reportIssue" href="https://github.com/trix69/violin-toolkit/issues/new" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span data-vt="vt.settings.reportissue.text">Report an issue</span></a>
     <div id="vrMore">
     <h3 id="lblVr" data-vt="vt.settings.morefromus.title.text">More from us</h3>
-    <a class="howto-btn" id="vrLink" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg><span data-vt="vt.settings.vrapp.link.text">Violin Toolkit VR · Meta Quest</span></a>
-    <p class="vr-note" data-vt="vt.settings.vrapp.para.text">Our own app for Meta Quest headsets. Or search “Violin Toolkit VR” in the Meta Horizon Store.</p>
+    <a class="howto-btn" id="vrLink" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg><span data-vt="vt.settings.vrapp.link.text">Violin Toolkit VR · Meta Quest 3 / 3S</span></a>
+    <p class="vr-note" data-vt="vt.settings.vrapp.para.text">Our own app, made for Meta Quest 3 and Meta Quest 3S. Or search “Violin Toolkit VR” in the Meta Horizon Store.</p>
     </div>
     <div class="pair" id="linkPair">
       <div>
@@ -2873,7 +2873,7 @@ markup = f"""
     </div>
     <button type="button" class="launch-days" id="launchDays" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/></svg><span class="use-days">Practised on 0 days</span></button>
     <a class="launch-days launch-app" id="launchApp" href="https://apps.apple.com/app/id6840964711" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M12 7v6.5"/><path d="M9.2 10.8 12 13.6l2.8-2.8"/></svg><span id="launchAppTxt" data-vt="vt.start.iphoneapp.link.text">Get the iPhone app</span></a>
-    <a class="launch-days launch-app launch-vr" id="launchVr" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg><span data-vt="vt.start.vrapp.link.text">Our VR app: Violin Toolkit VR</span></a>
+    <a class="launch-days launch-app launch-vr" id="launchVr" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg><span data-vt="vt.start.vrapp.link.text">Our VR app for Meta Quest 3 and 3S</span></a>
   </div>
   <button type="button" class="tab launch-set" id="launchSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog" data-vt-title="vt.common.settings.button.title" data-vt-aria="vt.common.settings.button.aria">{ICON_SET}</button>
 </div>
