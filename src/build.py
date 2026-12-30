@@ -856,7 +856,8 @@ _qn, _qd = _qr.qr_svg_path('https://trix69.github.io/violin-toolkit/', 'Q')
 # (Trix, 2026-12-15). Keyed by the address without query or hash (Report an issue adds its text in a query)
 TV_LINKS = ['https://github.com/trix69/violin-toolkit/issues/new', 'https://github.com/trix69/violin-toolkit',
             'https://buymeacoffee.com/trinks', 'https://trix69.github.io/violin-toolkit/docs/privacy.html',
-            'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk', 'https://www.meta.com/experiences/app/1634122346447172/']
+            'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk', 'https://www.meta.com/experiences/app/1634122346447172/',
+            'https://vr.meta.me/s/1Y7z7oTvnQ0x2mv']   # the VR link on a TV (the APK's Meta short link)
 TV_LINKS += sorted(set(filter(None, (lic_url(r[3]) for r in SCORE_CREDITS))))   # the Score credits' licence links
 _tv_qr = {}
 for _u in TV_LINKS:
@@ -1860,6 +1861,16 @@ nav_js = """(function () {
       try { if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'pwa'; } catch (e) {}
       return 'web';
     }
+    /* the Violin Toolkit VR links (start screen, Settings): Meta short links, one per source, so the Meta dashboard shows
+       which of our apps a visit came from (Trix, 2026-12-31). They carry only the source, nothing about the user.
+       TV = the APK's link; the page's own href (the store page) stays as the fallback */
+    var VR_LINK = { web: 'https://vr.meta.me/s/2dtgiEHSKvxOCe9', pwa: 'https://vr.meta.me/s/2dtgiEHSKvxOCe9', ios: 'https://vr.meta.me/s/2nttDIKxzaxUz0A',
+      apk: 'https://vr.meta.me/s/1Y7z7oTvnQ0x2mv', tv: 'https://vr.meta.me/s/1Y7z7oTvnQ0x2mv', play: 'https://vr.meta.me/s/29VALVUxRHstWIY' };
+    function vrLinks() {
+      var u; try { u = VR_LINK[clientTag()]; } catch (e) {}
+      if (u) ['launchVr', 'vrLink'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = u; });
+    }
+    vrLinks(); document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#launchVr, #vrLink')) vrLinks(); }, true);
     function installId() {   /* 16 hex characters, made once on this device; none when storage is unavailable */
       try {
         var v = localStorage.getItem('vt-id');
