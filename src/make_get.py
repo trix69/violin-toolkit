@@ -126,7 +126,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       goIos: 'Opening the App Store…', goPlay: 'Opening Google Play…',
       inapp: '<b>Open this page in your browser</b>This app’s browser can’t open the App Store or download apps. Tap ··· or the menu at the top right and choose “Open in browser”.',
       cnIos: '<b>Not on the China mainland App Store yet</b>Use the web version, it works the same and offline:<ol><li>Open it in Safari (button below)</li><li>Tap Share, then “Add to Home Screen”</li></ol>With an Apple ID from another region you can use the App Store.',
-      cnId: '<b>China mainland Apple ID?</b>Violin Toolkit is not on the China mainland App Store yet. Use the web version, it works the same and offline:<ol><li>Open it in Safari (button below)</li><li>Tap Share, then “Add to Home Screen”</li></ol>',
+      cnId: '<b>China mainland Apple ID?</b>Violin Toolkit is not on the China mainland App Store yet. Use the web version, it works the same and offline.',
       cnDesk: '<b>Not on the China mainland App Store yet</b>With a China mainland Apple ID, scan the code with your iPhone or iPad, choose “Use in the browser”, then Share → “Add to Home Screen”.',
       cnIdWeb: 'Use in the browser<small>For China mainland Apple IDs</small>',
       cnIosWeb: 'Open the web version<small>Then Share → Add to Home Screen</small>', cnIosStore: 'App Store<small>Apple ID from another region</small>',
@@ -139,7 +139,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       goIos: '正在打开 App Store…', goPlay: '正在打开 Google Play…',
       inapp: '<b>请在浏览器中打开本页</b>当前应用内的浏览器无法打开应用商店或下载应用。请点右上角“···”，选择“在浏览器打开”。',
       cnIos: '<b>中国区 App Store 暂未上线</b>请使用网页版，功能相同，可离线使用：<ol><li>用 Safari 打开（点下方按钮）</li><li>点“分享”→“添加到主屏幕”</li></ol>如有其他地区的 Apple ID，可前往 App Store。',
-      cnId: '<b>使用中国区 Apple ID？</b>小提琴工具箱暂未在中国区 App Store 上线。请使用网页版，功能相同，可离线使用：<ol><li>用 Safari 打开（点下方“在浏览器中使用”）</li><li>点“分享”→“添加到主屏幕”</li></ol>',
+      cnId: '<b>使用中国区 Apple ID？</b>小提琴工具箱暂未在中国区 App Store 上线。请使用网页版，功能相同，可离线使用。',
       cnDesk: '<b>中国区 App Store 暂未上线</b>使用中国区 Apple ID 的 iPhone / iPad：请用手机扫码，选择“在浏览器中使用”，再点“分享”→“添加到主屏幕”。',
       cnIdWeb: '在浏览器中使用<small>中国区 Apple ID 用户适用</small>',
       cnIosWeb: '打开网页版<small>然后 分享 → 添加到主屏幕</small>', cnIosStore: 'App Store<small>其他地区 Apple ID</small>',
@@ -158,7 +158,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   /* Simplified Chinese = any zh except Traditional (iOS may say zh-AU or zh-Hans-AU) (Trix, 2026-12-13): the visitor may have a China mainland Apple ID wherever they are (the page
      can't see the Apple ID region), so iPhones get the page with the China note instead of a jump to the store */
   var hans = /[?&]lang=zh/.test(q) || (!/[?&]lang=en/.test(q) && /^zh(-|$)/.test(langs[0]) && !/^zh-(hant|tw|hk|mo)/.test(langs[0]));
-  var stay = /[?&]stay\b/.test(q);
+  var stay = /[?&]stay\b/.test(q), stKey = '';
   function $(id) { return document.getElementById(id); }
   function show(L) {
     var t = T[L]; document.documentElement.lang = L === 'zh' ? 'zh-CN' : 'en';
@@ -184,13 +184,14 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     if (PLAY_LIVE) { $('play').setAttribute('href', playUrl(L)); $('play').removeAttribute('aria-disabled'); $('play').removeAttribute('tabindex'); }
     else { $('play').removeAttribute('href'); $('play').setAttribute('aria-disabled', 'true'); $('play').setAttribute('tabindex', '-1'); }
     $('qr').hidden = ios || android;
+    if (stKey) $('status').textContent = t[stKey];   /* the 'Opening…' line follows the 中文 / English switch */
     return t;
   }
   var L = zh ? 'zh' : 'en', t = show(L);
   $('lang').addEventListener('click', function (e) { e.preventDefault(); L = L === 'zh' ? 'en' : 'zh'; t = show(L); });
   if (stay || cn || inapp || (ios && hans)) return;
-  if (ios) { $('status').textContent = t.goIos; location.replace(appUrl(L)); }
-  else if (android && PLAY_LIVE) { $('status').textContent = t.goPlay; location.replace(playUrl(L)); }
+  if (ios) { stKey = 'goIos'; $('status').textContent = t.goIos; location.replace(appUrl(L)); }
+  else if (android && PLAY_LIVE) { stKey = 'goPlay'; $('status').textContent = t.goPlay; location.replace(playUrl(L)); }
 })();
 </script>
 </body>
