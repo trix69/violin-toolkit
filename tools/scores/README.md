@@ -341,3 +341,10 @@ fifth, chord). `python3 -I mendelssohn/build.py jingle_bells ../../src/midi/jing
 Summer bars 51-54 (2026-12-26): the held D of `SoloDown` (`d2. ~ | d ~ | d ~ | d`) is left out of summer.mxl (Trix: "impossible
 to be played on one violin" with the quavers); the four voice-2 notes and their `<backup>` removed with a zipfile edit, the
 quavers (voice 1) unchanged.
+
+## Twinkle piano accompaniment, added 2026-12-30
+
+Trix: "create a piano accompaniment for Twinkle". `twinkle/tokens.txt` = the same melody as before (D major, 4/4, 12 bars,
+crotchet 80) + our piano part in the bass clef: bass note then chord on each half bar (D | G | A7, ending on a D chord). The
+conf has no tempo word, so build.py now writes a crotchet = 80 mark when the TEMPO word is empty.
+`python3 -I mendelssohn/build.py twinkle ../../src/midi/twinkle.mxl`. CC0 1.0.

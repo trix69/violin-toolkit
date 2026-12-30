@@ -78,7 +78,8 @@ for pn in range(1, len(NAMES) + 1):
             if b == FIRST: x += '<clef><sign>%s</sign><line>%d</line></clef>' % CLEF[pn - 1]
             x += '</attributes>'
         if pn == 1 and b in TEMPO:
-            x += '<direction placement="above"><direction-type><words>%s</words></direction-type><sound tempo="%d"/></direction>' % TEMPO[b]
+            if TEMPO[b][0]: x += '<direction placement="above"><direction-type><words>%s</words></direction-type><sound tempo="%d"/></direction>' % TEMPO[b]
+            else: x += '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>%d</per-minute></metronome></direction-type><sound tempo="%d"/></direction>' % (TEMPO[b][1], TEMPO[b][1])   # no tempo word: a crotchet = N mark (Twinkle)
         voices = [v.split() for v in src.split('|')] if src else [['r:%s' % {DIV * 4: '1', DIV * 2: '2', DIV * 3: '2.', DIV * 3 // 2: '4.', DIV: '4', DIV // 2: '8'}.get(FULL, '1')]]
         for vi, toks in enumerate(voices):
             if vi: x += '<backup><duration>%d</duration></backup>' % FULL
