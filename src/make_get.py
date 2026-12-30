@@ -105,7 +105,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   <div class="qr" id="qr" hidden>__QR__<p id="qrT">Scan with your phone</p></div>
   <section class="vr" aria-labelledby="vrH">
     <h2 id="vrH">New: Violin Toolkit VR for Meta Quest 3 and 3S</h2>
-    <p id="vrP">Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights. Made for Meta Quest 3 and Meta Quest 3S.</p>
+    <p id="vrP">Pick up a controller and play the violin in VR. No violin and no experience needed: your controller is the bow, and the faster you bow, the louder it sounds. Play in nineteen virtual rooms, from a grand concert hall to the Moon and a sleigh under the northern lights. Already play? Bring your own violin and practise with your hands and bow in view. Made for Meta Quest 3 and Meta Quest 3S.</p>
     <video id="vrV" controls playsinline preload="none" poster="vr-trailer.jpg" aria-label="Violin Toolkit VR trailer"><source src="vr-trailer.mp4" type="video/mp4"></video>
     <a class="btn" id="vr" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm1.5 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg><span id="vrT">Meta Quest 3 · 3S<small>Violin Toolkit VR · Meta Horizon Store</small></span></a>
   </section>
@@ -121,12 +121,12 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   var T = {
     en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
       ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>', vr: 'Meta Quest 3 · 3S<small>Violin Toolkit VR · Meta Horizon Store</small>', vrH: 'New: Violin Toolkit VR for Meta Quest 3 and 3S', vrV: 'Violin Toolkit VR trailer',
-      vrP: 'Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights. Made for Meta Quest 3 and Meta Quest 3S.',
+      vrP: 'Pick up a controller and play the violin in VR. No violin and no experience needed: your controller is the bow, and the faster you bow, the louder it sounds. Play in nineteen virtual rooms, from a grand concert hall to the Moon and a sleigh under the northern lights. Already play? Bring your own violin and practise with your hands and bow in view. Made for Meta Quest 3 and Meta Quest 3S.',
       web: 'Use in the browser<small>Same app, works offline</small>', qr: 'Scan with your phone', lang: '中文',
       goIos: 'Opening the App Store…', goPlay: 'Opening Google Play…',
       inapp: '<b>Open this page in your browser</b>This app’s browser can’t open the App Store or download apps. Tap ··· or the menu at the top right and choose “Open in browser”.',
       cnIos: '<b>Not on the China mainland App Store yet</b>Use the web version, it works the same and offline:<ol><li>Open it in Safari (button below)</li><li>Tap Share, then “Add to Home Screen”</li></ol>With an Apple ID from another region you can use the App Store.',
-      cnId: '<b>China mainland Apple ID?</b>Violin Toolkit is not on the China mainland App Store yet. Use the web version, it works the same and offline:<ol><li>Open it in Safari (button below)</li><li>Tap Share, then “Add to Home Screen”</li></ol>',
+      cnId: '<b>China mainland Apple ID?</b>Violin Toolkit is not on the China mainland App Store yet. Use the web version, it works the same and offline.',
       cnDesk: '<b>Not on the China mainland App Store yet</b>With a China mainland Apple ID, scan the code with your iPhone or iPad, choose “Use in the browser”, then Share → “Add to Home Screen”.',
       cnIdWeb: 'Use in the browser<small>For China mainland Apple IDs</small>',
       cnIosWeb: 'Open the web version<small>Then Share → Add to Home Screen</small>', cnIosStore: 'App Store<small>Apple ID from another region</small>',
@@ -134,12 +134,12 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
     zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。免费、离线可用、无广告。',
       ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>', vr: 'Meta Quest 3 · 3S<small>小提琴工具箱 VR · Meta Horizon 商店</small>', vrH: '全新上线：小提琴工具箱 VR（Meta Quest 3 / 3S）', vrV: '小提琴工具箱 VR 宣传视频',
-      vrP: '拿起自己的小提琴，换个地方练琴。戴上头显，你的小提琴、双手和琴弓都清晰可见，谱架、下落的音符和整个场景就在身边：音乐厅、清晨的湖面、北极光下的雪橇。专为 Meta Quest 3 和 Meta Quest 3S 打造。',
+      vrP: '拿起手柄，在 VR 里拉小提琴。不需要小提琴，也不需要任何基础：手柄就是琴弓，运弓越快，琴声越响。在十九个虚拟场景中演奏，从宏伟的音乐厅到月球，再到北极光下的雪橇。已经会拉琴？带上自己的小提琴来练习，双手和琴弓都清晰可见。专为 Meta Quest 3 和 Meta Quest 3S 打造。',
       web: '在浏览器中使用<small>功能相同，可离线使用</small>', qr: '用手机扫码', lang: 'English',
       goIos: '正在打开 App Store…', goPlay: '正在打开 Google Play…',
       inapp: '<b>请在浏览器中打开本页</b>当前应用内的浏览器无法打开应用商店或下载应用。请点右上角“···”，选择“在浏览器打开”。',
       cnIos: '<b>中国区 App Store 暂未上线</b>请使用网页版，功能相同，可离线使用：<ol><li>用 Safari 打开（点下方按钮）</li><li>点“分享”→“添加到主屏幕”</li></ol>如有其他地区的 Apple ID，可前往 App Store。',
-      cnId: '<b>使用中国区 Apple ID？</b>小提琴工具箱暂未在中国区 App Store 上线。请使用网页版，功能相同，可离线使用：<ol><li>用 Safari 打开（点下方“在浏览器中使用”）</li><li>点“分享”→“添加到主屏幕”</li></ol>',
+      cnId: '<b>使用中国区 Apple ID？</b>小提琴工具箱暂未在中国区 App Store 上线。请使用网页版，功能相同，可离线使用。',
       cnDesk: '<b>中国区 App Store 暂未上线</b>使用中国区 Apple ID 的 iPhone / iPad：请用手机扫码，选择“在浏览器中使用”，再点“分享”→“添加到主屏幕”。',
       cnIdWeb: '在浏览器中使用<small>中国区 Apple ID 用户适用</small>',
       cnIosWeb: '打开网页版<small>然后 分享 → 添加到主屏幕</small>', cnIosStore: 'App Store<small>其他地区 Apple ID</small>',
@@ -158,7 +158,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   /* Simplified Chinese = any zh except Traditional (iOS may say zh-AU or zh-Hans-AU) (Trix, 2026-12-13): the visitor may have a China mainland Apple ID wherever they are (the page
      can't see the Apple ID region), so iPhones get the page with the China note instead of a jump to the store */
   var hans = /[?&]lang=zh/.test(q) || (!/[?&]lang=en/.test(q) && /^zh(-|$)/.test(langs[0]) && !/^zh-(hant|tw|hk|mo)/.test(langs[0]));
-  var stay = /[?&]stay\b/.test(q);
+  var stay = /[?&]stay\b/.test(q), stKey = '';
   function $(id) { return document.getElementById(id); }
   function show(L) {
     var t = T[L]; document.documentElement.lang = L === 'zh' ? 'zh-CN' : 'en';
@@ -184,13 +184,14 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
     if (PLAY_LIVE) { $('play').setAttribute('href', playUrl(L)); $('play').removeAttribute('aria-disabled'); $('play').removeAttribute('tabindex'); }
     else { $('play').removeAttribute('href'); $('play').setAttribute('aria-disabled', 'true'); $('play').setAttribute('tabindex', '-1'); }
     $('qr').hidden = ios || android;
+    if (stKey) $('status').textContent = t[stKey];   /* the 'Opening…' line follows the 中文 / English switch */
     return t;
   }
   var L = zh ? 'zh' : 'en', t = show(L);
   $('lang').addEventListener('click', function (e) { e.preventDefault(); L = L === 'zh' ? 'en' : 'zh'; t = show(L); });
   if (stay || cn || inapp || (ios && hans)) return;
-  if (ios) { $('status').textContent = t.goIos; location.replace(appUrl(L)); }
-  else if (android && PLAY_LIVE) { $('status').textContent = t.goPlay; location.replace(playUrl(L)); }
+  if (ios) { stKey = 'goIos'; $('status').textContent = t.goIos; location.replace(appUrl(L)); }
+  else if (android && PLAY_LIVE) { stKey = 'goPlay'; $('status').textContent = t.goPlay; location.replace(playUrl(L)); }
 })();
 </script>
 </body>
