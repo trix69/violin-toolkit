@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const seen = []; await p0.exposeFunction('rep', v => seen.push(v));
   await p0.addInitScript(() => { const t0 = Date.now(); const f = () => { const l = document.getElementById('launch'), sh = document.getElementById('shell'); if (sh) window.rep([Date.now() - t0, l ? !l.hidden : null, getComputedStyle(sh).visibility, document.getElementById('pp') && !document.getElementById('pp').hidden].join(' ')); if (Date.now() - t0 < 1500) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   await p0.goto('file://' + path.resolve(process.argv[2])); await p0.waitForTimeout(1800);
-  const vis = seen.filter(x => / visible /.test(x)); console.log('first load frames', seen.length, 'with the tool showing:', vis.length ? vis.slice(0, 3) : 'none', 'last', seen[seen.length-1]);
+  const vis = seen.filter(x => / visible /.test(x)); console.log('first load frames', seen.length, 'with the tool showing:', vis.length ? vis.slice(0, 3) : 'none', 'last', seen[seen.length-1]); await b0.close();
 
   const { b, p } = await open(process.argv[2], 'fingerboard', { lang: 'zh' }); await p.setViewportSize({ width: 402, height: 874 });
   console.log('tool open: shell', await p.evaluate(() => getComputedStyle(document.getElementById('shell')).visibility));
