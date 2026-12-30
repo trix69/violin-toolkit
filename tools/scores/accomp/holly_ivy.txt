@@ -1,0 +1,18 @@
+# The Holly and the Ivy (F major, 3/4, crotchet pickup): our piano, Violin Toolkit 2026, CC0
+style waltz
+1: F F Bb
+2: F = =
+3: F F Bb
+4: C C C7
+5: F F Dm
+6: Bb F C
+7: F F C7
+8: F = =
+9: F F Bb
+10: F = =
+11: F F Bb
+12: C C C7
+13: F F Dm
+14: Bb F C
+15: F F C7
+16: F
