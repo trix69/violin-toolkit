@@ -348,3 +348,10 @@ Trix: "create a piano accompaniment for Twinkle". `twinkle/tokens.txt` = the sam
 crotchet 80) + our piano part in the bass clef: bass note then chord on each half bar (D | G | A7, ending on a D chord). The
 conf has no tempo word, so build.py now writes a crotchet = 80 mark when the TEMPO word is empty.
 `python3 -I mendelssohn/build.py twinkle ../../src/midi/twinkle.mxl`. CC0 1.0.
+
+## Piano accompaniment for Greensleeves, The Holly and the Ivy, Soldier's Joy (2026-12-31)
+Trix: give the simple melody-only tunes a piano part like Twinkle. `tools/scores/add_piano.py <plan> <mxl>` adds a
+bass-clef "Piano" part (bass + close chords: waltz in 3/4, oom-pah in 4/4; repeat barlines and endings copied from
+the violin bar) and leaves the violin part as it was. Plans in `tools/scores/accomp/*.txt` (a chord per beat). Run it
+on the melody-only file from git (it refuses a file that already has two parts). Left without accompaniment on
+purpose: Bach's solo sonatas/partitas, Paganini 24 (unaccompanied works), and Eccles / BWV 1041 (larger works).

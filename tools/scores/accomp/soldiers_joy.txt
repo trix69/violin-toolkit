@@ -1,0 +1,20 @@
+# Soldier's Joy (D major, 4/4, quaver-pair pickup): our piano, Violin Toolkit 2026, CC0
+style oompah
+1: D D D D
+2: D D D D
+3: D D D D
+4: A7 A7 A7 A7
+5: D D D D
+6: D D D D
+7: D D A7 A7
+8: D D D D
+9: D D D D
+10: D D D D
+11: A7 A7 A7 A7
+12: D D D D
+13: A7 A7 D D
+14: D D D D
+15: A7 A7 A7 A7
+16: D D A7 A7
+17: D D D D
+18: D D D D
