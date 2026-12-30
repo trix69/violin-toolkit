@@ -105,7 +105,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   <div class="qr" id="qr" hidden>__QR__<p id="qrT">Scan with your phone</p></div>
   <section class="vr" aria-labelledby="vrH">
     <h2 id="vrH">New: Violin Toolkit VR for Meta Quest 3 and 3S</h2>
-    <p id="vrP">Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights. Made for Meta Quest 3 and Meta Quest 3S.</p>
+    <p id="vrP">Pick up a controller and play the violin in VR. No violin and no experience needed: your controller is the bow, and the faster you bow, the louder it sounds. Play in nineteen virtual rooms, from a grand concert hall to the Moon and a sleigh under the northern lights. Already play? Bring your own violin and practise with your hands and bow in view. Made for Meta Quest 3 and Meta Quest 3S.</p>
     <video id="vrV" controls playsinline preload="none" poster="vr-trailer.jpg" aria-label="Violin Toolkit VR trailer"><source src="vr-trailer.mp4" type="video/mp4"></video>
     <a class="btn" id="vr" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm1.5 3.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm11 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg><span id="vrT">Meta Quest 3 · 3S<small>Violin Toolkit VR · Meta Horizon Store</small></span></a>
   </section>
@@ -121,7 +121,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   var T = {
     en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
       ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>', vr: 'Meta Quest 3 · 3S<small>Violin Toolkit VR · Meta Horizon Store</small>', vrH: 'New: Violin Toolkit VR for Meta Quest 3 and 3S', vrV: 'Violin Toolkit VR trailer',
-      vrP: 'Practise on your own violin, somewhere new. Your violin, hands and bow stay in view while the music stand, falling notes and the room surround you: a concert hall, a lake at dawn, a sleigh under the northern lights. Made for Meta Quest 3 and Meta Quest 3S.',
+      vrP: 'Pick up a controller and play the violin in VR. No violin and no experience needed: your controller is the bow, and the faster you bow, the louder it sounds. Play in nineteen virtual rooms, from a grand concert hall to the Moon and a sleigh under the northern lights. Already play? Bring your own violin and practise with your hands and bow in view. Made for Meta Quest 3 and Meta Quest 3S.',
       web: 'Use in the browser<small>Same app, works offline</small>', qr: 'Scan with your phone', lang: '中文',
       goIos: 'Opening the App Store…', goPlay: 'Opening Google Play…',
       inapp: '<b>Open this page in your browser</b>This app’s browser can’t open the App Store or download apps. Tap ··· or the menu at the top right and choose “Open in browser”.',
@@ -134,7 +134,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
     zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。免费、离线可用、无广告。',
       ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>', vr: 'Meta Quest 3 · 3S<small>小提琴工具箱 VR · Meta Horizon 商店</small>', vrH: '全新上线：小提琴工具箱 VR（Meta Quest 3 / 3S）', vrV: '小提琴工具箱 VR 宣传视频',
-      vrP: '拿起自己的小提琴，换个地方练琴。戴上头显，你的小提琴、双手和琴弓都清晰可见，谱架、下落的音符和整个场景就在身边：音乐厅、清晨的湖面、北极光下的雪橇。专为 Meta Quest 3 和 Meta Quest 3S 打造。',
+      vrP: '拿起手柄，在 VR 里拉小提琴。不需要小提琴，也不需要任何基础：手柄就是琴弓，运弓越快，琴声越响。在十九个虚拟场景中演奏，从宏伟的音乐厅到月球，再到北极光下的雪橇。已经会拉琴？带上自己的小提琴来练习，双手和琴弓都清晰可见。专为 Meta Quest 3 和 Meta Quest 3S 打造。',
       web: '在浏览器中使用<small>功能相同，可离线使用</small>', qr: '用手机扫码', lang: 'English',
       goIos: '正在打开 App Store…', goPlay: '正在打开 Google Play…',
       inapp: '<b>请在浏览器中打开本页</b>当前应用内的浏览器无法打开应用商店或下载应用。请点右上角“···”，选择“在浏览器打开”。',
