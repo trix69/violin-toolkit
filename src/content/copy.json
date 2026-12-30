@@ -1515,6 +1515,10 @@
   "en": "Tap the Share button.",
   "zh": "点按“分享”按钮。"
  },
+ "vt.settings.termsofuse.text": {
+  "en": "Terms of use",
+  "zh": "使用条款"
+ },
  "vt.settings.today.term.text": {
   "en": "Today",
   "zh": "今天"

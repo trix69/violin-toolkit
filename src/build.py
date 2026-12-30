@@ -855,7 +855,7 @@ _qn, _qd = _qr.qr_svg_path('https://trix69.github.io/violin-toolkit/', 'Q')
 # on a TV a link cannot open (often no browser, and no way to type there): its QR code instead, to open on a phone
 # (Trix, 2026-12-15). Keyed by the address without query or hash (Report an issue adds its text in a query)
 TV_LINKS = ['https://github.com/trix69/violin-toolkit/issues/new', 'https://github.com/trix69/violin-toolkit',
-            'https://buymeacoffee.com/trinks', 'https://trix69.github.io/violin-toolkit/docs/privacy.html',
+            'https://buymeacoffee.com/trinks', 'https://trix69.github.io/violin-toolkit/docs/privacy.html', 'https://trix69.github.io/violin-toolkit/docs/terms.html',
             'https://trix69.github.io/violin-toolkit/apk/violin-toolkit-android.apk', 'https://www.meta.com/experiences/app/1634122346447172/',
             'https://vr.meta.me/s/1Y7z7oTvnQ0x2mv']   # the VR link on a TV (the APK's Meta short link)
 TV_LINKS += sorted(set(filter(None, (lic_url(r[3]) for r in SCORE_CREDITS))))   # the Score credits' licence links
@@ -2642,6 +2642,7 @@ markup = f"""
     </div>
     <h3 id="lblHelp" data-vt="vt.settings.help.title.text">Help</h3>
     <button type="button" class="howto-btn" id="ppShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.9 7.8-7 9-4.1-1.2-7-4.8-7-9V6.1z"/><path d="M9 12l2 2 4-4"/></svg><span data-vt="vt.settings.privacypolicy.text">Privacy policy</span></button>
+    <a class="howto-btn" id="termsLink" href="https://trix69.github.io/violin-toolkit/docs/terms.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4"/><path d="M9.5 12h6M9.5 15h6M9.5 18h4"/></svg><span data-vt="vt.settings.termsofuse.text">Terms of use</span></a>
     <button type="button" class="howto-btn" id="openCredits" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2"/></svg><span data-vt="vt.settings.scorecredits.text">Score credits</span></button>
     <button type="button" class="howto-btn" id="showTips"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01"/></svg><span data-vt="vt.settings.showtipsagain.text">Show tips again</span></button>
     <a class="howto-btn" id="reportIssue" href="https://github.com/trix69/violin-toolkit/issues/new" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span data-vt="vt.settings.reportissue.text">Report an issue</span></a>
