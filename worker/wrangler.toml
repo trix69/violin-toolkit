@@ -8,3 +8,11 @@ workers_dev = true
 [[analytics_engine_datasets]]
 binding = "CHECKS"
 dataset = "violin_toolkit_checks"
+
+# App Store search ranks, checked once a day (worker/src/ranks.js; Trix 2027-01-01)
+[[analytics_engine_datasets]]
+binding = "RANKS"
+dataset = "violin_toolkit_ranks"
+
+[triggers]
+crons = ["0 20 * * *"]   # 20:00 UTC = 7 am Sydney (6 am in winter)

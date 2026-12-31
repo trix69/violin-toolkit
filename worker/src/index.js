@@ -6,6 +6,7 @@
  * still succeeds. */
 const ORIGIN = 'https://trix69.github.io/violin-toolkit/version.json';
 import { TEST_IDS } from './test-ids.js';
+import { checkRanks, renderRanks } from './ranks.js';
 const CLIENTS = ['web', 'pwa', 'apk', 'play', 'ios', 'tv'];   // tv: the Android app on a TV or TV box (Trix, 2026-12-15)
 const TTL = 60e3;
 let memo = null;   // { body, at }: the last good version.json in this isolate
@@ -73,6 +74,11 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Max-Age': '86400' } });
     if (req.method === 'GET' && url.pathname === '/stats') return stats(url, env);
+    if (req.method === 'GET' && url.pathname === '/rankcheck') {   /* run the daily rank check now (same key as /stats) */
+      if (!env.STATS_KEY || !same(url.searchParams.get('k') || '', env.STATS_KEY)) return new Response('Not found', { status: 404, headers });
+      const got = await checkRanks(env);   /* awaited (about 40 s): waitUntil would be cut off after 30 s */
+      return new Response(`Rank check done: ${got.length} answers saved. Refresh the stats page in a minute.`, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
     if (req.method !== 'GET' || url.pathname !== '/version.json') return new Response('Not found', { status: 404, headers });
     const q = url.searchParams;
     const client = param(q, 'c', (v) => CLIENTS.includes(v), 8);
@@ -86,6 +92,7 @@ export default {
     if (!got.body) return new Response('{"error":"upstream"}', { status: 502, headers });
     return new Response(client === 'ios' ? await forIos(got.body) : got.body, { status: 200, headers });
   },
+  async scheduled(event, env, ctx) { ctx.waitUntil(checkRanks(env)); },   /* App Store search ranks once a day (wrangler.toml crons) */
 };
 
 /* ---- /stats?k=<STATS_KEY>: a private page of totals (Trix). Reads Analytics Engine through the SQL API with a
@@ -118,6 +125,7 @@ async function stats(url, env) {
     try {
       const T = 'violin_toolkit_checks';
       const X = TEST_IDS.filter((i) => /^[0-9a-f]{16}$/.test(i)).length ? ` AND blob2 NOT IN (${TEST_IDS.filter((i) => /^[0-9a-f]{16}$/.test(i)).map((i) => `'${i}'`).join(',')})` : '';   /* our own test runs left out */
+      const ranks = await sql(env, `SELECT blob3 AS day, blob1 AS term, blob2 AS c, max(double1) AS rank, max(double2) AS ratings FROM violin_toolkit_ranks WHERE timestamp > NOW() - INTERVAL '30' DAY GROUP BY day, term, c`).catch(() => []);
       let [daily, inst7, inst30, versions, day1] = await Promise.all([
         sql(env, `SELECT index1 AS k, SUM(_sample_interval) AS checks, COUNT(DISTINCT blob2) AS installs, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '90' DAY${X} GROUP BY k ORDER BY k`),
         sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '7' DAY${X} GROUP BY client`),
@@ -132,7 +140,7 @@ async function stats(url, env) {
       const vm = {};
       versions.forEach((r) => { const k = VER_OK.test(r.version || '') ? r.version : 'unknown'; const o = vm[k] || (vm[k] = { version: k, installs: 0, checks: 0, noid: 0 }); o.installs += n(r.installs); o.checks += n(r.checks); o.noid += n(r.noid); });
       versions = Object.values(vm).sort((a, b) => b.installs - a.installs || b.checks - a.checks);
-      body = render(daily, inst7, inst30, versions, day1);
+      body = render(daily, inst7, inst30, versions, day1) + renderRanks(ranks.map((r) => ({ day: r.day, term: r.term, c: r.c, rank: n(r.rank), ratings: n(r.ratings) })), esc);
     } catch (e) {
       body = '<p class="note">Could not read the counts: ' + esc(e.message) + '</p>';
     }
