@@ -33,8 +33,8 @@ export async function checkRanks(env) {
     if (!j) return false;
     got[term + '|' + c] = (j.results || []).findIndex((x) => x.trackId === APP_ID) + 1; return true;
   };
-  for (const [term, c] of TRACKS) { if (!(await ask(term, c))) todo.push([term, c]); await sleep(900); }
-  for (const [term, c] of todo) { await sleep(5000); await ask(term, c); }   // a second go for refused ones, slower
+  for (const [term, c] of TRACKS) { if (!(await ask(term, c))) todo.push([term, c]); await sleep(2500); }   // Apple refuses fast runs from Cloudflare (2027-01-01: 8 of 33 at 0.9 s)
+  for (const [term, c] of todo) { await sleep(10000); await ask(term, c); }   // a second go for refused ones, slower
   const ratings = {};
   for (const c of COUNTRIES) {
     const j = await getJson(`https://itunes.apple.com/lookup?id=${APP_ID}&country=${c}`);
@@ -81,5 +81,5 @@ export function renderRanks(rows, esc) {
   const lines = TRACKS.map(([t, c]) => `<tr><td>${esc(t)} <span class="note">${FLAG[c]}</span></td>` + days.map((d) => `<td>${cell(t, c, d)}</td>`).join('') + `<td>${change(t, c)}</td></tr>`).join('');
   const rat = COUNTRIES.map((c) => `<tr class="noid"><td>Ratings <span class="note">${FLAG[c]}</span></td>` + days.map((d) => `<td>${cell('#ratings', c, d)}</td>`).join('') + '<td></td></tr>').join('');
   return `<h2>App Store search rank (daily, latest first)</h2><div class="wrap"><table><tr><th>Search</th>` + days.map((d) => `<th>${esc(d.slice(5))}</th>`).join('') + `<th>30 d</th></tr>` + lines + rat +
-    '</table></div><p class="note">Place in Apple\'s public search list (first 200; – = not in it). It roughly follows the App Store app\'s own search, which can differ a little per phone. Checked once a day at 20:00 UTC. 30 d = change since the first check in the last 30 days (▲ = higher). Google Play has no public search list, so it is not tracked.</p>';
+    '</table></div><p class="note">Place in Apple\'s public search list (first 200; – = not in it; blank = Apple did not answer that day). It roughly follows the App Store app\'s own search, which can differ a little per phone. Checked once a day at 20:00 UTC. 30 d = change since the first check in the last 30 days (▲ = higher). Google Play has no public search list, so it is not tracked.</p>';
 }
