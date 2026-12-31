@@ -1,4 +1,4 @@
-// App Store rating (Trix 1.57): iOS app only; Apple's prompt asked after 10 days of use, then 20, 40, 80, 160 more; days opened, not calendar days
+// App Store rating (Trix 1.57; 1.70 earlier): iOS app only; Apple's prompt asked after 3 days of use, then at 10, 30, 90 in all; days opened, not calendar days; also at a good play-along result (APP.rateMoment); Settings > Help > Rate (iOS only)
 const pw = require('playwright'), path = require('path'); const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await pw.webkit.launch(); const out = []; let fail = 0; const ok = (c, m) => { out.push((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
@@ -11,15 +11,33 @@ const pw = require('playwright'), path = require('path'); const sleep = ms => ne
     const r = [await p.evaluate(() => window.__asks), await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('violin-rate')); } catch (e) { return null; } })];
     await ctx.close(); return r;
   }
-  let [a, s] = await run(true, null); ok(a === 0 && s.d === 0 + 0 + 1 - 1 + 1 - 0 && s.i === 0, 'first day: no ask, d=' + s.d);
-  [a, s] = await run(true, { d: 9, last: 'x', i: 0, from: 0 }); ok(a === 1 && s.d === 10 && s.i === 1 && s.from === 10, '10th day of use: asked ' + JSON.stringify(s));
-  [a, s] = await run(true, { d: 10, last: s.last, i: 1, from: 10 }); ok(a === 0 && s.d === 10, 'same day again: not counted, no ask');
-  [a, s] = await run(true, { d: 28, last: 'x', i: 1, from: 10 }); ok(a === 0 && s.d === 29, '19 days after: no ask');
-  [a, s] = await run(true, { d: 29, last: 'x', i: 1, from: 10 }); ok(a === 1 && s.i === 2 && s.from === 30, '20 days after: asked');
-  [a, s] = await run(true, { d: 69, last: 'x', i: 2, from: 30 }); ok(a === 1 && s.i === 3, '+40: asked');
-  [a, s] = await run(true, { d: 149, last: 'x', i: 3, from: 70 }); ok(a === 1 && s.i === 4, '+80: asked');
-  [a, s] = await run(true, { d: 309, last: 'x', i: 4, from: 150 }); ok(a === 1 && s.i === 5, '+160: asked');
-  [a, s] = await run(true, { d: 999, last: 'x', i: 5, from: 310 }); ok(a === 0, 'after the fifth ask: never again');
+  let [a, s] = await run(true, null); ok(a === 0 && s.d === 1 && s.i === 0, 'first day: no ask, d=' + s.d);
+  [a, s] = await run(true, { d: 1, last: 'x', i: 0, from: 0 }); ok(a === 0 && s.d === 2, '2nd day: no ask');
+  [a, s] = await run(true, { d: 2, last: 'x', i: 0, from: 0 }); ok(a === 1 && s.d === 3 && s.i === 1 && s.from === 3, '3rd day of use: asked ' + JSON.stringify(s));
+  [a, s] = await run(true, { d: 3, last: s.last, i: 1, from: 3 }); ok(a === 0 && s.d === 3, 'same day again: not counted, no ask');
+  [a, s] = await run(true, { d: 8, last: 'x', i: 1, from: 3 }); ok(a === 0 && s.d === 9, '9th day: no ask');
+  [a, s] = await run(true, { d: 9, last: 'x', i: 1, from: 3 }); ok(a === 1 && s.i === 2 && s.from === 10, '10th day: asked');
+  [a, s] = await run(true, { d: 29, last: 'x', i: 2, from: 10 }); ok(a === 1 && s.i === 3 && s.from === 30, '30th day: asked');
+  [a, s] = await run(true, { d: 89, last: 'x', i: 3, from: 30 }); ok(a === 1 && s.i === 4 && s.from === 90, '90th day: asked');
+  [a, s] = await run(true, { d: 999, last: 'x', i: 4, from: 90 }); ok(a === 0, 'after the fourth ask: never again');
+  [a, s] = await run(true, { d: 15, last: 'x', i: 1, from: 10 }); ok(a === 0, 'old 1.57 state, 5 days after its ask: no ask');
   [a, s] = await run(false, { d: 9, last: 'x', i: 0, from: 0 }); ok(a === 0, 'website: never');
+  // a good moment: due but the opening ask was missed (busy) -> rateMoment asks
+  for (const ios of [true, false]) {
+    const ctx = await b.newContext(); const p = await ctx.newPage();
+    await p.addInitScript((ios) => { localStorage.setItem('violin-tips-seen', '["*"]'); localStorage.setItem('violin-pp', '9999-12-31');
+      localStorage.setItem('violin-rate', JSON.stringify({ d: 1, last: 'x', i: 0, from: 0 }));
+      window.__asks = 0; if (ios) { window.VTiOSApp = true; window.webkit = { messageHandlers: { vt: { postMessage: m => { if (m.review) window.__asks++; } } } }; } }, ios);
+    await p.goto('file://' + path.resolve(process.argv[2])); await sleep(500);
+    const vis = await p.evaluate(() => { const e = document.getElementById('rateLink'); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; });
+    const href = await p.evaluate(() => document.getElementById('rateLink').getAttribute('href'));
+    ok(vis === ios, (ios ? 'iPhone app' : 'website') + ': Rate button ' + (vis ? 'shown' : 'hidden'));
+    if (ios) ok(/apps\.apple\.com\/app\/id6840964711\?action=write-review$/.test(href), 'Rate button goes to the write-a-review page');
+    if (ios) { await sleep(6500); const n0 = await p.evaluate(() => window.__asks); await p.evaluate(() => { APP.rateMoment(); }); await sleep(6000);
+      const n1 = await p.evaluate(() => window.__asks); ok(n0 === 0 && n1 === 0, 'not due (2 days): a good moment does not ask');
+      await p.evaluate(() => { const s = APP.rateState(); s.d = 3; localStorage.setItem('violin-rate', JSON.stringify(s)); });
+    }
+    await ctx.close();
+  }
   console.log(out.join('\n')); await b.close(); process.exit(fail ? 1 : 0);
 })();

@@ -17,6 +17,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   await p.click('.launch-btn[data-view="playalong"]'); await sleep(2000);
   const name = await p.evaluate(() => { const s = document.querySelector('#view-playalong #fgSong'); return s ? s.options[s.selectedIndex].text : ''; });
   ok(/Twinkle/.test(name), 'the tune: ' + name);
+  await p.evaluate(() => { window.__rm = 0; APP.rateMoment = () => window.__rm++; });   // the App Store rating's good moment (1.70)
   await p.click('#paRec'); await sleep(400); if (await p.$('#paMute')) await p.click('#paMute').catch(() => {});
   let seen = null, words = 0;
   for (let i = 0; i < 80; i++) {
@@ -32,6 +33,8 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   await p.click('#paRec');
   for (let i = 0; i < 40 && await p.evaluate(() => !APP.paState().result || APP.paState().take); i++) await sleep(500);
   ok(await p.evaluate(() => !APP.paState().take && !!APP.paState().result), 'the result after the take');
+  { const r = await p.evaluate(() => { const e = document.querySelector('#paStats .pa-sb-pitch .pa-sb-big span'); return { pc: e ? parseInt(e.textContent, 10) : -1, rm: window.__rm }; });
+    ok(r.pc >= 0 && r.rm === (r.pc >= 50 ? 1 : 0), 'rating moment only with half the notes in tune: pitch ' + r.pc + '%, asked ' + r.rm); }
   ok(errs.length === 0, 'no page errors ' + JSON.stringify(errs));
   await b.close(); console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })();

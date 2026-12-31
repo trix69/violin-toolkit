@@ -4609,6 +4609,7 @@
         box.appendChild(bar); box.appendChild(row[0] === 'Pitch' ? lgP : lgT); st.appendChild(box);   /* Pitch on the left, Timing on the right, each key under its own bar (Trix) */
       });
     }
+    if (!R.empty && APP.rateMoment && st.querySelector('.pa-sb-pitch .pa-sb-big span') && parseInt(st.querySelector('.pa-sb-pitch .pa-sb-big span').textContent, 10) >= 50) APP.rateMoment();   /* a take with half the notes in tune: a good moment for the App Store rating, if one is due (iPhone app; Trix 1.70) */
     $('paTemper').textContent = R.empty ? '' : { equal: 'Measured against Equal temperament.', just: 'Measured against Just intonation.', pyth: 'Measured against Pythagorean tuning.' }[R.temper] || 'Measured against Equal temperament.';
     $('paLegend').hidden = true; $('paStats').classList.toggle('lg-open', $('paLgBtn').getAttribute('aria-expanded') === 'true'); $('paLgBtn').hidden = !!R.empty;   /* the key stays as the button left it (Trix: folded) */   /* no list of the worst bars (Trix): the tints show them, a tap opens one */
     paRetint();

@@ -1473,13 +1473,13 @@ nav_js = """(function () {
     return { series: series, fmt: fmt, days: days, total: total, clear: clear };
   })();
   APP.usage = USAGE;
-  /* App Store rating (Trix 1.57), iPhone/iPad app only: after 10 days of use, then 20, 40, 80 and 160 more, the app asks
+  /* App Store rating (Trix 1.57; 1.70: earlier, to climb the "violin" search), iPhone/iPad app only: after 3 days of use, then at 10, 30 and 90 in all, the app asks
      iOS for Apple's own rating prompt (App Review 5.6.1 allows no home-made one). iOS decides whether it shows: it never
      shows to someone who has rated, and at most three times a year; Not Now is iOS's. Days of use = days the app was
      opened, not calendar days. Asked at a quiet moment: nothing playing or listening, a few seconds after opening. */
   (function () {
     if (!window.VTiOSApp) return;
-    var KEY = 'violin-rate', GAPS = [10, 20, 40, 80, 160], st;
+    var KEY = 'violin-rate', GAPS = [3, 7, 20, 60], st;   /* days of use since the last ask: 3, 10, 30, 90 in all */
     try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (!st || typeof st.d !== 'number') { var d0 = 0; try { d0 = APP.usage.days(); } catch (e) {} st = { d: d0, last: '', i: 0, from: 0 }; }   /* first run of 1.57: the days already practised count */   /* d: days used; i: which ask is next; from: d at the last ask */
     function today() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
@@ -1501,6 +1501,7 @@ nav_js = """(function () {
     count(); tryAsk();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { count(); tryAsk(); } else clearTimeout(timer); });
     APP.rateState = function () { return JSON.parse(JSON.stringify(st)); };   /* tests */
+    APP.rateMoment = function () { count(); tryAsk(); };   /* a good moment (a play-along take that went well): ask then, if one is due */
   })();
   function syncDays(textOnly) {
     var n = USAGE.days();
@@ -1713,6 +1714,7 @@ nav_js = """(function () {
   /* the store apps (Google Play, iPhone): no outbound GitHub / support links (store review: minimum functionality,
      payments); the website and the downloaded APK keep them (Trix, via Hermes) */
   if (window.VTPlay || window.VTiOSApp) document.getElementById('linkPair').hidden = true;
+  if (window.VTiOSApp) document.getElementById('rateLink').hidden = false;   /* Settings > Help: the App Store's write-a-review page (iPhone app only; Trix 1.70) */
   if (standalone || location.hostname === 'appassets.androidplatform.net' || window.VTiOSApp) { document.getElementById('lblOff').hidden = true; openHowto.hidden = true; }   /* installed, the offline Android app, or the iPhone app (iOS/: sets window.VTiOSApp) */
   function showDev(d) {
     Array.prototype.forEach.call(segDev.children, function (b) { b.setAttribute('aria-checked', b.dataset.dev === d ? 'true' : 'false'); });
@@ -2643,6 +2645,7 @@ markup = f"""
     <h3 id="lblHelp" data-vt="vt.settings.help.title.text">Help</h3>
     <button type="button" class="howto-btn" id="ppShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.9 7.8-7 9-4.1-1.2-7-4.8-7-9V6.1z"/><path d="M9 12l2 2 4-4"/></svg><span data-vt="vt.settings.privacypolicy.text">Privacy policy</span></button>
     <a class="howto-btn" id="termsLink" href="https://trix69.github.io/violin-toolkit/docs/terms.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4"/><path d="M9.5 12h6M9.5 15h6M9.5 18h4"/></svg><span data-vt="vt.settings.termsofuse.text">Terms of use</span></a>
+    <a class="howto-btn" id="rateLink" href="https://apps.apple.com/app/id6840964711?action=write-review" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg><span data-vt="vt.settings.rateapp.text">Rate Violin Toolkit</span></a>
     <button type="button" class="howto-btn" id="openCredits" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2"/></svg><span data-vt="vt.settings.scorecredits.text">Score credits</span></button>
     <button type="button" class="howto-btn" id="showTips"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01"/></svg><span data-vt="vt.settings.showtipsagain.text">Show tips again</span></button>
     <a class="howto-btn" id="reportIssue" href="https://github.com/trix69/violin-toolkit/issues/new" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span data-vt="vt.settings.reportissue.text">Report an issue</span></a>
