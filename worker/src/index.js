@@ -5,6 +5,7 @@
  * no IP address, no user agent, no referrer, no cookies. If the dataset binding is missing or fails, the request
  * still succeeds. */
 const ORIGIN = 'https://trix69.github.io/violin-toolkit/version.json';
+import { TEST_IDS } from './test-ids.js';
 const CLIENTS = ['web', 'pwa', 'apk', 'play', 'ios', 'tv'];   // tv: the Android app on a TV or TV box (Trix, 2026-12-15)
 const TTL = 60e3;
 let memo = null;   // { body, at }: the last good version.json in this isolate
@@ -116,12 +117,13 @@ async function stats(url, env) {
   else {
     try {
       const T = 'violin_toolkit_checks';
+      const X = TEST_IDS.filter((i) => /^[0-9a-f]{16}$/.test(i)).length ? ` AND blob2 NOT IN (${TEST_IDS.filter((i) => /^[0-9a-f]{16}$/.test(i)).map((i) => `'${i}'`).join(',')})` : '';   /* our own test runs left out */
       let [daily, inst7, inst30, versions, day1] = await Promise.all([
-        sql(env, `SELECT index1 AS k, SUM(_sample_interval) AS checks, COUNT(DISTINCT blob2) AS installs, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '90' DAY GROUP BY k ORDER BY k`),
-        sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '7' DAY GROUP BY client`),
-        sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '30' DAY GROUP BY client`),
-        sql(env, `SELECT blob1 AS version, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '7' DAY GROUP BY version ORDER BY installs DESC`),
-        sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '1' DAY GROUP BY client`),
+        sql(env, `SELECT index1 AS k, SUM(_sample_interval) AS checks, COUNT(DISTINCT blob2) AS installs, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '90' DAY${X} GROUP BY k ORDER BY k`),
+        sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '7' DAY${X} GROUP BY client`),
+        sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '30' DAY${X} GROUP BY client`),
+        sql(env, `SELECT blob1 AS version, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '7' DAY${X} GROUP BY version ORDER BY installs DESC`),
+        sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '1' DAY${X} GROUP BY client`),
       ]);
       /* visits without an install id (storage blocked) are not one visitor (Hermes, Trix): COUNT(DISTINCT) counts the
          empty id once per group, so it comes off, and they are shown on their own */

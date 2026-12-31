@@ -1887,6 +1887,13 @@ nav_js = """(function () {
     function getJson(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
     function versionJson() {
       var id = installId(), q = '?c=' + clientTag() + '&v=' + encodeURIComponent(btn.dataset.version || '') + (id ? '&id=' + id : '');
+      /* automated test browsers (Playwright: navigator.webdriver) are never counted (2027-01-01: test runs had shown up as
+         dozens of one-visit iOS devices); a test page opened as a file asks the live version.json straight */
+      var bot = false; try { bot = navigator.webdriver === true; } catch (e) {}
+      if (bot && !TESTSITE) return getJson(location.protocol === 'file:' && !APK && !IOSAPP ? 'https://trix69.github.io/violin-toolkit/version.json' : SITE).then(function (j) {
+        if (APP.autoUpd && window.VTContent) VTContent.check(j, SITE.replace(/version\.json$/, 'content.json'));
+        return j;
+      });
       return (TESTSITE ? getJson(SITE) : getJson(SERVICE + q).catch(function () { return getJson(SITE); })).then(function (j) {
         /* content updates (src/content.js, Trix 2026-12-12): with the automatic check on, newer content downloads in the
            background, no window, used from the next launch */
