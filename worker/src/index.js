@@ -6,7 +6,7 @@
  * still succeeds. */
 const ORIGIN = 'https://trix69.github.io/violin-toolkit/version.json';
 import { TEST_IDS } from './test-ids.js';
-import { checkRanks, renderRanks } from './ranks.js';
+import { checkRanks, renderRanks, unpackRanks } from './ranks.js';
 const CLIENTS = ['web', 'pwa', 'apk', 'play', 'ios', 'tv'];   // tv: the Android app on a TV or TV box (Trix, 2026-12-15)
 const TTL = 60e3;
 let memo = null;   // { body, at }: the last good version.json in this isolate
@@ -125,7 +125,8 @@ async function stats(url, env) {
     try {
       const T = 'violin_toolkit_checks';
       const X = TEST_IDS.filter((i) => /^[0-9a-f]{16}$/.test(i)).length ? ` AND blob2 NOT IN (${TEST_IDS.filter((i) => /^[0-9a-f]{16}$/.test(i)).map((i) => `'${i}'`).join(',')})` : '';   /* our own test runs left out */
-      const ranks = await sql(env, `SELECT blob3 AS day, blob1 AS term, blob2 AS c, max(double1) AS rank, max(double2) AS ratings FROM violin_toolkit_ranks WHERE timestamp > NOW() - INTERVAL '30' DAY GROUP BY day, term, c`).catch(() => []);
+      const D = Array.from({ length: 12 }, (_, i) => `double${i + 1} AS d${i + 1}`).join(', ');
+      const ranks = await sql(env, `SELECT blob1 AS c, blob2 AS day, blob3 AS terms, toUnixTimestamp(timestamp) AS ts, ${D} FROM violin_toolkit_ranks WHERE timestamp > NOW() - INTERVAL '30' DAY AND blob3 != ''`).catch(() => []);
       let [daily, inst7, inst30, versions, day1] = await Promise.all([
         sql(env, `SELECT index1 AS k, SUM(_sample_interval) AS checks, COUNT(DISTINCT blob2) AS installs, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '90' DAY${X} GROUP BY k ORDER BY k`),
         sql(env, `SELECT blob4 AS client, COUNT(DISTINCT blob2) AS installs, SUM(_sample_interval) AS checks, SUM(if(blob2 = '', _sample_interval, 0)) AS noid FROM ${T} WHERE timestamp > NOW() - INTERVAL '7' DAY${X} GROUP BY client`),
@@ -140,7 +141,7 @@ async function stats(url, env) {
       const vm = {};
       versions.forEach((r) => { const k = VER_OK.test(r.version || '') ? r.version : 'unknown'; const o = vm[k] || (vm[k] = { version: k, installs: 0, checks: 0, noid: 0 }); o.installs += n(r.installs); o.checks += n(r.checks); o.noid += n(r.noid); });
       versions = Object.values(vm).sort((a, b) => b.installs - a.installs || b.checks - a.checks);
-      body = render(daily, inst7, inst30, versions, day1) + renderRanks(ranks.map((r) => ({ day: r.day, term: r.term, c: r.c, rank: n(r.rank), ratings: n(r.ratings) })), esc);
+      body = render(daily, inst7, inst30, versions, day1) + renderRanks(unpackRanks(ranks), esc);
     } catch (e) {
       body = '<p class="note">Could not read the counts: ' + esc(e.message) + '</p>';
     }

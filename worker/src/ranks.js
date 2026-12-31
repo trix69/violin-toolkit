@@ -1,9 +1,8 @@
 /* App Store search ranks, once a day (Trix, 2027-01-01: "add store ranking daily track to stat").
    Asks Apple's public Search API (itunes.apple.com/search, the same list the App Store's own search roughly follows)
    where Violin Toolkit comes for a few searches in a few countries, and Apple's Lookup API for its rating count there.
-   Nothing about any user is involved. Written to the RANKS Analytics Engine dataset:
-     blobs [term, country, day], doubles [rank (0 = not in the first 200), ratings (lookup rows only)]
-   A lookup row has term '#ratings'. Google Play has no public search API, so only the App Store is tracked. */
+   Nothing about any user is involved. Written to the RANKS Analytics Engine dataset, one point per country (see
+   checkRanks). Google Play has no public search API, so only the App Store is tracked. */
 export const APP_ID = 6840964711;
 export const TRACKS = [
   ...['violin', 'violin tuner', 'violin practice', 'violin fingering', 'violin metronome', 'violin sheet music', 'fiddle', 'learn violin']
@@ -24,23 +23,42 @@ async function getJson(u) {
   return null;
 }
 
+/* One data point per country (Analytics Engine samples many points written at once under one index, 2027-01-01:
+   15 of 26 single-search points were kept): index = country, blobs [country, day, searches joined by |],
+   doubles [ratings (-1 = no answer), rank of each search in that order (0 = not in the first 200, -1 = no answer)]. */
 export async function checkRanks(env) {
-  const day = new Date().toISOString().slice(0, 10), out = [];
-  for (const [term, c] of TRACKS) {
+  const day = new Date().toISOString().slice(0, 10), got = {}, todo = [];
+  const ask = async (term, c) => {
     const j = await getJson('https://itunes.apple.com/search?' + new URLSearchParams({ term, country: c, entity: 'software', limit: '200' }));
-    if (j) {
-      const i = (j.results || []).findIndex((x) => x.trackId === APP_ID);
-      out.push({ blobs: [term, c, day], doubles: [i + 1, 0] });
-    }
-    await sleep(900);
-  }
+    if (!j) return false;
+    got[term + '|' + c] = (j.results || []).findIndex((x) => x.trackId === APP_ID) + 1; return true;
+  };
+  for (const [term, c] of TRACKS) { if (!(await ask(term, c))) todo.push([term, c]); await sleep(900); }
+  for (const [term, c] of todo) { await sleep(5000); await ask(term, c); }   // a second go for refused ones, slower
+  const ratings = {};
   for (const c of COUNTRIES) {
     const j = await getJson(`https://itunes.apple.com/lookup?id=${APP_ID}&country=${c}`);
-    const a = j && j.results && j.results[0];
-    if (a) out.push({ blobs: ['#ratings', c, day], doubles: [0, +a.userRatingCount || 0] });
+    const a = j && j.results && j.results[0]; ratings[c] = a ? +a.userRatingCount || 0 : j ? 0 : -1;
     await sleep(900);
   }
-  if (env.RANKS) out.forEach((p) => { try { env.RANKS.writeDataPoint({ indexes: [p.blobs[1]], blobs: p.blobs, doubles: p.doubles }); } catch (e) {} });
+  const out = COUNTRIES.map((c) => {
+    const terms = TRACKS.filter((t) => t[1] === c).map((t) => t[0]);
+    return { indexes: [c], blobs: [c, day, terms.join('|')], doubles: [ratings[c], ...terms.map((t) => (t + '|' + c) in got ? got[t + '|' + c] : -1)] };
+  });
+  if (env.RANKS) out.forEach((p) => { try { env.RANKS.writeDataPoint(p); } catch (e) {} });
+  return out;
+}
+
+/* SQL rows (blob1 c, blob2 day, blob3 terms, double1..double20) -> { day, term, c, rank, ratings }; the latest point of each day */
+export function unpackRanks(rows) {
+  const last = {};
+  rows.forEach((r) => { const k = r.c + '|' + r.day; if (!last[k] || r.ts > last[k].ts) last[k] = r; });
+  const out = [];
+  Object.values(last).forEach((r) => {
+    const terms = String(r.terms || '').split('|').filter(Boolean);
+    if (+r.d1 >= 0) out.push({ day: r.day, term: '#ratings', c: r.c, rank: 0, ratings: +r.d1 });
+    terms.forEach((t, i) => { const v = +r['d' + (i + 2)]; if (v >= 0) out.push({ day: r.day, term: t, c: r.c, rank: v, ratings: 0 }); });
+  });
   return out;
 }
 
