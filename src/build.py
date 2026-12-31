@@ -416,7 +416,6 @@ a.howto-btn { text-decoration: none; box-sizing: border-box; }
 .howto-alt { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font: 600 14px/1.4 var(--font-note); }
 #howtoApk .howto-note { margin-top: 14px; }
 .howto-btn:hover { border-color: var(--accent); }
-.vr-note { margin: 6px 2px 0; font: 400 13px/1.45 var(--font-note); color: var(--muted, var(--fg)); opacity: .8; }   /* our VR app (Trix, 2026-12-30): a promotion of our own app, named as such */
 .launch-vr svg { fill: none; stroke: var(--accent); }
 .howto-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .howto-btn svg, .howto-steps svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -2652,7 +2651,6 @@ markup = f"""
     <div id="vrMore">
     <h3 id="lblVr" data-vt="vt.settings.morefromus.title.text">More from us</h3>
     <a class="howto-btn" id="vrLink" href="https://www.meta.com/experiences/app/1634122346447172/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3.2a2 2 0 0 1-1.7-1l-.6-1a1.7 1.7 0 0 0-3 0l-.6 1a2 2 0 0 1-1.7 1H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><circle cx="7.5" cy="12" r="1.6"/><circle cx="16.5" cy="12" r="1.6"/></svg><span data-vt="vt.settings.vrapp.link.text">Violin Toolkit VR · Meta Quest 3 / 3S</span></a>
-    <p class="vr-note" data-vt="vt.settings.vrapp.para.text">Our own app, made for Meta Quest 3 and Meta Quest 3S. Or search “Violin Toolkit VR” in the Meta Horizon Store.</p>
     </div>
     <div class="pair" id="linkPair">
       <div>
