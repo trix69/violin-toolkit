@@ -1713,7 +1713,7 @@ nav_js = """(function () {
   /* the store apps (Google Play, iPhone): no outbound GitHub / support links (store review: minimum functionality,
      payments); the website and the downloaded APK keep them (Trix, via Hermes) */
   if (window.VTPlay || window.VTiOSApp) document.getElementById('linkPair').hidden = true;
-  if (window.VTiOSApp) document.getElementById('rateLink').hidden = false;   /* Settings > Help: the App Store's write-a-review page (iPhone app only; Trix 1.70) */
+  if (window.VTiOSApp || window.VTPlay) document.getElementById('rateLink').hidden = false;   /* Settings > Help: the App Store's write-a-review page (iPhone app), or the app's Play listing, whose rating box sits on it (Google Play install; Trix 1.70) */
   if (standalone || location.hostname === 'appassets.androidplatform.net' || window.VTiOSApp) { document.getElementById('lblOff').hidden = true; openHowto.hidden = true; }   /* installed, the offline Android app, or the iPhone app (iOS/: sets window.VTiOSApp) */
   function showDev(d) {
     Array.prototype.forEach.call(segDev.children, function (b) { b.setAttribute('aria-checked', b.dataset.dev === d ? 'true' : 'false'); });
@@ -1820,6 +1820,7 @@ nav_js = """(function () {
     document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('#iosLink, #launchApp'); if (l) l.href = 'https://apps.apple.com/app/id6840964711' + (window.I18N && I18N.lang === 'zh' ? '?l=zh-Hans-CN' : ''); }, true);   /* the App Store page in the app's language (Trix): ?l=zh-Hans-CN shows the Chinese listing on the web; the App Store app follows the phone */
     function storeLinks() { var zh = window.I18N && I18N.lang === 'zh', g = document.getElementById('playLink'), i = document.getElementById('iosLink'), l = document.getElementById('launchApp');   /* also before a tap, so a long-press copy or hover shows the right link */
       if (g) g.href = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit&hl=' + (zh ? 'zh_CN' : 'en');
+      var r = document.getElementById('rateLink'); if (r && window.VTPlay) r.href = 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit&hl=' + (zh ? 'zh_CN' : 'en');   /* the app opens it in the Play Store app */
       [i, l].forEach(function (a) { if (a) a.href = 'https://apps.apple.com/app/id6840964711' + (zh ? '?l=zh-Hans-CN' : ''); }); }
     document.addEventListener('i18n', function () { setTimeout(storeLinks, 0); }); storeLinks();   /* the website's Download button: never a cached older APK */
     /* the Google Play install (Android/wrapper/build.sh marks the .aab page): Play updates it, so no popup and no APK

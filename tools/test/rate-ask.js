@@ -39,5 +39,15 @@ const pw = require('playwright'), path = require('path'); const sleep = ms => ne
     }
     await ctx.close();
   }
+  // the Google Play install: the button shows and opens the Play listing; no iOS prompt there
+  for (const zh of [false, true]) {
+    const ctx = await b.newContext(); const p = await ctx.newPage();
+    await p.addInitScript((zh) => { localStorage.setItem('violin-tips-seen', '["*"]'); localStorage.setItem('violin-pp', '9999-12-31'); if (zh) localStorage.setItem('violin-lang', 'zh'); window.VTPlay = true; }, zh);
+    await p.goto('file://' + path.resolve(process.argv[2])); await sleep(800);
+    const r = await p.evaluate(() => { const e = document.getElementById('rateLink'); return { vis: !e.hidden && getComputedStyle(e).display !== 'none', href: e.getAttribute('href'), txt: e.textContent.trim() }; });
+    ok(r.vis, 'Play app' + (zh ? ' (zh)' : '') + ': Rate button shown (' + r.txt + ')');
+    ok(r.href === 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit&hl=' + (zh ? 'zh_CN' : 'en'), 'Play app' + (zh ? ' (zh)' : '') + ': goes to ' + r.href);
+    await ctx.close();
+  }
   console.log(out.join('\n')); await b.close(); process.exit(fail ? 1 : 0);
 })();
