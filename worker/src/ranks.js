@@ -14,13 +14,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const fails = {};   // why Apple did not answer in this run (HTTP status or "net"), kept with the points for the stats page
 async function getJson(u) {
-  for (let i = 0; i < 2; i++) {   // Apple sometimes answers 403/429 when asked too fast: wait and try once more
+  for (let i = 0; i < 2; i++) {   // a network error: once more after a pause. A refusal (429/403): no retry now, the next hourly run asks again (retrying adds to Apple's count)
     try {
       const r = await fetch(u, { headers: { 'User-Agent': 'violin-toolkit-rank-check' } });
       if (r.ok) return await r.json();
-      fails[r.status] = (fails[r.status] || 0) + 1;
+      fails[r.status] = (fails[r.status] || 0) + 1; return null;
     } catch (e) { fails.net = (fails.net || 0) + 1; }
-    await sleep(6000);
+    await sleep(GAP);
   }
   return null;
 }
@@ -31,7 +31,7 @@ async function getJson(u) {
    Apple refuses many searches from Cloudflare's shared addresses (2027-01-01 cron: 3 of 33 answered), so the check runs
    every hour and each run asks only what today has no answer for yet, a few at a time (PER_RUN); once all are in, a run
    asks nothing. answered(day) gives the set of "term|c" already answered today ('#ratings|c' for ratings). */
-const PER_RUN = 8;
+const PER_RUN = 4, GAP = 20000;   // 4 asks an hour, 20 s apart (2027-01-02: 8 asks 4 s apart -> 16 x 429); 24 runs a day cover the 33 with room to spare
 export async function checkRanks(env, answered = async () => new Set(), all = false) {
   const day = new Date().toISOString().slice(0, 10), got = {}, ratings = {};
   for (const k in fails) delete fails[k];
@@ -39,7 +39,8 @@ export async function checkRanks(env, answered = async () => new Set(), all = fa
   const todo = [...TRACKS.filter(([t, c]) => !have.has(t + '|' + c)).map(([t, c]) => ['s', t, c]),
     ...COUNTRIES.filter((c) => !have.has('#ratings|' + c)).map((c) => ['r', '#ratings', c])];
   const now = all ? todo : todo.slice(0, PER_RUN);
-  for (const [kind, term, c] of now) {
+  for (const x of now) {
+    const [kind, term, c] = x;
     if (kind === 's') {
       const j = await getJson('https://itunes.apple.com/search?' + new URLSearchParams({ term, country: c, entity: 'software', limit: '200' }));
       if (j) got[term + '|' + c] = (j.results || []).findIndex((x) => x.trackId === APP_ID) + 1;
@@ -47,7 +48,7 @@ export async function checkRanks(env, answered = async () => new Set(), all = fa
       const j = await getJson(`https://itunes.apple.com/lookup?id=${APP_ID}&country=${c}`);
       const a = j && j.results && j.results[0]; if (j) ratings[c] = a ? +a.userRatingCount || 0 : 0;
     }
-    await sleep(4000);
+    if (now.indexOf(x) < now.length - 1) await sleep(GAP);
   }
   const why = Object.entries(fails).map(([k, v]) => k + 'x' + v).join(',');
   const out = COUNTRIES.filter((c) => now.some((x) => x[2] === c)).map((c) => {
