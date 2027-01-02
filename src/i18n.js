@@ -481,6 +481,7 @@
   }
   window.I18N = {
     t: function (key, vars) { return VC ? VC.t(key, vars, lang) : ''; },   /* a key's text in the current language */
+    title: function (w) { var o = tr(w, null); return o == null ? w : o; },   /* a built-in song's title in the current language (the full version's window, src/shop.js) */
     put: function (el, key, vars, slot) { return VC.put(el, key, vars, slot); },   /* a script-built element addressed by key */
     get lang() { return lang; },
     get names() { return names; },

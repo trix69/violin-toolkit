@@ -292,6 +292,11 @@ html[lang="zh-CN"] {
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .sheet[hidden] { display: none; }
+#shopAsk .shop-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }   /* the full version's window (src/shop.js): Unlock across the top, the price may be long */
+#shopAsk .shop-row > button { width: 100%; margin: 0; }
+#shopAsk #shopBuy { grid-column: 1 / -1; order: -1; }
+.shop-msg { font-weight: 600; }
+.shop-msg.shop-err { color: var(--t-bad, #c0392b); }
 .sheet-card { width: min(100%, 420px); background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 18px 50px rgba(0,0,0,.3); outline: none; }
 .sheet-card h2 { margin: 0 0 14px; font: 700 24px/1.1 var(--font-display); letter-spacing: -0.02em; }
 .sheet-card h3 { margin: 14px 0 8px; font: 500 12px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -812,6 +817,14 @@ MIDI_DEMOS = [('twinkle.mxl', 'Twinkle, Twinkle, Little Star', 'Traditional'),
               ('summer.mxl', 'Summer (L\'estate), 3rd movement', 'Antonio Vivaldi'),
               ('serenade.mxl', 'Serenade (K525), 1st movement', 'Wolfgang Amadeus Mozart')]
 midi_js = open(SP + 'midi.js').read()
+# the full version (Trix, 2027-01-03; src/shop.js): the store apps open these ten built-ins free, the rest with one payment.
+# The same ten as the VR app's free songs (toolkit_page.py FREE_SONGS). The website and the website's APK have every song.
+FREE_SONGS = ['twinkle.mxl', 'ode.mid', 'ave_maria.mxl', 'canon.mxl', 'cancan.mxl', 'jingle_bells.mxl', 'greensleeves.mxl',
+              'minuets.mxl', 'mountain_king.mid', 'little_swans.mxl']
+assert set(FREE_SONGS) <= {f for f, t, c in MIDI_DEMOS}, 'free songs not built in: ' + str(set(FREE_SONGS) - {f for f, t, c in MIDI_DEMOS})
+shop_js = open(SP + 'shop.js').read()
+assert shop_js.count('/*FREE*/[]') == 1 and '</script' not in shop_js.lower()
+shop_js = shop_js.replace('/*FREE*/[]', json.dumps(FREE_SONGS))
 ly_js = open(SP + 'ly.js').read()   # LilyPond import, on the device (2026-12-22): read by midi.js
 fall_js = open(SP + 'fall.js').read()   # the waterfall (2026-12-26): drawn for midi.js
 assert '</script' not in fall_js.lower()
@@ -2653,6 +2666,8 @@ markup = f"""
     <h3 id="lblHelp" data-vt="vt.settings.help.title.text">Help</h3>
     <button type="button" class="howto-btn" id="ppShow" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.9 7.8-7 9-4.1-1.2-7-4.8-7-9V6.1z"/><path d="M9 12l2 2 4-4"/></svg><span data-vt="vt.settings.privacypolicy.text">Privacy policy</span></button>
     <a class="howto-btn" id="termsLink" href="https://trix69.github.io/violin-toolkit/docs/terms.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4"/><path d="M9.5 12h6M9.5 15h6M9.5 18h4"/></svg><span data-vt="vt.settings.termsofuse.text">Terms of use</span></a>
+    <button type="button" class="howto-btn" id="shopLink" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 6.6-1.6"/></svg><span data-vt="vt.settings.shop.unlock.text">Unlock all songs</span></button>
+    <p class="howto-sub" id="shopOwned" data-vt="vt.settings.shop.owned.text" hidden>Full version: every song is unlocked.</p>
     <a class="howto-btn" id="rateLink" href="https://apps.apple.com/app/id6840964711?action=write-review" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg><span data-vt="vt.settings.rateapp.text">Rate Violin Toolkit</span></a>
     <button type="button" class="howto-btn" id="openCredits" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2"/></svg><span data-vt="vt.settings.scorecredits.text">Score credits</span></button>
     <button type="button" class="howto-btn" id="showTips"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01"/></svg><span data-vt="vt.settings.showtipsagain.text">Show tips again</span></button>
@@ -2819,6 +2834,19 @@ markup = f"""
     <button type="button" class="sheet-done pp-close" id="ppDone" hidden data-vt="vt.settings.close.button.text">Close</button>
   </div>
 </div>
+<div class="sheet" id="shopAsk" role="dialog" aria-modal="true" aria-labelledby="shopTitle" aria-describedby="shopPara" hidden>
+  <div class="sheet-card">
+    <h2 id="shopTitle" data-vt="vt.settings.shop.title.text">Unlock all songs</h2>
+    <p class="upd-msg" id="shopLocked" translate="no" hidden></p>
+    <p class="upd-msg" id="shopPara" translate="no"></p>
+    <p class="upd-msg shop-msg" id="shopMsg" role="status" translate="no" hidden></p>
+    <div class="upd-row shop-row">
+      <button type="button" class="upd-later" id="shopLater" data-vt="vt.settings.shop.later.button.text">Not now</button>
+      <button type="button" class="upd-later" id="shopRestore" data-vt="vt.settings.shop.restore.button.text">Restore purchase</button>
+      <button type="button" class="sheet-done" id="shopBuy" translate="no">Unlock</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="delAsk" role="dialog" aria-modal="true" aria-labelledby="delAskTitle" aria-describedby="delAskMsg" hidden>
   <div class="sheet-card" id="delAskCard" tabindex="-1">
     <h2 id="delAskTitle" data-vt="vt.settings.deletefile.title.text">Delete this file?</h2>
@@ -2911,7 +2939,7 @@ nav_js = nav_js.replace('/*TVQR*/null', json.dumps(_tv_qr))
 doc = (head + '<style>\n' + b_tokens.strip() + '\n\n/* Tuner tokens, prefixed --t- so they never clash with the fingerboard */\n' + t_tokens.strip() + '\n'
        + chrome_css + '\n/* ---- fingerboard ---- */\n' + board_css + '\n/* ---- tuner ---- */\n' + tuner_css + '\n/* ---- metronome ---- */\n' + met_css + '\n/* ---- symbols ---- */\n' + sym_css + '\n/* ---- strings ---- */\n' + str_css + '\n/* ---- midi player ---- */\n' + midi_css + '\n/* ---- fingerings ---- */\n' + fing_css + '\n/* ---- transpose ---- */\n' + trans_css + '\n/* ---- play-along ---- */\n' + pa_css + launch_css + settings_css + coach_css + accent_css + '</style>\n'
        + '\n' + init_js + markup
-       + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + ly_js + '</script>\n<script>\n' + fall_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
+       + '\n<script>\n' + content_js + '</script>\n<script>\n' + app_js + '</script>\n<script>\n' + dsp + '</script>\n<script>' + t_js + '</script>\n<script>' + b_js + '</script>\n<script>\n' + met_js + '</script>\n<script>\n' + sym_js + '</script>\n<script>\n' + str_js + '</script>\n<script>\n' + assess_js + '</script>\n<script>\n' + ly_js + '</script>\n<script>\n' + fall_js + '</script>\n<script>\n' + shop_js + '</script>\n<script>\n' + midi_js + '</script>\n<script>\n' + nav_js + '</script>\n<script>\n' + coach_js + '</script>\n<script>\n' + i18n_js + '</script>\n')
 
 doc = copy_page(doc)
 assert doc.count(_DEMOS_LEAN) == 1

@@ -2219,7 +2219,21 @@
       partsT = setTimeout(partsOff, fade);
     }, Math.max(0, ms - fade));
   }
+  /* the full version (src/shop.js, Trix 2027-01-03): in the store apps a locked built-in asks for the unlock and the
+     last open song stays; once unlocked, the asked-for song opens */
+  function shopLocked(s) { return !!(s && s.demo && window.VTShop && VTShop.locked(s.demo.f)); }
+  var lastOpen = 0;
+  document.addEventListener('vtshop', function () { options(); });
   function load(i) {
+    if (shopLocked(songs[i])) {
+      var want = songs[i];
+      VTShop.ask(want.title, function () { var k = songs.indexOf(want); if (k >= 0) { songSel.value = String(k); load(k); } });
+      autoPlay = -1;
+      i = shopLocked(songs[lastOpen]) || !songs[lastOpen] ? 0 : lastOpen;
+      songSel.value = String(i);
+      if (songs[i] && songs[i].song === song && song) { if (fgSel) fgSel.value = songSel.value; if (APP.trSync) APP.trSync(); return; }   /* still showing it: the lists go back to it, nothing reloads */
+    }
+    lastOpen = i;
     pause();
     trPv = null;   /* a tune chosen: the Transpose preview no longer stands in for it */
     if (APP.paForget) APP.paForget();   /* another tune: the last tune's Play-along result goes (Trix) */
@@ -2279,6 +2293,7 @@
       var s = songs[i], o = document.createElement('option');
       o.value = i; o.textContent = s.kept ? s.title + tag : s.title;
       if (s.kept) o.setAttribute('translate', 'no');   /* a file name stays as it is in 中文; the tag is set here */
+      else if (shopLocked(s)) { o.textContent = '🔒 ' + (window.I18N && I18N.title ? I18N.title(s.title) : s.title); o.setAttribute('translate', 'no'); }   /* the full version (src/shop.js): title translated here */
       songSel.appendChild(o);
     });
     if (v !== '') songSel.value = v;
@@ -2313,6 +2328,7 @@
     }
     songs.push(s);   /* read when first chosen (Serenade's score is 3.7 MB: not on every launch) */
   });
+  if (window.VTShop) VTShop.count = DEMOS.length;
   options();
   function prepDemo(s) {   /* its bytes are here: read it */
     s.fetching = true;

@@ -1483,6 +1483,66 @@
   "en": "Settings",
   "zh": "设置"
  },
+ "vt.settings.shop.buy.button.text": {
+  "en": "Unlock",
+  "zh": "解锁"
+ },
+ "vt.settings.shop.buyprice.button.text": {
+  "en": "Unlock · {price}",
+  "zh": "解锁 · {price}"
+ },
+ "vt.settings.shop.done.text": {
+  "en": "Thank you! Every song is unlocked.",
+  "zh": "谢谢！全部曲目已解锁。"
+ },
+ "vt.settings.shop.fail.error": {
+  "en": "The purchase could not be completed. Please try again later.",
+  "zh": "购买未能完成，请稍后再试。"
+ },
+ "vt.settings.shop.later.button.text": {
+  "en": "Not now",
+  "zh": "以后再说"
+ },
+ "vt.settings.shop.locked.text": {
+  "en": "“{title}” is in the full version.",
+  "zh": "“{title}”属于完整版。"
+ },
+ "vt.settings.shop.none.text": {
+  "en": "No purchase was found for this {store} account.",
+  "zh": "这个 {store} 账户没有找到购买记录。"
+ },
+ "vt.settings.shop.owned.text": {
+  "en": "Full version: every song is unlocked.",
+  "zh": "完整版：全部曲目已解锁。"
+ },
+ "vt.settings.shop.para.text": {
+  "en": "One payment unlocks all {n} built-in songs, for good. {free} songs, importing your own music, the tuner and all the tools stay free.",
+  "zh": "一次付费，永久解锁全部 {n} 首内置曲目。{free} 首曲目、导入自己的乐谱、调音器和所有工具仍然免费。"
+ },
+ "vt.settings.shop.pending.text": {
+  "en": "Waiting for approval. The songs unlock as soon as the purchase is approved.",
+  "zh": "等待批准。购买获批后，曲目会立即解锁。"
+ },
+ "vt.settings.shop.restore.button.text": {
+  "en": "Restore purchase",
+  "zh": "恢复购买"
+ },
+ "vt.settings.shop.title.text": {
+  "en": "Unlock all songs",
+  "zh": "解锁全部曲目"
+ },
+ "vt.settings.shop.unavailable.error": {
+  "en": "Purchases are not available on this device right now.",
+  "zh": "这台设备目前无法购买。"
+ },
+ "vt.settings.shop.unlock.text": {
+  "en": "Unlock all songs",
+  "zh": "解锁全部曲目"
+ },
+ "vt.settings.shop.wait.text": {
+  "en": "Connecting to {store}…",
+  "zh": "正在连接 {store}…"
+ },
  "vt.settings.showtipsagain.text": {
   "en": "Show tips again",
   "zh": "再次显示提示"
