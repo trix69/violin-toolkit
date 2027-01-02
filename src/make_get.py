@@ -51,11 +51,11 @@ PAGE = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get Violin Toolkit</title>
-<meta name="description" content="Violin Toolkit for iPhone, iPad and Android: tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.">
+<meta name="description" content="Violin Toolkit for iPhone, iPad and Android: tuner, fingerboard, metronome, MIDI player and more. Works offline, no ads.">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta property="og:title" content="Violin Toolkit">
-<meta property="og:description" content="Free violin practice app for iPhone, iPad and Android.">
+<meta property="og:description" content="Violin practice app for iPhone, iPad and Android.">
 <meta property="og:image" content="__SITE__og-image.png">
 __NOINDEX__<style>
 :root { color-scheme: light dark; --bg: #f4f6f4; --card: #fff; --ink: #16201b; --mute: #5b665f; --line: #d9dfda; --acc: #1f6f4a; --acc-ink: #fff; --note: #fff7e0; --note-line: #e8d48a; }
@@ -94,7 +94,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
 <main>
   <img class="icon" src="../icon-192.png" alt="">
   <h1 id="name">Violin Toolkit</h1>
-  <p class="tag" id="tag">Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.</p>
+  <p class="tag" id="tag">Tuner, fingerboard, metronome, MIDI player and more. Works offline, no ads.</p>
   <div class="note" id="note" hidden></div>
   <div class="btns">
     <a class="btn" id="ios" href="__APPSTORE__"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span id="iosT">App Store<small>iPhone · iPad</small></span></a>
@@ -121,7 +121,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
   function appUrl(L) { return APPSTORE + (L === 'zh' ? '?l=zh-Hans-CN' : ''); }
   function playUrl(L) { return PLAY + (L === 'zh' ? '&hl=zh_CN' : '&hl=en'); }
   var T = {
-    en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Free, offline, no ads.',
+    en: { name: 'Violin Toolkit', tag: 'Tuner, fingerboard, metronome, MIDI player and more. Works offline, no ads.',
       ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>Android</small>', playSoon: 'Google Play<small>Coming soon</small>', apk: 'Android APK<small>Direct download</small>', vr: 'Meta Horizon Store<small>Meta Quest 3 · 3S</small>', vrSteam: 'Steam Store<small>SteamVR · Coming soon</small>', vrH: 'New: Violin Toolkit VR', vrV: 'Violin Toolkit VR trailer',
       vrP: 'Pick up a controller and play the violin in VR. No violin and no experience needed: your controller is the bow, and the faster you bow, the louder it sounds. Play in twenty virtual rooms, from a grand concert hall to the Moon and a sleigh under the northern lights. Already play? Bring your own violin and practise with your hands and bow in view.',
       web: 'Use in the browser<small>Same app, works offline</small>', qr: 'Scan with your phone', lang: '中文',
@@ -134,7 +134,7 @@ h1 { font-size: 1.5rem; margin: 0 0 4px; }
       cnIosWeb: 'Open the web version<small>Then Share → Add to Home Screen</small>', cnIosStore: 'App Store<small>Apple ID from another region</small>',
       cnAnd: '<b>Most Android phones in China have no Google Play</b>Download the app directly (APK). It may take a moment to start.',
       cnApk: 'Download for Android (APK)<small>May take a moment</small>', cnPlay: 'Google Play<small>If your phone has it</small>' },
-    zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。免费、离线可用、无广告。',
+    zh: { name: '小提琴工具箱', tag: '调音器、指板、节拍器、MIDI 播放器等。离线可用、无广告。',
       ios: 'App Store<small>iPhone · iPad</small>', play: 'Google Play<small>安卓</small>', playSoon: 'Google Play<small>即将上线</small>', apk: '安卓安装包 APK<small>直接下载</small>', vr: 'Meta Horizon 商店<small>Meta Quest 3 · 3S</small>', vrSteam: 'Steam 商店<small>SteamVR · 即将上线</small>', vrH: '全新上线：小提琴工具箱 VR', vrV: '小提琴工具箱 VR 宣传视频',
       vrP: '拿起手柄，在 VR 里拉小提琴。不需要小提琴，也不需要任何基础：手柄就是琴弓，运弓越快，琴声越响。在二十个虚拟场景中演奏，从宏伟的音乐厅到月球，再到北极光下的雪橇。已经会拉琴？带上自己的小提琴来练习，双手和琴弓都清晰可见。',
       web: '在浏览器中使用<small>功能相同，可离线使用</small>', qr: '用手机扫码', lang: 'English',
