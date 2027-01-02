@@ -1472,12 +1472,13 @@ nav_js = """(function () {
     return { series: series, fmt: fmt, days: days, total: total, clear: clear };
   })();
   APP.usage = USAGE;
-  /* App Store rating (Trix 1.57; 1.70: earlier, to climb the "violin" search), iPhone/iPad app only: after 3 days of use, then at 10, 30 and 90 in all, the app asks
+  /* App Store rating (Trix 1.57; 1.70: earlier, to climb the "violin" search; 1.70: the Google Play app too, with Play's In-App Review card), iPhone/iPad app: after 3 days of use, then at 10, 30 and 90 in all, the app asks
      iOS for Apple's own rating prompt (App Review 5.6.1 allows no home-made one). iOS decides whether it shows: it never
      shows to someone who has rated, and at most three times a year; Not Now is iOS's. Days of use = days the app was
      opened, not calendar days. Asked at a quiet moment: nothing playing or listening, a few seconds after opening. */
   (function () {
-    if (!window.VTiOSApp) return;
+    var PLAYR = !window.VTiOSApp && !!window.VTPlay && !!(window.VTApp && VTApp.review);   /* the Google Play app (1.70): Google's own rating card (In-App Review), same days; Play decides whether it shows */
+    if (!window.VTiOSApp && !PLAYR) return;
     var KEY = 'violin-rate', GAPS = [3, 7, 20, 60], st;   /* days of use since the last ask: 3, 10, 30, 90 in all */
     try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (!st || typeof st.d !== 'number') { var d0 = 0; try { d0 = APP.usage.days(); } catch (e) {} st = { d: d0, last: '', i: 0, from: 0 }; }   /* first run of 1.57: the days already practised count */   /* d: days used; i: which ask is next; from: d at the last ask */
@@ -1494,7 +1495,7 @@ nav_js = """(function () {
         if (!due()) return;
         if (!quiet()) { timer = setTimeout(tryAsk, 60000); return; }   /* busy: look again in a minute */
         st.i++; st.from = st.d; put();
-        try { window.webkit.messageHandlers.vt.postMessage({ review: true }); } catch (e) {}
+        try { if (PLAYR) VTApp.review(); else window.webkit.messageHandlers.vt.postMessage({ review: true }); } catch (e) {}
       }, 5000);
     }
     count(); tryAsk();

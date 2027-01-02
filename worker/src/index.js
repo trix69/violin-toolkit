@@ -6,7 +6,7 @@
  * still succeeds. */
 const ORIGIN = 'https://trix69.github.io/violin-toolkit/version.json';
 import { TEST_IDS } from './test-ids.js';
-import { checkRanks, renderRanks, unpackRanks } from './ranks.js';
+import { checkRanks, renderRanks, unpackRanks, answeredFrom } from './ranks.js';
 const CLIENTS = ['web', 'pwa', 'apk', 'play', 'ios', 'tv'];   // tv: the Android app on a TV or TV box (Trix, 2026-12-15)
 const TTL = 60e3;
 let memo = null;   // { body, at }: the last good version.json in this isolate
@@ -76,8 +76,8 @@ export default {
     if (req.method === 'GET' && url.pathname === '/stats') return stats(url, env);
     if (req.method === 'GET' && url.pathname === '/rankcheck') {   /* run the daily rank check now (same key as /stats) */
       if (!env.STATS_KEY || !same(url.searchParams.get('k') || '', env.STATS_KEY)) return new Response('Not found', { status: 404, headers });
-      const got = await checkRanks(env);   /* awaited (about 40 s): waitUntil would be cut off after 30 s */
-      return new Response(`Rank check done: ${got.length} answers saved. Refresh the stats page in a minute.`, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+      const got = await checkRanks(env, todayAnswered(env), url.searchParams.has('all'));   /* awaited: waitUntil would be cut off after 30 s */
+      return new Response(`Rank check: asked ${got.asked}, answered ${got.answered}, ${got.left} left for the next hourly runs${got.why ? ' (Apple refused: ' + got.why + ')' : ''}. Refresh the stats page in a minute.`, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     if (req.method !== 'GET' || url.pathname !== '/version.json') return new Response('Not found', { status: 404, headers });
     const q = url.searchParams;
@@ -92,7 +92,7 @@ export default {
     if (!got.body) return new Response('{"error":"upstream"}', { status: 502, headers });
     return new Response(client === 'ios' ? await forIos(got.body) : got.body, { status: 200, headers });
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(checkRanks(env)); },   /* App Store search ranks once a day (wrangler.toml crons) */
+  async scheduled(event, env, ctx) { ctx.waitUntil(checkRanks(env, todayAnswered(env))); },   /* App Store search ranks: hourly, only what today still lacks (wrangler.toml crons) */
 };
 
 /* ---- /stats?k=<STATS_KEY>: a private page of totals (Trix). Reads Analytics Engine through the SQL API with a
@@ -106,6 +106,9 @@ function same(a, b) {   // compare without an early exit
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
+const RANK_COLS = Array.from({ length: 12 }, (_, i) => `double${i + 1} AS d${i + 1}`).join(', ');
+const todayAnswered = (env) => async (day) => (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID) ? new Set()
+  : answeredFrom(await sql(env, `SELECT blob1 AS c, blob2 AS day, blob3 AS terms, toUnixTimestamp(timestamp) AS ts, ${RANK_COLS} FROM violin_toolkit_ranks WHERE timestamp > NOW() - INTERVAL '2' DAY AND blob2 = '${day.replace(/[^0-9-]/g, '')}' AND blob3 != ''`));
 async function sql(env, query) {
   const r = await fetch('https://api.cloudflare.com/client/v4/accounts/' + env.CF_ACCOUNT_ID + '/analytics_engine/sql', {
     method: 'POST', headers: { Authorization: 'Bearer ' + env.CF_ANALYTICS_TOKEN }, body: query + ' FORMAT JSON' });

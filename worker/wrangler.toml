@@ -15,4 +15,4 @@ binding = "RANKS"
 dataset = "violin_toolkit_ranks"
 
 [triggers]
-crons = ["0 20 * * *"]   # 20:00 UTC = 7 am Sydney (6 am in winter)
+crons = ["20 * * * *"]   # hourly at :20; each run asks only what today (UTC) has no answer for yet (Apple refuses many asks from Cloudflare)

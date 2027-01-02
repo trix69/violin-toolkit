@@ -49,5 +49,16 @@ const pw = require('playwright'), path = require('path'); const sleep = ms => ne
     ok(r.href === 'https://play.google.com/store/apps/details?id=io.github.trix69.violintoolkit&hl=' + (zh ? 'zh_CN' : 'en'), 'Play app' + (zh ? ' (zh)' : '') + ': goes to ' + r.href);
     await ctx.close();
   }
+  // the Google Play app asks Play (VTApp.review) on the same days; the website APK (no VTPlay) never asks
+  for (const play of [true, false]) {
+    const ctx = await b.newContext(); const p = await ctx.newPage();
+    await p.addInitScript((play) => { localStorage.setItem('violin-tips-seen', '["*"]'); localStorage.setItem('violin-pp', '9999-12-31');
+      localStorage.setItem('violin-rate', JSON.stringify({ d: 2, last: 'x', i: 0, from: 0 }));
+      window.__asks = 0; if (play) window.VTPlay = true; window.VTApp = { review: () => { window.__asks++; } }; }, play);
+    await p.goto('file://' + path.resolve(process.argv[2])); await sleep(6500);
+    const n = await p.evaluate(() => window.__asks), st = await p.evaluate(() => APP.rateState ? APP.rateState() : null);
+    ok(play ? n === 1 && st && st.i === 1 : n === 0 && !st, (play ? 'Play app, 3rd day: Play asked once' : 'website APK: never asks') + ' (' + n + ')');
+    await ctx.close();
+  }
   console.log(out.join('\n')); await b.close(); process.exit(fail ? 1 : 0);
 })();
