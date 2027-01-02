@@ -9,6 +9,7 @@ import StoreKit
 /// opened from the app bundle, so it needs no network and no website.
 final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIDocumentPickerDelegate {
     private var web: WKWebView!
+    private var shopUpdates: Task<Void, Never>?   /* the full version: purchases approved later (Ask to Buy) or made on another device */
     /* upright everywhere except the MIDI player (Trix); full screen there turns the screen sideways */
     private var mayTurn = false, sideways = false
     /* iPad: any way round, never forced (the page lays itself out for the window, like the website on an iPad) */
@@ -22,6 +23,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let m = message.body as? [String: Any] else { return }
         if m["pick"] as? Bool == true { pickScore(); return }
+        if let w = m["shop"] as? String { shop(w); return }   /* the full version (src/shop.js): state | buy | restore */
         if let id = m["storeVersion"] as? String { storeVersion(id); return }
         if m["review"] as? Bool == true {   /* Apple's rating prompt (the page asks after 10, 20, 40, 80, 160 days of use); iOS decides whether it shows */
             if let scene = view.window?.windowScene { AppStore.requestReview(in: scene) }
@@ -242,4 +244,62 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .default }
+}
+
+// MARK: - The full version (Trix, 2027-01-03; src/shop.js)
+/* One non-consumable in-app purchase opens every built-in song. StoreKit 2 checks it on the phone (Apple-signed, no server).
+   Anyone whose first download of the app was a build before the first locked one keeps everything (AppTransaction). */
+extension WebViewController {
+    static let fullID = "full_version"
+    static let firstLockedBuild = 174   /* 1.70 is build 173; every 1.71 build is later. App Store builds carry the Xcode Cloud build number */
+
+    func shop(_ what: String) {
+        if shopUpdates == nil {
+            shopUpdates = Task { [weak self] in
+                for await r in Transaction.updates {
+                    if case .verified(let t) = r { await t.finish() }
+                    await self?.shopState(done: false)
+                }
+            }
+        }
+        Task { @MainActor in
+            switch what {
+            case "buy": await shopBuy()
+            case "restore":
+                do { try await AppStore.sync() } catch { await shopState(done: true, error: "cancelled"); return }
+                await shopState(done: true, none: true)
+            default: await shopState(done: false)
+            }
+        }
+    }
+
+    @MainActor func shopBuy() async {
+        guard let p = try? await Product.products(for: [Self.fullID]).first else { await shopState(done: true, error: "unavailable"); return }
+        do {
+            switch try await p.purchase() {
+            case .success(let v):
+                if case .verified(let t) = v { await t.finish(); await shopState(done: true) }
+                else { await shopState(done: true, error: "failed") }
+            case .pending: await shopState(done: true, error: "pending")
+            case .userCancelled: await shopState(done: true, error: "cancelled")
+            @unknown default: await shopState(done: true, error: "failed")
+            }
+        } catch { await shopState(done: true, error: "failed") }
+    }
+
+    /* tells the page: owned (sure when the App Store answered), early, the price in this country's money */
+    @MainActor func shopState(done: Bool, error: String? = nil, none: Bool = false) async {
+        var owned = false
+        for await r in Transaction.currentEntitlements {
+            if case .verified(let t) = r, t.productID == Self.fullID, t.revocationDate == nil { owned = true }
+        }
+        var early = false
+        if let r = try? await AppTransaction.shared, case .verified(let a) = r, let b = Int(a.originalAppVersion), b < Self.firstLockedBuild { early = true }
+        let product = try? await Product.products(for: [Self.fullID]).first
+        var a: [String: Any] = ["owned": owned, "early": early, "sure": product != nil, "done": done]
+        if let p = product { a["price"] = p.displayPrice }
+        if let e = error { a["error"] = e } else if none && !owned { a["error"] = "none" }
+        guard let d = try? JSONSerialization.data(withJSONObject: a), let j = String(data: d, encoding: .utf8) else { return }
+        web.evaluateJavaScript("window.VTShopAnswer && VTShopAnswer(" + j + ")", completionHandler: nil)
+    }
 }
